@@ -7,6 +7,7 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { idImposeParLeServeur } from './payload/acces'
 import { Avatars } from './payload/collections/Avatars'
 import { BlogArticles } from './payload/collections/BlogArticles'
 import { Categories } from './payload/collections/Categories'
@@ -85,9 +86,11 @@ export default buildConfig({
 	// Verrouillage de documents désactivé partout : la collection payload-locked-documents, lisible par
 	// tout compte connecté, révélerait aux restaurateurs les documents et comptes des autres restaurants.
 	// /cms n'a qu'un utilisateur (le super-admin) : le verrouillage n'y sert à rien.
+	// Et partout, l'id d'un document est choisi par le serveur (idImposeParLeServeur).
 	collections: [Users, Avatars, Companies, Menus, Categories, Dishes, Ingredients, TypeDishes, Media, BlogArticles].map(c => ({
 		...c,
 		lockDocuments: false as const,
+		hooks: { ...c.hooks, beforeOperation: [idImposeParLeServeur, ...(c.hooks?.beforeOperation ?? [])] },
 	})),
 	globals: [{ ...Site, lockDocuments: false as const }],
 	upload: {

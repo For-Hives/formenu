@@ -1,6 +1,8 @@
 import type { CollectionConfig } from 'payload'
 
-import { champSuperAdmin, estSuperAdmin, superAdminSeulement } from '../acces'
+import { ValidationError } from 'payload'
+
+import { champSuperAdmin, estSuperAdmin, idDe, superAdminSeulement } from '../acces'
 
 const soiOuSuperAdmin = ({ req }: { req: Parameters<typeof estSuperAdmin>[0] }) =>
 	estSuperAdmin(req) ? true : req.user ? { id: { equals: req.user.id } } : false
@@ -35,6 +37,24 @@ export const Users: CollectionConfig = {
 		update: soiOuSuperAdmin,
 		delete: superAdminSeulement,
 		unlock: superAdminSeulement,
+	},
+	hooks: {
+		beforeChange: [
+			// La photo de profil d'un compte est forcément une photo envoyée par ce compte.
+			async ({ data, originalDoc, req }) => {
+				if (estSuperAdmin(req) || data.profilePicture === undefined) return data
+				const photo = idDe(data.profilePicture)
+				if (photo === null) return data
+				const avatar = await req.payload
+					.findByID({ collection: 'avatars', id: photo, depth: 0, overrideAccess: true, req })
+					.catch(() => null)
+				const compte = idDe(originalDoc?.id ?? data.id)
+				if (!avatar || idDe(avatar.owner) !== compte || compte === null) {
+					throw new ValidationError({ errors: [{ message: "Cette photo n'est pas la vôtre.", path: 'profilePicture' }] })
+				}
+				return data
+			},
+		],
 	},
 	fields: [
 		{ name: 'firstname', label: 'Prénom', type: 'text' },

@@ -162,6 +162,29 @@ describe('écriture', () => {
 		expect(maj.firstname).toBe('Alice2')
 	})
 
+	it("A ne peut prendre comme photo de profil que la sienne, jamais celle de B", async () => {
+		await expect(
+			payload.update({ collection: 'users', id: m.A.user.id, data: { profilePicture: m.B.avatar }, ...comme(m.A.user) })
+		).rejects.toSatisfy((e: unknown) => JSON.stringify((e as { data?: unknown }).data ?? '').includes("pas la vôtre"))
+		const sienne = await payload.create({
+			collection: 'avatars',
+			data: {},
+			file: { data: PNG, mimetype: 'image/png', name: 'avatar-a.png', size: PNG.length },
+			...comme(m.A.user),
+		})
+		expect(rel(sienne.owner)).toBe(m.A.user.id)
+		const maj = await payload.update({ collection: 'users', id: m.A.user.id, data: { profilePicture: sienne.id }, depth: 0, ...comme(m.A.user) })
+		expect(maj.profilePicture).toBe(sienne.id)
+		await payload.update({ collection: 'users', id: m.A.user.id, data: { profilePicture: null }, overrideAccess: true })
+		await payload.delete({ collection: 'avatars', id: sienne.id, overrideAccess: true })
+	})
+
+	it("A ne peut pas choisir l'id d'un document (API locale avec utilisateur)", async () => {
+		const cree = await payload.create({ collection: 'ingredients', data: { name: 'id local', id: 777777 } as never, ...comme(m.A.user) })
+		expect(cree.id).toBeLessThan(777777)
+		await payload.delete({ collection: 'ingredients', id: cree.id, overrideAccess: true })
+	})
+
 	it('A ne peut pas modifier le compte de B ni créer un compte', async () => {
 		await expect(payload.update({ collection: 'users', id: m.B.user.id, data: { firstname: 'x' }, ...comme(m.A.user) })).rejects.toThrow()
 		await expect(

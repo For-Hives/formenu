@@ -12,7 +12,7 @@
  * Toute relation vers un document qui porte un `company` est vérifiée (hook `verifierRelations`) :
  * on ne peut pas rattacher à son plat la catégorie, l'ingrédient ou l'image d'un autre restaurant.
  */
-import type { Access, PayloadRequest, Where } from 'payload'
+import type { Access, CollectionBeforeOperationHook, PayloadRequest, Where } from 'payload'
 import { Forbidden, ValidationError } from 'payload'
 
 export type Role = 'superadmin' | 'restaurateur'
@@ -185,4 +185,21 @@ export async function verifierRelations({
 			}
 		}
 	}
+}
+
+/**
+ * Hook beforeOperation commun à toutes les collections : un client ne choisit jamais l'id d'un document.
+ * L'adaptateur Postgres accepte un id fourni (allowIDOnCreate, nécessaire au seed qui garde les ids
+ * de Strapi) ; sans ce hook, un restaurateur pourrait réserver par REST des ids en avance de la
+ * séquence et faire échouer les créations des autres restaurants.
+ * Seule l'API locale sans utilisateur (seed, scripts du serveur) garde l'id fourni.
+ */
+export const idImposeParLeServeur: CollectionBeforeOperationHook = ({ args, operation, req }) => {
+	if (operation !== 'create' && operation !== 'update') return args
+	const data = (args as { data?: unknown }).data
+	const liste = Array.isArray(data) ? data : data && typeof data === 'object' ? [data] : []
+	if (!(req.payloadAPI === 'local' && !req.user)) {
+		for (const d of liste as Array<Record<string, unknown>>) delete d.id
+	}
+	return args
 }

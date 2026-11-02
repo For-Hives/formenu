@@ -4,9 +4,13 @@
  *   FORMENU_TEST_URL=http://127.0.0.1:3361 npm run test:int
  * Sans FORMENU_TEST_URL, ces tests sont sautés.
  */
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { request } from 'node:http'
+import path from 'node:path'
 
 import type { Payload } from 'payload'
+import sharp from 'sharp'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { type Monde, payloadDeTest, PNG, preparerMonde } from './aide'
@@ -129,6 +133,39 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 		const svg = new FormData()
 		svg.append('file', new Blob(['<svg xmlns="http://www.w3.org/2000/svg"/>'], { type: 'image/svg+xml' }), 'x.svg')
 		expect((await api('/api/media', { method: 'POST', cookie: cookieA, body: svg })).status).toBe(400)
+	})
+
+	it("A connecté : impossible de choisir l'id d'un document (création ou modification)", async () => {
+		const rep = await api('/api/ingredients', { method: 'POST', cookie: cookieA, body: JSON.stringify({ name: 'id forcé', id: 999999 }) })
+		expect(rep.status).toBe(201)
+		const { doc } = await rep.json()
+		expect(doc.id).toBeLessThan(999999)
+		const patch = await api(`/api/ingredients/${doc.id}`, { method: 'PATCH', cookie: cookieA, body: JSON.stringify({ id: 888888, name: 'id forcé 2' }) })
+		expect(patch.status).toBe(200)
+		expect(await payload.count({ collection: 'ingredients', where: { id: { greater_than_equal: 888888 } }, overrideAccess: true })).toEqual({ totalDocs: 0 })
+		expect((await payload.findByID({ collection: 'ingredients', id: doc.id, overrideAccess: true })).name).toBe('id forcé 2')
+		await payload.delete({ collection: 'ingredients', id: doc.id, overrideAccess: true })
+	})
+
+	it("A connecté : un fichier du même nom que celui de B ne l'écrase pas et ne donne pas accès à son contenu", async () => {
+		const mediaB = await payload.findByID({ collection: 'media', id: m.B.media, overrideAccess: true })
+		const cheminB = path.resolve(process.env.FORMENU_FICHIERS as string, 'media', mediaB.filename as string)
+		const avant = createHash('sha256').update(readFileSync(cheminB)).digest('hex')
+		const autre = await sharp({ create: { width: 2, height: 2, channels: 3, background: '#ff0000' } }).png().toBuffer()
+		const form = new FormData()
+		form.append('file', new Blob([autre], { type: 'image/png' }), mediaB.filename as string)
+		const rep = await api('/api/media', { method: 'POST', cookie: cookieA, body: form })
+		expect(rep.status).toBe(201)
+		const { doc } = await rep.json()
+		expect(doc.filename).not.toBe(mediaB.filename)
+		expect(createHash('sha256').update(readFileSync(cheminB)).digest('hex')).toBe(avant)
+		// Renommer son média vers le fichier de B ne doit ni réussir à le pointer, ni l'exposer.
+		await api(`/api/media/${doc.id}`, { method: 'PATCH', cookie: cookieA, body: JSON.stringify({ filename: mediaB.filename, url: `/api/media/file/${mediaB.filename}` }) })
+		const apres = await payload.findByID({ collection: 'media', id: doc.id, depth: 0, overrideAccess: true })
+		expect(apres.filename).not.toBe(mediaB.filename)
+		expect((await api(`/api/media/file/${mediaB.filename}`, { cookie: cookieA })).status).toBeGreaterThanOrEqual(400)
+		expect(createHash('sha256').update(readFileSync(cheminB)).digest('hex')).toBe(avant)
+		await payload.delete({ collection: 'media', id: doc.id, overrideAccess: true })
 	})
 
 	it('/cms : refusé à un restaurateur, ouvert au super-admin', async () => {
