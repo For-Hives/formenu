@@ -69,12 +69,12 @@ function allergenesStrapi(dish) {
 /**
  * @param {object} p
  * @param {object} p.company document `companies` (depth 0)
- * @param {object[]} p.menus menus du restaurant
- * @param {object[]} p.categories catégories du restaurant
- * @param {object[]} p.dishes plats du restaurant
- * @param {object[]} p.ingredients ingrédients du restaurant
- * @param {object[]} p.typeDishes types de plat (communs)
- * @param {object[]} p.medias médias référencés
+ * @param {object[]} [p.menus] menus du restaurant
+ * @param {object[]} [p.categories] catégories du restaurant
+ * @param {object[]} [p.dishes] plats du restaurant
+ * @param {object[]} [p.ingredients] ingrédients du restaurant
+ * @param {object[]} [p.typeDishes] types de plat (communs)
+ * @param {object[]} [p.medias] médias référencés
  * @returns {object} un élément de la réponse de /api/all-company
  */
 export function restaurantStrapi({ company, menus = [], categories = [], dishes = [], ingredients = [], typeDishes = [], medias = [] }) {

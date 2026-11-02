@@ -39,7 +39,10 @@ npm run dev                     # http://localhost:3360 (même port que SERVER_U
 - `seed/demo/donnees.json` : le jeu de démo, extrait de l'ancienne base Strapi par `npm run seed:extraire` (lecture seule,
   aucun compte). `npm run seed` le recrée avec les mêmes ids (URL de catégorie imprimées en QR codes) et les mêmes dates ;
   les médias sont recopiés depuis leurs URL publiques R2 et vérifiés par empreinte (`seed/demo/medias.sha256.json`).
-- `legacy/carte/` : sources de l'ancienne carte, en attente de portage.
+- Carte publique (lot L4) : `src/app/(carte)/carte/` (routes), `src/components/carte/` (composants recopiés à l'identique
+  de l'ancienne carte), `src/lib/carte/` (stores, données fixes, lecture). `lecture.js` lit Payload avec les droits du
+  public (aucun jeton) ; `payloadVersStrapi.js` reconstruit la réponse de l'ancienne API, qui passe par les mêmes mappers
+  en liste blanche (`menuMappers.js`). Les médias sont servis par la même origine (`/api/media/file/...`).
 - `tests/int/` : tests d'intégration (base `formenu_test` dédiée). `tests/visual/legacy/` : référence au pixel près des
   anciennes applications et comparaison de la v2.
 

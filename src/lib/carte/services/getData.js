@@ -7,10 +7,11 @@ import {
 	mapContentWebsitePayload,
 } from '@/lib/carte/services/menuMappers'
 import {
-	contenuSiteStrapi,
-	idsMedias,
-	restaurantStrapi,
-} from '@/lib/carte/services/payloadVersStrapi'
+	idDuSlug,
+	lireContenuSite,
+	lireRestaurant,
+	lireRestaurants,
+} from '@/lib/carte/services/lecture'
 
 /*
  * SERVER-ONLY MODULE (v2 : Payload). Les fonctions publiques gardent les noms, les arguments et
@@ -22,39 +23,18 @@ import {
  *   contrôle d'accès des collections publie : restaurant activé, cartes et plats activés.
  * - `import 'server-only'` fait échouer le build si un composant 'use client' importe ce fichier.
  * - Une réponse brute ne sort jamais d'ici : tout passe par les mappers en liste blanche de
- *   menuMappers.js, comme avant (payloadVersStrapi.js reconstruit la réponse de Strapi).
+ *   menuMappers.js, comme avant (lecture.js lit Payload, payloadVersStrapi.js reconstruit la
+ *   réponse de Strapi).
  * - Lecture à chaque requête (pages dynamiques) : une modification dans l'admin est visible tout
  *   de suite, sans redéploiement. cache() partage les lectures d'un même rendu (layout, page, Nav).
  */
-
-/** Options communes : droits du public, aucune pagination (un restaurant a peu de documents). */
-const PUBLIC = { overrideAccess: false, depth: 0, pagination: false }
-
-/**
- * Médias d'une liste d'ids (accès public).
- * @private
- */
-async function lireMedias(p, ids) {
-	if (!ids.length) return []
-	const { docs } = await p.find({
-		collection: 'media',
-		where: { id: { in: ids } },
-		...PUBLIC,
-	})
-	return docs
-}
 
 /**
  * Get all content-website (global `site` de Payload)
  * @private
  * @returns {Promise<any>}
  */
-const getContentWebsite = cache(async () => {
-	const p = await payload()
-	const site = await p.findGlobal({ slug: 'site', overrideAccess: false, depth: 0 })
-	const medias = await lireMedias(p, idsMedias({ company: { content: site } }))
-	return contenuSiteStrapi(site, medias)
-})
+const getContentWebsite = cache(async () => lireContenuSite(await payload()))
 
 /**
  * Get all content-website from API
@@ -68,45 +48,6 @@ export async function getAllContentWebsite() {
 }
 
 /**
- * Tous les restaurants activés, sans leurs cartes (accueil de app.formenu.fr).
- * @private
- */
-const lireRestaurants = cache(async () => {
-	const p = await payload()
-	const { docs } = await p.find({
-		collection: 'companies',
-		where: { activated: { equals: true } },
-		sort: 'id',
-		...PUBLIC,
-	})
-	const medias = await lireMedias(p, docs.flatMap(company => idsMedias({ company })))
-	return docs.map(company => restaurantStrapi({ company, medias }))
-})
-
-/**
- * Un restaurant activé et tout ce que sa carte affiche, au format de /api/all-company.
- * @private
- */
-const lireRestaurant = cache(async company_id => {
-	const p = await payload()
-	const company = await p
-		.findByID({ collection: 'companies', id: company_id, overrideAccess: false, depth: 0, disableErrors: true })
-		.catch(() => null)
-	if (!company || company.activated !== true) return []
-	const duRestaurant = { company: { equals: company.id } }
-	const [menus, categories, dishes, ingredients, typeDishes] = await Promise.all([
-		p.find({ collection: 'menus', where: { and: [duRestaurant, { activated: { equals: true } }] }, sort: 'id', ...PUBLIC }),
-		p.find({ collection: 'categories', where: duRestaurant, sort: ['order', 'id'], ...PUBLIC }),
-		p.find({ collection: 'dishes', where: duRestaurant, sort: ['order', 'id'], ...PUBLIC }),
-		p.find({ collection: 'ingredients', where: duRestaurant, sort: 'id', ...PUBLIC }),
-		p.find({ collection: 'type-dishes', sort: 'id', ...PUBLIC }),
-	]).then(resultats => resultats.map(r => r.docs))
-	const documents = { company, menus, categories, dishes, ingredients, typeDishes }
-	const medias = await lireMedias(p, idsMedias(documents))
-	return [restaurantStrapi({ ...documents, medias })]
-})
-
-/**
  * Get all data, mapped to whitelisted objects.
  * cache() shares the result between the calls made, with the same arguments,
  * while one request is rendered.
@@ -115,7 +56,8 @@ const lireRestaurant = cache(async company_id => {
  * @returns {Promise<{companies: *[], dishes: *[], menus: *[], categories: *[]}>}
  */
 const getMappedData = cache(async company_id => {
-	const data = company_id ? await lireRestaurant(company_id) : await lireRestaurants()
+	const p = await payload()
+	const data = company_id ? await lireRestaurant(p, company_id) : await lireRestaurants(p)
 
 	// companies, menus, categories, dishes: all of them, or those of company_id
 	return mapAllCompanyPayload(data, company_id)
@@ -150,16 +92,9 @@ async function get_fresh_data_all(company_id) {
  * @returns {Promise<*>}
  */
 const getIdFromSlug = cache(async slug => {
-	const p = await payload()
-	const { docs } = await p.find({
-		collection: 'companies',
-		where: { and: [{ slug: { equals: String(slug) } }, { activated: { equals: true } }] },
-		limit: 1,
-		overrideAccess: false,
-		depth: 0,
-	})
-	if (!docs[0]) notFound()
-	return docs[0].id
+	const id = await idDuSlug(await payload(), slug)
+	if (id === null) notFound()
+	return id
 })
 
 /**

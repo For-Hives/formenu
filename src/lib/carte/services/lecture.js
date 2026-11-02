@@ -1,0 +1,76 @@
+/*
+ * Lectures Payload de la carte publique, avec les droits du PUBLIC.
+ *
+ * Toutes les requêtes passent `overrideAccess: false` sans utilisateur : la carte ne voit que ce que
+ * le contrôle d'accès des collections publie (restaurant activé, cartes et plats activés, médias
+ * publics). Aucun jeton, aucune donnée de compte. Les résultats sont au format de la réponse
+ * Strapi (payloadVersStrapi.js), à faire passer par les mappers en liste blanche (menuMappers.js).
+ *
+ * Sans `server-only` pour être testé (tests/int/carte.int.spec.ts) : seul getData.js, réservé au
+ * serveur, l'importe dans l'application.
+ */
+import { contenuSiteStrapi, idsMedias, restaurantStrapi } from './payloadVersStrapi'
+
+/** Options communes : droits du public, aucune pagination (un restaurant a peu de documents). */
+const PUBLIC = { overrideAccess: false, depth: 0, pagination: false }
+
+/** Médias d'une liste d'ids (accès public). */
+async function lireMedias(p, ids) {
+	if (!ids.length) return []
+	const { docs } = await p.find({ collection: 'media', where: { id: { in: ids } }, ...PUBLIC })
+	return docs
+}
+
+/** Accueil de app.formenu.fr (global `site`), au format REST de /api/content-website. */
+export async function lireContenuSite(p) {
+	const site = await p.findGlobal({ slug: 'site', overrideAccess: false, depth: 0 })
+	const medias = await lireMedias(p, idsMedias({ company: { content: site } }))
+	return contenuSiteStrapi(site, medias)
+}
+
+/** Tous les restaurants activés, sans leurs cartes (accueil de app.formenu.fr). */
+export async function lireRestaurants(p) {
+	const { docs } = await p.find({
+		collection: 'companies',
+		where: { activated: { equals: true } },
+		sort: 'id',
+		...PUBLIC,
+	})
+	const medias = await lireMedias(p, docs.flatMap(company => idsMedias({ company })))
+	return docs.map(company => restaurantStrapi({ company, medias }))
+}
+
+/** Id du restaurant activé qui porte ce slug, ou null. */
+export async function idDuSlug(p, slug) {
+	const { docs } = await p.find({
+		collection: 'companies',
+		where: { and: [{ slug: { equals: String(slug) } }, { activated: { equals: true } }] },
+		limit: 1,
+		overrideAccess: false,
+		depth: 0,
+	})
+	return docs[0]?.id ?? null
+}
+
+/**
+ * Un restaurant activé et tout ce que sa carte affiche, au format de /api/all-company
+ * (tableau d'un élément, vide si le restaurant n'est pas public).
+ */
+export async function lireRestaurant(p, company_id) {
+	const company = await p
+		.findByID({ collection: 'companies', id: company_id, overrideAccess: false, depth: 0, disableErrors: true })
+		.catch(() => null)
+	if (!company || company.activated !== true) return []
+	const duRestaurant = { company: { equals: company.id } }
+	const [menus, categories, dishes, ingredients, typeDishes] = await Promise.all([
+		// Une carte désactivée dans l'admin n'est plus affichée (l'ancienne API l'envoyait quand même).
+		p.find({ collection: 'menus', where: { and: [duRestaurant, { activated: { equals: true } }] }, sort: 'id', ...PUBLIC }),
+		p.find({ collection: 'categories', where: duRestaurant, sort: ['order', 'id'], ...PUBLIC }),
+		p.find({ collection: 'dishes', where: duRestaurant, sort: ['order', 'id'], ...PUBLIC }),
+		p.find({ collection: 'ingredients', where: duRestaurant, sort: 'id', ...PUBLIC }),
+		p.find({ collection: 'type-dishes', sort: 'id', ...PUBLIC }),
+	]).then(resultats => resultats.map(r => r.docs))
+	const documents = { company, menus, categories, dishes, ingredients, typeDishes }
+	const medias = await lireMedias(p, idsMedias(documents))
+	return [restaurantStrapi({ ...documents, medias })]
+}
