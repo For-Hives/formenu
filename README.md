@@ -61,4 +61,4 @@ cd tests/visual/legacy && node v2-isolation-css.mjs http://127.0.0.1:3360
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Any component derived from Tailwind UI stays under the Tailwind UI license, not MIT.
+MIT, see [LICENSE](LICENSE), with one exception: the website sections derived from the Tailwind UI templates (Salient and Spotlight) live in [`src/components/vitrine/tailwind-ui/`](src/components/vitrine/tailwind-ui/) and stay under the Tailwind UI license ([`licenses/tailwind-ui.md`](licenses/tailwind-ui.md)), not MIT. Reusing them outside ForMenu requires your own Tailwind UI license.

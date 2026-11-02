@@ -1,10 +1,30 @@
-// Socle (lot L2) : l'accueil de la vitrine est porté au lot L5. Cette page vérifie seulement le layout
-// et la feuille de style du groupe (vitrine).
-export default function Page() {
+import { CallToAction } from '@/components/vitrine/tailwind-ui/CallToAction'
+import { Faqs } from '@/components/vitrine/tailwind-ui/Faqs'
+import { Footer } from '@/components/vitrine/tailwind-ui/Footer'
+import { Header } from '@/components/vitrine/tailwind-ui/Header'
+import { Hero } from '@/components/vitrine/tailwind-ui/Hero'
+import { Pricing } from '@/components/vitrine/tailwind-ui/Pricing'
+import { PrimaryFeatures } from '@/components/vitrine/tailwind-ui/PrimaryFeatures'
+
+export const metadata = {
+	title: { absolute: 'Le menu connecté et sur-mesure !' },
+	description:
+		"ForMenu est l'application révolutionnaire pour votre carte de restaurant qui vous permet de créer une expérience unique pour vos clients.",
+	alternates: { canonical: 'https://formenu.fr/' },
+}
+
+export default function Home() {
 	return (
-		<main className="font-display" data-groupe="vitrine">
-			<h1 className="text-formenu-indigo-600 text-3xl">ForMenu</h1>
-			<p>Gratuit et open source. La vitrine est en cours de portage.</p>
-		</main>
+		<>
+			<Header />
+			<main>
+				<Hero />
+				<PrimaryFeatures />
+				<CallToAction />
+				<Pricing />
+				<Faqs />
+			</main>
+			<Footer />
+		</>
 	)
 }
