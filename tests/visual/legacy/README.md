@@ -254,3 +254,40 @@ Notes pour la v2 :
   uicons), 404 globale (feuille de la vitrine), `/cms` (aucune des trois).
 
 Lot L2 (02/11/2026) : `vitrine-404` (404 globale) identique à la référence, **0 pixel** sur 3 tailles, stable entre deux passages.
+
+## Lot L4 : carte publique (02/11/2026)
+
+La carte v2 se capture sur l'hôte de la carte, `http://app.localhost:3360` (réécrit vers `/carte` comme app.formenu.fr),
+serveur lancé avec `serveur/horloge.cjs` et la base de développement semée :
+
+```sh
+node capturer.mjs <sortie>/stricte --cible v2-carte --sans-masques   # écart réel
+node capturer.mjs <sortie>/masquee --cible v2-carte                  # icônes cachées comme dans l'ancienne carte
+node comparer.mjs reference/passage-1/carte <sortie>/masquee <résultat>
+```
+
+| Comparaison (seuil 0) | Captures | Résultat |
+|---|---|---|
+| v2 masquée contre la référence `carte main` | 57 | **51 à 0 pixel** ; 6 écarts voulus (404) |
+| v2 stricte contre la référence | 57 | 10 identiques, 41 qui ne diffèrent que sur les icônes, 6 écarts voulus (404) |
+| v2 stricte contre v2 masquée (deux passages) | 57 | 16 à 0 pixel, dont les 6 écrans 404 ; 41 qui ne diffèrent que dans les zones d'icônes (34 004 pixels au total, exactement l'écart strict hors 404) |
+
+« MASQUE-DEPLACE » sur les 45 écrans à 0 pixel de la comparaison masquée : la règle n'existe que côté v2 (`cibles`), les
+listes de zones diffèrent donc, pas les pixels.
+
+Écarts voulus, et rien d'autre :
+
+1. **Icônes des médias visibles.** Icônes de catégorie et logos sont peints en `mask-image` (`CustomSvgComponents`).
+   L'ancienne carte les chargeait depuis `r2-formenu.andy-cinquin.fr`, qui ne renvoie pas `Access-Control-Allow-Origin` :
+   un masque d'une autre origine exige CORS, il ne se chargeait pas et l'icône restait invisible, en prod comme dans la
+   référence. En v2 les médias sont servis par la même origine (`/api/media/file/…`) et s'affichent. La règle
+   `[style*="/api/media/file/"]` de `masques.json` (cible `v2-carte` seulement) les cache pour prouver que tout le reste
+   est identique.
+2. **404 réels** (`app-404`, `resto-categorie-inconnue`). L'ancienne carte plantait sur un slug ou une catégorie inconnus et
+   affichait `error.js` (« Oups ! »). La v2 affiche le `not-found.js` de la carte (« Vous êtes perdu ? »), avec
+   `noindex`. Le statut HTTP reste 200 : le `loading.js` de l'ancienne carte, gardé, ouvre le flux avant la vérification.
+
+Contrôles faits avant la capture : CSS compilée de la carte identique à celle de l'ancienne (mêmes sélecteurs ; seules les
+notations de couleur du minifieur changent), 26 fichiers de police identiques (sha256), octets de `/_next/image`
+identiques pour un fond et une photo de plat. Aucune requête vers la prod ni vers R2 pendant les captures v2, aucun
+email, hachage ou jeton dans le HTML servi.
