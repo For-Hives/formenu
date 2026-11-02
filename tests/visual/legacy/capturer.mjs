@@ -201,8 +201,10 @@ async function capturerUne(navigateur, definition, taille) {
 	const regles = reglesPour(nomPage, taille)
 	const aCacher = regles.filter(r => r.methode === 'cacher').map(r => r.selecteur)
 	await page.evaluate(selecteurs => {
+		// Zones de texte NextUI : transition-height de 100 ms relancée à chaque mesure de react-textarea-autosize ;
+		// sans elle la hauteur est prise à mi-course (trois hauteurs différentes en trois captures).
 		const feuille = document.createElement('style')
-		feuille.textContent = `*{caret-color:transparent!important}${selecteurs.length ? `${selecteurs.join(',')}{visibility:hidden!important}` : ''}`
+		feuille.textContent = `*{caret-color:transparent!important}textarea{transition:none!important}${selecteurs.length ? `${selecteurs.join(',')}{visibility:hidden!important}` : ''}`
 		document.head.append(feuille)
 		for (const a of document.getAnimations()) {
 			if (a.effect?.getTiming?.().iterations === Infinity) a.cancel()
@@ -257,7 +259,13 @@ async function capturerUne(navigateur, definition, taille) {
 		await pause(800)
 		const courante = await prendre()
 		const domCourant = await signatureDom()
-		if (essais >= 2 && courante.equals(precedente) && domCourant === domPrecedent) { tampon = courante; break }
+		if (essais >= 2 && courante.equals(precedente) && domCourant === domPrecedent) {
+			// Contre-épreuve : le DOM ne doit plus bouger après la paire retenue (zone de texte NextUI redimensionnée
+			// après coup, vue en passage 2 : deux prises identiques à 120 px puis 60 px dans le DOM final).
+			await avancer(4)
+			await pause(800)
+			if ((await signatureDom()) === domCourant) { tampon = courante; break }
+		}
 		precedente = courante
 		domPrecedent = domCourant
 	}

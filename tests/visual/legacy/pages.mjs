@@ -180,6 +180,10 @@ const ongletFonctionnalite = (n, nom) => ({
 	actions: async (page, o) => {
 		await page.locator('#features [id^="headlessui-tabs-tab-"]').filter({ hasText: nom }).first().evaluate(e => e.click())
 		await o.avancer(8)
+		// Le contour :focus-visible de l'onglet cliqué apparaissait une fois sur deux (heuristique de Chromium) :
+		// on capture l'onglet sélectionné sans le focus, au repos.
+		await page.evaluate(() => document.activeElement?.blur())
+		await o.avancer(4)
 	},
 })
 export const VITRINE = [
