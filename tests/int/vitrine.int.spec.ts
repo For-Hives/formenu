@@ -12,6 +12,8 @@ import { articleStrapi, lireArticle, lireArticles } from '../../src/lib/vitrine/
 import { convertToStringDate, processMarkdown } from '../../src/lib/vitrine/utils'
 import { payloadDeTest } from './aide'
 
+type Article = { id: number; attributes: Record<string, string | null> }
+
 let payload: Payload
 const o = { overrideAccess: true, depth: 0 } as const
 const SUFFIXE = `l5-${Date.now()}`
@@ -39,11 +41,11 @@ afterAll(async () => {
 
 describe('blog de la vitrine', () => {
 	it('la liste ne contient que les articles publiés, triés par id comme dans Strapi', async () => {
-		const articles = await lireArticles(payload)
+		const articles: Article[] = await lireArticles(payload)
 		const slugs = articles.map(a => a.attributes.slug)
 		expect(slugs).toContain(`publie-${SUFFIXE}`)
 		expect(slugs).not.toContain(`brouillon-${SUFFIXE}`)
-		const ids = articles.map(a => a.id as number)
+		const ids = articles.map(a => a.id)
 		expect(ids).toEqual([...ids].sort((a, b) => a - b))
 	})
 

@@ -214,8 +214,9 @@ VITRINE.push(...ONGLETS_VITRINE.map((nom, i) => ongletFonctionnalite(i + 2, nom)
 
 // Écrans de la v2 déjà portés, par application (lot L2 : la 404 globale, rendue comme celle de l'ancienne vitrine).
 // Lot L4 : toute la carte, servie sur l'hôte de la carte (app.localhost, réécrit vers /carte comme app.formenu.fr).
+// Lot L5 : toute la vitrine (accueil, onglets, tarifs, FAQ, blog, programme d'apport d'affaires, 404).
 export const PORTES_V2 = {
-	vitrine: ['vitrine-404'],
+	vitrine: VITRINE.map(p => p.nom),
 	carte: CARTE.map(p => p.nom),
 }
 

@@ -22,5 +22,23 @@
 			"v2-carte"
 		],
 		"raison": "Écart voulu (lot L4). Icônes de catégorie et logos servis par Payload et peints par CustomSvgComponents en mask-image. Dans l'ancienne carte ils venaient de r2-formenu.andy-cinquin.fr, qui ne renvoie pas Access-Control-Allow-Origin : un mask-image d'une autre origine exige CORS, le masque ne se chargeait pas et l'icône était invisible (en prod comme dans la référence). En v2 ils sont servis par la même origine et s'affichent. Cette règle les cache, ce qui reproduit le rendu de l'ancienne carte, pour prouver que tout le reste est identique au pixel près. Une capture --sans-masques mesure l'écart réel."
+	},
+	{
+		"selecteur": "#pricing section > p.order-first",
+		"methode": "cacher",
+		"cibles": [
+			"vitrine",
+			"v2-vitrine"
+		],
+		"raison": "Écart voulu (lot L5). Les deux lignes de prix des trois formules : « 59.99€ » et « /mois » dans l'ancienne vitrine, « 0 € » avec l'ancien prix barré puis « Gratuit et open source (MIT) » dans la v2. Même hauteur de ligne de chaque côté. La règle s'applique aux deux cibles (référence recapturée avec elle) pour prouver que tout le reste est identique ; une capture --sans-masques montre l'écart réel."
+	},
+	{
+		"selecteur": "footer nav[aria-label=\"quick links\"]",
+		"methode": "cacher",
+		"cibles": [
+			"vitrine",
+			"v2-vitrine"
+		],
+		"raison": "Écart voulu (lot L5). Liens du pied de page : le programme d'apport d'affaires sort de la navigation (ForMenu est gratuit), remplacé par « Open source » et « Mentions légales ». Même hauteur aux trois tailles (mesurée sur l'ancienne vitrine : 64, 32 et 32 px). La règle s'applique aux deux cibles ; --sans-masques montre l'écart réel."
 	}
 ]
