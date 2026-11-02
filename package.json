@@ -25,6 +25,8 @@
 	},
 	"dependencies": {
 		"@flaticon/flaticon-uicons": "3.3.1",
+		"@headlessui/react": "2.2.10",
+		"@heroicons/react": "2.2.0",
 		"@nextui-org/react": "2.6.11",
 		"@payloadcms/db-postgres": "3.92.1",
 		"@payloadcms/email-resend": "3.92.1",
@@ -34,6 +36,7 @@
 		"cross-env": "7.0.3",
 		"focus-visible": "5.2.1",
 		"framer-motion": "11.18.2",
+		"fuse.js": "7.3.0",
 		"graphql": "16.11.0",
 		"material-icons": "1.13.14",
 		"next": "16.4.2",
@@ -41,7 +44,8 @@
 		"react": "19.2.8",
 		"react-dom": "19.2.8",
 		"server-only": "0.0.1",
-		"sharp": "0.34.5"
+		"sharp": "0.34.5",
+		"zustand": "5.0.13"
 	},
 	"devDependencies": {
 		"@tailwindcss/forms": "0.5.11",

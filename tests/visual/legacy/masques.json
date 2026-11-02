@@ -2,8 +2,25 @@
 	{
 		"selecteur": "[data-slot=\"cursor\"]",
 		"methode": "cacher",
-		"pages": ["admin-plats-modale", "admin-plats-ajout", "admin-plats-confirmation", "admin-ingredients-modale", "admin-ingredients-ajout", "admin-ingredients-confirmation"],
-		"tailles": ["telephone"],
+		"pages": [
+			"admin-plats-modale",
+			"admin-plats-ajout",
+			"admin-plats-confirmation",
+			"admin-ingredients-modale",
+			"admin-ingredients-ajout",
+			"admin-ingredients-confirmation"
+		],
+		"tailles": [
+			"telephone"
+		],
 		"raison": "Curseur de pagination NextUI (36 x 36 px) sous le fond de la modale, tout en bas de la vue de 844 px (y 801 à 837). DOM identique d'un passage à l'autre, mais Chromium peint ou non ce calque transformé hors de la vue (une fois sur deux sous charge). Caché seulement sur téléphone et seulement quand une modale le recouvre ; il reste capturé sur les listes."
+	},
+	{
+		"selecteur": "[style*=\"/api/media/file/\"]",
+		"methode": "cacher",
+		"cibles": [
+			"v2-carte"
+		],
+		"raison": "Écart voulu (lot L4). Icônes de catégorie et logos servis par Payload et peints par CustomSvgComponents en mask-image. Dans l'ancienne carte ils venaient de r2-formenu.andy-cinquin.fr, qui ne renvoie pas Access-Control-Allow-Origin : un mask-image d'une autre origine exige CORS, le masque ne se chargeait pas et l'icône était invisible (en prod comme dans la référence). En v2 ils sont servis par la même origine et s'affichent. Cette règle les cache, ce qui reproduit le rendu de l'ancienne carte, pour prouver que tout le reste est identique au pixel près. Une capture --sans-masques mesure l'écart réel."
 	}
 ]

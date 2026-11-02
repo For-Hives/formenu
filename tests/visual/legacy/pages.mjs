@@ -213,8 +213,10 @@ export const ONGLETS_VITRINE = ['Pratique', 'Facile', 'Intelligent', 'Malin', 'L
 VITRINE.push(...ONGLETS_VITRINE.map((nom, i) => ongletFonctionnalite(i + 2, nom)))
 
 // Écrans de la v2 déjà portés, par application (lot L2 : la 404 globale, rendue comme celle de l'ancienne vitrine).
+// Lot L4 : toute la carte, servie sur l'hôte de la carte (app.localhost, réécrit vers /carte comme app.formenu.fr).
 export const PORTES_V2 = {
 	vitrine: ['vitrine-404'],
+	carte: CARTE.map(p => p.nom),
 }
 
 export const CIBLES = {
@@ -227,4 +229,6 @@ export const CIBLES = {
 	// v2 (Next 16 + Payload, http://127.0.0.1:3360) : mêmes noms de capture que la référence, pour comparer.mjs.
 	// Chaque lot ajoute ici les écrans qu'il a portés (PORTES_V2).
 	'v2-vitrine': { base: 'http://127.0.0.1:3360', pages: VITRINE.filter(p => PORTES_V2.vitrine.includes(p.nom)), figerImages: true },
+	// Hôte de la carte : mêmes URL publiques qu'app.formenu.fr (liens /<slug>/<id> inchangés).
+	'v2-carte': { base: 'http://app.localhost:3360', pages: CARTE.filter(p => PORTES_V2.carte.includes(p.nom)) },
 }

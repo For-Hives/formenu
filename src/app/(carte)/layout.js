@@ -7,6 +7,9 @@ import Script from 'next/script'
 
 import { payload } from '@/lib/payload'
 
+// La carte lit la base à chaque requête : une modification dans l'admin est visible sans redéploiement.
+export const dynamic = 'force-dynamic'
+
 const lato = Lato({
 	weight: ['100', '300', '400', '700', '900'],
 	subsets: ['latin'],

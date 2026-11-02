@@ -43,15 +43,15 @@ const TAILLES = {
 	telephone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
 }
 const MESURES_BLOQUEES = /(^|\.)(umami\.wadefade\.fr|googletagmanager\.com|google-analytics\.com|analytics\.google\.com|doubleclick\.net)$/
-// Réseau autorisé : la machine (apps et Strapi locaux) et la lecture publique des médias R2. Tout le reste est bloqué
+// Réseau autorisé : la machine (apps et Strapi locaux, app.localhost pour la carte v2) et la lecture publique des médias R2. Tout le reste est bloqué
 // et compté ; une seule requête vers un hôte formenu.fr / formenu.net fait échouer la capture (la réplique doit être autonome).
-const HOTES_AUTORISES = new Set(['127.0.0.1', 'localhost', 'r2-formenu.andy-cinquin.fr'])
+const HOTES_AUTORISES = new Set(['127.0.0.1', 'localhost', 'app.localhost', 'r2-formenu.andy-cinquin.fr'])
 const DELAI_IMAGES = Number(process.env.FORMENU_DELAI_IMAGES ?? 400)
 const PRODUCTION = /(^|\.)formenu\.(fr|net)$/
 const HEURE_FIXE = new Date('2026-11-02T12:00:00+01:00').getTime()
 
 const REGLES = options.masques && existsSync(join(ICI, 'masques.json')) ? JSON.parse(readFileSync(join(ICI, 'masques.json'), 'utf8')) : []
-const reglesPour = (page, taille) => REGLES.filter(r => (!r.pages || r.pages.includes(page)) && (!r.tailles || r.tailles.includes(taille)))
+const reglesPour = (page, taille) => REGLES.filter(r => (!r.pages || r.pages.includes(page)) && (!r.tailles || r.tailles.includes(taille)) && (!r.cibles || r.cibles.includes(options.cible)))
 
 const TRANCHE = 4000
 const pause = ms => new Promise(r => setTimeout(r, ms))
