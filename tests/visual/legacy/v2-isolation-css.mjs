@@ -10,7 +10,8 @@ import { chromium } from 'playwright'
 const BASE = (process.argv[2] || 'http://127.0.0.1:3360').replace(/\/$/, '')
 const CAS = [
 	{ nom: 'vitrine', chemin: '/', feuilles: ['vitrine'], polices: [/^Material Icons( |$)/] },
-	{ nom: 'carte', chemin: '/carte', feuilles: ['carte'], polices: [/Lato/, /Fraunces/] },
+	// Lot L4 : la carte se lit sur son hôte (app.localhost, réécrit vers /carte comme app.formenu.fr).
+	{ nom: 'carte', hote: 'app.localhost', chemin: '/', feuilles: ['carte'], polices: [/Lato/, /Fraunces/] },
 	// Le proxy ne regarde que la présence du cookie ; la page de socle ne lit pas la session.
 	{ nom: 'gestion', chemin: '/admin', cookie: true, feuilles: ['gestion'], polices: [/Kanit/, /Playpen/, /^uicons-/] },
 	{ nom: '404 globale', chemin: '/page-inexistante-reference', feuilles: ['vitrine'], polices: [/^Material Icons( |$)/] },
@@ -23,8 +24,9 @@ for (const cas of CAS) {
 	const contexte = await navigateur.newContext()
 	if (cas.cookie) await contexte.addCookies([{ name: 'payload-token', value: 'x', url: BASE }])
 	const page = await contexte.newPage()
-	await page.route(u => !/^https?:\/\/(127\.0\.0\.1|localhost)[:/]/.test(u.toString()), r => r.abort())
-	await page.goto(BASE + cas.chemin, { waitUntil: 'networkidle' })
+	await page.route(u => !/^https?:\/\/(127\.0\.0\.1|(app\.)?localhost)[:/]/.test(u.toString()), r => r.abort())
+	const base = cas.hote ? BASE.replace(/\/\/[^:/]+/, `//${cas.hote}`) : BASE
+	await page.goto(base + cas.chemin, { waitUntil: 'networkidle' })
 	const lu = await page.evaluate(() => {
 		const feuilles = new Set()
 		const polices = new Set()

@@ -193,8 +193,15 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 	})
 
 	it('hôte de la carte : /<slug>/<catégorie> réécrit vers /carte, ressources de public/ intactes', async () => {
+		// Accueil de la carte (lot L4) : liste des restaurants, liens /<slug> sur l'hôte de la carte.
 		const carte = await getAvecHote('/', 'app.localhost')
-		expect(carte.corps).toContain('data-groupe="carte"')
+		expect(carte.corps).toContain('href="/les-pieds-dans-l-eau"')
+		const categorie = await getAvecHote('/les-pieds-dans-l-eau/1', 'app.localhost')
+		expect(categorie.status).toBe(200)
+		expect(categorie.corps).toContain('Plateau du Matelot')
+		expect(categorie.corps).not.toMatch(/test\.formenu\.localhost|Bearer|"password"/)
+		// Slug inconnu : écran 404 de la carte, jamais indexé.
+		expect((await getAvecHote('/slug-inexistant-l4', 'app.localhost')).corps).toContain('noindex')
 		// Sur l'hôte de la vitrine, la même adresse sert la vitrine.
 		expect((await getAvecHote('/', '127.0.0.1')).corps).toContain('data-groupe="vitrine"')
 		const icone = await getAvecHote('/icons/magnifying-glass.svg', 'app.localhost')
