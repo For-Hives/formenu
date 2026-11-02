@@ -1,0 +1,15 @@
+# Postgres de développement de la v2 (port 5563 de la machine, données dans un volume nommé).
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: formenu-v2-db
+    environment:
+      POSTGRES_USER: formenu
+      POSTGRES_PASSWORD: formenu_local
+      POSTGRES_DB: formenu
+    ports:
+      - '127.0.0.1:5563:5432'
+    volumes:
+      - formenu-v2-db:/var/lib/postgresql/data
+volumes:
+  formenu-v2-db:

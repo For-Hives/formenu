@@ -1,0 +1,64 @@
+@config "../../tailwind.vitrine.config.cjs";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+#__next {
+	min-height: 100%;
+}
+
+body {
+	background: rgb(248, 250, 252);
+	background: -moz-linear-gradient(
+		-45deg,
+		rgba(248, 250, 252, 1) 0%,
+		rgba(224, 231, 255, 1) 15%,
+		rgba(248, 250, 252, 1) 40%,
+		rgba(224, 231, 255, 1) 85%,
+		rgba(248, 250, 252, 1) 100%
+	);
+	background: -webkit-linear-gradient(
+		-45deg,
+		rgba(248, 250, 252, 1) 0%,
+		rgba(224, 231, 255, 1) 15%,
+		rgba(248, 250, 252, 1) 40%,
+		rgba(224, 231, 255, 1) 85%,
+		rgba(248, 250, 252, 1) 100%
+	);
+	background: linear-gradient(
+		-45deg,
+		rgba(248, 250, 252, 1) 0%,
+		rgba(224, 231, 255, 1) 15%,
+		rgba(248, 250, 252, 1) 40%,
+		rgba(224, 231, 255, 1) 85%,
+		rgba(248, 250, 252, 1) 100%
+	);
+	filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#f8fafc", endColorstr="#f8fafc", GradientType=1);
+}
+
+@media screen and (min-width: 768px) {
+	::-webkit-scrollbar {
+		-webkit-appearance: none;
+		width: 7px;
+	}
+}
+
+@media screen and (min-width: 768px) {
+	::-webkit-scrollbar-thumb {
+		border-radius: 2rem;
+		background-color: #19191e4d;
+		-webkit-box-shadow: 0 0 1px hsl(0deg 0% 100% / 50%);
+	}
+}
+
+article img {
+	/*    rounded */
+	border-radius: 0.4rem;
+	width: 100%;
+	object-fit: cover;
+}
+
+.layout-custom *{
+	list-style: inside;
+}

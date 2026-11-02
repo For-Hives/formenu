@@ -6,3 +6,7 @@ out/
 build/
 coverage/
 node_modules/
+legacy/
+src/payload-types.ts
+src/app/(payload)/
+seed/demo/donnees.json

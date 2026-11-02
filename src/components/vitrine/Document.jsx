@@ -1,0 +1,44 @@
+// Équivalent App Router de _document.jsx et _app.jsx de l'ancienne vitrine (Pages Router) :
+// mêmes classes sur <html> et <body>, même enveloppe #__next (la feuille lui donne min-height:100%),
+// mêmes scripts (Umami, GTM). Les polices Inter et Lexend étaient demandées par <Script rel="stylesheet">,
+// ce qui ne charge rien : la police réellement affichée était celle de repli. On garde ce rendu
+// (bascule vers next/font à valider à l'œil, plus tard).
+import 'material-icons/iconfont/material-icons.css'
+import '@/styles/vitrine.css'
+
+import Script from 'next/script'
+
+import PolyfillFocusVisible from './PolyfillFocusVisible'
+
+export const viewport = { width: 'device-width', initialScale: 1 }
+
+export default function Document({ children }) {
+	return (
+		<html className="h-full scroll-smooth bg-white antialiased [font-feature-settings:'ss01']" lang="fr">
+			<body className="flex flex-col">
+				<div id="__next">{children}</div>
+				<PolyfillFocusVisible />
+				<Script id="google-tag-manager" strategy="afterInteractive">
+					{`
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer','GTM-MBJGCRP');
+      `}
+				</Script>
+				<Script
+					async
+					src="https://umami.wadefade.fr/script.js"
+					strategy={'afterInteractive'}
+					data-website-id="911083ce-df29-4499-a611-e43c70defd8b"
+				/>
+				<noscript
+					dangerouslySetInnerHTML={{
+						__html: `<iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MBJGCRP" height="0" width="0" style="display: none; visibility: hidden;" />`,
+					}}
+				/>
+			</body>
+		</html>
+	)
+}

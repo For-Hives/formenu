@@ -1,0 +1,32 @@
+import { withPayload } from '@payloadcms/next/withPayload'
+import type { NextConfig } from 'next'
+import path from 'path'
+import { fileURLToPath } from 'url'
+
+const dirname = path.dirname(fileURLToPath(import.meta.url))
+
+const nextConfig: NextConfig = {
+	output: 'standalone',
+	reactStrictMode: true,
+	poweredByHeader: false,
+	images: {
+		// Médias de l'ancienne API (R2), tant que les cartes y pointent, et médias servis par Payload.
+		remotePatterns: [{ protocol: 'https', hostname: '**.andy-cinquin.fr' }],
+		localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '/icons/**' }, { pathname: '/images/**' }, { pathname: '/*' }],
+	},
+	experimental: {
+		// Plusieurs layouts racines (vitrine, carte, gestion, payload) : la 404 globale a son propre document.
+		globalNotFound: true,
+	},
+	webpack: webpackConfig => {
+		webpackConfig.resolve.extensionAlias = {
+			'.cjs': ['.cts', '.cjs'],
+			'.js': ['.ts', '.tsx', '.js', '.jsx'],
+			'.mjs': ['.mts', '.mjs'],
+		}
+		return webpackConfig
+	},
+	turbopack: { root: path.resolve(dirname) },
+}
+
+export default withPayload(nextConfig, { devBundleServerPackages: false })

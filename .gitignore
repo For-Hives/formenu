@@ -53,3 +53,11 @@ tests/visual/**/node_modules/
 tests/visual/**/sortie/
 tests/visual/**/etat-admin.json
 tests/visual/**/journaux/
+
+# v2 (Next 16 + Payload)
+/media/
+/avatars/
+/seed/medias-cache/
+next-env.d.ts
+*.tsbuildinfo
+/.tests-fichiers/
