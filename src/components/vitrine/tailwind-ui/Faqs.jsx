@@ -85,7 +85,8 @@ export function Faqs() {
 					</h2>
 					<p className="mt-4 text-lg tracking-tight text-slate-700">
 						Si la question que vous vous posez {"n'est"} pas dans la liste,{' '}
-						{"n'hésitez"} pas à nous contacter&nbsp;!
+						{/* Collé comme l'affichait l'ancienne vitrine (« n'hésitezpas ») : son compilateur retirait cette espace. Rendu gardé au pixel près, coquille à corriger après validation. */}
+						{"n'hésitez"}pas à nous contacter&nbsp;!
 					</p>
 				</div>
 				<ul

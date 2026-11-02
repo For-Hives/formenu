@@ -39,6 +39,22 @@
 			"vitrine",
 			"v2-vitrine"
 		],
-		"raison": "Écart voulu (lot L5). Liens du pied de page : le programme d'apport d'affaires sort de la navigation (ForMenu est gratuit), remplacé par « Open source » et « Mentions légales ». Même hauteur aux trois tailles (mesurée sur l'ancienne vitrine : 64, 32 et 32 px). La règle s'applique aux deux cibles ; --sans-masques montre l'écart réel."
+		"raison": "Écart voulu (lot L5). Liens du pied de page : le programme d'apport d'affaires sort de la navigation (ForMenu est gratuit), remplacé par « Open source » et « Légal » (mentions légales), plus courts à eux deux que l’ancien lien. Même hauteur aux trois tailles (mesurée sur l'ancienne vitrine : 64, 32 et 32 px). La règle s'applique aux deux cibles ; --sans-masques montre l'écart réel."
+	},
+	{
+		"selecteur": "footer > div > div.border-t",
+		"methode": "cacher",
+		"pages": [
+			"vitrine-blog"
+		],
+		"tailles": [
+			"bureau",
+			"tablette"
+		],
+		"cibles": [
+			"vitrine",
+			"v2-vitrine"
+		],
+		"raison": "Conséquence de l'écart voulu du pied de page (lot L5), sur /blog seulement : ce pied de page est centré et prend la largeur de ses liens (flex justify-center). Les nouveaux liens sont 34 px plus étroits, la ligne de séparation raccourcit d'autant et le copyright glisse de 17 px vers la gauche, en bureau et tablette (mesuré sur l'ancienne vitrine). La ligne du copyright est cachée des deux côtés ; --sans-masques montre l'écart réel."
 	}
 ]
