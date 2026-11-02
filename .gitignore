@@ -47,3 +47,9 @@ cypress.env.json
 yarn.lock
 
 !package-lock.json
+# référence visuelle (tests/visual) : captures, sessions et identifiants locaux jamais suivis
+.env*.local
+tests/visual/**/node_modules/
+tests/visual/**/sortie/
+tests/visual/**/etat-admin.json
+tests/visual/**/journaux/

@@ -1,0 +1,48 @@
+diff --git a/package.json b/package.json
+index 2b60d7b..9c89b69 100644
+--- a/package.json
++++ b/package.json
+@@ -39,7 +39,7 @@
+     "remark-html": "16.0.1",
+     "remark-parse": "11.0.0",
+     "sharp": "0.34.5",
+-    "tailwindcss": "4.3.1"
++    "tailwindcss": "3.4.19"
+   },
+   "devDependencies": {
+     "eslint": "10.6.0",
+diff --git a/src/pages/blog.jsx b/src/pages/blog.jsx
+index 92ef41f..22bcec0 100644
+--- a/src/pages/blog.jsx
++++ b/src/pages/blog.jsx
+@@ -106,7 +106,7 @@ export default function Blog({ articles }) {
+ }
+ 
+ export async function getServerSideProps() {
+-	const res = await fetch(`https://api.formenu.fr/api/landing-blog-articles`, {
++	const res = await fetch(`${process.env.FORMENU_API_URL ?? 'https://api.formenu.fr'}/api/landing-blog-articles`, {
+ 		method: 'GET',
+ 		headers: {
+ 			// 	token
+diff --git a/src/pages/blog/[slug].jsx b/src/pages/blog/[slug].jsx
+index 7effa84..2d9e741 100644
+--- a/src/pages/blog/[slug].jsx
++++ b/src/pages/blog/[slug].jsx
+@@ -48,7 +48,7 @@ function Slug({data}) {
+ }
+ 
+ export async function getStaticPaths() {
+-    const res = await fetch(`https://api.formenu.fr/api/landing-blog-articles`, {
++    const res = await fetch(`${process.env.FORMENU_API_URL ?? 'https://api.formenu.fr'}/api/landing-blog-articles`, {
+         method: 'GET',
+         headers: {
+             // 	token
+@@ -70,7 +70,7 @@ export async function getStaticPaths() {
+ }
+ 
+ export async function getStaticProps({params}) {
+-    const res = await fetch(`https://api.formenu.fr/api/landing-blog-articles?filters[slug][$eq]=${params.slug}`, {
++    const res = await fetch(`${process.env.FORMENU_API_URL ?? 'https://api.formenu.fr'}/api/landing-blog-articles?filters[slug][$eq]=${params.slug}`, {
+         method: 'GET',
+         headers: {
+             // 	token
