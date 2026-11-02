@@ -16,7 +16,7 @@ docker compose up -d            # Postgres de développement sur 127.0.0.1:5563
 cp .env.example .env.local      # puis remplir PAYLOAD_SECRET et les comptes du seed (jamais committé)
 npm install                     # si sharp tente une compilation : SHARP_IGNORE_GLOBAL_LIBVIPS=1 npm install
 npm run seed                    # restaurant de démo « Les pieds dans l'eau », super-admin, restaurateur de démo
-npm run dev                     # http://localhost:3360 n'est pas imposé : next dev -p 3360 pour coller à SERVER_URL
+npm run dev                     # http://localhost:3360 (même port que SERVER_URL)
 ```
 
 | Adresse | Contenu |

@@ -6,7 +6,7 @@
 	"license": "MIT",
 	"type": "module",
 	"scripts": {
-		"dev": "cross-env NODE_OPTIONS=--no-deprecation next dev --webpack",
+		"dev": "cross-env NODE_OPTIONS=--no-deprecation next dev --webpack -p 3360",
 		"build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=6000\" next build --webpack",
 		"postbuild": "node scripts/verifier-fuites.mjs",
 		"start": "cross-env NODE_OPTIONS=--no-deprecation next start",
