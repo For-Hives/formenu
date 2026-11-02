@@ -4,91 +4,57 @@
 
 ![img.png](img.png)
 
-> **(api github project : https://github.com/For-Hives/api-formenu)**
+> **Branche `v2` : migration en cours.** ForMenu passe de quatre dépôts (carte, admin, API Strapi, vitrine) à **une seule
+> application Next.js 16 + Payload CMS 3**, gratuite et open source. Le suivi est dans la PR « v2 » de ce dépôt.
 
-## How to run ??
+## Lancer la v2 en local
 
-> **(use pnpm // npm // yarn but don't push the lock file)**
+Prérequis : Node `^22.23.4` ou `>=24.22.1` (épinglé pour Volta dans `package.json`), Docker.
 
-#### _dev_
-
-```
-git clone
--> add .env file
--> add .env file in .bruno folder
-npm install
-npm run dev
-npm run build
+```sh
+docker compose up -d            # Postgres de développement sur 127.0.0.1:5563
+cp .env.example .env.local      # puis remplir PAYLOAD_SECRET et les comptes du seed (jamais committé)
+npm install                     # si sharp tente une compilation : SHARP_IGNORE_GLOBAL_LIBVIPS=1 npm install
+npm run seed                    # restaurant de démo « Les pieds dans l'eau », super-admin, restaurateur de démo
+npm run dev                     # http://localhost:3360 n'est pas imposé : next dev -p 3360 pour coller à SERVER_URL
 ```
 
-## Tech stack 💻
+| Adresse | Contenu |
+|---|---|
+| `/` | vitrine (formenu.fr) |
+| `/carte/...` ou `app.localhost:<port>/<slug>` | carte publique (app.formenu.fr) |
+| `/admin` | administration des restaurateurs |
+| `/cms` | Payload, réservé au super-admin |
+| `/api` | API REST de Payload (contrôle d'accès par restaurant) |
 
-That is the list of technologies that ForMenu use.
+## Organisation
 
-> **Front**
->
-> > - [NextJs (ReactJS)](https://nextjs.org/)
-> > - [TailwindCSS](https://tailwindcss.com/)
-> > - [TailwindUI](https://tailwindui.com/)
-> > - [NextUI](https://nextui.org/)
-> > - [HeadlessUI](https://headlessui.com/)
-> > - [Prettier](https://prettier.io/)
-> > - [Bruno](https://github.com/usebruno/bruno)
-> > - [EsLint](https://eslint.org/)
-> > - [Husky](https://typicode.github.io/husky/#/)
-> > - [FuseJS](https://www.fusejs.io/)
-> > - [Zustand](https://docs.pmnd.rs/zustand/getting-started/introduction)
->
-> **CI/CD**
->
-> > - GitHub CI
-> > - [Renovate](https://www.mend.io/renovate/)
+- `src/app/(vitrine)`, `(carte)`, `(gestion)`, `(payload)` : un layout racine par ancienne application, avec ses polices et
+  sa feuille (`src/styles/*.css`, chacune avec sa configuration Tailwind 3 par `@config`). `src/app/global-not-found.jsx` : 404.
+- `src/proxy.ts` : réécriture `app.formenu.fr/<slug>` → `/carte/<slug>` (URL et QR codes inchangés), protection de `/admin`,
+  anciennes URL `/auth/*`. Slugs réservés : `src/lib/slugs.ts` (routes et entrées de `public/`, `npm run slugs:reserves`).
+- `src/payload/` : collections, cloisonnement par restaurant (`acces.ts`, `cloisonnement.ts`). Un restaurateur ne lit et
+  n'écrit que chez lui ; le restaurant d'un document est imposé côté serveur ; aucune donnée de compte n'est publique.
+- `src/migrations/` : migrations Postgres (`npx payload migrate` en production ; en développement le schéma est poussé).
+- `seed/demo/donnees.json` : le jeu de démo, extrait de l'ancienne base Strapi par `npm run seed:extraire` (lecture seule,
+  aucun compte). `npm run seed` le recrée avec les mêmes ids (URL de catégorie imprimées en QR codes) et les mêmes dates ;
+  les médias sont recopiés depuis leurs URL publiques R2 et vérifiés par empreinte (`seed/demo/medias.sha256.json`).
+- `legacy/carte/` : sources de l'ancienne carte, en attente de portage.
+- `tests/int/` : tests d'intégration (base `formenu_test` dédiée). `tests/visual/legacy/` : référence au pixel près des
+  anciennes applications et comparaison de la v2.
 
-> **Backend**
->
-> > - [Strapi](https://strapi.io/)
-> > - [PostgreSQL](https://www.postgresql.org/)
-> > - [Minio](https://min.io/)
+## Vérifier
 
-> **Serveur**
->
-> > - [Coolify](https://coolify.io/)
-> > - VPS Linux (Debian)
-> > - [Docker](https://www.docker.com/)
-> > - [Fail2Ban](https://www.fail2ban.org/wiki/index.php/Main_Page)
-> > - [LetsEncrypt](https://letsencrypt.org/)
-> > - [UFW](https://doc.ubuntu-fr.org/ufw)
-> > - [DNS (OVH / CloudFlare)](https://cloudflare.com/)
-
-> **Monitoring**
->
-> > - [NetData](https://www.netdata.cloud/)
-> > - [BetterUptime](https://betteruptime.com/)
-
-> **Tools**
->
-> > - [OpenCommit](https://github.com/di-sukharev/opencommit) // Tool for commit messages in GitKraken
-> > - [Git Kraken](https://www.gitkraken.com/)
-> > - [IntelliJ](https://www.jetbrains.com/idea/)
-> > - [Wakatime](https://wakatime.com/)
-> > - [GitHub Copilot](https://copilot.github.com/)
-> > - [ChatGPT](https://chat.openai.com/)
-> > - [Syncthings](https://syncthing.net/)
-> > - [TinyPNG](https://tinypng.com/)
-> > - [cwebp](https://developers.google.com/speed/webp/docs/cwebp)
-> > - [PowerToys](https://learn.microsoft.com/en-us/windows/powertoys/)
-> > - Google suit
-> > - [Insomnia](https://insomnia.rest/) // [Bruno](https://github.com/usebruno/bruno)
-> > - [TMUX](https://tmuxcheatsheet.com/)
-> > - [Discord](https://discord.com/)
-
-> **Design**
->
-> > - [Adobe Photoshop](https://www.adobe.com/products/photoshop.html)
-> > - [Adobe Illustrator](https://www.adobe.com/products/illustrator.html)
-> > - [Adobe Firefly](https://www.adobe.com/sensei/generative-ai/firefly.html)
-> > - [Figma](https://www.figma.com/)
-> > - [MidJourney](https://midjourney.com/)
+```sh
+npm run typecheck && npm run lint
+npm run test:int                                   # API locale : cloisonnement, seed, routage
+npm run build                                      # puis scripts/verifier-fuites.mjs : aucun secret dans .next/static
+# API REST et /cms, serveur lancé sur la base de test :
+DATABASE_URL=…/formenu_test FORMENU_FICHIERS=.tests-fichiers SERVER_URL=http://127.0.0.1:3361 npx next start -p 3361 &
+FORMENU_TEST_URL=http://127.0.0.1:3361 npm run test:int
+# Pixels et isolation des feuilles (voir tests/visual/legacy/README.md) :
+cd tests/visual/legacy && node v2-isolation-css.mjs http://127.0.0.1:3360
+```
 
 ## License
 

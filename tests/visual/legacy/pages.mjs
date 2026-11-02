@@ -212,6 +212,11 @@ export const VITRINE = [
 export const ONGLETS_VITRINE = ['Pratique', 'Facile', 'Intelligent', 'Malin', 'Légal']
 VITRINE.push(...ONGLETS_VITRINE.map((nom, i) => ongletFonctionnalite(i + 2, nom)))
 
+// Écrans de la v2 déjà portés, par application (lot L2 : la 404 globale, rendue comme celle de l'ancienne vitrine).
+export const PORTES_V2 = {
+	vitrine: ['vitrine-404'],
+}
+
 export const CIBLES = {
 	// base par défaut : ports locaux du README
 	carte: { base: 'http://127.0.0.1:3341', pages: CARTE },
@@ -219,4 +224,7 @@ export const CIBLES = {
 	admin: { base: 'http://127.0.0.1:3342', pages: ADMIN },
 	// figerImages : srcset figé avant la capture (onglets « Fonctionnalités », voir capturer.mjs).
 	vitrine: { base: 'http://127.0.0.1:3343', pages: VITRINE, figerImages: true },
+	// v2 (Next 16 + Payload, http://127.0.0.1:3360) : mêmes noms de capture que la référence, pour comparer.mjs.
+	// Chaque lot ajoute ici les écrans qu'il a portés (PORTES_V2).
+	'v2-vitrine': { base: 'http://127.0.0.1:3360', pages: VITRINE.filter(p => PORTES_V2.vitrine.includes(p.nom)), figerImages: true },
 }

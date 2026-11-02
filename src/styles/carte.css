@@ -112,3 +112,8 @@ nav a {
 		@apply flex h-full w-full items-center justify-center rounded-lg bg-blue-900 py-4;
 	}
 }
+
+/* Témoin d'isolation : le test tests/visual/legacy/v2-isolation-css.mjs vérifie qu'une page ne charge que la feuille de son groupe. */
+:root {
+	--formenu-feuille: carte;
+}

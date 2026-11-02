@@ -46,7 +46,11 @@ export default function GlobalNotFound() {
 						404
 					</h1>
 					<div style={styles.wrap}>
-						<h2 style={styles.h2}>This page could not be found.</h2>
+						{/* Deux nœuds de texte comme l'original (« found » puis « . ») : la mise en forme du texte en dépend. */}
+						<h2 style={styles.h2}>
+							{'This page could not be found'}
+							{'.'}
+						</h2>
 					</div>
 				</div>
 			</div>

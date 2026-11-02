@@ -12,7 +12,7 @@ import { join } from 'node:path'
 
 import dotenv from 'dotenv'
 
-dotenv.config({ path: '.env.local', quiet: true })
+dotenv.config({ path: '.env.local' })
 
 const RACINE = '.next/static'
 const SECRETS = [

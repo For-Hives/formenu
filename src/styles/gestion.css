@@ -120,3 +120,8 @@ li[data-hover='true'] .custom-box[data-selected='true'] .custom-icon::after {
 	--tw-text-opacity: 1 !important;
 	color: rgb(55 65 81 / var(--tw-text-opacity)) !important;
 }
+
+/* Témoin d'isolation : le test tests/visual/legacy/v2-isolation-css.mjs vérifie qu'une page ne charge que la feuille de son groupe. */
+:root {
+	--formenu-feuille: gestion;
+}

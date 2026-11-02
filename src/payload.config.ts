@@ -22,7 +22,8 @@ import { Site } from './payload/globals/Site'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3360'
+// Lu à l'exécution (une variable NEXT_PUBLIC_ serait figée au build).
+const serverURL = process.env.SERVER_URL || 'http://localhost:3360'
 const enProduction = process.env.NODE_ENV === 'production'
 
 if (enProduction && !process.env.PAYLOAD_SECRET) throw new Error('PAYLOAD_SECRET manquant')

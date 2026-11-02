@@ -1,0 +1,172 @@
+/**
+ * Cloisonnement vu de l'extérieur : l'API REST (/api) et /cms d'un serveur lancé sur la base de test.
+ * Lancer le serveur construit avec la même base que les tests, puis :
+ *   FORMENU_TEST_URL=http://127.0.0.1:3361 npm run test:int
+ * Sans FORMENU_TEST_URL, ces tests sont sautés.
+ */
+import { request } from 'node:http'
+
+import type { Payload } from 'payload'
+import { beforeAll, describe, expect, it } from 'vitest'
+
+import { type Monde, payloadDeTest, PNG, preparerMonde } from './aide'
+
+const URL_TEST = process.env.FORMENU_TEST_URL
+let m: Monde
+let payload: Payload
+let cookieA = ''
+
+async function api(chemin: string, init: RequestInit & { cookie?: string } = {}) {
+	const headers = new Headers(init.headers)
+	if (init.cookie) headers.set('cookie', init.cookie)
+	if (init.body && typeof init.body === 'string') headers.set('content-type', 'application/json')
+	// Requête « même origine », comme depuis le navigateur sur le site.
+	headers.set('origin', URL_TEST as string)
+	return fetch(`${URL_TEST}${chemin}`, { ...init, headers, redirect: 'manual' })
+}
+
+/** GET avec un en-tête Host choisi (fetch ne permet pas de le changer). */
+function getAvecHote(chemin: string, hote: string): Promise<{ status: number; type: string; corps: string }> {
+	const u = new URL(chemin, URL_TEST)
+	return new Promise((ok, ko) => {
+		const req = request({ hostname: u.hostname, port: u.port, path: u.pathname, headers: { host: hote } }, rep => {
+			let corps = ''
+			rep.setEncoding('utf8')
+			rep.on('data', b => (corps += b))
+			rep.on('end', () => ok({ status: rep.statusCode ?? 0, type: String(rep.headers['content-type'] ?? ''), corps }))
+		})
+		req.on('error', ko)
+		req.end()
+	})
+}
+
+async function connexion(email: string, motDePasse: string) {
+	const rep = await api('/api/users/login', { method: 'POST', body: JSON.stringify({ email, password: motDePasse }) })
+	expect(rep.status).toBe(200)
+	const cookie = rep.headers.getSetCookie().find(c => c.startsWith('payload-token='))
+	expect(cookie).toBeTruthy()
+	return cookie!.split(';')[0]
+}
+
+describe.skipIf(!URL_TEST)('API REST et /cms', () => {
+	beforeAll(async () => {
+		payload = await payloadDeTest()
+		m = await preparerMonde(payload)
+		cookieA = await connexion(m.A.user.email as string, m.A.motDePasse)
+	})
+
+	it('public : aucun compte, aucune photo de profil, aucun document de B hors ligne', async () => {
+		expect((await api('/api/users')).status).toBe(403)
+		const avatars = await (await api('/api/avatars')).json()
+		expect(avatars.totalDocs ?? 0).toBe(0)
+		for (const col of ['dishes', 'categories', 'ingredients', 'menus', 'media']) {
+			const rep = await (await api(`/api/${col}?depth=2&limit=500&where[company][equals]=${m.B.company}`)).json()
+			expect(rep.totalDocs, col).toBe(0)
+		}
+		const companies = await (await api('/api/companies?depth=3')).json()
+		expect(companies.docs.map((c: { id: number }) => c.id)).toEqual([1])
+		expect(JSON.stringify(companies)).not.toMatch(/@|password|hash|salt/)
+	})
+
+	it('public : les fichiers de B (média, photo de profil) ne sont pas servis', async () => {
+		const media = await payload.findByID({ collection: 'media', id: m.B.media, overrideAccess: true })
+		expect((await api(`/api/media/file/${media.filename}`)).status).toBeGreaterThanOrEqual(400)
+		const avatar = await payload.findByID({ collection: 'avatars', id: m.B.avatar, overrideAccess: true })
+		expect((await api(`/api/avatars/file/${avatar.filename}`)).status).toBeGreaterThanOrEqual(400)
+		// Un média commun reste servi.
+		const commun = await payload.findByID({ collection: 'media', id: 3, overrideAccess: true })
+		expect((await api(`/api/media/file/${commun.filename}`)).status).toBe(200)
+	})
+
+	it('A connecté : rien de B, même avec depth=2 et filtres, ni compte ni photo', async () => {
+		for (const col of ['dishes', 'categories', 'ingredients', 'menus', 'media']) {
+			const rep = await (await api(`/api/${col}?depth=2&limit=500`, { cookie: cookieA })).json()
+			expect(JSON.stringify(rep), col).not.toContain('[B]')
+		}
+		const users = await (await api('/api/users?depth=2', { cookie: cookieA })).json()
+		expect(users.docs.map((u: { id: number }) => u.id)).toEqual([m.A.user.id])
+		expect((await api(`/api/users/${m.B.user.id}`, { cookie: cookieA })).status).toBe(404)
+		const avatar = await payload.findByID({ collection: 'avatars', id: m.B.avatar, overrideAccess: true })
+		expect((await api(`/api/avatars/file/${avatar.filename}`, { cookie: cookieA })).status).toBeGreaterThanOrEqual(400)
+	})
+
+	it("A connecté : PATCH de son compte avec rôle et restaurant ignorés ; PATCH chez B refusé", async () => {
+		const rep = await api(`/api/users/${m.A.user.id}`, {
+			method: 'PATCH',
+			cookie: cookieA,
+			body: JSON.stringify({ role: 'superadmin', company: m.B.company }),
+		})
+		expect(rep.status).toBe(200)
+		const moi = await payload.findByID({ collection: 'users', id: m.A.user.id, depth: 0, overrideAccess: true })
+		expect([moi.role, moi.company]).toEqual(['restaurateur', m.A.company])
+		const chezB = await api(`/api/dishes/${m.B.platActif}`, { method: 'PATCH', cookie: cookieA, body: JSON.stringify({ name: 'piraté' }) })
+		expect(chezB.status).toBeGreaterThanOrEqual(400)
+		const suppr = await api(`/api/dishes/${m.B.platActif}`, { method: 'DELETE', cookie: cookieA })
+		expect(suppr.status).toBeGreaterThanOrEqual(400)
+		expect((await payload.findByID({ collection: 'dishes', id: m.B.platActif, overrideAccess: true })).name).toBe('Plat public [B]')
+	})
+
+	it('A connecté : POST avec le restaurant de B → créé chez A ; relation vers B refusée', async () => {
+		const rep = await api('/api/ingredients', { method: 'POST', cookie: cookieA, body: JSON.stringify({ name: 'Ciboulette http', company: m.B.company }) })
+		expect(rep.status).toBe(201)
+		const { doc } = await rep.json()
+		const cree = await payload.findByID({ collection: 'ingredients', id: doc.id, depth: 0, overrideAccess: true })
+		expect(cree.company).toBe(m.A.company)
+		await payload.delete({ collection: 'ingredients', id: doc.id, overrideAccess: true })
+		const relie = await api('/api/dishes', { method: 'POST', cookie: cookieA, body: JSON.stringify({ name: 'x', ingredients: [m.B.ingredient] }) })
+		expect(relie.status).toBe(400)
+	})
+
+	it('A connecté : envoi de fichier rangé chez A, SVG refusé', async () => {
+		const form = new FormData()
+		form.append('file', new Blob([PNG], { type: 'image/png' }), 'envoi-a.png')
+		form.append('_payload', JSON.stringify({ company: m.B.company }))
+		const rep = await api('/api/media', { method: 'POST', cookie: cookieA, body: form })
+		expect(rep.status).toBe(201)
+		const { doc } = await rep.json()
+		expect(typeof doc.company === 'object' ? doc.company.id : doc.company).toBe(m.A.company)
+		await payload.delete({ collection: 'media', id: doc.id, overrideAccess: true })
+		const svg = new FormData()
+		svg.append('file', new Blob(['<svg xmlns="http://www.w3.org/2000/svg"/>'], { type: 'image/svg+xml' }), 'x.svg')
+		expect((await api('/api/media', { method: 'POST', cookie: cookieA, body: svg })).status).toBe(400)
+	})
+
+	it('/cms : refusé à un restaurateur, ouvert au super-admin', async () => {
+		const rep = await api('/cms', { cookie: cookieA })
+		const html = rep.status === 200 ? await rep.text() : ''
+		// Payload renvoie vers sa page « non autorisé » (ou la connexion) au lieu du tableau de bord.
+		expect(rep.status === 307 || rep.status === 302 || /unauthorized|non autoris/i.test(html)).toBe(true)
+		expect(html).not.toMatch(/collections\/dishes/)
+		const cookieSuper = await connexion('super@test.formenu.localhost', m.A.motDePasse)
+		const accueil = await api('/cms', { cookie: cookieSuper })
+		expect(accueil.status).toBe(200)
+		expect(await accueil.text()).toMatch(/collections\/dishes/)
+	})
+
+	it("l'inscription du premier compte est fermée dès qu'un compte existe", async () => {
+		const rep = await api('/api/users/first-register', {
+			method: 'POST',
+			body: JSON.stringify({ email: 'intrus@test.formenu.localhost', password: 'Intrus-12345678', role: 'superadmin' }),
+		})
+		expect(rep.status).toBeGreaterThanOrEqual(400)
+	})
+
+	it('aucune collection de verrous de document exposée', async () => {
+		expect((await api('/api/payload-locked-documents?depth=2', { cookie: cookieA })).status).toBe(404)
+	})
+
+	it('hôte de la carte : /<slug>/<catégorie> réécrit vers /carte, ressources de public/ intactes', async () => {
+		const carte = await getAvecHote('/', 'app.localhost')
+		expect(carte.corps).toContain('data-groupe="carte"')
+		// Sur l'hôte de la vitrine, la même adresse sert la vitrine.
+		expect((await getAvecHote('/', '127.0.0.1')).corps).toContain('data-groupe="vitrine"')
+		const icone = await getAvecHote('/icons/magnifying-glass.svg', 'app.localhost')
+		expect([icone.status, icone.type]).toEqual([200, 'image/svg+xml'])
+		const ancienne = await fetch(`${URL_TEST}/auth/signin`, { redirect: 'manual' })
+		expect(ancienne.status).toBe(308)
+		expect(new URL(ancienne.headers.get('location') ?? '', URL_TEST).pathname).toBe('/admin/connexion')
+		const admin = await fetch(`${URL_TEST}/admin`, { redirect: 'manual' })
+		expect(admin.status).toBe(307)
+		expect(new URL(admin.headers.get('location') ?? '', URL_TEST).pathname).toBe('/admin/connexion')
+	})
+})

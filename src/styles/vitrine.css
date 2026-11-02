@@ -62,3 +62,7 @@ article img {
 .layout-custom *{
 	list-style: inside;
 }
+/* Témoin d'isolation : le test tests/visual/legacy/v2-isolation-css.mjs vérifie qu'une page ne charge que la feuille de son groupe. */
+:root {
+	--formenu-feuille: vitrine;
+}

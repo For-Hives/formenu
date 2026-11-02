@@ -239,3 +239,18 @@ Notes pour la v2 :
 - `carte-heure-de-capture/passage-{1,2}/` : la carte 17a0c67.
 - `comparaisons/` : `comparaison.json` et les images de différence.
 - `journaux/` : les journaux de build, de serveur et de capture.
+
+## Comparer la v2 (à partir du lot L2)
+
+- La v2 construite tourne sur `http://127.0.0.1:3360` (`next start -p 3360`, base de développement semée par `npm run seed`).
+- `pages.mjs` exporte `PORTES_V2` : les écrans déjà portés, par application. La cible `v2-vitrine` (et plus tard `v2-carte`,
+  `v2-admin`) ne capture que ceux-là, sous les mêmes noms que la référence :
+  ```sh
+  node capturer.mjs <sortie>/v2/passage-1/vitrine --cible v2-vitrine
+  node comparer.mjs reference/passage-1/vitrine <sortie>/v2/passage-1/vitrine <résultat>   # écrans absents côté v2 = pas encore portés
+  ```
+- `v2-isolation-css.mjs` vérifie qu'une page de chaque groupe de routes ne charge que sa feuille (témoin `--formenu-feuille`)
+  et ses polices : vitrine (Material Icons, polices de repli comme avant), carte (Lato, Fraunces), gestion (Kanit, Playpen Sans,
+  uicons), 404 globale (feuille de la vitrine), `/cms` (aucune des trois).
+
+Lot L2 (02/11/2026) : `vitrine-404` (404 globale) identique à la référence, **0 pixel** sur 3 tailles, stable entre deux passages.
