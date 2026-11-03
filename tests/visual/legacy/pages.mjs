@@ -247,7 +247,8 @@ export const CIBLES = {
 	// base par défaut : ports locaux du README
 	carte: { base: 'http://127.0.0.1:3341', pages: CARTE },
 	'carte-prod': { base: 'http://127.0.0.1:3351', pages: CARTE },
-	admin: { base: 'http://127.0.0.1:3342', pages: ADMIN },
+	// vueSeule : capture sans captureBeyondViewport quand la page tient dans la vue (capturer.mjs, lots L6-L7).
+	admin: { base: 'http://127.0.0.1:3342', pages: ADMIN, vueSeule: true },
 	// figerImages : srcset figé avant la capture (onglets « Fonctionnalités », voir capturer.mjs).
 	vitrine: { base: 'http://127.0.0.1:3343', pages: VITRINE, figerImages: true },
 	// v2 (Next 16 + Payload, http://127.0.0.1:3360) : mêmes noms de capture que la référence, pour comparer.mjs.
@@ -259,6 +260,7 @@ export const CIBLES = {
 	'v2-admin': {
 		base: 'http://127.0.0.1:3360',
 		pages: ADMIN.filter(p => PORTES_V2.admin.includes(p.nom)).map(p => ({ ...p, chemin: cheminAdminV2(p.chemin) })),
+		vueSeule: true,
 	},
-	'v2-admin-nouveaux': { base: 'http://127.0.0.1:3360', pages: ADMIN_NOUVEAUX },
+	'v2-admin-nouveaux': { base: 'http://127.0.0.1:3360', pages: ADMIN_NOUVEAUX, vueSeule: true },
 }

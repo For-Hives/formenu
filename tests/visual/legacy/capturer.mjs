@@ -36,6 +36,7 @@ if (!sortie || !CIBLES[options.cible]) {
 const BASE = (options.base ?? CIBLES[options.cible].base).replace(/\/$/, '')
 const PAGES = CIBLES[options.cible].pages
 const FIGER_IMAGES = !!CIBLES[options.cible].figerImages
+const VUE_SEULE = !!CIBLES[options.cible].vueSeule
 if (PAGES.some(p => p.auth) && !options.etat) console.log('attention : pas de --etat, les écrans connectés seront capturés déconnectés')
 const TAILLES = {
 	bureau: { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false },
@@ -228,11 +229,12 @@ async function capturerUne(navigateur, definition, taille) {
 		const image = new PNG({ width: w, height: h })
 		for (let y = 0; y < h; y += TRANCHE) {
 			const hauteur = Math.min(TRANCHE, h - y)
-			// Au-delà de la vue seulement si la page la dépasse. Pour une page qui tient dans la vue (tableaux de l'admin),
-			// captureBeyondViewport faisait peindre une prise sur deux sans la modale NextUI ouverte (calque composité),
-			// dans l'admin v2 : douze prises sans paire identique. Mêmes pixels quand le rendu est complet (vérifié en
-			// recapturant l'ancien admin avec cette règle : 0 pixel contre la référence L1).
-			const auDela = h > page.viewportSize().height || w > page.viewportSize().width
+			// Cibles « vueSeule » (admin) : au-delà de la vue seulement si la page la dépasse. Pour une page qui tient dans
+			// la vue (tableaux de l'admin), captureBeyondViewport faisait peindre une prise sur deux sans la modale NextUI
+			// ouverte (calque composité) dans l'admin v2 : douze prises sans paire identique. L'ancien admin recapturé avec
+			// cette règle ne diffère de sa référence L1 que par le curseur de pagination (README, lots L6-L7). La carte et la
+			// vitrine gardent le chemin d'origine : sur la carte, la barre de défilement apparaît sans captureBeyondViewport.
+			const auDela = !VUE_SEULE || h > page.viewportSize().height || w > page.viewportSize().width
 			const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: auDela, clip: { x: 0, y, width: w, height: hauteur, scale: 1 } })
 			const tuile = PNG.sync.read(Buffer.from(data, 'base64'))
 			if (tuile.width !== w || tuile.height !== hauteur) throw new Error(`tuile ${tuile.width}x${tuile.height} au lieu de ${w}x${hauteur}`)

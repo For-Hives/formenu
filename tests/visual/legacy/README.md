@@ -350,3 +350,66 @@ Contrôles faits avant la capture : sélecteurs de la CSS compilée identiques, 
 vitrine (Card, Newsletter, Loader), jamais utilisées par une page ; octets de `/_next/image` identiques pour l'illustration
 de l'accueil ; HTML des deux articles produit par remark identique à l'octet (sha256, testé dans
 `tests/int/vitrine.int.spec.ts`) ; textes visibles de chaque capture identiques à la référence hors zones masquées.
+
+## Lots L6-L7 : admin des restaurateurs (03/11/2026)
+
+L'admin v2 se capture sur `http://127.0.0.1:3360` (cible `v2-admin` : les 28 écrans de l'ancien admin, mêmes noms,
+chemins sous `/admin`), avec une session ouverte par `connexion.mjs --v2`. Le seed crée le restaurateur de démo avec les
+valeurs du compte de test L1 (email, mot de passe, prénom, nom, `FORMENU_DEMO_USERNAME`).
+
+```sh
+node connexion.mjs http://127.0.0.1:3360 <sortie>/etat-admin-v2.json --v2
+node capturer.mjs <sortie>/v2 --cible v2-admin --etat <sortie>/etat-admin-v2.json --paralleles 1
+node comparer.mjs reference/passage-1/admin <sortie>/v2 <résultat>
+node capturer.mjs <sortie>/nouveaux --cible v2-admin-nouveaux --etat <sortie>/etat-admin-v2.json --paralleles 1   # écrans L7
+node e2e-admin-cartes.mjs <sortie>/etat-admin-v2.json      # parcours L7 de bout en bout (écrit dans la base de dev)
+```
+
+- Le serveur des captures de l'admin tourne **sans** `serveur/horloge.cjs`. Le cookie de session de Payload expire
+  selon l'heure du serveur : reculée de 16 h, elle le ferait expirer dès réception. L'admin n'affiche aucune date du
+  serveur (« 01 Février - 24 Avril » est écrit en dur, comme avant).
+- Les Server Actions exigent que l'origine du navigateur soit connue de Payload (`csrf`) : en local sur
+  `http://127.0.0.1:3360`, lancer le serveur avec `FORMENU_ORIGINES=http://127.0.0.1:3360` (`SERVER_URL` vaut
+  `http://localhost:3360`). Sans cela, les pages s'affichent mais chaque enregistrement répond « session expirée ».
+- **Changement de l'outil**, pour les cibles de l'admin seulement (option `vueSeule` de `admin`, `v2-admin`,
+  `v2-admin-nouveaux`) : `capturer.mjs` ne demande plus `captureBeyondViewport` pour une page qui tient dans la vue.
+  La carte et la vitrine gardent le chemin d'origine (sur la carte, sans lui, la barre de défilement apparaît). Sur les tableaux de l'admin v2 (page de la hauteur de la vue), une prise sur deux était peinte sans la modale
+  NextUI ouverte, et douze prises ne donnaient pas de paire identique (« INSTABLE »). L'ancien admin recapturé avec
+  la nouvelle règle donne 76 écrans sur 84 à 0 pixel contre sa référence L1, et les 8 autres diffèrent seulement par
+  le curseur de pagination NextUI (voir plus bas) : la règle ne change pas le rendu d'une page complète.
+
+Ce qui garde l'écran identique :
+
+- **Composants recopiés** de `admin-formenu@main` : 45 fichiers identiques hors lignes d'import. 8 sont adaptés à la
+  session : connexion, déconnexion, liens sous `/admin`, interrupteurs (retour en arrière sur erreur), profil (qui
+  s'enregistre). Le JSX des écrans ne change pas.
+- **Données au format de l'ancienne API** (`src/lib/gestion/serveur/strapi.ts`), comparées dans
+  `tests/int/gestion.int.spec.ts` aux réponses de l'ancien Strapi pour le compte de test (`tests/int/fixtures/strapi-admin/`).
+- **Ordre des catégories de l'écran d'une carte** : l'ancien Strapi suivait l'ordre de sa relation carte → catégories
+  (`categories_menu_links.category_order` : 2, 10, 4, 1, 3, 11, 12), pas `order`. Repris dans le champ `menuOrder`
+  (extrait par `seed:extraire`, semé), que suit cet écran ; la carte publique garde `order`.
+- **Logo** servi sous `/admin/menu_final.svg`, derrière la connexion comme avant (l'ancien middleware renvoyait
+  `/menu_final.svg` vers la connexion) : cassé sur la page de connexion, visible une fois connecté.
+- **Feuille** : `customConfNextui.js` reste hors du `content` de Tailwind, comme dans l'ancien admin. Une classe de ce
+  fichier écrite ailleurs naîtrait dans la feuille et changerait tous les champs : c'est arrivé avec `border-cyan-900/25`
+  dans les écrans L7 (bordure des champs plus foncée dans toutes les modales, constaté au deuxième passage). Un test de garde l'interdit désormais.
+- **Contrôles avant capture** : CSS compilée aux mêmes sélecteurs que l'ancienne (30 514), plus 14 sélecteurs
+  utilisés seulement par les écrans L7 ; 83 fichiers de police identiques (Kanit, Playpen Sans, uicons) ; octets de
+  `/_next/image` identiques pour `pp.png` et l'illustration de la connexion.
+
+| Comparaison (seuil 0) | Captures | Résultat |
+|---|---|---|
+| v2 (build final) contre la référence L1 | 84 | **76 à 0 pixel** ; 8 dans la zone du curseur de pagination NextUI (15 184 px) |
+| v2 contre l'ancien admin recapturé avec le même outil | 84 | **80 à 0 pixel** ; 4 dans la zone du curseur (1 944 px) |
+| Ancien admin recapturé contre sa propre référence L1 | 84 | 76 à 0 pixel ; 8 dans la zone du curseur (15 144 px) |
+| Écrans nouveaux L7, passage 1 contre passage 2 | 15 | 15 à 0 pixel |
+| Captures v2 instables (12 prises sans paire) | 84 + 30 | 0 |
+
+Les écarts restants sont tous le curseur de pagination NextUI (pastille du numéro de page actif), peint ou non selon
+la charge de la machine : tablette `admin-ingredients*` (5 captures, sous la liste) et téléphone `admin-categories`,
+`admin-ingredients-modale`, `admin-ingredients-page-2`. L'ancien admin, recapturé, présente le même écart sur les mêmes
+zones. Aucun masque n'a été ajouté : la règle L1 (curseur caché sur téléphone dans six modales) est inchangée.
+
+Écrans nouveaux du lot L7 (référence v2 à valider par Andy, cible `v2-admin-nouveaux`) : création d'une carte,
+réglages et arborescence, confirmation de suppression, ajout d'une catégorie, survol d'une carte de la liste (icône de
+réglages qui apparaît à côté du crayon). Rien ne change au repos sur les écrans existants.

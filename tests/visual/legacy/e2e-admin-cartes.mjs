@@ -78,6 +78,9 @@ try {
 	await publique.close()
 
 	// 7. Suppression, confirmée.
+	// Les notifications s'affichent en haut à droite, sur le bouton (et restent ouvertes, page sans focus) : on les ferme.
+	await page.evaluate(() => document.querySelectorAll('.Toastify__close-button').forEach(b => b.click()))
+	await page.locator('.Toastify__toast').first().waitFor({ state: 'detached', timeout: 15000 }).catch(() => {})
 	await page.locator('button[title="Supprimer la carte"]').click()
 	await page.getByRole('button', { name: 'Confirmer' }).click()
 	await page.waitForURL('**/admin/cartes', { timeout: 30000 })
