@@ -181,6 +181,17 @@ describe('mot de passe oublié', () => {
 		expect(await reinitialiserMotDePasse(payload, jeton, 'Encore-Mdp-2026')).toBe(false)
 	})
 
+	it('confirme un compte jamais confirmé (email de confirmation perdu) et met son restaurant en ligne', async () => {
+		const adresse = email('perdu')
+		await inscrire(payload, { email: adresse, password: MDP, restaurant: `Essai ${SUFFIXE} Perdu` })
+		await demanderReinitialisation(payload, adresse)
+		expect(await reinitialiserMotDePasse(payload, jetonDe(dernierEmailPour(adresse), 'reinitialiser'), 'Retrouve-Mdp-2026')).toBe(true)
+		const u = await compte(adresse)
+		expect(u?._verified).toBe(true)
+		expect((await payload.findByID({ collection: 'companies', id: u!.company, ...o })).activated).toBe(true)
+		expect((await payload.login({ collection: 'users', data: { email: adresse, password: 'Retrouve-Mdp-2026' } })).user).toBeTruthy()
+	})
+
 	it("n'envoie rien pour une adresse inconnue, sans erreur", async () => {
 		const n = emails().length
 		await expect(demanderReinitialisation(payload, email('personne'))).resolves.toBeUndefined()
@@ -211,7 +222,7 @@ describe('limitation des tentatives', () => {
 		expect(ipDe(h({}), {})).toBe('inconnue')
 	})
 	it('ferme les routes REST de Payload pour ces parcours', () => {
-		for (const c of ['/api/users/forgot-password', '/api/users/reset-password', '/api/users/verify/abc']) expect(estRouteCompteFermee(c)).toBe(true)
-		for (const c of ['/api/users/login', '/api/users/me', '/api/companies']) expect(estRouteCompteFermee(c)).toBe(false)
+		for (const c of ['/api/users/forgot-password', '/api/users/reset-password', '/api/users/verify/abc', '/api/users/first-register', '/cms/create-first-user']) expect(estRouteCompteFermee(c)).toBe(true)
+		for (const c of ['/api/users/login', '/api/users/me', '/api/companies', '/cms', '/cms/login']) expect(estRouteCompteFermee(c)).toBe(false)
 	})
 })

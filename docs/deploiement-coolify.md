@@ -108,6 +108,9 @@ sous-domaine dédié protège la réputation de `formenu.fr` et laisse ses MX (`
 
 ## 5. Premier lancement
 
+Les routes de création du premier compte de Payload (`/api/users/first-register`, `/cms/create-first-user`) sont
+fermées : le super-admin ne vient que du seed. Lancer le seed **avant** de brancher les domaines publics.
+
 1. Déployer : les migrations créent le schéma.
 2. Créer le super-admin et le restaurant de démonstration : depuis une machine qui atteint la base (tunnel), avec
    `DATABASE_URL` et les variables `FORMENU_SUPERADMIN_*` / `FORMENU_DEMO_*` dans l'environnement, lancer

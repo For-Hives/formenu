@@ -164,13 +164,29 @@ export async function demanderReinitialisation(payload: Payload, email: string):
 	}
 }
 
-/** Nouveau mot de passe depuis le lien reçu par email. false si le lien est invalide ou expiré. */
+/**
+ * Nouveau mot de passe depuis le lien reçu par email. false si le lien est invalide ou expiré.
+ * Le lien prouve que la personne lit cette boîte : un compte jamais confirmé (email de confirmation perdu) est
+ * confirmé et son restaurant mis en ligne, comme par confirmerEmail. Sinon il resterait bloqué pour toujours.
+ */
 export async function reinitialiserMotDePasse(payload: Payload, jeton: unknown, motDePasse: string): Promise<boolean> {
 	if (typeof jeton !== 'string' || !/^[a-f0-9]{20,128}$/i.test(jeton)) return false
+	let id: number | string | null = null
 	try {
-		await payload.resetPassword({ collection: 'users', data: { token: jeton, password: motDePasse }, overrideAccess: true })
-		return true
+		const r = await payload.resetPassword({ collection: 'users', data: { token: jeton, password: motDePasse }, overrideAccess: true })
+		id = (r?.user as { id?: number | string } | undefined)?.id ?? null
 	} catch {
 		return false
 	}
+	if (id !== null) {
+		const complet = await payload.findByID({ collection: 'users', id, depth: 0, overrideAccess: true, showHiddenFields: true })
+		if (!(complet as { _verified?: boolean })._verified) {
+			await payload.update({ collection: 'users', id, data: { _verified: true, _verificationToken: null } as never, overrideAccess: true, depth: 0 })
+			const cid = complet.company && typeof complet.company === 'object' ? complet.company.id : complet.company
+			if (complet.role === 'restaurateur' && cid) {
+				await payload.update({ collection: 'companies', id: cid, data: { activated: true }, overrideAccess: true, depth: 0 })
+			}
+		}
+	}
+	return true
 }

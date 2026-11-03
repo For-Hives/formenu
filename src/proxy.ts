@@ -48,9 +48,13 @@ export function cheminCarte(chemin: string): string | null {
 	return `/carte${chemin}`
 }
 
-/** Routes REST de Payload fermées (voir 4.). */
+/**
+ * Routes REST de Payload fermées (voir 4.). Avec `first-register` et la page /cms/create-first-user : sur une base
+ * sans compte, Payload crée le premier compte avec overrideAccess et les données du client, donc avec le rôle choisi
+ * par le visiteur. Le super-admin ne vient que du seed.
+ */
 export function estRouteCompteFermee(chemin: string): boolean {
-	return /^\/api\/users\/(forgot-password|reset-password|verify)(\/|$)/.test(chemin)
+	return /^\/api\/users\/(forgot-password|reset-password|verify|first-register)(\/|$)/.test(chemin) || /^\/cms\/create-first-user\/?$/.test(chemin)
 }
 
 export function proxy(req: NextRequest) {
@@ -85,5 +89,5 @@ export function proxy(req: NextRequest) {
 
 export const config = {
 	// Ni les ressources de Next, ni l'API, ni le CMS.
-	matcher: ['/((?!_next/|api/|cms(?:/|$)).*)', '/api/users/forgot-password', '/api/users/reset-password', '/api/users/verify/:path*'],
+	matcher: ['/((?!_next/|api/|cms(?:/|$)).*)', '/api/users/forgot-password', '/api/users/reset-password', '/api/users/verify/:path*', '/api/users/first-register', '/cms/create-first-user'],
 }
