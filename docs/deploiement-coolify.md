@@ -16,7 +16,8 @@ Deux possibilités, au choix :
   (§3) : le volume `formenu-fichiers` ne sert que de repli et ne reçoit pas les médias du seed.
 - **Application Dockerfile + base Postgres Coolify** : application « Dockerfile » sur ce dépôt (port 3000) et une base
   Postgres 16 créée à part dans Coolify (`formenu-payload`). `DATABASE_URL` reprend alors l'URL interne de cette base.
-  Monter un volume persistant sur `/data`.
+  Monter un volume persistant sur `/data`. Les quatre variables S3 (`S3_BUCKET`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`,
+  `S3_SECRET_ACCESS_KEY`) y sont obligatoires aussi, comme dans le compose, qui refuse de démarrer sans elles.
 
 Au démarrage, le conteneur applique les migrations Payload (`src/migrations`, `FORMENU_MIGRER_AU_DEMARRAGE=1` dans
 l'image) puis sert sur le port 3000. Le contrôle de santé interroge `/admin/connexion`.
