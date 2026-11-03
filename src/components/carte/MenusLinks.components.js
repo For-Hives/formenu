@@ -13,10 +13,13 @@ export async function MenusLinksComponents({ company_slug }) {
 					key={record.id}
 					href={`/${company_slug}/${record.id}`}
 				>
-					<CustomSvgComponents
-						url={record.icon.url}
-						classNames={'bg-blue-950'}
-					/>
+					{/* Une catégorie sans icône (possible depuis l'admin, lot L7) faisait planter la carte. */}
+					{record.icon?.url && (
+						<CustomSvgComponents
+							url={record.icon.url}
+							classNames={'bg-blue-950'}
+						/>
+					)}
 					<span className={'font-medium'}>{record.name}</span>
 				</Link>
 			))}

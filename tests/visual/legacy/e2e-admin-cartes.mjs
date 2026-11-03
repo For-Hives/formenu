@@ -16,6 +16,14 @@ const ok = (nom, cond) => {
 	if (!cond) throw new Error(nom)
 }
 const attendreTexte = async (t, ms = 20000) => page.getByText(t, { exact: false }).first().waitFor({ timeout: ms })
+// Une Server Action (POST) et le rafraîchissement de la page qui suit (les notifications partagent un id : pas fiables ici).
+const action = async geste => {
+	const reponse = page.waitForResponse(r => r.request().method() === 'POST', { timeout: 30000 })
+	await geste()
+	ok(`action enregistrée (${(await reponse).status()})`, (await reponse).status() === 200)
+	await page.waitForLoadState('networkidle')
+	await page.waitForTimeout(1500)
+}
 const TITRE = `Carte essai L7 ${Date.now() % 100000}`
 
 try {
@@ -32,40 +40,33 @@ try {
 	await attendreTexte(TITRE)
 
 	// 2. Réglages : dates, couleur.
-	await page.getByLabel('Disponible à partir du').fill('2026-01-01')
-	await page.getByLabel("Disponible jusqu'au").fill('2030-12-31')
-	await page.getByRole('button', { name: 'Enregistrer les changements' }).click()
-	await attendreTexte('Carte modifiée avec succès')
+	await page.getByLabel('Du', { exact: true }).fill('2026-01-01')
+	await page.getByLabel('Au', { exact: true }).fill('2030-12-31')
+	await action(() => page.getByRole('button', { name: 'Enregistrer les changements' }).click())
 	ok('dates enregistrées', true)
 
 	// 3. Catégories : « Entrées » puis « Plats », puis « Chaud » sous « Plats ».
 	const ajouter = async (bouton, nom) => {
 		await page.getByRole('button', { name: bouton }).last().click()
 		await page.getByLabel('Nom de la nouvelle catégorie').fill(nom)
-		await page.getByRole('button', { name: 'Ajouter', exact: true }).click()
-		await attendreTexte('Catégorie ajoutée avec succès')
-		await page.waitForTimeout(1500)
+		await action(() => page.getByRole('button', { name: 'Ajouter', exact: true }).click())
 	}
 	await ajouter('+ Ajouter une catégorie', 'Entrées essai')
 	await ajouter('+ Ajouter une catégorie', 'Plats essai')
 	// Sous-catégorie de « Plats essai » (le dernier lien « sous-catégorie » est celui de la dernière catégorie).
 	await page.getByRole('button', { name: '+ Ajouter une sous-catégorie' }).last().click()
 	await page.getByLabel('Nom de la nouvelle catégorie').fill('Chaud essai')
-	await page.getByRole('button', { name: 'Ajouter', exact: true }).click()
-	await attendreTexte('Catégorie ajoutée avec succès')
-	await page.waitForTimeout(1500)
+	await action(() => page.getByRole('button', { name: 'Ajouter', exact: true }).click())
 	await attendreTexte('Chaud essai')
 	ok('2 catégories et 1 sous-catégorie ajoutées', true)
 
 	// 4. Réordonner : « Plats essai » monte au-dessus de « Entrées essai ».
-	await page.getByRole('button', { name: 'Monter Plats essai' }).click()
-	await page.waitForTimeout(2500)
+	await action(() => page.getByRole('button', { name: 'Monter Plats essai' }).click())
 	const ordre = await page.locator('span.font-playpen_sans.font-bold').allInnerTexts()
 	ok(`ordre des catégories après déplacement : ${ordre.join(' > ')}`, ordre.indexOf('Plats essai') < ordre.indexOf('Entrées essai'))
 
 	// 5. Activer la carte (interrupteur de la page de réglages).
-	await page.locator('main [data-slot="wrapper"]').first().click()
-	await attendreTexte('Menu modifié avec succès')
+	await action(() => page.locator('main label:has(input[role="switch"])').first().click())
 	ok('carte activée', true)
 
 	// 6. Carte publique : la nouvelle carte et ses catégories, dans l'ordre choisi.

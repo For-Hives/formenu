@@ -150,18 +150,21 @@ export async function NavComponents({
 															}`}
 															href={`/${company_slug}/${record.id.toString()}`}
 														>
-															<CustomSvgComponents
-																url={record.icon.url}
-																classNames={
-																	selected_category.toString() ===
-																	record.id.toString()
-																		? 'bg-white'
-																		: `bg-${
-																				content_website_from_company?.color ??
-																				'blue'
-																			}-950`
-																}
-															/>
+															{/* Catégorie sans icône (possible depuis l'admin, lot L7) : pas de masque, plus de plantage. */}
+															{record.icon?.url && (
+																<CustomSvgComponents
+																	url={record.icon.url}
+																	classNames={
+																		selected_category.toString() ===
+																		record.id.toString()
+																			? 'bg-white'
+																			: `bg-${
+																					content_website_from_company?.color ??
+																					'blue'
+																				}-950`
+																	}
+																/>
+															)}
 														</Link>
 													</div>
 												)
