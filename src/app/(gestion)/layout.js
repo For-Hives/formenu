@@ -22,6 +22,9 @@ const playpen_sans = Playpen_Sans({
 	style: ['normal'],
 })
 
+// Chaque page de l'admin relit la session : rien n'est pré-rendu au build (aucune base ni secret à ce moment-là).
+export const dynamic = 'force-dynamic'
+
 export const metadata = {
 	title: 'Administration - ForMenu',
 	description: "L'administration de ForMenu",

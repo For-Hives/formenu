@@ -12,8 +12,11 @@ import type { Ctx, Utilisateur } from './operations'
  * (HTTP-only, jamais lisible par le JavaScript du navigateur). null s'il n'y en a pas.
  */
 export async function utilisateurConnecte(): Promise<Utilisateur | null> {
+	// Entêtes d'abord : la page devient dynamique avant toute initialisation de Payload (sinon `next build`
+	// sans base ni secret, comme dans l'image Docker, tente de la pré-rendre et échoue).
+	const entetes = await headers()
 	const p = await payload()
-	const { user } = await p.auth({ headers: await headers() })
+	const { user } = await p.auth({ headers: entetes })
 	if (!user || (user as { collection?: string }).collection !== 'users') return null
 	return user as unknown as Utilisateur
 }
