@@ -12,8 +12,8 @@ Deux possibilités, au choix :
 
 - **Docker Compose** (le plus simple) : nouvelle ressource « Docker Compose » sur ce dépôt, branche `v2` puis `main`,
   fichier `docker-compose.coolify.yml`. Il contient l'application (`formenu`, construite par le `Dockerfile`) et sa base
-  (`db`, `postgres:16-alpine`, volume `formenu-db`). Les fichiers envoyés vont dans le volume `formenu-fichiers` tant
-  que S3 n'est pas configuré.
+  (`db`, `postgres:16-alpine`, volume `formenu-db`). Les images vont dans le bucket S3 (R2), obligatoire en production
+  (§3) : le volume `formenu-fichiers` ne sert que de repli et ne reçoit pas les médias du seed.
 - **Application Dockerfile + base Postgres Coolify** : application « Dockerfile » sur ce dépôt (port 3000) et une base
   Postgres 16 créée à part dans Coolify (`formenu-payload`). `DATABASE_URL` reprend alors l'URL interne de cette base.
   Monter un volume persistant sur `/data`.
@@ -67,7 +67,9 @@ Emails (sans `RESEND_API_KEY`, les emails sont seulement écrits dans le journal
 | `RESEND_API_KEY` | clé Resend **limitée au domaine** `send.formenu.fr` (voir §4). |
 | `EMAIL_FROM_ADDRESS` | `ne-pas-repondre@send.formenu.fr` (valeur par défaut). |
 
-Stockage des images (facultatif ; sans `S3_BUCKET`, disque local dans le volume `/data`) :
+Stockage des images (**obligatoire en production**) : le seed (§5) envoie les médias du restaurant de démo depuis la
+machine de l'opérateur. Sans S3, ils resteraient sur le disque de cette machine et répondraient 500 sur la carte et
+`/demo`. Le disque local (`/data`) ne sert qu'au développement et aux tests.
 
 | Nom | Contenu |
 |---|---|
@@ -108,13 +110,18 @@ sous-domaine dédié protège la réputation de `formenu.fr` et laisse ses MX (`
 
 ## 5. Premier lancement
 
-Les routes de création du premier compte de Payload (`/api/users/first-register`, `/cms/create-first-user`) sont
-fermées : le super-admin ne vient que du seed. Lancer le seed **avant** de brancher les domaines publics.
+Les routes de compte de Payload (`first-register`, `forgot-password`, `reset-password`, `verify` sous `/api/users`,
+et `/cms/create-first-user`) sont fermées dans la collection `Users` elle-même (routes remplacées par des 404, garde
+`beforeOperation`), chemins encodés compris (`/api/users/%66irst-register`). Le proxy n'est qu'un renfort. Le
+super-admin ne vient donc que du seed. Lancer le seed **avant** de brancher les domaines publics.
 
 1. Déployer : les migrations créent le schéma.
 2. Créer le super-admin et le restaurant de démonstration : depuis une machine qui atteint la base (tunnel), avec
-   `DATABASE_URL` et les variables `FORMENU_SUPERADMIN_*` / `FORMENU_DEMO_*` dans l'environnement, lancer
-   `FORMENU_DB_PUSH=0 npm run seed`. Le seed garde les numéros de catégorie des QR codes imprimés.
+   dans l'environnement `DATABASE_URL`, les **mêmes `S3_*` que l'application**, `FORMENU_SUPERADMIN_*` et
+   `FORMENU_DEMO_*`, lancer `FORMENU_DB_PUSH=0 npm run seed -- --production`. `--production` refuse de tourner sans
+   S3, sans super-admin ou sans `FORMENU_DB_PUSH=0`. Le seed garde les numéros de catégorie des QR codes imprimés.
+   Le relancer plus tard (pour rafraîchir la démo) ne touche qu'au restaurant de démo : les types de plat et les
+   médias communs sont mis à jour sans être supprimés, et les comptes rattachés à la démo le restent.
 3. Vérifier : `https://formenu.fr/`, `/demo`, `https://app.formenu.fr/les-pieds-dans-l-eau/10`, `/admin/connexion`,
    `/cms` (super-admin seulement).
 

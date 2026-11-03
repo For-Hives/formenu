@@ -3,14 +3,22 @@
  * seed/demo/donnees.json (extrait de Strapi par scripts/seed/extraire-strapi.mjs), plus les comptes
  * locaux définis dans l'environnement.
  *
- *   npm run seed            base vide ou déjà semée : remet le jeu de démo à l'identique
+ *   npm run seed                  base vide ou déjà semée : remet le jeu de démo à l'identique
+ *   npm run seed -- --production  base de production : refuse sans stockage S3 (S3_*) ni super-admin (FORMENU_SUPERADMIN_*)
  *
  * Garanties :
  * - mêmes ids que Strapi pour tous les documents (les URL de catégorie sont imprimées en QR codes) ;
  * - mêmes createdAt / updatedAt (le tri « récent » de la carte s'en sert) et même ordre ;
  * - médias recopiés depuis leurs URL publiques R2 (cache local seed/medias-cache/, empreinte sha256) ;
  * - séquences Postgres recalées : le prochain document créé depuis l'admin ne heurte aucun id.
- * Relancer le seed supprime d'abord le jeu de démo (restaurant 1 et ce qui en dépend) puis le recrée.
+ * Relancer le seed supprime d'abord le restaurant de démo (restaurant 1 et ce qui lui appartient) puis le recrée.
+ * Ce qui est commun à tous les restaurants (types de plat, médias communs : icônes de type de plat et de catégorie)
+ * n'est JAMAIS supprimé : créé s'il manque, mis à jour sinon. Les plats et catégories des autres restaurants qui
+ * les utilisent gardent donc leurs liens. Les comptes rattachés au restaurant de démo le restent.
+ *
+ * Les fichiers des médias vont dans le stockage configuré sur la machine qui lance le seed : S3 si S3_BUCKET est
+ * défini, sinon le disque local (FORMENU_FICHIERS ou le dossier courant). En production, lancer avec --production
+ * et les mêmes variables S3_* que l'application, sinon les fichiers resteraient sur la machine de l'opérateur.
  */
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -162,7 +170,10 @@ async function original(f: Donnees['files'][number], empreintes: Record<string, 
 	return tampon
 }
 
-/** Supprime le jeu de démo (restaurant 1 et tout ce qui lui appartient), les types de plat, le blog. */
+/**
+ * Supprime le restaurant de démo (restaurant 1 et tout ce qui lui appartient), ses médias propres et les articles
+ * du blog de démo. Ni les types de plat ni les médias communs : d'autres restaurants s'en servent.
+ */
 async function vider(payload: Payload, d: Donnees) {
 	const cid = d.restaurant.id
 	const rien = { overrideAccess: true, depth: 0 } as const
@@ -173,14 +184,33 @@ async function vider(payload: Payload, d: Donnees) {
 		await payload.delete({ collection, where: { company: { equals: cid } }, ...rien })
 	}
 	await payload.update({ collection: 'users', where: { company: { equals: cid } }, data: { company: null }, ...rien })
-	await payload.updateGlobal({ slug: 'site', data: { homeImage: null, homeBackgroundImages: [] }, ...rien })
-	await payload.delete({ collection: 'type-dishes', where: { id: { in: d.typeDishes.map(t => t.id) } }, ...rien })
 	if (await payload.count({ collection: 'companies', where: { id: { equals: cid } }, overrideAccess: true }).then(r => r.totalDocs)) {
 		await payload.update({ collection: 'companies', id: cid, data: { content: { homeImage: null, homeBackgroundImages: [] } }, ...rien })
 	}
-	await payload.delete({ collection: 'media', where: { id: { in: d.files.map(f => f.id) } }, ...rien })
+	// Médias propres au restaurant de démo seulement (le cloisonnement interdit aux autres restaurants de s'en servir).
+	await payload.delete({ collection: 'media', where: { id: { in: d.files.filter(f => !f.commun).map(f => f.id) } }, ...rien })
 	await payload.delete({ collection: 'companies', where: { id: { equals: cid } }, ...rien })
 	await payload.delete({ collection: 'blog-articles', where: { slug: { in: d.blogArticles.map(a => a.slug) } }, ...rien })
+}
+
+async function existe(payload: Payload, collection: 'media' | 'type-dishes', id: number): Promise<boolean> {
+	const { totalDocs } = await payload.count({ collection, where: { id: { equals: id } }, overrideAccess: true })
+	return totalDocs > 0
+}
+
+/**
+ * Garde de `--production` : les fichiers doivent partir dans le stockage S3 de l'application (pas sur le disque de
+ * la machine qui lance le seed) et le super-admin doit être créé. Renvoie la liste des problèmes (vide : on peut semer).
+ */
+export function problemesProduction(env: Record<string, string | undefined>): string[] {
+	const manquantes = (noms: string[]) => noms.filter(n => !env[n])
+	const p: string[] = []
+	const s3 = manquantes(['S3_BUCKET', 'S3_ENDPOINT', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'])
+	if (s3.length) p.push(`stockage S3 de l'application requis (${s3.join(', ')} manquant)`)
+	const sa = manquantes(['FORMENU_SUPERADMIN_EMAIL', 'FORMENU_SUPERADMIN_PASSWORD'])
+	if (sa.length) p.push(`super-admin requis (${sa.join(', ')} manquant)`)
+	if (env.FORMENU_DB_PUSH !== '0') p.push('FORMENU_DB_PUSH=0 requis (base migrée, jamais poussée)')
+	return p
 }
 
 /** Recale createdAt / updatedAt sur Strapi (Payload les fixe à l'instant de création). */
@@ -216,6 +246,11 @@ export async function semer(payload: Payload, { journal = console.log }: { journ
 	const empreintes: Record<string, string> = existsSync(EMPREINTES) ? JSON.parse(readFileSync(EMPREINTES, 'utf8')) : {}
 	const o = { overrideAccess: true, depth: 0 } as const
 
+	// Comptes rattachés au restaurant de démo : détachés le temps de le recréer, puis rattachés de nouveau.
+	const rattaches = (
+		await payload.find({ collection: 'users', where: { company: { equals: d.restaurant.id } }, ...o, pagination: false, select: { email: true } })
+	).docs.map(u => u.id)
+
 	await vider(payload, d)
 
 	const r = d.restaurant
@@ -246,6 +281,11 @@ export async function semer(payload: Payload, { journal = console.log }: { journ
 	})
 
 	for (const f of d.files) {
+		if (f.commun && (await existe(payload, 'media', f.id))) {
+			// Média commun déjà là (relance) : on garde le fichier et les liens des autres restaurants.
+			await payload.update({ collection: 'media', id: f.id, data: { alt: f.alt ?? null, company: null }, ...o })
+			continue
+		}
 		const tampon = await original(f, empreintes)
 		await payload.create({
 			collection: 'media',
@@ -265,7 +305,9 @@ export async function semer(payload: Payload, { journal = console.log }: { journ
 	await payload.updateGlobal({ slug: 'site', data: { ...d.site }, ...o })
 
 	for (const t of d.typeDishes) {
-		await payload.create({ collection: 'type-dishes', data: { id: t.id, name: t.name, color: t.color, icon: t.icon }, ...o })
+		const data = { name: t.name, color: t.color, icon: t.icon }
+		if (await existe(payload, 'type-dishes', t.id)) await payload.update({ collection: 'type-dishes', id: t.id, data, ...o })
+		else await payload.create({ collection: 'type-dishes', data: { id: t.id, ...data }, ...o })
 	}
 	for (const m of d.menus) {
 		await payload.create({
@@ -351,6 +393,8 @@ export async function semer(payload: Payload, { journal = console.log }: { journ
 		await recalerSequence(payload, table)
 	}
 
+	for (const id of rattaches) await payload.update({ collection: 'users', id, data: { company: r.id }, ...o })
+
 	const superadmin = await compte(payload, process.env.FORMENU_SUPERADMIN_EMAIL, process.env.FORMENU_SUPERADMIN_PASSWORD, {
 		role: 'superadmin',
 		firstname: 'Super',
@@ -373,6 +417,15 @@ export async function semer(payload: Payload, { journal = console.log }: { journ
 
 const lanceDirectement = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 if (lanceDirectement) {
+	if (process.argv.includes('--production')) {
+		const problemes = problemesProduction(process.env)
+		if (problemes.length) {
+			console.error(`seed --production refusé : ${problemes.join(' ; ')}. Voir docs/deploiement-coolify.md §5.`)
+			process.exit(2)
+		}
+	} else if (!process.env.S3_BUCKET) {
+		console.log(`seed : fichiers des médias écrits sur CETTE machine (${path.resolve(process.env.FORMENU_FICHIERS || process.cwd(), 'media')}). En production : --production et S3_*.`)
+	}
 	const { default: config } = await import('../../src/payload.config')
 	const payload = await getPayload({ config })
 	try {

@@ -1,12 +1,31 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Endpoint } from 'payload'
 
-import { ValidationError } from 'payload'
+import { APIError, ValidationError } from 'payload'
 
 import { champSuperAdmin, estSuperAdmin, idDe, superAdminSeulement } from '../acces'
 import { emailReinitialisation, emailVerification } from '../emails'
 
 const soiOuSuperAdmin = ({ req }: { req: Parameters<typeof estSuperAdmin>[0] }) =>
 	estSuperAdmin(req) ? true : req.user ? { id: { equals: req.user.id } } : false
+
+/**
+ * Routes REST d'authentification de Payload fermées. Elles sont déclarées AVANT celles de Payload (qui les ajoute
+ * après les nôtres) et la première qui correspond répond : un chemin encodé (`/api/users/%66irst-register`) passe par
+ * le même décodage et tombe donc ici aussi, quel que soit le proxy.
+ * - `first-register` : sur une base sans compte, Payload crée le premier compte avec overrideAccess et le rôle choisi
+ *   par le visiteur. Le super-admin ne vient que du seed.
+ * - `forgot-password`, `reset-password`, `verify` : ces parcours passent par les pages de l'admin et leurs Server
+ *   Actions (API locale), limitées en nombre de tentatives (lot L8).
+ */
+const fermee = (path: string): Endpoint => ({
+	method: 'post',
+	path,
+	handler: () => Response.json({ message: 'Introuvable.' }, { status: 404 }),
+})
+export const ROUTES_COMPTE_FERMEES = ['/first-register', '/forgot-password', '/reset-password', '/verify/:id']
+
+/** Opérations réservées à l'API locale (Server Actions, seed), en renfort des routes fermées ci-dessus. */
+const OPERATIONS_LOCALES = new Set(['forgotPassword', 'resetPassword'])
 
 /**
  * Comptes. Deux rôles : `superadmin` (Andy, seul à entrer dans /cms) et `restaurateur`
@@ -41,7 +60,19 @@ export const Users: CollectionConfig = {
 		delete: superAdminSeulement,
 		unlock: superAdminSeulement,
 	},
+	endpoints: ROUTES_COMPTE_FERMEES.map(fermee),
 	hooks: {
+		beforeOperation: [
+			// Ni création de compte hors super-admin, ni mot de passe oublié / réinitialisation, par REST ou GraphQL.
+			// registerFirstUser appelle payload.create avec la requête REST : cette garde s'y applique aussi.
+			({ args, operation, req }) => {
+				if (req.payloadAPI === 'local') return args
+				if (OPERATIONS_LOCALES.has(operation) || (operation === 'create' && !estSuperAdmin(req))) {
+					throw new APIError('Introuvable.', 404)
+				}
+				return args
+			},
+		],
 		beforeChange: [
 			// La photo de profil d'un compte est forcément une photo envoyée par ce compte.
 			async ({ data, originalDoc, req }) => {

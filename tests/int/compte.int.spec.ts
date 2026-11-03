@@ -7,6 +7,7 @@ import { existsSync, readFileSync, rmSync } from 'node:fs'
 import path from 'node:path'
 
 import type { Payload } from 'payload'
+import { createLocalReq } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const BOITE = path.resolve('.tests-fichiers', 'boite-emails.jsonl')
@@ -224,5 +225,35 @@ describe('limitation des tentatives', () => {
 	it('ferme les routes REST de Payload pour ces parcours', () => {
 		for (const c of ['/api/users/forgot-password', '/api/users/reset-password', '/api/users/verify/abc', '/api/users/first-register', '/cms/create-first-user']) expect(estRouteCompteFermee(c)).toBe(true)
 		for (const c of ['/api/users/login', '/api/users/me', '/api/companies', '/cms', '/cms/login']) expect(estRouteCompteFermee(c)).toBe(false)
+		// Chemins encodés ou doublés : décodés avant le contrôle.
+		for (const c of ['/api/users/%66irst-register', '/api/users/%46irst-register', '/api/users/first%2Dregister', '/api/users/%66orgot-password', '/api//users/reset-password', '/cms/%63reate-first-user', '/api/users/%zz'])
+			expect(estRouteCompteFermee(c), c).toBe(true)
+	})
+	it('Users : routes de compte de Payload remplacées par des 404, déclarées avant celles de Payload', () => {
+		const eps = payload.collections.users.config.endpoints || []
+		for (const chemin of ['/first-register', '/forgot-password', '/reset-password', '/verify/:id']) {
+			const premiere = eps.find(e => e.method === 'post' && e.path === chemin)
+			const toutes = eps.filter(e => e.method === 'post' && e.path === chemin)
+			expect(toutes.length, chemin).toBe(2)
+			expect(premiere, chemin).toBe(toutes[0])
+			expect(eps.indexOf(premiere!), chemin).toBeLessThan(eps.indexOf(toutes[1]))
+		}
+	})
+	it('Users : ni création de compte ni mot de passe oublié hors API locale (REST, GraphQL), même avec overrideAccess', async () => {
+		const adresse = email('rest')
+		for (const api of ['REST', 'GraphQL'] as const) {
+			const req = await createLocalReq({}, payload)
+			req.payloadAPI = api
+			await expect(
+				payload.create({ collection: 'users', data: { email: adresse, password: MDP, role: 'superadmin' } as never, overrideAccess: true, req, disableVerificationEmail: true })
+			).rejects.toThrow('Introuvable')
+			const req2 = await createLocalReq({}, payload)
+			req2.payloadAPI = api
+			await expect(payload.forgotPassword({ collection: 'users', data: { email: adresse }, req: req2 })).rejects.toThrow('Introuvable')
+			const req3 = await createLocalReq({}, payload)
+			req3.payloadAPI = api
+			await expect(payload.resetPassword({ collection: 'users', data: { token: 'x', password: MDP }, overrideAccess: true, req: req3 })).rejects.toThrow('Introuvable')
+		}
+		expect(await compte(adresse)).toBeUndefined()
 	})
 })

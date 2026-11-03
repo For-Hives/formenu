@@ -188,6 +188,34 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 		expect(rep.status).toBeGreaterThanOrEqual(400)
 	})
 
+	it('routes de compte de Payload fermées, chemins encodés compris (premier compte, mot de passe oublié, réinitialisation, vérification)', async () => {
+		const intrus = 'intrus-encode@test.formenu.localhost'
+		// 404 (route remplacée) et non 403 (route de Payload, qui refuse parce qu'un compte existe) : la fermeture tient
+		// aussi sur une base sans compte.
+		for (const chemin of ['first-register', '%66irst-register', '%46irst-register', 'first%2Dregister', '%66irst%2Dregister']) {
+			const rep = await api(`/api/users/${chemin}`, {
+				method: 'POST',
+				body: JSON.stringify({ email: intrus, password: 'Intrus-12345678', role: 'superadmin' }),
+			})
+			expect(rep.status, chemin).toBe(404)
+		}
+		expect((await payload.find({ collection: 'users', where: { email: { equals: intrus } }, overrideAccess: true })).totalDocs).toBe(0)
+		const avant = await payload.findByID({ collection: 'users', id: m.A.user.id, overrideAccess: true, showHiddenFields: true })
+		for (const chemin of ['forgot-password', '%66orgot-password', '%46orgot-password', 'forgot%2Dpassword']) {
+			const rep = await api(`/api/users/${chemin}`, { method: 'POST', body: JSON.stringify({ email: m.A.user.email }) })
+			expect(rep.status, chemin).toBe(404)
+		}
+		const apres = await payload.findByID({ collection: 'users', id: m.A.user.id, overrideAccess: true, showHiddenFields: true })
+		expect(apres.resetPasswordToken ?? null).toBe(avant.resetPasswordToken ?? null)
+		for (const chemin of ['reset-password', '%72eset-password', 'reset%2Dpassword', 'verify/abc', '%76erify/abc']) {
+			const rep = await api(`/api/users/${chemin}`, { method: 'POST', body: JSON.stringify({ token: 'abc', password: 'Intrus-12345678' }) })
+			expect(rep.status, chemin).toBe(404)
+		}
+		for (const chemin of ['/cms/create-first-user', '/cms/%63reate-first-user']) expect((await api(chemin)).status, chemin).toBe(404)
+		// Pas de GraphQL : ses mutations de compte contourneraient ces fermetures.
+		expect((await api('/api/graphql', { method: 'POST', body: JSON.stringify({ query: '{ __typename }' }) })).status).toBeGreaterThanOrEqual(400)
+	})
+
 	it('aucune collection de verrous de document exposée', async () => {
 		expect((await api('/api/payload-locked-documents?depth=2', { cookie: cookieA })).status).toBe(404)
 	})

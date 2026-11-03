@@ -9,19 +9,21 @@ import path from 'node:path'
 import type { Payload } from 'payload'
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { lireDonnees } from '../../scripts/seed/index'
+import { lireDonnees, problemesProduction, semer } from '../../scripts/seed/index'
 import { ALLERGENES } from '../../src/payload/champs'
-import { payloadDeTest, preparerMonde } from './aide'
+import { type Monde, payloadDeTest, preparerMonde } from './aide'
 
 let payload: Payload
+let m: Monde
 const d = lireDonnees()
 const o = { overrideAccess: true, depth: 0, pagination: false } as const
+const u = { overrideAccess: true, depth: 0 } as const
 const rel = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v ?? null))
 const iso = (v: unknown) => new Date(v as string).toISOString()
 
 beforeAll(async () => {
 	payload = await payloadDeTest()
-	await preparerMonde(payload)
+	m = await preparerMonde(payload)
 })
 
 describe('seed du restaurant de démo', () => {
@@ -107,6 +109,35 @@ describe('seed du restaurant de démo', () => {
 		const c = await payload.create({ collection: 'categories', data: { name: 'nouvelle', company: 1 }, overrideAccess: true })
 		expect(c.id).toBeGreaterThan(12)
 		await payload.delete({ collection: 'categories', id: c.id, overrideAccess: true })
+	})
+
+	it("relancé après d'autres inscriptions : types de plat, médias communs et comptes rattachés intacts", async () => {
+		// Un autre restaurant (B) se sert d'un type de plat et d'une icône commune du jeu de démo.
+		await payload.update({ collection: 'dishes', id: m.B.platActif, data: { typeDish: 2 }, ...u })
+		await payload.update({ collection: 'categories', id: m.B.categorie, data: { icon: 3 }, ...u })
+		await semer(payload, { journal: () => {} })
+		const plat = await payload.findByID({ collection: 'dishes', id: m.B.platActif, ...u })
+		const categorie = await payload.findByID({ collection: 'categories', id: m.B.categorie, ...u })
+		expect([rel(plat.typeDish), rel(plat.image), plat.price]).toEqual([2, m.B.media, 10])
+		expect(rel(categorie.icon)).toBe(3)
+		// Le compte rattaché au restaurant de démo l'est toujours, même sans FORMENU_DEMO_*.
+		const a = await payload.findByID({ collection: 'users', id: m.A.user.id, ...u })
+		expect(rel(a.company)).toBe(1)
+		// Le jeu de démo est bien remis : types de plat et médias communs au complet.
+		const types = await payload.find({ collection: 'type-dishes', ...u })
+		expect(types.docs.map(t => [t.id, t.name, rel(t.icon)])).toEqual(d.typeDishes.map(t => [t.id, t.name, t.icon]))
+		expect((await payload.count({ collection: 'media', where: { id: { in: d.files.map(f => f.id) } }, overrideAccess: true })).totalDocs).toBe(d.files.length)
+	})
+
+	it('--production refuse sans S3, sans super-admin ou sur une base poussée', () => {
+		const complet = {
+			S3_BUCKET: 'b', S3_ENDPOINT: 'e', S3_ACCESS_KEY_ID: 'k', S3_SECRET_ACCESS_KEY: 's',
+			FORMENU_SUPERADMIN_EMAIL: 'x', FORMENU_SUPERADMIN_PASSWORD: 'y', FORMENU_DB_PUSH: '0',
+		}
+		expect(problemesProduction(complet)).toEqual([])
+		expect(problemesProduction({ ...complet, S3_BUCKET: undefined }).join()).toMatch(/S3_BUCKET/)
+		expect(problemesProduction({ ...complet, FORMENU_SUPERADMIN_PASSWORD: '' }).join()).toMatch(/super-admin/)
+		expect(problemesProduction({ ...complet, FORMENU_DB_PUSH: undefined }).join()).toMatch(/FORMENU_DB_PUSH/)
 	})
 
 	it('aucune donnée de compte dans le jeu de démo', () => {

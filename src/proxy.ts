@@ -49,18 +49,28 @@ export function cheminCarte(chemin: string): string | null {
 }
 
 /**
- * Routes REST de Payload fermées (voir 4.). Avec `first-register` et la page /cms/create-first-user : sur une base
- * sans compte, Payload crée le premier compte avec overrideAccess et les données du client, donc avec le rôle choisi
- * par le visiteur. Le super-admin ne vient que du seed.
+ * Routes REST de Payload fermées (voir 4.). La fermeture qui fait foi est dans la collection Users (endpoints
+ * déclarés avant ceux de Payload, garde beforeOperation) : un chemin encodé (`%66irst-register`) n'entre pas toujours
+ * dans ce proxy. Ici, un renfort sur le chemin décodé : avec `first-register` et la page /cms/create-first-user, sur
+ * une base sans compte, Payload créerait le premier compte avec le rôle choisi par le visiteur.
  */
 export function estRouteCompteFermee(chemin: string): boolean {
-	return /^\/api\/users\/(forgot-password|reset-password|verify|first-register)(\/|$)/.test(chemin) || /^\/cms\/create-first-user\/?$/.test(chemin)
+	let c: string
+	try {
+		c = decodeURIComponent(chemin)
+	} catch {
+		return true
+	}
+	c = c.replace(/\/{2,}/g, '/').toLowerCase()
+	return /^\/api\/users\/(forgot-password|reset-password|verify|first-register)(\/|$)/.test(c) || /^\/cms\/create-first-user\/?$/.test(c)
 }
 
 export function proxy(req: NextRequest) {
 	const { pathname, search } = req.nextUrl
 
 	if (estRouteCompteFermee(pathname)) return new NextResponse(null, { status: 404 })
+	// L'API et /cms n'entrent ici que pour le contrôle ci-dessus.
+	if (/^\/(api|cms)(\/|$)/.test(pathname)) return NextResponse.next()
 
 	const ancienne = ANCIENNES_URL[pathname]
 	if (ancienne) return NextResponse.redirect(new URL(ancienne + search, req.url), 308)
@@ -88,6 +98,7 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-	// Ni les ressources de Next, ni l'API, ni le CMS.
-	matcher: ['/((?!_next/|api/|cms(?:/|$)).*)', '/api/users/forgot-password', '/api/users/reset-password', '/api/users/verify/:path*', '/api/users/first-register', '/cms/create-first-user'],
+	// Tout sauf les ressources de Next. L'API des comptes et /cms ne passent que par le contrôle des routes fermées
+	// (`:path*` couvre aussi les segments encodés).
+	matcher: ['/((?!_next/|api/|cms(?:/|$)).*)', '/api/users/:path*', '/cms/:path*'],
 }
