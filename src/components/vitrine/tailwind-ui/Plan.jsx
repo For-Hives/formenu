@@ -68,6 +68,7 @@ export function Plan({
 			</ul>
 			<Button
 				href={href}
+				prefetch={false}
 				id={`pricing-${name}`}
 				variant={featured ? 'solid' : 'outline'}
 				color="white"

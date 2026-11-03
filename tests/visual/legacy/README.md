@@ -315,6 +315,11 @@ node comparer.mjs <sortie>/ref-masquee <sortie>/v2-m1 <résultat>
 | Stabilité v2 (passage 1 contre passage 2) | 45 | 45 à 0 pixel |
 | v2 stricte (`--sans-masques`) contre la référence L1 | 45 | 21 identiques (404, FAQ, onglets « Fonctionnalités ») ; 24 dont l'écart tient dans les zones de prix et de liens du pied de page (195 946 pixels au total), mêmes dimensions partout |
 
+Après ces passages, les liens vers `/admin/inscription` ont reçu `prefetch={false}` : la route n'existe qu'au lot L8, et
+son préchargement restait ouvert dans le navigateur, ce qui empêchait `networkidle` (30 s d'attente par capture) et faisait
+échouer `v2-isolation-css.mjs`. Recapture de l'accueil et des tarifs après ce changement : 6 captures à 0 pixel contre
+l'ancienne vitrine masquée, 10 s par capture ; isolation des feuilles : 5 pages, 0 échec.
+
 « MASQUE-DEPLACE » sur `vitrine-blog` (bureau, tablette) : la ligne du copyright cachée n'est pas au même endroit des deux
 côtés (voir l'écart 2), les pixels sont identiques.
 

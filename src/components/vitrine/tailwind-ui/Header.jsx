@@ -105,7 +105,8 @@ export function Header() {
 						</div>
 					</div>
 					<div className="flex items-center gap-x-5 md:gap-x-8">
-						<Button href="/admin/inscription" color="blue">
+						{/* Pas de préchargement : l'inscription (lot L8) est une page dynamique hors de la vitrine. */}
+						<Button href="/admin/inscription" prefetch={false} color="blue">
 							<span>
 								Commencer <span className="hidden lg:inline">maintenant</span>
 							</span>
