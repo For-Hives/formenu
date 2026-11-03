@@ -109,11 +109,15 @@ En local, sans écrire de secret dans un fichier :
 
 ```bash
 with-secret formenu -- npm run dev          # l'app locale lit et écrit les médias dans R2
-FORMENU_DB_PUSH=0 with-secret formenu -- npm run seed -- --production   # contre une base migrée
 ```
 
-Attention : en local, `with-secret formenu` écrit dans le **vrai** bucket, celui de la production. Pour un
-développement courant, lancer `npm run dev` sans le profil (disque local).
+**Attention : `with-secret formenu` donne accès au bucket de la production.** Les clés des objets sont déterministes
+(`media/<empreinte>-<taille>.png`), donc le seed local et le seed de production écrivent les mêmes objets. Une
+suppression faite en local supprime aussi le fichier de la production : supprimer un média dans l'admin locale, ou
+relancer le seed, qui vide les médias de la démo avant de les recréer. Après la mise en ligne, ne lancer
+l'app locale avec ce profil qu'en lecture. Le développement courant se fait sans le profil (`npm run dev`, disque
+local) ou avec un bucket de développement à part. Le seed `--production` local du 03/11 (base `formenu_r2`, 25 médias
+servis en 200) a été lancé **avant** la mise en ligne, seulement pour vérifier le parcours.
 
 ### Emails Resend : bloqué, en attente d'Andy
 
