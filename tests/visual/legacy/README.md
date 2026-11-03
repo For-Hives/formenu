@@ -449,3 +449,14 @@ node capturer.mjs <sortie>/demo-1 --cible v2-vitrine-nouveaux --paralleles 1
 | Connexion (build final) contre la référence L1 | 6 | 6 à 0 pixel (le lien « J'ai oublié » ne change que son `href`) |
 
 Le bouton « Je veux une demo » de l'accueil mène à `/demo` : seul son `href` change, 0 pixel.
+
+## Lot L10 : relecture (routes de compte, seed) (03/11/2026)
+
+Aucun changement d'interface. Build de f1d1344 et suivants, serveur `:3360` sur la base de développement, captures
+comparées à celles des lots L8-L9 :
+
+| Comparaison | Captures | Résultat |
+|---|---|---|
+| Écrans de compte contre L8 | 21 | 21 à 0 pixel |
+| `/demo` contre L8 | 3 | 3 à 0 pixel |
+| Carte v2 (masquée) contre L8 | 57 | 57 à 0 pixel |

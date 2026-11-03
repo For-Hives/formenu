@@ -59,8 +59,9 @@ npm run dev                     # http://localhost:3360 (même port que SERVER_U
   `src/lib/gestion/actions-compte.js` (Server Actions), `src/lib/gestion/serveur/limites.ts` (limites de tentatives
   par IP, en mémoire), `src/payload/emails.ts` (emails en français, liens vers `/admin/verification` et
   `/admin/reinitialiser`). Pages : `/admin/inscription`, `/admin/verification`, `/admin/mot-de-passe-oublie`,
-  `/admin/reinitialiser`, dans la mise en page de la connexion. Les routes REST de Payload `forgot-password`,
-  `reset-password` et `verify` sont fermées (`src/proxy.ts`) : ces parcours passent par les Server Actions.
+  `/admin/reinitialiser`, dans la mise en page de la connexion. Les routes REST de Payload `first-register`,
+  `forgot-password`, `reset-password` et `verify` sont fermées dans la collection `Users` (routes 404 déclarées avant
+  celles de Payload, garde `beforeOperation`), chemins encodés compris ; `src/proxy.ts` n'est qu'un renfort.
 - Emails : sans `RESEND_API_KEY`, ils sont écrits dans le journal du serveur (jamais envoyés). En production, Resend
   depuis `ne-pas-repondre@send.formenu.fr` : domaine à créer, voir [docs/deploiement-coolify.md](docs/deploiement-coolify.md).
 - Démo (lot L9) : `src/app/(vitrine)/demo/page.jsx`, captures de l'admin dans `src/images/vitrine/demo/` (refaites par
