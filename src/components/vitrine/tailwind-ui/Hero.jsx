@@ -37,12 +37,8 @@ export function Hero() {
 						</p>
 					</div>
 					<div className="mt-10 flex justify-start gap-x-6">
-						<Button
-							target={'_blank'}
-							href="https://app.formenu.fr/"
-						>
-							Je veux une demo
-						</Button>
+						{/* Page de démonstration de la v2 (lot L9) : carte du restaurant de démo et captures de l'admin. */}
+						<Button href="/demo">Je veux une demo</Button>
 						<Button href="mailto:contact@formenu.fr" variant="outline">
 							Nous contacter
 						</Button>

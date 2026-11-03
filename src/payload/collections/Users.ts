@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { ValidationError } from 'payload'
 
 import { champSuperAdmin, estSuperAdmin, idDe, superAdminSeulement } from '../acces'
+import { emailReinitialisation, emailVerification } from '../emails'
 
 const soiOuSuperAdmin = ({ req }: { req: Parameters<typeof estSuperAdmin>[0] }) =>
 	estSuperAdmin(req) ? true : req.user ? { id: { equals: req.user.id } } : false
@@ -17,8 +18,10 @@ export const Users: CollectionConfig = {
 	labels: { singular: 'Compte', plural: 'Comptes' },
 	admin: { useAsTitle: 'email', defaultColumns: ['email', 'role', 'company'] },
 	auth: {
-		// Confirmation de l'email obligatoire avant la première connexion.
-		verify: true,
+		// Confirmation de l'email obligatoire avant la première connexion. Les liens des emails mènent aux
+		// pages de l'admin (/admin/verification, /admin/reinitialiser), pas à /cms.
+		verify: emailVerification,
+		forgotPassword: emailReinitialisation,
 		maxLoginAttempts: 5,
 		lockTime: 10 * 60 * 1000,
 		tokenExpiration: 8 * 60 * 60,
@@ -32,7 +35,7 @@ export const Users: CollectionConfig = {
 		// /cms : super-admin seulement.
 		admin: ({ req }) => estSuperAdmin(req),
 		read: soiOuSuperAdmin,
-		// L'inscription publique (lot L8) passera par une Server Action et l'API locale.
+		// L'inscription publique (lot L8) passe par une Server Action et l'API locale (src/lib/gestion/serveur/compte.ts).
 		create: superAdminSeulement,
 		update: soiOuSuperAdmin,
 		delete: superAdminSeulement,

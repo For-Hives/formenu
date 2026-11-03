@@ -7,6 +7,9 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { appendFileSync } from 'fs'
+
+import { migrations } from './migrations'
 import { idImposeParLeServeur } from './payload/acces'
 import { Avatars } from './payload/collections/Avatars'
 import { BlogArticles } from './payload/collections/BlogArticles'
@@ -27,7 +30,12 @@ const dirname = path.dirname(filename)
 const serverURL = process.env.SERVER_URL || 'http://localhost:3360'
 const enProduction = process.env.NODE_ENV === 'production'
 
-if (enProduction && !process.env.PAYLOAD_SECRET) throw new Error('PAYLOAD_SECRET manquant')
+// Pendant `next build`, aucune requête ne touche Payload : le secret n'est exigé qu'à l'exécution.
+const enConstruction = process.env.NEXT_PHASE === 'phase-production-build'
+if (enProduction && !enConstruction && !process.env.PAYLOAD_SECRET) throw new Error('PAYLOAD_SECRET manquant')
+
+/** Tests de bout en bout : chaque email est aussi ajouté (une ligne JSON) au fichier FORMENU_BOITE_EMAILS. */
+const boiteEmails = process.env.FORMENU_BOITE_EMAILS
 
 /** Emails en développement : écrits dans le journal du serveur, jamais envoyés. */
 const emailConsole: EmailAdapter = ({ payload }) => ({
@@ -37,6 +45,9 @@ const emailConsole: EmailAdapter = ({ payload }) => ({
 	sendEmail: async message => {
 		payload.logger.info({ msg: `[email non envoyé] à ${String(message.to)} : ${message.subject}` })
 		if (!enProduction && typeof message.html === 'string') payload.logger.info({ msg: message.html })
+		if (boiteEmails) {
+			appendFileSync(boiteEmails, JSON.stringify({ to: message.to, subject: message.subject, html: message.html, date: new Date().toISOString() }) + '\n', { mode: 0o600 })
+		}
 	},
 })
 
@@ -105,6 +116,10 @@ export default buildConfig({
 		allowIDOnCreate: true,
 		migrationDir: path.resolve(dirname, 'migrations'),
 		push: !enProduction && process.env.FORMENU_DB_PUSH !== '0',
+		// Migrations au démarrage du serveur de production (image Docker, Coolify), seulement si
+		// FORMENU_MIGRER_AU_DEMARRAGE=1 : sur une base de développement (schéma poussé), Payload demanderait
+		// une confirmation et arrêterait le processus.
+		prodMigrations: process.env.FORMENU_MIGRER_AU_DEMARRAGE === '1' && !enConstruction ? migrations : undefined,
 	}),
 	sharp,
 	plugins: [stockage],

@@ -180,7 +180,7 @@ function Signin(props) {
 										<div className="flex items-center justify-start">
 											<div className="text-sm">
 												<Link
-													href="#"
+													href="/admin/mot-de-passe-oublie"
 													className="font-medium text-slate-600 hover:text-blue-500"
 												>
 													{`J'ai oublié mon mot de passe`}

@@ -1,0 +1,62 @@
+#!/usr/bin/env node
+/**
+ * Captures de l'admin pour la page publique /demo (lot L9), prises sur une v2 LOCALE avec le compte de
+ * test au nom fictif (scripts/e2e/compte-test.ts : Camille Martin, restaurant de démo). Aucun nom ni email
+ * réel n'apparaît : le bandeau de profil affiche « MARTIN Camille » et « Les pieds dans l'eau ».
+ *
+ *   node scripts/demo/captures-admin.mjs [http://127.0.0.1:3360]
+ *
+ * Écrit src/images/vitrine/demo/*.webp (1440 × 900, webp qualité 82). Identifiants lus dans .env.local.
+ */
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { chromium } from '@playwright/test'
+import sharp from 'sharp'
+
+const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
+const SORTIE = path.join(RACINE, 'src/images/vitrine/demo')
+const env = Object.fromEntries(
+	readFileSync(path.join(RACINE, '.env.local'), 'utf8')
+		.split('\n')
+		.filter(l => /^[A-Z0-9_]+=/.test(l))
+		.map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)])
+)
+const base = process.argv[2] || 'http://127.0.0.1:3360'
+if (!['127.0.0.1', 'localhost'].includes(new URL(base).hostname)) throw new Error('captures refusées hors de la machine')
+
+const ECRANS = [
+	{ nom: 'tableau-de-bord', chemin: '/admin' },
+	{ nom: 'carte', chemin: '/admin/cartes/5' },
+	{ nom: 'reglages-carte', chemin: '/admin/cartes/5/modifier' },
+	{ nom: 'plat', chemin: '/admin/plats', clic: 'span[title="Modifier le plat"]' },
+]
+
+const navigateur = await chromium.launch()
+const contexte = await navigateur.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR', timezoneId: 'Europe/Paris' })
+await contexte.route('**/*', r => (['127.0.0.1', 'localhost'].includes(new URL(r.request().url()).hostname) ? r.continue() : r.abort()))
+const page = await contexte.newPage()
+try {
+	await page.goto(`${base}/admin/connexion`, { waitUntil: 'networkidle' })
+	await page.locator('#email').fill(env.FORMENU_E2E_EMAIL)
+	await page.locator('#password').fill(env.FORMENU_E2E_PASSWORD)
+	await page.locator('button[type="submit"]').click()
+	await page.waitForURL(u => u.pathname === '/admin', { timeout: 30000 })
+	for (const e of ECRANS) {
+		await page.goto(`${base}${e.chemin}`, { waitUntil: 'networkidle' })
+		if (e.clic) {
+			await page.locator(e.clic).first().click()
+			await page.locator('[role="dialog"]').first().waitFor()
+		}
+		await page.evaluate(() => document.fonts.ready)
+		await page.waitForTimeout(1500)
+		const png = await page.screenshot({ animations: 'disabled' })
+		const texte = await page.locator('body').innerText()
+		if (!texte.includes('Camille') && e.nom !== 'plat') throw new Error(`${e.nom} : compte de test attendu dans le bandeau`)
+		await sharp(png).webp({ quality: 82 }).toFile(path.join(SORTIE, `${e.nom}.webp`))
+		console.log(`ok ${e.nom}`)
+	}
+} finally {
+	await navigateur.close()
+}

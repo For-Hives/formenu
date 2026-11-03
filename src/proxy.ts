@@ -7,6 +7,9 @@
  * 2. Protection de /admin : sans cookie de session, renvoi vers la page de connexion. Le cookie
  *    n'est qu'un indice : chaque page de l'admin revérifie l'utilisateur côté serveur.
  * 3. Redirections des anciennes URL de l'admin (/auth/signin, /auth/signout).
+ * 4. Fermeture des routes REST de Payload pour le mot de passe oublié, la réinitialisation et la
+ *    vérification d'email : ces parcours passent par les pages de l'admin et leurs Server Actions,
+ *    limitées en nombre de tentatives (lot L8).
  */
 import { type NextRequest, NextResponse } from 'next/server'
 
@@ -45,8 +48,15 @@ export function cheminCarte(chemin: string): string | null {
 	return `/carte${chemin}`
 }
 
+/** Routes REST de Payload fermées (voir 4.). */
+export function estRouteCompteFermee(chemin: string): boolean {
+	return /^\/api\/users\/(forgot-password|reset-password|verify)(\/|$)/.test(chemin)
+}
+
 export function proxy(req: NextRequest) {
 	const { pathname, search } = req.nextUrl
+
+	if (estRouteCompteFermee(pathname)) return new NextResponse(null, { status: 404 })
 
 	const ancienne = ANCIENNES_URL[pathname]
 	if (ancienne) return NextResponse.redirect(new URL(ancienne + search, req.url), 308)
@@ -75,5 +85,5 @@ export function proxy(req: NextRequest) {
 
 export const config = {
 	// Ni les ressources de Next, ni l'API, ni le CMS.
-	matcher: ['/((?!_next/|api/|cms(?:/|$)).*)'],
+	matcher: ['/((?!_next/|api/|cms(?:/|$)).*)', '/api/users/forgot-password', '/api/users/reset-password', '/api/users/verify/:path*'],
 }

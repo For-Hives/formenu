@@ -8,8 +8,10 @@
  */
 import { login as connexionPayload, logout as deconnexionPayload } from '@payloadcms/next/auth'
 import config from '@payload-config'
+import { headers } from 'next/headers'
 
 import * as ops from './serveur/operations'
+import { ipDe, limiteur } from './serveur/limites'
 import { utilisateurConnecte } from './serveur/session'
 import { payload } from '@/lib/payload'
 
@@ -42,6 +44,8 @@ export async function seConnecter(email, motDePasse) {
 	if (typeof email !== 'string' || typeof motDePasse !== 'string' || email.length > 320 || motDePasse.length > 200) {
 		return { ok: false }
 	}
+	// Au plus 10 essais par minute depuis une même adresse IP (en plus du verrouillage de compte de Payload).
+	if (!limiteur.tenter('connexion', ipDe(await headers()))) return { ok: false }
 	try {
 		const res = await connexionPayload({ collection: 'users', config, email: email.trim().toLowerCase(), password: motDePasse })
 		return { ok: Boolean(res?.user) }
