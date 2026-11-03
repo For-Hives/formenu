@@ -13,7 +13,7 @@ Deux possibilités, au choix :
 - **Docker Compose** (le plus simple) : nouvelle ressource « Docker Compose » sur ce dépôt, branche `v2` puis `main`,
   fichier `docker-compose.coolify.yml`. Il contient l'application (`formenu`, construite par le `Dockerfile`) et sa base
   (`db`, `postgres:16-alpine`, volume `formenu-db`). Les images vont dans le bucket S3 (R2), obligatoire en production
-  (§3) : le volume `formenu-fichiers` ne sert que de repli et ne reçoit pas les médias du seed.
+  (§3, §4) : le volume `formenu-fichiers` ne sert que de repli et ne reçoit pas les médias du seed.
 - **Application Dockerfile + base Postgres Coolify** : application « Dockerfile » sur ce dépôt (port 3000) et une base
   Postgres 16 créée à part dans Coolify (`formenu-payload`). `DATABASE_URL` reprend alors l'URL interne de cette base.
   Monter un volume persistant sur `/data`. Les quatre variables S3 (`S3_BUCKET`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`,
@@ -74,8 +74,8 @@ machine de l'opérateur. Sans S3, ils resteraient sur le disque de cette machine
 
 | Nom | Contenu |
 |---|---|
-| `S3_BUCKET` | bucket R2 **privé** (les photos de profil passent par le contrôle d'accès de Payload). |
-| `S3_ENDPOINT` | point d'accès S3 du compte R2. |
+| `S3_BUCKET` | `formenu-v2-media` : bucket R2 **privé** (les photos de profil passent par le contrôle d'accès de Payload). |
+| `S3_ENDPOINT` | `https://<id du compte>.r2.cloudflarestorage.com` (compte Cloudflare « Forhives »). |
 | `S3_REGION` | `auto`. |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | jeton R2 limité à ce bucket. |
 
@@ -92,22 +92,80 @@ Variables de développement et de test, **à ne jamais poser en production** : `
 (copie de chaque email dans un fichier, pour les tests de bout en bout), `FORMENU_FICHIERS` (déjà réglé dans l'image),
 `FORMENU_SUPERADMIN_*`, `FORMENU_DEMO_*`, `FORMENU_E2E_*` (comptes du seed et des tests).
 
-## 4. Domaine d'envoi des emails : `send.formenu.fr` (Resend)
+## 4. Services créés le 03/11/2026 et pose des variables
 
-Les emails (confirmation de l'adresse, mot de passe oublié) partent de `ne-pas-repondre@send.formenu.fr`. Un
-sous-domaine dédié protège la réputation de `formenu.fr` et laisse ses MX (`contact@formenu.fr`) intacts.
+### Stockage R2 (fait)
 
-1. Dans Resend, créer le domaine `send.formenu.fr`, région `eu-west-1`.
-2. Dans la zone Cloudflare `formenu.fr`, ajouter **en « DNS only »** (nuage gris) les enregistrements que Resend affiche :
-   le TXT DKIM (`resend._domainkey.send`), le MX et le TXT SPF du sous-domaine de retour (`send.send`). Ne toucher ni
-   aux MX ni au SPF de la racine.
-3. Ajouter un DMARC s'il n'existe pas : TXT `_dmarc.formenu.fr`, par exemple `v=DMARC1; p=none; rua=mailto:contact@formenu.fr`
-   pour commencer, puis `p=quarantine` une fois les envois vérifiés.
-4. Lancer la vérification dans Resend et attendre l'état « verified ».
-5. Créer une clé d'envoi **limitée au domaine** `send.formenu.fr` et la poser directement dans Coolify
-   (`RESEND_API_KEY`), sans l'afficher.
-6. Redéployer, puis tester : une inscription avec une boîte à soi, le lien de confirmation, la connexion, le mot de
-   passe oublié.
+- Bucket `formenu-v2-media`, compte Cloudflare « Forhives », emplacement Europe de l'Ouest (WEUR). Il est **privé** :
+  l'accès public `r2.dev` est coupé et aucun domaine n'y est branché. Une requête anonyme sur le point d'accès est
+  refusée. Les fichiers ne sont servis que par `/api/media/file/…` et `/api/avatars/file/…`, avec le contrôle d'accès
+  de Payload.
+- Jeton d'API Cloudflare « formenu-v2 R2 formenu-v2-media (S3, lecture/écriture) » : il donne la lecture et l'écriture
+  des objets de **ce bucket seulement**. Un essai sur l'ancien bucket `formenu` (v1) répond AccessDenied.
+- Les quatre valeurs sont dans le trousseau d'Andy (`app formenu key r2-bucket`, `r2-endpoint`, `r2-access-key-id`,
+  `r2-secret-access-key`). Le profil `with-secret formenu` les expose sous leurs noms `S3_*`, avec `S3_REGION=auto`.
+
+En local, sans écrire de secret dans un fichier :
+
+```bash
+with-secret formenu -- npm run dev          # l'app locale lit et écrit les médias dans R2
+FORMENU_DB_PUSH=0 with-secret formenu -- npm run seed -- --production   # contre une base migrée
+```
+
+Attention : en local, `with-secret formenu` écrit dans le **vrai** bucket, celui de la production. Pour un
+développement courant, lancer `npm run dev` sans le profil (disque local).
+
+### Emails Resend : bloqué, en attente d'Andy
+
+Le 03/11, la création du domaine `send.formenu.fr` a été refusée : *You have reached the domain limit of your plan*.
+Le compte Resend a déjà trois domaines vérifiés (`andy-cinquin.com`, `send.my-makeup.fr`, `send.orlane-cinquin.fr`).
+Il faut soit passer à une offre supérieure, soit libérer un domaine. Ensuite, il reste environ 5 minutes de travail :
+
+1. `resend-api POST /domains '{"name":"send.formenu.fr","region":"eu-west-1"}'`.
+2. Dans la zone Cloudflare `formenu.fr`, ajouter **en « DNS only »** les enregistrements renvoyés par Resend : le TXT
+   DKIM `resend._domainkey.send`, puis le MX et le TXT SPF de `send.send`. Ne toucher ni aux MX OVH ni au SPF de la
+   racine.
+3. `resend-api POST /domains/<id>/verify`, puis attendre l'état `verified`.
+4. Créer une clé `sending_access` limitée au `domain_id` de `send.formenu.fr`. La ranger dans le trousseau sans
+   l'afficher, avec `secret-tool store --label="ForMenu Resend envoi" app formenu key resend-send` (valeur par l'entrée
+   standard). `with-secret formenu` la prend alors en `RESEND_API_KEY`.
+5. Tester en local avec `with-secret formenu -- npm run dev` : inscription, lien de confirmation, mot de passe oublié.
+   Utiliser `delivered@resend.dev` et une boîte à soi.
+
+Déjà en place : le DMARC `_dmarc.formenu.fr` (`v=DMARC1; p=none; rua=mailto:contact@formenu.fr`, « DNS only »), à
+passer en `p=quarantine` une fois les envois vérifiés. Les emails partent de `ForMenu <ne-pas-repondre@send.formenu.fr>`
+(`defaultFromName` et `EMAIL_FROM_ADDRESS` dans `src/payload.config.ts`). L'app ne pose pas de `reply-to`.
+
+### Poser les variables dans Coolify sans les afficher
+
+Une fois l'application v2 créée dans Coolify (son uuid : `coolify-api GET /applications | jq '.[] | {uuid,name}'`) :
+
+```bash
+with-secret formenu -- bash -c '
+  jq -nc --arg b "$S3_BUCKET" --arg e "$S3_ENDPOINT" --arg i "$S3_ACCESS_KEY_ID" --arg s "$S3_SECRET_ACCESS_KEY" \
+    "{data:[{key:\"S3_BUCKET\",value:\$b,is_preview:false},{key:\"S3_ENDPOINT\",value:\$e,is_preview:false},
+            {key:\"S3_REGION\",value:\"auto\",is_preview:false},
+            {key:\"S3_ACCESS_KEY_ID\",value:\$i,is_preview:false},{key:\"S3_SECRET_ACCESS_KEY\",value:\$s,is_preview:false}]}" \
+  | coolify-envs-bulk "$1"' _ <uuid>
+
+# après le déblocage de Resend (clé rangée dans le trousseau, étape 4 ci-dessus)
+with-secret formenu -- bash -c '
+  jq -nc --arg k "$RESEND_API_KEY" "{data:[{key:\"RESEND_API_KEY\",value:\$k,is_preview:false},
+    {key:\"EMAIL_FROM_ADDRESS\",value:\"ne-pas-repondre@send.formenu.fr\",is_preview:false}]}" \
+  | coolify-envs-bulk "$1"' _ <uuid>
+```
+
+`PAYLOAD_SECRET` et `POSTGRES_PASSWORD` se génèrent de la même façon, sans passer par l'écran :
+`openssl rand -hex 32 | jq -Rc '{data:[{key:"PAYLOAD_SECRET",value:.,is_preview:false}]}' | coolify-envs-bulk <uuid>`.
+Les autres variables du §3 ne sont pas secrètes.
+
+### Ce qui reste à Andy
+
+1. Débloquer Resend (offre ou domaine libéré), puis laisser l'agent finir les étapes 1 à 5 ci-dessus.
+2. Créer l'application v2 dans Coolify (§1). Aucune n'existe encore.
+3. Poser les variables du §3 avec les commandes ci-dessus.
+4. Déployer, puis lancer le seed de production (§5) avec `with-secret formenu` et un tunnel vers la base.
+5. Brancher les domaines (§2), et basculer `formenu.fr` et `app.formenu.fr` depuis les anciennes applications.
 
 ## 5. Premier lancement
 

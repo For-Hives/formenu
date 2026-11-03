@@ -46,7 +46,16 @@ const emailConsole: EmailAdapter = ({ payload }) => ({
 		payload.logger.info({ msg: `[email non envoyé] à ${String(message.to)} : ${message.subject}` })
 		if (!enProduction && typeof message.html === 'string') payload.logger.info({ msg: message.html })
 		if (boiteEmails) {
-			appendFileSync(boiteEmails, JSON.stringify({ to: message.to, subject: message.subject, html: message.html, date: new Date().toISOString() }) + '\n', { mode: 0o600 })
+			appendFileSync(
+				boiteEmails,
+				JSON.stringify({
+					to: message.to,
+					subject: message.subject,
+					html: message.html,
+					date: new Date().toISOString(),
+				}) + '\n',
+				{ mode: 0o600 }
+			)
 		}
 	},
 })
@@ -64,6 +73,10 @@ const email = process.env.RESEND_API_KEY
 const stockage = s3Storage({
 	// Désactivé sans S3_BUCKET : la carte d'import de Payload reste la même dans tous les environnements.
 	enabled: Boolean(process.env.S3_BUCKET),
+	// Colonnes `prefix` et `_objectKey` toujours présentes : le schéma (et donc les migrations, générées sans S3)
+	// est le même avec ou sans S3. Sans cette option, une base migrée refuserait toute lecture de média dès que
+	// S3_BUCKET est défini, c'est-à-dire en production (« column "prefix" does not exist »).
+	alwaysInsertFields: true,
 	collections: { media: { prefix: 'media' }, avatars: { prefix: 'avatars' } },
 	bucket: process.env.S3_BUCKET || '',
 	config: {
@@ -98,11 +111,13 @@ export default buildConfig({
 	// tout compte connecté, révélerait aux restaurateurs les documents et comptes des autres restaurants.
 	// /cms n'a qu'un utilisateur (le super-admin) : le verrouillage n'y sert à rien.
 	// Et partout, l'id d'un document est choisi par le serveur (idImposeParLeServeur).
-	collections: [Users, Avatars, Companies, Menus, Categories, Dishes, Ingredients, TypeDishes, Media, BlogArticles].map(c => ({
-		...c,
-		lockDocuments: false as const,
-		hooks: { ...c.hooks, beforeOperation: [idImposeParLeServeur, ...(c.hooks?.beforeOperation ?? [])] },
-	})),
+	collections: [Users, Avatars, Companies, Menus, Categories, Dishes, Ingredients, TypeDishes, Media, BlogArticles].map(
+		c => ({
+			...c,
+			lockDocuments: false as const,
+			hooks: { ...c.hooks, beforeOperation: [idImposeParLeServeur, ...(c.hooks?.beforeOperation ?? [])] },
+		})
+	),
 	globals: [{ ...Site, lockDocuments: false as const }],
 	upload: {
 		// Plafond du serveur. La limite de 1 Mo des restaurateurs est vérifiée par collection.
