@@ -203,7 +203,8 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 		// Slug inconnu : écran 404 de la carte, jamais indexé.
 		expect((await getAvecHote('/slug-inexistant-l4', 'app.localhost')).corps).toContain('noindex')
 		// Sur l'hôte de la vitrine, la même adresse sert la vitrine.
-		expect((await getAvecHote('/', '127.0.0.1')).corps).toContain('data-groupe="vitrine"')
+		// (Le témoin data-groupe de la page de socle a disparu avec la vraie vitrine, lot L5 : l'enveloppe #__next la signe.)
+		expect((await getAvecHote('/', '127.0.0.1')).corps).toContain('id="__next"')
 		const icone = await getAvecHote('/icons/magnifying-glass.svg', 'app.localhost')
 		expect([icone.status, icone.type]).toEqual([200, 'image/svg+xml'])
 		const ancienne = await fetch(`${URL_TEST}/auth/signin`, { redirect: 'manual' })
@@ -220,9 +221,11 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 		const logo = await api('/admin/menu_final.svg')
 		expect(new URL(logo.headers.get('location') ?? '', URL_TEST).pathname).toBe('/admin/connexion')
 		// Un cookie quelconque passe le proxy, pas la page : elle relit la session et renvoie vers la connexion.
+		// Le loading.js de l'admin (gardé de l'ancien) ouvre le flux avant : statut 200 et redirection dans le flux.
 		const faux = await api('/admin/cartes', { cookie: 'payload-token=faux' })
-		expect(faux.status).toBe(307)
-		expect(new URL(faux.headers.get('location') ?? '', URL_TEST).pathname).toBe('/admin/connexion')
+		const corpsFaux = await faux.text()
+		expect(corpsFaux).toContain('NEXT_REDIRECT;replace;/admin/connexion;307')
+		expect(corpsFaux).not.toMatch(/Menu de base|Les pieds dans l/)
 
 		const logoConnecte = await api('/admin/menu_final.svg', { cookie: cookieA })
 		expect(new URL(logoConnecte.headers.get('location') ?? '', URL_TEST).pathname).toMatch(/^\/_next\/static\/media\/menu_final\.[0-9a-f]+\.svg$/)
@@ -239,7 +242,8 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 			for (const chemin of [`/admin/cartes/${m.B.menu}`, `/admin/cartes/${m.B.menu}/modifier`, '/admin/cartes/999999']) {
 				const rep = await api(chemin, { cookie: cookieA })
 				const corps = await rep.text()
-				expect(corps).toContain('Vous êtes perdu ?')
+				// La page 404 de l'admin est un composant client : le flux porte l'erreur 404, pas son texte.
+				expect(corps).toContain('NEXT_HTTP_ERROR_FALLBACK;404')
 				expect(corps).not.toContain('[B]')
 			}
 		} finally {

@@ -228,7 +228,12 @@ async function capturerUne(navigateur, definition, taille) {
 		const image = new PNG({ width: w, height: h })
 		for (let y = 0; y < h; y += TRANCHE) {
 			const hauteur = Math.min(TRANCHE, h - y)
-			const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y, width: w, height: hauteur, scale: 1 } })
+			// Au-delà de la vue seulement si la page la dépasse. Pour une page qui tient dans la vue (tableaux de l'admin),
+			// captureBeyondViewport faisait peindre une prise sur deux sans la modale NextUI ouverte (calque composité),
+			// dans l'admin v2 : douze prises sans paire identique. Mêmes pixels quand le rendu est complet (vérifié en
+			// recapturant l'ancien admin avec cette règle : 0 pixel contre la référence L1).
+			const auDela = h > page.viewportSize().height || w > page.viewportSize().width
+			const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: auDela, clip: { x: 0, y, width: w, height: hauteur, scale: 1 } })
 			const tuile = PNG.sync.read(Buffer.from(data, 'base64'))
 			if (tuile.width !== w || tuile.height !== hauteur) throw new Error(`tuile ${tuile.width}x${tuile.height} au lieu de ${w}x${hauteur}`)
 			PNG.bitblt(tuile, image, 0, 0, w, hauteur, 0, y)
