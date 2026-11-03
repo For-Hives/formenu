@@ -126,7 +126,7 @@ function Noeud({ noeud, menuId, rang, total, onChange, onSupprimer }) {
 				<div className="flex items-center gap-4">
 					<label
 						title="Changer l'icône"
-						className="relative flex h-[40px] w-[40px] cursor-pointer items-center justify-center overflow-hidden rounded border border-cyan-900/25 bg-gray-50"
+						className="relative flex h-[40px] w-[40px] cursor-pointer items-center justify-center overflow-hidden rounded border border-cyan-900/50 bg-gray-50"
 					>
 						{noeud.icon?.url ? (
 							<Image src={noeud.icon.url} alt={noeud.name ?? 'icône'} width={30} height={30} unoptimized />

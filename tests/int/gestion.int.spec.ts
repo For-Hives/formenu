@@ -7,7 +7,7 @@
  * 3. Corrections de l'ancien admin : image conservée, dates d'ingrédient, plats d'une catégorie, mot de passe.
  * 4. Gestion des cartes (L7) : création, réglages, ordre des catégories et des plats, suppression.
  */
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 
 import type { Payload } from 'payload'
@@ -314,5 +314,25 @@ describe('gestion des cartes (L7)', () => {
 		expect((await payload.findByID({ collection: 'categories', id: entrees, ...o })).menu).toBeNull()
 		for (const p of [p1, p2]) await ops.supprimerPlat(A, p)
 		for (const c of [chaud, plats, entrees]) await ops.supprimerCategorie(A, c)
+	})
+})
+
+describe('feuille de l’admin', () => {
+	// customConfNextui.js (styles des champs NextUI) n'est pas lu par Tailwind, comme dans l'ancien admin : ces classes
+	// n'existaient pas dans sa feuille. Les écrire dans un composant ou une page les ferait naître et changerait le
+	// rendu de tous les champs (constaté : bordure des champs plus foncée avec border-cyan-900/25).
+	it('aucune classe de customConfNextui absente de l’ancienne feuille n’est écrite dans un fichier lu par Tailwind', () => {
+		const interdites = ['text-gray-700', 'text-gray-700/90', 'placeholder:text-gray-700/25', 'border-cyan-900/25', 'group-data-[focused=true]:bg-gray-200', '!cursor-text']
+		const fichiers = (dossier: string): string[] =>
+			readdirSync(dossier).flatMap(n => {
+				const c = path.join(dossier, n)
+				return statSync(c).isDirectory() ? fichiers(c) : /\.(jsx?|tsx?|mdx)$/.test(n) ? [c] : []
+			})
+		const racine = path.join(__dirname, '..', '..', 'src')
+		const trouvees = [...fichiers(path.join(racine, 'components', 'gestion')), ...fichiers(path.join(racine, 'app', '(gestion)'))].flatMap(f => {
+			const jetons = readFileSync(f, 'utf8').split(/[\s"'`{}]+/)
+			return interdites.filter(c => jetons.includes(c)).map(c => `${path.relative(racine, f)} : ${c}`)
+		})
+		expect(trouvees).toEqual([])
 	})
 })

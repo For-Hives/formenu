@@ -43,6 +43,12 @@ npm run dev                     # http://localhost:3360 (même port que SERVER_U
   de l'ancienne carte), `src/lib/carte/` (stores, données fixes, lecture). `lecture.js` lit Payload avec les droits du
   public (aucun jeton) ; `payloadVersStrapi.js` reconstruit la réponse de l'ancienne API, qui passe par les mêmes mappers
   en liste blanche (`menuMappers.js`). Les médias sont servis par la même origine (`/api/media/file/...`).
+- Admin des restaurateurs (lots L6-L7) : `src/app/(gestion)/admin/` (pages), `src/components/gestion/` (composants
+  recopiés de l'ancien admin, et `Cartes/` pour la gestion des cartes), `src/lib/gestion/`. Plus de jeton dans le
+  navigateur : la session est le cookie HTTP-only de Payload, relu par chaque page et chaque Server Action
+  (`actions.js`) ; les opérations (`serveur/operations.ts`) appellent l'API locale avec `{ user, overrideAccess: false }`
+  et rendent le format de l'ancienne API (`serveur/strapi.ts`, liste blanche). Variable du seed : `FORMENU_DEMO_USERNAME`
+  (« Bonjour … » de la page de connexion).
 - `tests/int/` : tests d'intégration (base `formenu_test` dédiée). `tests/visual/legacy/` : référence au pixel près des
   anciennes applications et comparaison de la v2.
 

@@ -74,7 +74,7 @@ function ZoneImage({ id, libelle, onFichier }) {
 
 function Apercu({ image, onRetirer }) {
 	return (
-		<div className="group relative h-24 w-24 overflow-hidden rounded-md border border-cyan-900/25 bg-gray-50">
+		<div className="group relative h-24 w-24 overflow-hidden rounded-md border border-cyan-900/50 bg-gray-50">
 			{image?.url && (
 				<Image src={image.url} alt={image.alternativeText ?? 'image'} fill={true} sizes="96px" unoptimized className="object-cover" />
 			)}
