@@ -291,3 +291,57 @@ Contrôles faits avant la capture : CSS compilée de la carte identique à celle
 notations de couleur du minifieur changent), 26 fichiers de police identiques (sha256), octets de `/_next/image`
 identiques pour un fond et une photo de plat. Aucune requête vers la prod ni vers R2 pendant les captures v2, aucun
 email, hachage ou jeton dans le HTML servi.
+
+## Lot L5 : vitrine (02/11/2026)
+
+La vitrine v2 se capture sur `http://127.0.0.1:3360` (cible `v2-vitrine`, les 15 écrans de la vitrine), serveur lancé avec
+`serveur/horloge.cjs` et la base de développement semée (les deux articles du blog viennent du seed).
+
+Les écarts voulus sont cachés **des deux côtés** par trois règles de `masques.json` (cibles `vitrine` et `v2-vitrine`) :
+la référence de l'ancienne vitrine est donc recapturée avec ces règles (`--cible vitrine`, serveur :3343), puis comparée à la v2.
+
+```sh
+node capturer.mjs <sortie>/ref-masquee --cible vitrine --paralleles 1          # ancienne vitrine, mêmes règles
+node capturer.mjs <sortie>/v2-m1 --cible v2-vitrine --paralleles 1             # v2, passages 1 et 2
+node capturer.mjs <sortie>/v2-stricte --cible v2-vitrine --sans-masques --paralleles 1
+node comparer.mjs <sortie>/ref-masquee <sortie>/v2-m1 <résultat>
+```
+
+| Comparaison (seuil 0) | Captures | Résultat |
+|---|---|---|
+| Ancienne vitrine recapturée avec les règles L5 contre la référence L1 | 45 | 21 à 0 pixel ; 24 qui ne diffèrent que dans les zones cachées (aucune page sans règle ne change) |
+| **v2 masquée contre l'ancienne vitrine masquée**, passage 1 | 45 | **45 à 0 pixel**, mêmes dimensions |
+| v2 masquée contre l'ancienne vitrine masquée, passage 2 | 45 | **45 à 0 pixel** |
+| Stabilité v2 (passage 1 contre passage 2) | 45 | 45 à 0 pixel |
+| v2 stricte (`--sans-masques`) contre la référence L1 | 45 | 21 identiques (404, FAQ, onglets « Fonctionnalités ») ; 24 dont l'écart tient dans les zones de prix et de liens du pied de page (195 946 pixels au total), mêmes dimensions partout |
+
+« MASQUE-DEPLACE » sur `vitrine-blog` (bureau, tablette) : la ligne du copyright cachée n'est pas au même endroit des deux
+côtés (voir l'écart 2), les pixels sont identiques.
+
+Écarts voulus, et rien d'autre :
+
+1. **Tarifs.** Dans chaque formule, les deux lignes de prix (`59.99€` et `/mois`) deviennent « 0 € » suivi de l'ancien prix
+   barré (`59,99 €/mois`), puis « Gratuit et open source (MIT) », lien vers `/open-source`. Même hauteur de ligne : la
+   section garde ses dimensions aux trois tailles (1181, 2303 et 2555 px de haut).
+2. **Pied de page.** Le lien « Programme d'apport d'affaires » sort de la navigation (la page est gardée, sans index) ;
+   « Open source » et « Légal » (mentions légales) prennent sa place. À eux deux ils sont plus étroits que l'ancien lien :
+   le pied de page garde le même nombre de lignes partout (mesuré sur l'ancienne vitrine). Sur `/blog` seulement, ce pied
+   de page est centré et prend la largeur de ses liens : la ligne du copyright glisse de 17 px en bureau et tablette
+   (troisième règle, `vitrine-blog` seulement).
+3. **Liens sans effet sur les pixels.** « Commencer maintenant » et les trois « ça m'intéresse ! » mènent à
+   `/admin/inscription` au lieu de `mailto:` ; « Prix » et « Fonctionnalité » du pied de page pointent vers `/#pricing` et
+   `/#features` (cassés hors de l'accueil avant). « Nous contacter », « Je veux en savoir plus ! » et « Contact » restent
+   des `mailto:contact@formenu.fr`.
+
+Gardé à l'identique, volontairement :
+
+- l'extrait des articles est inséré tel quel (Markdown brut, comme avant) ;
+- « n'hésitezpas » dans la FAQ : le compilateur de l'ancienne vitrine retirait cette espace, la v2 la colle pour garder les
+  pixels (coquille à corriger après validation) ;
+- les polices de repli (Inter et Lexend n'étaient jamais chargées) ;
+- le script qui retire les rôles ARIA des onglets « Fonctionnalités ».
+
+Contrôles faits avant la capture : sélecteurs de la CSS compilée identiques, hors classes du code mort de l'ancienne
+vitrine (Card, Newsletter, Loader), jamais utilisées par une page ; octets de `/_next/image` identiques pour l'illustration
+de l'accueil ; HTML des deux articles produit par remark identique à l'octet (sha256, testé dans
+`tests/int/vitrine.int.spec.ts`) ; textes visibles de chaque capture identiques à la référence hors zones masquées.
