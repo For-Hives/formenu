@@ -30,7 +30,8 @@ async function executer(operation) {
 /** Fichier d'un FormData (champ `files`, comme l'ancien POST /api/upload) → fichier Payload. */
 async function fichierDe(formData, champ = 'files') {
 	const f = formData?.get?.(champ)
-	if (!f || typeof f === 'string' || typeof f.arrayBuffer !== 'function') return null
+	// Un champ fichier laissé vide arrive comme un fichier sans nom de 0 octet.
+	if (!f || typeof f === 'string' || typeof f.arrayBuffer !== 'function' || !f.size) return null
 	return { data: Buffer.from(await f.arrayBuffer()), mimetype: f.type, name: f.name || 'image', size: f.size }
 }
 

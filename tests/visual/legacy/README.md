@@ -362,6 +362,7 @@ node connexion.mjs http://127.0.0.1:3360 <sortie>/etat-admin-v2.json --v2
 node capturer.mjs <sortie>/v2 --cible v2-admin --etat <sortie>/etat-admin-v2.json --paralleles 1
 node comparer.mjs reference/passage-1/admin <sortie>/v2 <résultat>
 node capturer.mjs <sortie>/nouveaux --cible v2-admin-nouveaux --etat <sortie>/etat-admin-v2.json --paralleles 1   # écrans L7
+node e2e-admin.mjs <sortie>/etat-admin-v2.json             # écritures L6 de bout en bout, vérifiées en base (puis npm run seed)
 node e2e-admin-cartes.mjs <sortie>/etat-admin-v2.json      # parcours L7 de bout en bout (écrit dans la base de dev)
 ```
 
@@ -413,3 +414,10 @@ zones. Aucun masque n'a été ajouté : la règle L1 (curseur caché sur télép
 Écrans nouveaux du lot L7 (référence v2 à valider par Andy, cible `v2-admin-nouveaux`) : création d'une carte,
 réglages et arborescence, confirmation de suppression, ajout d'une catégorie, survol d'une carte de la liste (icône de
 réglages qui apparaît à côté du crayon). Rien ne change au repos sur les écrans existants.
+
+Parcours de bout en bout (navigateur, Server Actions réelles, vérification dans la base après rechargement), build final :
+`e2e-admin.mjs` 28 étapes vertes (plat : image envoyée puis conservée, interrupteur, création, suppression ;
+catégorie : création, modification, suppression ; ingrédient avec dates ; profil ; mot de passe ; déconnexion puis
+reconnexion) et `e2e-admin-cartes.mjs` vert (carte créée, réglée, 3 catégories, ordre changé, activée, visible dans
+cet ordre sur la carte publique, supprimée). Ce parcours a trouvé deux défauts, corrigés : le champ photo vide du profil
+faisait refuser l'enregistrement, et une catégorie sans icône faisait planter la carte publique.
