@@ -77,6 +77,7 @@ describe('inscription', () => {
 		expect(u?._verified).toBe(false)
 		const c = await payload.findByID({ collection: 'companies', id: u!.company, ...o })
 		expect(c).toMatchObject({ name: `Essai ${SUFFIXE} Chez Alice`, slug: `essai-${SUFFIXE}-chez-alice`, activated: false, isDemo: false, color: 'blue' })
+		expect(c.content).toMatchObject({ homeTitle: `Essai ${SUFFIXE} Chez Alice`, homeSubtitle: '' })
 		const e = dernierEmailPour(adresse)
 		expect(e?.subject).toBe('Confirmez votre adresse email - ForMenu')
 		expect(e?.html).not.toContain('/cms/')

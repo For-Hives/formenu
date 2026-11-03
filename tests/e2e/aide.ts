@@ -54,3 +54,9 @@ export async function action(page: Page, geste: () => Promise<unknown>) {
 	expect((await reponse).status()).toBe(200)
 	await page.waitForLoadState('networkidle')
 }
+
+/** Ferme les notifications (en haut à droite, elles restent ouvertes et couvrent les interrupteurs). */
+export async function fermerNotifications(page: Page) {
+	await page.evaluate(() => document.querySelectorAll<HTMLButtonElement>('.Toastify__close-button').forEach(b => b.click()))
+	await expect(page.locator('.Toastify__toast')).toHaveCount(0, { timeout: 15_000 })
+}

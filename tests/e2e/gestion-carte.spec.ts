@@ -5,7 +5,7 @@
  */
 import { expect, type Page, test } from '@playwright/test'
 
-import { action, adresseUnique, CARTE, ipDeTest, lienRecu, seConnecter } from './aide'
+import { action, adresseUnique, CARTE, fermerNotifications, ipDeTest, lienRecu, seConnecter } from './aide'
 
 test.use({ extraHTTPHeaders: { 'x-real-ip': ipDeTest() } })
 
@@ -98,6 +98,16 @@ test('carte créée, remplie, réordonnée, activée, visible en public, puis su
 	await ajouterPlat(page, 'Burger E2E', '18', 'Chauds E2E')
 	await ajouterPlat(page, 'Risotto E2E', '16', 'Chauds E2E')
 
+	// Un plat créé depuis l'écran de la carte est désactivé : on les active un par un (interrupteur de chaque plat).
+	const interrupteur = (nom: string) =>
+		page.locator('div', { has: page.getByText(nom) }).filter({ has: page.locator('input[role="switch"]') }).last().locator('label:has(input[role="switch"])').first()
+	// Clic par le DOM : la zone (invisible) des boutons « modifier / supprimer » de la fiche recouvre l'interrupteur.
+	const basculer = (nom: string) => interrupteur(nom).evaluate(e => (e as HTMLElement).click())
+	for (const nom of ['Salade E2E', 'Burger E2E', 'Risotto E2E']) {
+		await fermerNotifications(page)
+		await action(page, () => basculer(nom))
+	}
+
 	// 6. Carte publique : rubriques dans l'ordre choisi, plats visibles dans leur sous-catégorie.
 	const publique = await context.newPage()
 	await publique.goto(`${CARTE}/${slug}`)
@@ -109,15 +119,23 @@ test('carte créée, remplie, réordonnée, activée, visible en public, puis su
 	await publique.getByText('Chauds E2E').first().click()
 	await expect(publique.getByText('Burger E2E').first()).toBeVisible()
 	await expect(publique.getByText('Risotto E2E').first()).toBeVisible()
+	const pageChauds = publique.url()
 	await publique.goto(`${CARTE}/${slug}`)
 	await publique.getByRole('link', { name: 'Entrées E2E' }).click()
 	await publique.getByText('Froides E2E').first().click()
 	await expect(publique.getByText('Salade E2E').first()).toBeVisible()
+
+	// Un plat désactivé dans l'admin disparaît de la carte publique.
+	await fermerNotifications(page)
+	await action(page, () => basculer('Risotto E2E'))
+	await publique.goto(pageChauds)
+	await expect(publique.getByText('Burger E2E').first()).toBeVisible()
+	await expect(publique.getByText('Risotto E2E')).toHaveCount(0)
 	await publique.close()
 
 	// 7. Suppression confirmée : la carte disparaît de la liste et de la carte publique.
 	await page.goto(`/admin/cartes/${id}/modifier`)
-	await page.evaluate(() => document.querySelectorAll<HTMLButtonElement>('.Toastify__close-button').forEach(b => b.click()))
+	await fermerNotifications(page)
 	await page.locator('button[title="Supprimer la carte"]').click()
 	await page.getByRole('button', { name: 'Confirmer' }).click()
 	await page.waitForURL('**/admin/cartes', { timeout: 30_000 })

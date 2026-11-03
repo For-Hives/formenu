@@ -96,7 +96,8 @@ export async function inscrire(payload: Payload, brut: unknown): Promise<Resulta
 					color: 'blue',
 					activated: false,
 					isDemo: false,
-					content: { metadataTitle: restaurant, homeTitle: restaurant },
+					// Textes de l'accueil de la carte : la carte affiche ces champs tels quels (« null » s'ils manquent).
+					content: { metadataTitle: restaurant, metadataDescription: `La carte de ${restaurant}`, homeTitle: restaurant, homeSubtitle: '' },
 				},
 				overrideAccess: true,
 				depth: 0,
