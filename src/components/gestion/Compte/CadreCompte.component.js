@@ -3,6 +3,10 @@
 import Image from 'next/image'
 import Link from 'next/link'
 
+// Import statique (servi par /_next/static) : /admin/menu_final.svg passe derrière la protection de /admin et ne
+// s'affiche pas sans session (c'est le cas, gardé à l'identique, de la page de connexion).
+import logo from '@/images/gestion/menu_final.svg'
+
 /** @param {{ titre: string, intro?: import('react').ReactNode, children?: import('react').ReactNode }} props */
 export function CadreCompte({ titre, intro, children }) {
 	return (
@@ -11,7 +15,7 @@ export function CadreCompte({ titre, intro, children }) {
 				<div className="mx-auto w-full max-w-sm xl:w-96">
 					<div>
 						<Link className="flex flex-row items-center no-underline" href={'/admin'}>
-							<Image alt="Logo ForMenu" width={50} height={50} src="/admin/menu_final.svg" />
+							<Image alt="Logo ForMenu" width={50} height={50} src={logo} />
 						</Link>
 						<h2 className="mt-6 text-3xl font-bold tracking-tight text-gray-900">{titre}</h2>
 					</div>
