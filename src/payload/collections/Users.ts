@@ -57,6 +57,8 @@ export const Users: CollectionConfig = {
 		],
 	},
 	fields: [
+		// Nom d'utilisateur de l'ancienne API (Strapi), affiché par la page de connexion (« Bonjour … »).
+		{ name: 'username', label: "Nom d'utilisateur", type: 'text' },
 		{ name: 'firstname', label: 'Prénom', type: 'text' },
 		{ name: 'lastname', label: 'Nom', type: 'text' },
 		{ name: 'phoneNumber', label: 'Téléphone', type: 'text' },

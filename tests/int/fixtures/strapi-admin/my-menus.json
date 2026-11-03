@@ -1,0 +1,16 @@
+[
+  {
+    "id": 5,
+    "title": "Menu de base",
+    "description": "Gingerbread fruitcake bonbon sugar plum cheesecake. Pastry shortbread tart oat cake muffin marshmallow cookie apple pie shortbread. Soufflé jelly beans biscuit cake jujubes marshmallow lemon drops toffee gingerbread.\n\nIcing donut sweet roll lollipop wafer. Chocolate cake pudding dragée jelly beans lollipop soufflé brownie chocolate. Cheesecake icing donut chupa chups cotton candy candy. Dessert candy canes lollipop candy canes cake halvah cotton candy.",
+    "activated": true,
+    "createdAt": "2023-09-15T16:41:00.851Z",
+    "updatedAt": "2024-02-24T16:53:39.175Z",
+    "locale": "fr",
+    "color": null,
+    "fonts": "lato",
+    "fonts_title": "fraunces",
+    "available_date_start": null,
+    "available_date_end": null
+  }
+]

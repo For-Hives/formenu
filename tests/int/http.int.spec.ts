@@ -213,4 +213,37 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 		expect(admin.status).toBe(307)
 		expect(new URL(admin.headers.get('location') ?? '', URL_TEST).pathname).toBe('/admin/connexion')
 	})
+
+	it('admin (lot L6) : pages relues côté serveur, rien d’un autre restaurant, aucun jeton dans la page', async () => {
+		// Sans session : la page de connexion, et le logo de l'admin reste derrière la connexion (comme avant).
+		expect((await api('/admin/cartes')).status).toBe(307)
+		const logo = await api('/admin/menu_final.svg')
+		expect(new URL(logo.headers.get('location') ?? '', URL_TEST).pathname).toBe('/admin/connexion')
+		// Un cookie quelconque passe le proxy, pas la page : elle relit la session et renvoie vers la connexion.
+		const faux = await api('/admin/cartes', { cookie: 'payload-token=faux' })
+		expect(faux.status).toBe(307)
+		expect(new URL(faux.headers.get('location') ?? '', URL_TEST).pathname).toBe('/admin/connexion')
+
+		const logoConnecte = await api('/admin/menu_final.svg', { cookie: cookieA })
+		expect(new URL(logoConnecte.headers.get('location') ?? '', URL_TEST).pathname).toMatch(/^\/_next\/static\/media\/menu_final\.[0-9a-f]+\.svg$/)
+		for (const chemin of ['/admin', '/admin/cartes', '/admin/cartes/5', '/admin/cartes/5/modifier', '/admin/plats', '/admin/categories', '/admin/ingredients', '/admin/profil']) {
+			const rep = await api(chemin, { cookie: cookieA })
+			expect([chemin, rep.status]).toEqual([chemin, 200])
+			const corps = await rep.text()
+			expect(corps).not.toMatch(/\[B\]|b@test\.formenu|salt|loginAttempts|Bearer|eyJ[A-Za-z0-9_-]{10,}\./)
+			expect(corps).not.toContain(cookieA.split('=')[1])
+		}
+		// La carte de B, vue par A : 404, comme une carte qui n'existe pas.
+		await payload.update({ collection: 'companies', id: m.B.company, data: { activated: true }, overrideAccess: true })
+		try {
+			for (const chemin of [`/admin/cartes/${m.B.menu}`, `/admin/cartes/${m.B.menu}/modifier`, '/admin/cartes/999999']) {
+				const rep = await api(chemin, { cookie: cookieA })
+				const corps = await rep.text()
+				expect(corps).toContain('Vous êtes perdu ?')
+				expect(corps).not.toContain('[B]')
+			}
+		} finally {
+			await payload.update({ collection: 'companies', id: m.B.company, data: { activated: false }, overrideAccess: true })
+		}
+	})
 })

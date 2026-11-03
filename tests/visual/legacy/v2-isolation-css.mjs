@@ -12,8 +12,8 @@ const CAS = [
 	{ nom: 'vitrine', chemin: '/', feuilles: ['vitrine'], polices: [/^Material Icons( |$)/] },
 	// Lot L4 : la carte se lit sur son hôte (app.localhost, réécrit vers /carte comme app.formenu.fr).
 	{ nom: 'carte', hote: 'app.localhost', chemin: '/', feuilles: ['carte'], polices: [/Lato/, /Fraunces/] },
-	// Le proxy ne regarde que la présence du cookie ; la page de socle ne lit pas la session.
-	{ nom: 'gestion', chemin: '/admin', cookie: true, feuilles: ['gestion'], polices: [/Kanit/, /Playpen/, /^uicons-/] },
+	// Lot L6 : les pages de l'admin relisent la session ; la page de connexion est publique.
+	{ nom: 'gestion', chemin: '/admin/connexion', feuilles: ['gestion'], polices: [/Kanit/, /Playpen/, /^uicons-/] },
 	{ nom: '404 globale', chemin: '/page-inexistante-reference', feuilles: ['vitrine'], polices: [/^Material Icons( |$)/] },
 	{ nom: 'payload (/cms)', chemin: '/cms/login', feuilles: [], polices: null },
 ]

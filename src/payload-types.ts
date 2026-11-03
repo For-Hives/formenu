@@ -141,6 +141,7 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: number;
+  username?: string | null;
   firstname?: string | null;
   lastname?: string | null;
   phoneNumber?: string | null;
@@ -318,6 +319,7 @@ export interface Category {
   depth?: number | null;
   icon?: (number | null) | Media;
   menu?: (number | null) | Menu;
+  menuOrder?: number | null;
   parent?: (number | null) | Category;
   company?: (number | null) | Company;
   updatedAt: string;
@@ -464,6 +466,7 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  username?: T;
   firstname?: T;
   lastname?: T;
   phoneNumber?: T;
@@ -581,6 +584,7 @@ export interface CategoriesSelect<T extends boolean = true> {
   depth?: T;
   icon?: T;
   menu?: T;
+  menuOrder?: T;
   parent?: T;
   company?: T;
   updatedAt?: T;

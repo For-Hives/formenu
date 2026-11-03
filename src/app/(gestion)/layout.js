@@ -1,7 +1,11 @@
-// Layout racine de l'administration des restaurateurs (ancien For-Hives/admin-formenu).
-// Mêmes polices et mêmes attributs ; les fournisseurs (NextUI, notifications) arrivent avec les écrans (lot L6).
+// Layout racine de l'administration des restaurateurs (ancien For-Hives/admin-formenu, lot L6).
+// Mêmes polices, mêmes attributs et mêmes fournisseurs ; la session next-auth est remplacée par le cookie
+// HTTP-only de Payload, relu côté serveur par chaque page et chaque Server Action.
 import '@/styles/gestion.css'
+import 'react-toastify/dist/ReactToastify.css'
 
+import { StoreProvider } from '@/lib/gestion/providers/StoreProvider'
+import WrapNextUiProvider from '@/lib/gestion/providers/WrapNextUiProvider'
 import { Kanit, Playpen_Sans } from 'next/font/google'
 
 const kanit = Kanit({
@@ -29,7 +33,11 @@ export const metadata = {
 export default function RootLayout({ children }) {
 	return (
 		<html lang="fr" className={`${kanit.variable} ${playpen_sans.variable}`}>
-			<body className={'flex min-h-screen w-full flex-col text-slate-950'}>{children}</body>
+			<body className={'flex min-h-screen w-full flex-col text-slate-950'}>
+				<WrapNextUiProvider>
+					<StoreProvider>{children}</StoreProvider>
+				</WrapNextUiProvider>
+			</body>
 		</html>
 	)
 }

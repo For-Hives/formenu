@@ -49,6 +49,14 @@ export const Categories: CollectionConfig = {
 		{ name: 'depth', label: 'Profondeur', type: 'number', admin: { readOnly: true } },
 		{ name: 'icon', label: 'Icône', type: 'upload', relationTo: 'media' },
 		{ name: 'menu', label: 'Carte', type: 'relationship', relationTo: 'menus', index: true },
+		{
+			// Rang de la catégorie dans la liste de sa carte, dans l'admin des restaurateurs (Strapi : ordre de la
+			// relation menu → catégories). La carte publique, elle, suit `order`. Vide : après les autres.
+			name: 'menuOrder',
+			label: 'Rang dans la carte (admin)',
+			type: 'number',
+			admin: { position: 'sidebar' },
+		},
 		{ name: 'parent', label: 'Catégorie parente', type: 'relationship', relationTo: 'categories', index: true },
 		champRestaurant(),
 	],

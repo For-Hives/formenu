@@ -1,0 +1,56 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "attributes": {
+        "name": "Nos fruits de Mer",
+        "createdAt": "2023-09-10T13:34:42.363Z",
+        "updatedAt": "2023-10-08T12:17:20.173Z",
+        "locale": "fr",
+        "order": 1,
+        "depth": 1
+      }
+    },
+    {
+      "id": 2,
+      "attributes": {
+        "name": "Entrées",
+        "createdAt": "2023-09-10T13:34:52.317Z",
+        "updatedAt": "2024-02-24T17:39:54.228Z",
+        "locale": "fr",
+        "order": 2,
+        "depth": 1
+      }
+    },
+    {
+      "id": 3,
+      "attributes": {
+        "name": "Plats",
+        "createdAt": "2023-09-10T13:34:58.776Z",
+        "updatedAt": "2023-10-13T22:19:22.521Z",
+        "locale": "fr",
+        "order": 3,
+        "depth": 1
+      }
+    },
+    {
+      "id": 4,
+      "attributes": {
+        "name": "Desserts",
+        "createdAt": "2023-09-10T13:35:04.331Z",
+        "updatedAt": "2024-02-24T17:40:19.547Z",
+        "locale": "fr",
+        "order": 4,
+        "depth": 1
+      }
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "page": 1,
+      "pageSize": 25,
+      "pageCount": 1,
+      "total": 4
+    }
+  }
+}

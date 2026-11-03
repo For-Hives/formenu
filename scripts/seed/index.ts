@@ -73,6 +73,7 @@ type Donnees = {
 		depth: number | null
 		parent: number | null
 		menu: number | null
+		menuOrder?: number | null
 		icon: number | null
 		createdAt: string
 		updatedAt: string
@@ -291,7 +292,7 @@ export async function semer(payload: Payload, { journal = console.log }: { journ
 	for (const c of categories) {
 		const cree = await payload.create({
 			collection: 'categories',
-			data: { id: c.id, name: c.name, order: c.order, icon: c.icon, menu: c.menu, parent: c.parent, company: r.id },
+			data: { id: c.id, name: c.name, order: c.order, menuOrder: c.menuOrder ?? null, icon: c.icon, menu: c.menu, parent: c.parent, company: r.id },
 			...o,
 		})
 		if (c.depth !== null && cree.depth !== c.depth) throw new Error(`catégorie ${c.id} : profondeur ${cree.depth} au lieu de ${c.depth}`)
@@ -360,6 +361,7 @@ export async function semer(payload: Payload, { journal = console.log }: { journ
 		company: r.id,
 		firstname: process.env.FORMENU_DEMO_FIRSTNAME || null,
 		lastname: process.env.FORMENU_DEMO_LASTNAME || null,
+		username: process.env.FORMENU_DEMO_USERNAME || null,
 	})
 
 	journal(

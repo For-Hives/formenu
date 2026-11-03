@@ -174,6 +174,24 @@ export const ADMIN = [
 	modale('admin-profil-mot-de-passe', '/profil', 'formenu.fr/admin/profil (onglet mot de passe)', [[texte('Mot de passe')]]),
 ]
 
+// Lot L7 : écrans nouveaux de l'admin v2 (gestion des cartes), sans ancienne référence. Ils sont figés par
+// deux passages identiques de la v2 (référence v2, à valider par Andy). Chemins v2 directement.
+export const ADMIN_NOUVEAUX = [
+	{ nom: 'admin-carte-nouvelle', chemin: '/admin/cartes/nouvelle', auth: true },
+	{ nom: 'admin-carte-reglages', chemin: '/admin/cartes/5/modifier', auth: true },
+	modale('admin-carte-reglages-suppression', '/admin/cartes/5/modifier', null, [['button[title="Supprimer la carte"]']]),
+	modale('admin-carte-reglages-ajout-categorie', '/admin/cartes/5/modifier', null, [[texte('Ajouter une catégorie')]]),
+	{
+		// Survol d'une carte de la liste : le crayon (plats) et les réglages apparaissent.
+		nom: 'admin-cartes-survol', chemin: '/admin/cartes', auth: true,
+		actions: async (page, o) => {
+			await page.locator('main .group').first().hover()
+			await o.avancer(8)
+			await o.pause(600)
+		},
+	},
+]
+
 // Vitrine (formenu-front, Pages Router).
 const ongletFonctionnalite = (n, nom) => ({
 	nom: `vitrine-fonctionnalites-${n}-${nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')}`, chemin: '/', decoupe: '#features', v2: 'formenu.fr/#features',
@@ -215,10 +233,15 @@ VITRINE.push(...ONGLETS_VITRINE.map((nom, i) => ongletFonctionnalite(i + 2, nom)
 // Écrans de la v2 déjà portés, par application (lot L2 : la 404 globale, rendue comme celle de l'ancienne vitrine).
 // Lot L4 : toute la carte, servie sur l'hôte de la carte (app.localhost, réécrit vers /carte comme app.formenu.fr).
 // Lot L5 : toute la vitrine (accueil, onglets, tarifs, FAQ, blog, programme d'apport d'affaires, 404).
+// Lot L6 : tout l'admin, sous /admin (connexion par Payload, compte de test semé avec les mêmes valeurs).
 export const PORTES_V2 = {
 	vitrine: VITRINE.map(p => p.nom),
 	carte: CARTE.map(p => p.nom),
+	admin: ADMIN.map(p => p.nom),
 }
+
+// Chemins de l'admin dans la v2 : tout passe sous /admin, /auth/signin devient /admin/connexion (308 depuis l'ancienne).
+const cheminAdminV2 = chemin => (chemin === '/auth/signin' ? '/admin/connexion' : chemin === '/' ? '/admin' : `/admin${chemin}`)
 
 export const CIBLES = {
 	// base par défaut : ports locaux du README
@@ -232,4 +255,10 @@ export const CIBLES = {
 	'v2-vitrine': { base: 'http://127.0.0.1:3360', pages: VITRINE.filter(p => PORTES_V2.vitrine.includes(p.nom)), figerImages: true },
 	// Hôte de la carte : mêmes URL publiques qu'app.formenu.fr (liens /<slug>/<id> inchangés).
 	'v2-carte': { base: 'http://app.localhost:3360', pages: CARTE.filter(p => PORTES_V2.carte.includes(p.nom)) },
+	// Admin : mêmes noms et mêmes interactions, chemins sous /admin. Session : connexion.mjs --v2.
+	'v2-admin': {
+		base: 'http://127.0.0.1:3360',
+		pages: ADMIN.filter(p => PORTES_V2.admin.includes(p.nom)).map(p => ({ ...p, chemin: cheminAdminV2(p.chemin) })),
+	},
+	'v2-admin-nouveaux': { base: 'http://127.0.0.1:3360', pages: ADMIN_NOUVEAUX },
 }

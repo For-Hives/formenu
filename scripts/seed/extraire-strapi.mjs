@@ -77,6 +77,8 @@ select json_build_object(
 		'id', c.id, 'name', c.name, 'order', c."order", 'depth', c.depth,
 		'parent', (select l.inv_category_id from categories_category_links l where l.category_id = c.id limit 1),
 		'menu', (select l.menu_id from categories_menu_links l where l.category_id = c.id limit 1),
+		-- Rang de la catégorie dans sa carte (ordre de la relation Strapi), suivi par l'écran de la carte dans l'admin.
+		'menuOrder', (select l.category_order from categories_menu_links l where l.category_id = c.id limit 1),
 		'icon', ${medias('api::category.category', 'c.id', 'icon')},
 		'createdAt', ${ts('c.created_at')}, 'updatedAt', ${ts('c.updated_at')}
 	) order by c.id) from categories_r c), '[]'::json),
