@@ -20,6 +20,7 @@
 		"seed:extraire": "node scripts/seed/extraire-strapi.mjs",
 		"test": "npm run test:int",
 		"test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
+		"test:e2e": "playwright test",
 		"check:leak": "node scripts/verifier-fuites.mjs",
 		"prettier": "prettier --write ."
 	},

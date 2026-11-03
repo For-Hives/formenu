@@ -1,0 +1,51 @@
+# ForMenu v2 en production sur Coolify : l'application et sa base Postgres neuve (la base Strapi n'est pas réutilisée).
+# Coolify remplit les variables ${…} depuis l'onglet « Environment Variables » de la ressource : AUCUNE valeur ici.
+# Voir docs/deploiement-coolify.md (variables, domaines, emails, retour arrière).
+services:
+  formenu:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_URL: ${NEXT_PUBLIC_URL:-https://app.formenu.fr}
+        NEXT_PUBLIC_URL_ALT: ${NEXT_PUBLIC_URL_ALT:-https://app.formenu.fr}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-formenu}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-formenu}
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?PAYLOAD_SECRET}
+      SERVER_URL: ${SERVER_URL:-https://formenu.fr}
+      CARTE_HOSTS: ${CARTE_HOSTS:-app.formenu.fr}
+      FORMENU_URL_CARTE: ${FORMENU_URL_CARTE:-https://app.formenu.fr}
+      FORMENU_ORIGINES: ${FORMENU_ORIGINES:-https://app.formenu.fr}
+      FORMENU_ENTETE_IP: ${FORMENU_ENTETE_IP:-x-real-ip}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM_ADDRESS: ${EMAIL_FROM_ADDRESS:-ne-pas-repondre@send.formenu.fr}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_REGION: ${S3_REGION:-auto}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+    volumes:
+      - formenu-fichiers:/data
+    expose:
+      - '3000'
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-formenu}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-formenu}
+    volumes:
+      - formenu-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+volumes:
+  formenu-db:
+  formenu-fichiers:

@@ -68,10 +68,13 @@ export default async function Page({ params }) {
 										}-950`}
 										href={`/${company}/${previous_category_data?.id.toString()}`}
 									>
-										<CustomSvgComponents
-											url={previous_category_data.icon.url}
-											classNames={'bg-white'}
-										/>
+										{/* Catégorie sans icône (créée depuis l'admin, lot L7) : pas d'icône plutôt qu'une erreur. */}
+										{previous_category_data.icon?.url && (
+											<CustomSvgComponents
+												url={previous_category_data.icon.url}
+												classNames={'bg-white'}
+											/>
+										)}
 										{previous_category_data?.name}
 									</Link>
 								</div>
@@ -111,12 +114,14 @@ export default async function Page({ params }) {
 											}-950`}
 											href={`/${company}/${record.id.toString()}`}
 										>
-											<CustomSvgComponents
-												url={record.icon.url}
-												classNames={`bg-${
-													content_website_from_company?.color ?? 'blue'
-												}-950`}
-											/>
+											{record.icon?.url && (
+												<CustomSvgComponents
+													url={record.icon.url}
+													classNames={`bg-${
+														content_website_from_company?.color ?? 'blue'
+													}-950`}
+												/>
+											)}
 											{record.name}
 										</Link>
 									</div>
@@ -170,10 +175,13 @@ export default async function Page({ params }) {
 										}-950`}
 										href={`/${company}/${next_category_data?.id.toString()}`}
 									>
-										<CustomSvgComponents
-											url={next_category_data.icon.url}
-											classNames={'bg-white'}
-										/>
+										{/* Catégorie sans icône (créée depuis l'admin, lot L7) : pas d'icône plutôt qu'une erreur. */}
+										{next_category_data.icon?.url && (
+											<CustomSvgComponents
+												url={next_category_data.icon.url}
+												classNames={'bg-white'}
+											/>
+										)}
 										{next_category_data?.name}
 									</Link>
 								</div>

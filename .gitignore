@@ -61,3 +61,4 @@ tests/visual/**/journaux/
 next-env.d.ts
 *.tsbuildinfo
 /.tests-fichiers/
+/tests/e2e/.sortie/

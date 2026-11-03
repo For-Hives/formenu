@@ -35,7 +35,7 @@ let payload: Payload
 
 async function compte(adresse: string) {
 	const { docs } = await payload.find({ collection: 'users', where: { email: { equals: adresse } }, ...o, showHiddenFields: true })
-	return docs[0] as (Record<string, unknown> & { id: number; company: number; _verified?: boolean }) | undefined
+	return docs[0] as unknown as (Record<string, unknown> & { id: number; company: number; _verified?: boolean }) | undefined
 }
 
 beforeAll(async () => {

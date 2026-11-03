@@ -23,7 +23,9 @@ npm run dev                     # http://localhost:3360 (même port que SERVER_U
 |---|---|
 | `/` | vitrine (formenu.fr) |
 | `/carte/...` ou `app.localhost:<port>/<slug>` | carte publique (app.formenu.fr) |
+| `/demo` | page de démonstration publique (carte du restaurant de démo, captures de l'admin) |
 | `/admin` | administration des restaurateurs |
+| `/admin/inscription` | inscription libre : email, mot de passe, nom du restaurant |
 | `/cms` | Payload, réservé au super-admin |
 | `/api` | API REST de Payload (contrôle d'accès par restaurant) |
 
@@ -49,6 +51,17 @@ npm run dev                     # http://localhost:3360 (même port que SERVER_U
   (`actions.js`) ; les opérations (`serveur/operations.ts`) appellent l'API locale avec `{ user, overrideAccess: false }`
   et rendent le format de l'ancienne API (`serveur/strapi.ts`, liste blanche). Variable du seed : `FORMENU_DEMO_USERNAME`
   (« Bonjour … » de la page de connexion).
+- Comptes (lot L8) : `src/lib/gestion/serveur/compte.ts` (inscription en une transaction : restaurant hors ligne +
+  compte restaurateur non vérifié ; confirmation de l'email, qui met le restaurant en ligne ; mot de passe oublié),
+  `src/lib/gestion/actions-compte.js` (Server Actions), `src/lib/gestion/serveur/limites.ts` (limites de tentatives
+  par IP, en mémoire), `src/payload/emails.ts` (emails en français, liens vers `/admin/verification` et
+  `/admin/reinitialiser`). Pages : `/admin/inscription`, `/admin/verification`, `/admin/mot-de-passe-oublie`,
+  `/admin/reinitialiser`, dans la mise en page de la connexion. Les routes REST de Payload `forgot-password`,
+  `reset-password` et `verify` sont fermées (`src/proxy.ts`) : ces parcours passent par les Server Actions.
+- Emails : sans `RESEND_API_KEY`, ils sont écrits dans le journal du serveur (jamais envoyés). En production, Resend
+  depuis `ne-pas-repondre@send.formenu.fr` : domaine à créer, voir [docs/deploiement-coolify.md](docs/deploiement-coolify.md).
+- Démo (lot L9) : `src/app/(vitrine)/demo/page.jsx`, captures de l'admin dans `src/images/vitrine/demo/` (refaites par
+  `node scripts/demo/captures-admin.mjs` avec le compte de test au nom fictif de `scripts/e2e/compte-test.ts`).
 - `tests/int/` : tests d'intégration (base `formenu_test` dédiée). `tests/visual/legacy/` : référence au pixel près des
   anciennes applications et comparaison de la v2.
 
@@ -64,6 +77,26 @@ FORMENU_TEST_URL=http://127.0.0.1:3361 npm run test:int
 # Pixels et isolation des feuilles (voir tests/visual/legacy/README.md) :
 cd tests/visual/legacy && node v2-isolation-css.mjs http://127.0.0.1:3360
 ```
+
+## Tests de bout en bout (Playwright)
+
+```sh
+npm run build                 # une fois
+npx playwright install chromium
+npm run test:e2e              # base formenu_e2e recréée (scripts/e2e/preparer.sh) et serveur dédié sur :3361
+```
+
+Parcours couverts (`tests/e2e/`) : carte publique (QR codes, plat déplié, panier, page « perdu »), inscription,
+email de confirmation (lu dans une boîte locale, `FORMENU_BOITE_EMAILS`), confirmation, connexion, cloisonnement,
+mot de passe oublié, limite de tentatives (6e inscription en une minute refusée), gestion d'une carte de bout en bout
+(catégories, sous-catégories, trois plats, ordre, activation, carte publique, suppression), page `/demo`.
+Le compte de test (`FORMENU_E2E_EMAIL`, `FORMENU_E2E_PASSWORD`) est créé dans `.env.local` s'il manque, jamais affiché.
+
+## Déployer
+
+Image `Dockerfile` (sortie standalone, migrations au démarrage), `docker-compose.coolify.yml` (application + Postgres)
+et la procédure : [docs/deploiement-coolify.md](docs/deploiement-coolify.md). Le `docker-compose.yml` reste le Postgres
+de développement.
 
 ## License
 
