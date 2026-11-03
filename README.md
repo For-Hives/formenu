@@ -62,6 +62,10 @@ npm run dev                     # http://localhost:3360 (même port que SERVER_U
   `/admin/reinitialiser`, dans la mise en page de la connexion. Les routes REST de Payload `first-register`,
   `forgot-password`, `reset-password` et `verify` sont fermées dans la collection `Users` (routes 404 déclarées avant
   celles de Payload, garde `beforeOperation`), chemins encodés compris ; `src/proxy.ts` n'est qu'un renfort.
+- Liste publique de app.formenu.fr (03/11/2026) : l'accueil de la carte ne liste que le restaurant de démo et les
+  restaurants en ligne dont le restaurateur l'a accepté (champ `listePublique` de `companies`, faux par défaut, onglet
+  « Mon restaurant » du profil ; seuls le restaurateur du restaurant et le super-admin le changent). Un restaurant non
+  listé garde sa carte à son adresse (QR codes). Migration `20261103_171551_liste_publique`.
 - Emails : sans `RESEND_API_KEY`, ils sont écrits dans le journal du serveur (jamais envoyés). En production, Resend
   depuis `ne-pas-repondre@send.formenu.fr` : domaine à créer, voir [docs/deploiement-coolify.md](docs/deploiement-coolify.md).
 - Démo (lot L9) : `src/app/(vitrine)/demo/page.jsx`, captures de l'admin dans `src/images/vitrine/demo/` (refaites par

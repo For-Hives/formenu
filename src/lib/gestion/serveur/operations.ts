@@ -578,6 +578,29 @@ export async function majProfil(ctx: Ctx, d: Doc, photo?: Fichier | null): Promi
 	return moi(ctx)
 }
 
+// ━━ Mon restaurant : liste publique de app.formenu.fr ━━
+
+/** Ce que l'onglet « Mon restaurant » du profil affiche : le choix d'apparaître dans la liste publique. */
+export async function visibiliteDuRestaurant(ctx: Ctx): Promise<{ listePublique: boolean; enLigne: boolean; slug: string | null }> {
+	const cid = exigerRestaurant(ctx)
+	const r = (await ctx.payload.findByID({ collection: 'companies', id: cid, depth: 0, ...comme(ctx) })) as unknown as Doc
+	return { listePublique: r.listePublique === true, enLigne: r.activated === true, slug: texte(r.slug) }
+}
+
+/**
+ * Accepte ou retire l'apparition du restaurant dans la liste publique de app.formenu.fr. Seul le restaurant de
+ * l'utilisateur est modifié (id lu de la session, jamais du client), et seul ce champ.
+ */
+export async function majListePublique(ctx: Ctx, valeur: unknown): Promise<{ listePublique: boolean; enLigne: boolean; slug: string | null }> {
+	const cid = exigerRestaurant(ctx)
+	if (typeof valeur !== 'boolean') throw new ErreurAdmin('Valeur invalide.', 400)
+	await ctx.payload.update({ collection: 'companies', id: cid, data: { listePublique: valeur } as never, depth: 0, ...comme(ctx) })
+	const apres = await visibiliteDuRestaurant(ctx)
+	// Un champ refusé par le contrôle d'accès est ignoré sans erreur par Payload : on vérifie qu'il a bien changé.
+	if (apres.listePublique !== valeur) throw new ErreurAdmin('Modification refusée.', 403)
+	return apres
+}
+
 // ━━ Cartes (lot L7) ━━
 
 const COULEURS_CARTE = /^[a-z]+(-\d{2,3})?$/

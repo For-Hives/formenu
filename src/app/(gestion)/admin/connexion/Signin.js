@@ -111,7 +111,7 @@ function Signin(props) {
 								<div>
 									<div>
 										<p className="text-sm font-medium leading-6 text-gray-900">
-											{`Connectez vous ici, vérifiez votre boite mail ou contactez un administrateur dans le cas où vous n'avez pas reçu vos identifiants.`}
+											{`Connectez vous ici avec l'email et le mot de passe de votre compte. Pas encore de compte ? Créez-le gratuitement en quelques minutes.`}
 										</p>
 									</div>
 								</div>
@@ -177,13 +177,21 @@ function Signin(props) {
 												Se connecter
 											</button>
 										</div>
-										<div className="flex items-center justify-start">
+										<div className="flex items-center justify-between">
 											<div className="text-sm">
 												<Link
 													href="/admin/mot-de-passe-oublie"
 													className="font-medium text-slate-600 hover:text-blue-500"
 												>
 													{`J'ai oublié mon mot de passe`}
+												</Link>
+											</div>
+											<div className="text-sm">
+												<Link
+													href="/admin/inscription"
+													className="font-medium text-sky-900 hover:text-blue-500"
+												>
+													Créer un compte
 												</Link>
 											</div>
 										</div>

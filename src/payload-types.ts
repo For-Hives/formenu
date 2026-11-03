@@ -198,6 +198,7 @@ export interface Company {
     homeBackgroundImages?: (number | Media)[] | null;
   };
   activated?: boolean | null;
+  listePublique?: boolean | null;
   isDemo?: boolean | null;
   updatedAt: string;
   createdAt: string;
@@ -551,6 +552,7 @@ export interface CompaniesSelect<T extends boolean = true> {
         homeBackgroundImages?: T;
       };
   activated?: T;
+  listePublique?: T;
   isDemo?: T;
   updatedAt?: T;
   createdAt?: T;

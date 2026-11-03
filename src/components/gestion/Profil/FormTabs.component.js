@@ -7,7 +7,7 @@ import * as zod from 'zod'
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
 import { changePassword } from '@/lib/gestion/services/auth/changePassword'
-import { majProfil } from '@/lib/gestion/actions'
+import { majListePublique, majProfil } from '@/lib/gestion/actions'
 
 const schema = zod
 	.object({
@@ -27,7 +27,7 @@ const schema = zod
 	})
 	.required({ oldPassword: true, newPassword: true, confirmNewPassword: true })
 
-export function FormTabsComponent({ user }) {
+export function FormTabsComponent({ user, restaurant = null }) {
 	const [activeTab, setActiveTab] = useState('general-configuration')
 
 	// Plus de session dans le navigateur : les Server Actions relisent l'utilisateur depuis le cookie HTTP-only.
@@ -53,6 +53,23 @@ export function FormTabsComponent({ user }) {
 		const reponse = await majProfil(new FormData(event.currentTarget))
 		if (reponse?.ok) {
 			toast('Profil modifié avec succès', { type: 'success', icon: '👌', toastId: 'toast-alert' })
+			router.refresh()
+		} else {
+			toast(reponse?.message || 'Une erreur est survenue, veuillez réessayer plus tard', {
+				type: 'error',
+				icon: '⛔',
+				toastId: 'toast-alert',
+			})
+		}
+	}
+
+	// « Mon restaurant » : accord pour apparaître dans la liste publique de app.formenu.fr (décision du 03/11/2026).
+	const onSubmitRestaurant = async event => {
+		event.preventDefault()
+		const valeur = new FormData(event.currentTarget).get('listePublique') === 'on'
+		const reponse = await majListePublique(valeur)
+		if (reponse?.ok) {
+			toast('Choix enregistré', { type: 'success', icon: '👌', toastId: 'toast-alert' })
 			router.refresh()
 		} else {
 			toast(reponse?.message || 'Une erreur est survenue, veuillez réessayer plus tard', {
@@ -231,6 +248,44 @@ export function FormTabsComponent({ user }) {
 					</div>
 				</form>
 			</Tab>
+			{restaurant && (
+				<Tab
+					key="restaurant"
+					title="Mon restaurant"
+					className={'text-base no-underline'}
+				>
+					<form className="flex flex-col gap-6" onSubmit={onSubmitRestaurant}>
+						<div className="flex flex-col gap-2">
+							<span>Votre restaurant dans la liste publique</span>
+							<p className="text-sm text-gray-500">
+								{`La page d'accueil de app.formenu.fr présente le restaurant de démonstration et les restaurants qui l'acceptent. Que vous y apparaissiez ou non, votre carte reste ouverte à son adresse${restaurant.slug ? ` (app.formenu.fr/${restaurant.slug})` : ''} et par vos QR codes.`}
+							</p>
+						</div>
+						<label className="flex flex-row items-center gap-4">
+							<input
+								type="checkbox"
+								name="listePublique"
+								defaultChecked={restaurant.listePublique}
+								className="rounded-md border-sky-900 shadow-sm"
+							/>
+							<span>Faire apparaître mon restaurant dans la liste publique</span>
+						</label>
+						{!restaurant.enLigne && (
+							<p className="text-sm text-gray-500">
+								{`Votre carte n'est pas encore en ligne : elle n'apparaîtra dans la liste qu'une fois en ligne.`}
+							</p>
+						)}
+						<div className="flex w-full justify-end">
+							<button
+								type="submit"
+								className="w-[275px] rounded-md bg-sky-900 p-2 text-white no-underline hover:bg-sky-700"
+							>
+								Enregistrer les changements
+							</button>
+						</div>
+					</form>
+				</Tab>
+			)}
 		</Tabs>
 	)
 }

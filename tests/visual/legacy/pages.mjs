@@ -190,6 +190,8 @@ export const ADMIN_NOUVEAUX = [
 			await o.pause(600)
 		},
 	},
+	// 03/11/2026 : onglet « Mon restaurant » du profil (accord pour la liste publique de app.formenu.fr).
+	modale('admin-profil-restaurant', '/admin/profil', null, [[texte('Mon restaurant')]]),
 ]
 
 // Lots L8-L9 : écrans nouveaux des comptes (admin, déconnecté) et page /demo de la vitrine, sans ancienne référence.
@@ -213,7 +215,11 @@ export const COMPTE_NOUVEAUX = [
 	{ nom: 'admin-verification', chemin: `/admin/verification?token=${JETON_FACTICE}` },
 	{ nom: 'admin-verification-sans-jeton', chemin: '/admin/verification' },
 ]
-export const VITRINE_NOUVEAUX = [{ nom: 'vitrine-demo', chemin: '/demo', v2: 'formenu.fr/demo' }]
+export const VITRINE_NOUVEAUX = [
+	{ nom: 'vitrine-demo', chemin: '/demo', v2: 'formenu.fr/demo' },
+	// 03/11/2026 : mentions légales remplies (éditeur, hébergeur, stockage des fichiers).
+	{ nom: 'vitrine-mentions-legales', chemin: '/mentions-legales', v2: 'formenu.fr/mentions-legales' },
+]
 
 // Vitrine (formenu-front, Pages Router).
 const ongletFonctionnalite = (n, nom) => ({

@@ -2,7 +2,7 @@ import React from 'react'
 import NavComponent from '@/components/gestion/Nav/Nav.component'
 import FormTabsComponent from '@/components/gestion/Profil/FormTabs.component'
 import { exigerSession } from '@/lib/gestion/serveur/session'
-import { moi } from '@/lib/gestion/serveur/operations'
+import { moi, visibiliteDuRestaurant } from '@/lib/gestion/serveur/operations'
 
 export default async function Profile() {
 	const session = await exigerSession()
@@ -10,6 +10,8 @@ export default async function Profile() {
 	// Ancien GET /api/users/me : seulement ce que le formulaire affiche.
 	const { lastname, firstname, email, phoneNumber } = await moi(session)
 	const user = { lastname, firstname, email, phoneNumber }
+	// Onglet « Mon restaurant » : seulement pour un compte rattaché à un restaurant.
+	const restaurant = await visibiliteDuRestaurant(session).catch(() => null)
 
 	return (
 		<>
@@ -24,7 +26,7 @@ export default async function Profile() {
 								<span>Configurez vos paramètres personnels</span>
 							</div>
 						</div>
-						<FormTabsComponent user={user} />
+						<FormTabsComponent user={user} restaurant={restaurant} />
 					</div>
 				</main>
 			)}

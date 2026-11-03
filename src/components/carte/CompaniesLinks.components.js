@@ -14,10 +14,15 @@ export async function CompaniesLinksComponents() {
 						key={record.id}
 						href={`/${record.slug}`}
 					>
-						<CustomSvgComponents
-							url={record?.home_image?.url}
-							classNames={'bg-blue-950'}
-						/>
+						{/* Restaurant sans logo (liste publique) : même place, sans masque vers « /undefined ». */}
+						{record?.home_image?.url ? (
+							<CustomSvgComponents
+								url={record.home_image.url}
+								classNames={'bg-blue-950'}
+							/>
+						) : (
+							<div className={'h-[20px] w-[20px]'} />
+						)}
 						<span className={'font-medium'}>{record.name}</span>
 					</Link>
 				)

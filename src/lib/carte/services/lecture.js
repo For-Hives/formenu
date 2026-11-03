@@ -28,11 +28,19 @@ export async function lireContenuSite(p) {
 	return contenuSiteStrapi(site, medias)
 }
 
-/** Tous les restaurants activés, sans leurs cartes (accueil de app.formenu.fr). */
+/**
+ * Restaurants listés sur l'accueil de app.formenu.fr, sans leurs cartes : en ligne, et soit le restaurant de
+ * démo, soit un restaurant dont le restaurateur a accepté d'apparaître dans la liste (`listePublique`).
+ * Les autres restaurants en ligne restent ouverts à leur adresse (QR codes), seulement absents de la liste.
+ */
+export const LISTE_PUBLIQUE = {
+	and: [{ activated: { equals: true } }, { or: [{ isDemo: { equals: true } }, { listePublique: { equals: true } }] }],
+}
+
 export async function lireRestaurants(p) {
 	const { docs } = await p.find({
 		collection: 'companies',
-		where: { activated: { equals: true } },
+		where: LISTE_PUBLIQUE,
 		sort: 'id',
 		...PUBLIC,
 	})

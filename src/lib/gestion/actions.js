@@ -65,6 +65,9 @@ export async function seDeconnecter() {
 	return { ok: true }
 }
 
+// ━━ Mon restaurant ━━
+export const majListePublique = async valeur => executer(ctx => ops.majListePublique(ctx, valeur))
+
 // ━━ Plats ━━
 export const creerPlat = async plat => executer(ctx => ops.creerPlat(ctx, plat))
 export const majPlat = async (id, plat) => executer(ctx => ops.majPlat(ctx, id, plat))

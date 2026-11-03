@@ -8,27 +8,55 @@ export const metadata = {
 	alternates: { canonical: 'https://formenu.fr/mentions-legales' },
 }
 
-// Les champs « à compléter » sont des informations qu'Andy doit fournir : elles ne sont pas inventées.
+/*
+ * Mêmes informations que les mentions légales des autres sites d'Andy de la même pile (my-makeup.fr, même serveur
+ * Coolify). Éditeur : fiche SIRENE de l'entreprise individuelle (recherche-entreprises.api.gouv.fr, relue le
+ * 03/11/2026 : siège actif, SIRET 880 505 276 00035). Hébergeur : netcup GmbH, impressum de netcup.de relu le
+ * 03/11/2026 (le serveur Coolify de formenu.fr est un serveur netcup : DNS inverse en goodsrv.de). Fichiers : Cloudflare R2, adresse
+ * tirée de la politique de confidentialité de Cloudflare (03/11/2026).
+ */
 export default function MentionsLegales() {
 	return (
 		<PageTexte titre="Mentions légales">
 			<h2>Éditeur</h2>
 			<p>
-				Le site formenu.fr et la carte app.formenu.fr sont édités par Andy Cinquin et For-Hives.
+				Le site formenu.fr et la carte app.formenu.fr sont édités par Andy Cinquin, entreprise individuelle.
 				<br />
-				Statut et numéro d&apos;immatriculation (SIREN) : à compléter.
+				SIREN : 880 505 276
 				<br />
-				Adresse : à compléter.
+				SIRET : 880 505 276 00035
 				<br />
-				Contact :{' '}
+				Adresse : 1250 Chemin de la Renouillere, 74140 Sciez, France
+				<br />
+				Email :{' '}
 				<Link href="mailto:contact@formenu.fr" className={'underline'}>
 					contact@formenu.fr
 				</Link>
+				<br />
+				Téléphone : +33 6 21 58 26 84
 			</p>
 			<h2>Directeur de la publication</h2>
 			<p>Andy Cinquin.</p>
 			<h2>Hébergement</h2>
-			<p>Hébergeur (nom, adresse, téléphone) : à compléter.</p>
+			<p>
+				netcup GmbH
+				<br />
+				Emmy-Noether-Straße 10, 76131 Karlsruhe, Allemagne
+				<br />
+				Téléphone : +49 721 7540755-0
+				<br />
+				<Link href="https://www.netcup.com" className={'underline'}>
+					www.netcup.com
+				</Link>
+			</p>
+			<p>
+				Les images (photos des plats, logos, icônes) sont stockées chez Cloudflare, Inc. (Cloudflare R2), 101
+				Townsend St, San Francisco, CA 94107, États-Unis,{' '}
+				<Link href="https://www.cloudflare.com" className={'underline'}>
+					www.cloudflare.com
+				</Link>
+				.
+			</p>
 			<h2>Données personnelles</h2>
 			<p>
 				Les clients d&apos;un restaurant consultent la carte sans compte. Le panier reste dans leur navigateur et

@@ -90,6 +90,17 @@ export const ecritureCloisonnee: Access = ({ req }) => {
 export const champSuperAdmin = ({ req }: { req: PayloadRequest }) => estSuperAdmin(req)
 
 /**
+ * Accès à un champ d'un restaurant (collection `companies`) : le super-admin, ou le restaurateur de CE restaurant.
+ * L'id vient du document enregistré (jamais des données envoyées) ; sans document connu, refus.
+ */
+export const champRestaurateurDuRestaurant = ({ req, id, doc }: { req: PayloadRequest; id?: number | string; doc?: { id?: unknown } }) => {
+	if (estSuperAdmin(req)) return true
+	const cid = restaurantDe(req)
+	const cible = idDe(doc?.id ?? id)
+	return cid !== null && cible !== null && cid === cible
+}
+
+/**
  * Hook beforeChange : impose `company`.
  * - restaurateur : toujours son restaurant ; un document d'un autre restaurant ne peut pas être modifié ;
  * - super-admin, ou API locale sans utilisateur (seed, scripts) : la valeur fournie, obligatoire.

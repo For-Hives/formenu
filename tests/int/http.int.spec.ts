@@ -110,6 +110,26 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 		expect((await payload.findByID({ collection: 'dishes', id: m.B.platActif, overrideAccess: true })).name).toBe('Plat public [B]')
 	})
 
+	it('liste publique : A ne la change que chez lui ; ni B ni le public par REST', async () => {
+		const lire = async (id: number) => (await payload.findByID({ collection: 'companies', id, depth: 0, overrideAccess: true })).listePublique
+		await payload.update({ collection: 'companies', id: m.B.company, data: { activated: true }, overrideAccess: true })
+		try {
+			const chezB = await api(`/api/companies/${m.B.company}`, { method: 'PATCH', cookie: cookieA, body: JSON.stringify({ listePublique: true }) })
+			expect(chezB.status).toBeGreaterThanOrEqual(400)
+			const masse = await api(`/api/companies?where[id][equals]=${m.B.company}`, { method: 'PATCH', cookie: cookieA, body: JSON.stringify({ listePublique: true }) })
+			expect((await masse.json()).docs ?? []).toHaveLength(0)
+			const anonyme = await api(`/api/companies/${m.B.company}`, { method: 'PATCH', body: JSON.stringify({ listePublique: true }) })
+			expect(anonyme.status).toBeGreaterThanOrEqual(400)
+			expect(await lire(m.B.company)).toBe(false)
+			const chezA = await api(`/api/companies/${m.A.company}`, { method: 'PATCH', cookie: cookieA, body: JSON.stringify({ listePublique: true }) })
+			expect(chezA.status).toBe(200)
+			expect(await lire(m.A.company)).toBe(true)
+		} finally {
+			await payload.update({ collection: 'companies', id: m.B.company, data: { activated: false }, overrideAccess: true })
+			await payload.update({ collection: 'companies', id: m.A.company, data: { listePublique: false }, overrideAccess: true })
+		}
+	})
+
 	it('A connecté : POST avec le restaurant de B → créé chez A ; relation vers B refusée', async () => {
 		const rep = await api('/api/ingredients', { method: 'POST', cookie: cookieA, body: JSON.stringify({ name: 'Ciboulette http', company: m.B.company }) })
 		expect(rep.status).toBe(201)

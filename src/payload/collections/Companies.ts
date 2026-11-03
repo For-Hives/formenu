@@ -1,7 +1,7 @@
 import type { CollectionConfig, Where } from 'payload'
 
 import { validerSlug } from '../../lib/slugs'
-import { champSuperAdmin, estSuperAdmin, idDe, restaurantDe, superAdminSeulement, verifierRelations } from '../acces'
+import { champRestaurateurDuRestaurant, champSuperAdmin, estSuperAdmin, idDe, restaurantDe, superAdminSeulement, verifierRelations } from '../acces'
 import { champsPolices } from '../champs'
 
 /**
@@ -84,6 +84,18 @@ export const Companies: CollectionConfig = {
 			],
 		},
 		{ name: 'activated', label: 'Carte en ligne', type: 'checkbox', defaultValue: false, index: true },
+		{
+			// Décision d'Andy (03/11/2026) : l'accueil de app.formenu.fr ne liste que le restaurant de démo et les
+			// restaurants en ligne qui l'ont accepté. La carte d'un restaurant non listé reste ouverte à son adresse
+			// (QR codes). Seul le restaurateur du restaurant (admin, onglet « Mon restaurant ») ou le super-admin le
+			// change ; un restaurant naît toujours non listé (création réservée au super-admin).
+			name: 'listePublique',
+			label: "Apparaître dans la liste publique de app.formenu.fr",
+			type: 'checkbox',
+			defaultValue: false,
+			index: true,
+			access: { create: champSuperAdmin, update: champRestaurateurDuRestaurant },
+		},
 		{
 			name: 'isDemo',
 			label: 'Restaurant de démonstration',
