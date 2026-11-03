@@ -192,6 +192,29 @@ export const ADMIN_NOUVEAUX = [
 	},
 ]
 
+// Lots L8-L9 : écrans nouveaux des comptes (admin, déconnecté) et page /demo de la vitrine, sans ancienne référence.
+// Figés par deux passages identiques de la v2 (référence v2, à valider par Andy). Un jeton factice suffit pour
+// afficher les formulaires de confirmation et de réinitialisation : rien n'est envoyé pendant la capture.
+const JETON_FACTICE = 'a'.repeat(40)
+const remplirInscription = async (page, o) => {
+	await page.locator('#restaurant').fill('x')
+	await page.locator('#email').fill('pas-un-email')
+	await page.locator('#password').fill('court')
+	await page.locator('button[type="submit"]').first().evaluate(e => e.click())
+	await o.avancer(8)
+	await o.pause(500)
+}
+export const COMPTE_NOUVEAUX = [
+	{ nom: 'admin-inscription', chemin: '/admin/inscription' },
+	{ nom: 'admin-inscription-erreurs', chemin: '/admin/inscription', actions: remplirInscription },
+	{ nom: 'admin-mot-de-passe-oublie', chemin: '/admin/mot-de-passe-oublie' },
+	{ nom: 'admin-reinitialiser', chemin: `/admin/reinitialiser?token=${JETON_FACTICE}` },
+	{ nom: 'admin-reinitialiser-sans-jeton', chemin: '/admin/reinitialiser' },
+	{ nom: 'admin-verification', chemin: `/admin/verification?token=${JETON_FACTICE}` },
+	{ nom: 'admin-verification-sans-jeton', chemin: '/admin/verification' },
+]
+export const VITRINE_NOUVEAUX = [{ nom: 'vitrine-demo', chemin: '/demo', v2: 'formenu.fr/demo' }]
+
 // Vitrine (formenu-front, Pages Router).
 const ongletFonctionnalite = (n, nom) => ({
 	nom: `vitrine-fonctionnalites-${n}-${nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')}`, chemin: '/', decoupe: '#features', v2: 'formenu.fr/#features',
@@ -263,4 +286,6 @@ export const CIBLES = {
 		vueSeule: true,
 	},
 	'v2-admin-nouveaux': { base: 'http://127.0.0.1:3360', pages: ADMIN_NOUVEAUX, vueSeule: true },
+	'v2-compte-nouveaux': { base: 'http://127.0.0.1:3360', pages: COMPTE_NOUVEAUX, vueSeule: true },
+	'v2-vitrine-nouveaux': { base: 'http://127.0.0.1:3360', pages: VITRINE_NOUVEAUX, figerImages: true },
 }
