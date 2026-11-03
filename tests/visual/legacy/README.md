@@ -421,3 +421,31 @@ catégorie : création, modification, suppression ; ingrédient avec dates ; pro
 reconnexion) et `e2e-admin-cartes.mjs` vert (carte créée, réglée, 3 catégories, ordre changé, activée, visible dans
 cet ordre sur la carte publique, supprimée). Ce parcours a trouvé deux défauts, corrigés : le champ photo vide du profil
 faisait refuser l'enregistrement, et une catégorie sans icône faisait planter la carte publique.
+
+## Lots L8-L9 : comptes et page /demo (03/11/2026)
+
+Écrans nouveaux, sans ancienne référence : cibles `v2-compte-nouveaux` (inscription, inscription en erreur, mot de
+passe oublié, réinitialisation avec et sans jeton, confirmation avec et sans jeton ; jeton factice, rien n'est envoyé)
+et `v2-vitrine-nouveaux` (`/demo`). Serveur `:3360` lancé avec `FORMENU_ORIGINES=http://127.0.0.1:3360`, base de
+développement resemée, sans horloge décalée.
+
+```sh
+node capturer.mjs <sortie>/compte-1 --cible v2-compte-nouveaux --paralleles 1
+node capturer.mjs <sortie>/demo-1 --cible v2-vitrine-nouveaux --paralleles 1
+```
+
+| Comparaison | Captures | Résultat |
+|---|---|---|
+| Écrans de compte, passage 1 contre passage 2 | 21 | 21 à 0 pixel |
+| Écrans de compte, build final contre build précédent (logo, admin dynamique) | 21 | 21 à 0 pixel |
+| `/demo`, passage 1 contre passage 2 | 3 | 3 à 0 pixel |
+| Carte v2 (masquée) contre la capture L6 et contre la capture L4 | 57 | 57 à 0 pixel |
+| Carte v2 contre la référence L1 | 57 | inchangé depuis L6 (mêmes 51 écrans, même total de 239 490 pixels) |
+| Admin v2 contre la référence L1 | 84 | 77 à 0 pixel ; 7 dans la zone du curseur de pagination NextUI (15 127 px) |
+| Admin v2 contre la capture L6 | 84 | 81 à 0 pixel ; 3 dans la zone du curseur (1 927 px) |
+| Écrans L7 contre la capture L6 | 15 | 15 à 0 pixel |
+| Vitrine v2 (masquée) contre l'ancienne vitrine masquée | 45 | 45 à 0 pixel (2 notes « masque déplacé » à 0 pixel) |
+| Vitrine v2 contre la capture L5 | 45 | 45 à 0 pixel |
+| Connexion (build final) contre la référence L1 | 6 | 6 à 0 pixel (le lien « J'ai oublié » ne change que son `href`) |
+
+Le bouton « Je veux une demo » de l'accueil mène à `/demo` : seul son `href` change, 0 pixel.
