@@ -81,7 +81,7 @@ try {
 	await aller('/admin/plats')
 	await page.getByPlaceholder('Rechercher un ingrédient...').fill('Plat e2e')
 	await page.waitForTimeout(800)
-	await page.locator('span[title="Supprimer le plat"]').first().evaluate(e => e.click())
+	await page.locator('[title="Supprimer le plat"]').first().evaluate(e => e.click())
 	await action('plat supprimé', () => page.getByRole('button', { name: 'Confirmer' }).click())
 	ok('plat supprimé en base', sql("select count(*) from dishes where name = 'Plat e2e'") === '0')
 
