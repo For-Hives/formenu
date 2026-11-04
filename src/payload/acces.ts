@@ -40,7 +40,7 @@ export function idDe(valeur: unknown): number | null {
 
 function utilisateur(req: PayloadRequest): UtilisateurConnecte | null {
 	const u = req.user as UtilisateurConnecte | null | undefined
-	if (!u || u.collection !== 'users') return null
+	if (u?.collection !== 'users') return null
 	return u
 }
 
@@ -51,7 +51,7 @@ export function estSuperAdmin(req: PayloadRequest): boolean {
 /** Restaurant de l'utilisateur connecté (null pour le public, le super-admin sans restaurant, ou un compte non rattaché). */
 export function restaurantDe(req: PayloadRequest): number | null {
 	const u = utilisateur(req)
-	if (!u || u.role !== 'restaurateur') return null
+	if (u?.role !== 'restaurateur') return null
 	return idDe(u.company)
 }
 

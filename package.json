@@ -10,7 +10,9 @@
 		"build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=6000\" next build --webpack",
 		"postbuild": "node scripts/verifier-fuites.mjs",
 		"start": "cross-env NODE_OPTIONS=--no-deprecation next start",
-		"lint": "eslint .",
+		"lint": "biome check .",
+		"check": "biome check --write .",
+		"format": "biome format --write .",
 		"typecheck": "tsc --noEmit",
 		"payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
 		"generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
@@ -21,8 +23,7 @@
 		"test": "npm run test:int",
 		"test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
 		"test:e2e": "playwright test",
-		"check:leak": "node scripts/verifier-fuites.mjs",
-		"prettier": "prettier --write ."
+		"check:leak": "node scripts/verifier-fuites.mjs"
 	},
 	"dependencies": {
 		"@flaticon/flaticon-uicons": "3.3.1",

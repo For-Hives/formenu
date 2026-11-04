@@ -32,7 +32,7 @@ type Scalaire<T> = T extends string | number | boolean | null ? T : undefined
 
 /**
  * The allergens the UI can display and filter on.
- * Must stay in sync with src/enum/allergensData.js (verified by check:leak):
+ * Must stay in sync with src/lib/carte/enum/allergensData.ts (verified by tests/int/carte.int.spec.ts):
  * `is_allergen_shellfishes` was missing from the old mapping, so that allergen
  * was never displayed and its filter never excluded a dish.
  */

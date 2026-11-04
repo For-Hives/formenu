@@ -9,7 +9,7 @@
  * - ce que le client envoie passe par une liste blanche ; `company` n'est jamais lu du client (imposé par
  *   le hook `imposerRestaurant`), un id est toujours un entier.
  *
- * Ces fonctions ne connaissent ni les cookies ni Next : les Server Actions (src/lib/gestion/actions.js)
+ * Ces fonctions ne connaissent ni les cookies ni Next : les Server Actions (src/lib/gestion/actions.ts)
  * retrouvent l'utilisateur puis les appellent, et les tests les appellent avec deux restaurants.
  */
 import type { CollectionSlug, Payload, Where } from 'payload'

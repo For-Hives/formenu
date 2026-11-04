@@ -349,7 +349,7 @@ export async function semer(payload: Payload, { journal = console.log }: { journ
 			...o,
 		})
 	}
-	writeFileSync(EMPREINTES, JSON.stringify(Object.fromEntries(Object.entries(empreintes).sort()), null, '\t') + '\n')
+	writeFileSync(EMPREINTES, `${JSON.stringify(Object.fromEntries(Object.entries(empreintes).sort()), null, '\t')}\n`)
 
 	await payload.update({
 		collection: 'companies',

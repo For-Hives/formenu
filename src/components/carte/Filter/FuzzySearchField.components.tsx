@@ -8,7 +8,7 @@ import type { AvecRestaurant, CarteDish } from '@/lib/carte/types'
 
 /**
  * `dishes` are the dishes of the current category. They are loaded on the
- * server (see Nav.components.js): this component must not call the API itself.
+ * server (see Nav.components.tsx): this component must not call the API itself.
  */
 export function FuzzySearchFieldComponents({
 	dishes,

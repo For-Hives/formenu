@@ -42,7 +42,7 @@ export const useMenusStore = create<EtatMenus>(set => ({
 	menu: {},
 	setMenu: menu => set({ menu: menu }),
 
-	// for the modal on the update section (cartes/[id]/page.js)
+	// for the modal on the update section (cartes/[id]/page.tsx)
 	lastDishClicked: {},
 	setLastDishClicked: lastDishClicked => set({ lastDishClicked: lastDishClicked }),
 

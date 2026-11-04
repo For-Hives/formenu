@@ -1,4 +1,4 @@
-import path from 'path'
+import path from 'node:path'
 
 /**
  * Dossier des fichiers envoyés quand le stockage S3 n'est pas configuré (développement, tests).

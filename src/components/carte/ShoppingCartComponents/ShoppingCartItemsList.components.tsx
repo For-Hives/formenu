@@ -9,7 +9,7 @@ import type { AvecRestaurant, CarteDish } from '@/lib/carte/types'
 
 /**
  * `dishes` are all the dishes of the company. They are loaded on the server
- * (see app/[company]/cart/page.js): this component must not call the API itself.
+ * (see app/(carte)/carte/[company]/cart/page.tsx): this component must not call the API itself.
  */
 export function ShoppingCartItemsListComponents({
 	dishes,

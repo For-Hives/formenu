@@ -95,7 +95,7 @@ export function proxy(req: NextRequest) {
 	}
 
 	if (pathname === '/admin' || pathname.startsWith('/admin/')) {
-		const libre = ADMIN_PUBLIC.some(p => pathname === p || pathname.startsWith(p + '/'))
+		const libre = ADMIN_PUBLIC.some(p => pathname === p || pathname.startsWith(`${p}/`))
 		if (!libre && !req.cookies.has('payload-token')) {
 			const url = req.nextUrl.clone()
 			url.pathname = '/admin/connexion'

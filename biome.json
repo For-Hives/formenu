@@ -145,6 +145,26 @@
 					}
 				}
 			}
+		},
+		{
+			"includes": ["tests/**", "scripts/**"],
+			"linter": {
+				"rules": {
+					"performance": {
+						"useDomNodeTextContent": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/styles/**"],
+			"linter": {
+				"rules": {
+					"suspicious": {
+						"noDuplicateProperties": "off"
+					}
+				}
+			}
 		}
 	]
 }

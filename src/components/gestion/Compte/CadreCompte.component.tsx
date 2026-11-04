@@ -1,5 +1,5 @@
 // Cadre des pages de compte (inscription, confirmation de l'email, mot de passe oublié, réinitialisation, lot L8) :
-// même mise en page et mêmes classes que la page de connexion (admin/connexion/Signin.js), illustration comprise.
+// même mise en page et mêmes classes que la page de connexion (admin/connexion/Signin.tsx), illustration comprise.
 import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'

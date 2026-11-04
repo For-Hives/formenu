@@ -1,12 +1,12 @@
+import { appendFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { resendAdapter } from '@payloadcms/email-resend'
 import { s3Storage } from '@payloadcms/storage-s3'
-import { appendFileSync } from 'fs'
-import path from 'path'
 import type { EmailAdapter } from 'payload'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
-import { fileURLToPath } from 'url'
 
 import { migrations } from './migrations'
 import { idImposeParLeServeur } from './payload/acces'
@@ -47,12 +47,12 @@ const emailConsole: EmailAdapter = ({ payload }) => ({
 		if (boiteEmails) {
 			appendFileSync(
 				boiteEmails,
-				JSON.stringify({
+				`${JSON.stringify({
 					to: message.to,
 					subject: message.subject,
 					html: message.html,
 					date: new Date().toISOString(),
-				}) + '\n',
+				})}\n`,
 				{ mode: 0o600 }
 			)
 		}

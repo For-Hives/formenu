@@ -1,7 +1,7 @@
 /**
  * Comptes des restaurateurs (lot L8) : inscription, confirmation de l'email, mot de passe oublié.
  *
- * Appelé par les Server Actions de src/lib/gestion/actions-compte.js, testable sans Next.
+ * Appelé par les Server Actions de src/lib/gestion/actions-compte.ts, testable sans Next.
  * L'API locale est appelée avec overrideAccess : la création d'un compte et d'un restaurant est
  * fermée à tout le monde (super-admin excepté) dans les règles d'accès de Payload. C'est donc ICI que
  * tout est décidé : seuls l'email, le mot de passe et le nom du restaurant viennent du formulaire ;

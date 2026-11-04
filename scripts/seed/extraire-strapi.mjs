@@ -144,7 +144,10 @@ const donnees = JSON.parse(res.stdout)
 
 // Seuls les médias réellement utilisés par le jeu de démo sont gardés.
 const utilises = new Set()
-const ajouter = v => (Array.isArray(v) ? v : [v]).forEach(id => id != null && utilises.add(id))
+const ajouter = v =>
+	(Array.isArray(v) ? v : [v]).forEach(id => {
+		if (id != null) utilises.add(id)
+	})
 const r = donnees.restaurant
 if (!r) throw new Error(`restaurant ${SLUG} introuvable`)
 ajouter(r.content?.homeImage ?? [])
@@ -162,8 +165,8 @@ donnees.files = donnees.files.filter(f => utilises.has(f.id))
 
 // Un média est « commun » (sans restaurant) s'il sert aux types de plat ou à l'accueil du site.
 const communs = new Set()
-for (const t of donnees.typeDishes) t.icon.forEach(id => communs.add(id))
-;[...(donnees.site?.homeImage ?? []), ...(donnees.site?.homeBackgroundImages ?? [])].forEach(id => communs.add(id))
+for (const t of donnees.typeDishes) for (const id of t.icon) communs.add(id)
+for (const id of [...(donnees.site?.homeImage ?? []), ...(donnees.site?.homeBackgroundImages ?? [])]) communs.add(id)
 for (const f of donnees.files) f.commun = communs.has(f.id)
 
 // Une relation simple (image, icône) est un tableau d'un élément au plus côté Strapi.
@@ -179,7 +182,7 @@ for (const d of donnees.dishes) {
 for (const t of donnees.typeDishes) t.icon = unique(t.icon)
 
 mkdirSync(dirname(SORTIE), { recursive: true })
-writeFileSync(SORTIE, JSON.stringify(donnees, null, '\t') + '\n')
+writeFileSync(SORTIE, `${JSON.stringify(donnees, null, '\t')}\n`)
 console.log(
 	`${SORTIE} : 1 restaurant, ${donnees.menus.length} cartes, ${donnees.categories.length} catégories, ` +
 		`${donnees.dishes.length} plats, ${donnees.ingredients.length} ingrédients, ${donnees.typeDishes.length} types de plat, ` +

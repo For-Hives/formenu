@@ -18,7 +18,7 @@ type CategorieOrdonnee = CarteCategory & { order: number; depth: number }
  *   contrôle d'accès des collections publie : restaurant activé, cartes et plats activés.
  * - `import 'server-only'` fait échouer le build si un composant 'use client' importe ce fichier.
  * - Une réponse brute ne sort jamais d'ici : tout passe par les mappers en liste blanche de
- *   menuMappers.js, comme avant (lecture.js lit Payload, payloadVersStrapi.js reconstruit la
+ *   menuMappers.ts, comme avant (lecture.ts lit Payload, payloadVersStrapi.ts reconstruit la
  *   réponse de Strapi).
  * - Lecture à chaque requête (pages dynamiques) : une modification dans l'admin est visible tout
  *   de suite, sans redéploiement. cache() partage les lectures d'un même rendu (layout, page, Nav).

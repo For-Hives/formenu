@@ -4,9 +4,9 @@
  * Toutes les requêtes passent `overrideAccess: false` sans utilisateur : la carte ne voit que ce que
  * le contrôle d'accès des collections publie (restaurant activé, cartes et plats activés, médias
  * publics). Aucun jeton, aucune donnée de compte. Les résultats sont au format de la réponse
- * Strapi (payloadVersStrapi.js), à faire passer par les mappers en liste blanche (menuMappers.js).
+ * Strapi (payloadVersStrapi.ts), à faire passer par les mappers en liste blanche (menuMappers.ts).
  *
- * Sans `server-only` pour être testé (tests/int/carte.int.spec.ts) : seul getData.js, réservé au
+ * Sans `server-only` pour être testé (tests/int/carte.int.spec.ts) : seul getData.ts, réservé au
  * serveur, l'importe dans l'application.
  */
 import type { Payload, Where } from 'payload'

@@ -2,11 +2,11 @@
  * Documents Payload -> forme de la réponse Strapi que lisaient les mappers de la carte.
  *
  * La carte (composants recopiés à l'identique de For-Hives/formenu) attend les objets que
- * produisait menuMappers.js à partir de /api/all-company et /api/content-website. Plutôt que de
+ * produisait menuMappers.ts à partir de /api/all-company et /api/content-website. Plutôt que de
  * réécrire les composants, on reconstruit ici cette réponse à partir des documents Payload,
- * puis on la fait passer par les MÊMES mappers en liste blanche (menuMappers.js).
+ * puis on la fait passer par les MÊMES mappers en liste blanche (menuMappers.ts).
  *
- * Pur : aucune requête, aucun import. getData.js fait les requêtes (API locale, accès public),
+ * Pur : aucune requête, aucun import (types mis à part). getData.ts fait les requêtes (API locale, accès public),
  * ce fichier ne fait que réorganiser ce qu'on lui donne. Testé par tests/int/carte.int.spec.ts.
  */
 import type { Category, Company, Dish, Ingredient, Media, Menu, Site, TypeDish } from '@/payload-types'

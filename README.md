@@ -32,7 +32,7 @@ npm run dev                     # http://localhost:3360 (même port que SERVER_U
 ## Organisation
 
 - `src/app/(vitrine)`, `(carte)`, `(gestion)`, `(payload)` : un layout racine par ancienne application, avec ses polices et
-  sa feuille (`src/styles/*.css`, chacune avec sa configuration Tailwind 3 par `@config`). `src/app/global-not-found.jsx` : 404.
+  sa feuille (`src/styles/*.css`, chacune avec sa configuration Tailwind 3 par `@config`). `src/app/global-not-found.tsx` : 404.
 - `src/proxy.ts` : réécriture `app.formenu.fr/<slug>` → `/carte/<slug>` (URL et QR codes inchangés), protection de `/admin`,
   anciennes URL `/auth/*`. Slugs réservés : `src/lib/slugs.ts` (routes et entrées de `public/`, `npm run slugs:reserves`).
 - `src/payload/` : collections, cloisonnement par restaurant (`acces.ts`, `cloisonnement.ts`). Un restaurateur ne lit et
@@ -45,18 +45,18 @@ npm run dev                     # http://localhost:3360 (même port que SERVER_U
   restaurants) sont mis à jour sans être supprimés. En production : `npm run seed -- --production` avec les `S3_*` de
   l'application (voir `docs/deploiement-coolify.md` §5).
 - Carte publique (lot L4) : `src/app/(carte)/carte/` (routes), `src/components/carte/` (composants recopiés à l'identique
-  de l'ancienne carte), `src/lib/carte/` (stores, données fixes, lecture). `lecture.js` lit Payload avec les droits du
-  public (aucun jeton) ; `payloadVersStrapi.js` reconstruit la réponse de l'ancienne API, qui passe par les mêmes mappers
-  en liste blanche (`menuMappers.js`). Les médias sont servis par la même origine (`/api/media/file/...`).
+  de l'ancienne carte), `src/lib/carte/` (stores, données fixes, lecture). `lecture.ts` lit Payload avec les droits du
+  public (aucun jeton) ; `payloadVersStrapi.ts` reconstruit la réponse de l'ancienne API, qui passe par les mêmes mappers
+  en liste blanche (`menuMappers.ts`). Les médias sont servis par la même origine (`/api/media/file/...`).
 - Admin des restaurateurs (lots L6-L7) : `src/app/(gestion)/admin/` (pages), `src/components/gestion/` (composants
   recopiés de l'ancien admin, et `Cartes/` pour la gestion des cartes), `src/lib/gestion/`. Plus de jeton dans le
   navigateur : la session est le cookie HTTP-only de Payload, relu par chaque page et chaque Server Action
-  (`actions.js`) ; les opérations (`serveur/operations.ts`) appellent l'API locale avec `{ user, overrideAccess: false }`
+  (`actions.ts`) ; les opérations (`serveur/operations.ts`) appellent l'API locale avec `{ user, overrideAccess: false }`
   et rendent le format de l'ancienne API (`serveur/strapi.ts`, liste blanche). Variable du seed : `FORMENU_DEMO_USERNAME`
   (« Bonjour … » de la page de connexion).
 - Comptes (lot L8) : `src/lib/gestion/serveur/compte.ts` (inscription en une transaction : restaurant hors ligne +
   compte restaurateur non vérifié ; confirmation de l'email, qui met le restaurant en ligne ; mot de passe oublié),
-  `src/lib/gestion/actions-compte.js` (Server Actions), `src/lib/gestion/serveur/limites.ts` (limites de tentatives
+  `src/lib/gestion/actions-compte.ts` (Server Actions), `src/lib/gestion/serveur/limites.ts` (limites de tentatives
   par IP, en mémoire), `src/payload/emails.ts` (emails en français, liens vers `/admin/verification` et
   `/admin/reinitialiser`). Pages : `/admin/inscription`, `/admin/verification`, `/admin/mot-de-passe-oublie`,
   `/admin/reinitialiser`, dans la mise en page de la connexion. Les routes REST de Payload `first-register`,
@@ -68,15 +68,20 @@ npm run dev                     # http://localhost:3360 (même port que SERVER_U
   listé garde sa carte à son adresse (QR codes). Migration `20261103_171551_liste_publique`.
 - Emails : sans `RESEND_API_KEY`, ils sont écrits dans le journal du serveur (jamais envoyés). En production, Resend
   depuis `ne-pas-repondre@send.formenu.fr` : domaine à créer, voir [docs/deploiement-coolify.md](docs/deploiement-coolify.md).
-- Démo (lot L9) : `src/app/(vitrine)/demo/page.jsx`, captures de l'admin dans `src/images/vitrine/demo/` (refaites par
+- Démo (lot L9) : `src/app/(vitrine)/demo/page.tsx`, captures de l'admin dans `src/images/vitrine/demo/` (refaites par
   `node scripts/demo/captures-admin.mjs` avec le compte de test au nom fictif de `scripts/e2e/compte-test.ts`).
 - `tests/int/` : tests d'intégration (base `formenu_test` dédiée). `tests/visual/legacy/` : référence au pixel près des
   anciennes applications et comparaison de la v2.
+- Code (lot L13) : TypeScript strict dans tout `src/` (`allowJs: false`), sauf `src/app/(payload)/cms/importMap.js`,
+  généré par Payload (ses types sont dans `importMap.d.ts`). Les scripts Node autonomes (`scripts/*.mjs`,
+  `tests/visual/legacy/*.mjs`) restent en JavaScript. Biome 2 (`biome.json`, mêmes réglages que Taverne et Isabelle)
+  remplace ESLint et Prettier.
 
 ## Vérifier
 
 ```sh
-npm run typecheck && npm run lint
+npm run typecheck && npm run lint                  # tsc (strict) et Biome, sans rien modifier
+npm run check                                      # Biome : formate, trie les imports, corrige ce qui est sûr
 npm run test:int                                   # API locale : cloisonnement, seed, routage
 npm run build                                      # puis scripts/verifier-fuites.mjs : aucun secret dans .next/static
 # API REST et /cms, serveur lancé sur la base de test :
