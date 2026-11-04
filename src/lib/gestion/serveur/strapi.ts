@@ -8,6 +8,19 @@
  * (tests/int/gestion.int.spec.ts les compare champ à champ).
  */
 import { ALLERGENES } from '../../../payload/champs'
+import type {
+	AttributsCategorie,
+	AttributsTypePlat,
+	CarteCourteStrapi,
+	CategorieCourteStrapi,
+	IngredientStrapi,
+	ListeRest,
+	MediaStrapi,
+	PlatCourtStrapi,
+	PlatStrapi,
+	ReponseRest,
+	TypePlatStrapi,
+} from '../types'
 
 type Doc = Record<string, unknown>
 
@@ -41,11 +54,11 @@ export function jourPayload(v: unknown): string | null {
 }
 
 /** Média (upload Strapi). */
-export function mediaStrapi(v: unknown): Doc | null {
+export function mediaStrapi(v: unknown): MediaStrapi | null {
 	const m = objet(v)
 	if (!m || idRel(m) === null) return null
 	const tailles = objet(m.sizes)
-	const formats: Doc = {}
+	const formats: NonNullable<MediaStrapi['formats']> = {}
 	for (const [nom, t] of Object.entries(tailles ?? {})) {
 		const taille = objet(t)
 		if (!taille || typeof taille.url !== 'string') continue
@@ -61,7 +74,7 @@ export function mediaStrapi(v: unknown): Doc | null {
 		}
 	}
 	return {
-		id: idRel(m),
+		id: idRel(m) as number,
 		name: texte(m.filename),
 		alternativeText: texte(m.alt),
 		caption: null,
@@ -86,11 +99,11 @@ function extension(nom: string | null): string | null {
 }
 
 /** Ingrédient (forme de /api/my-ingredients). */
-export function ingredientStrapi(v: unknown): Doc | null {
+export function ingredientStrapi(v: unknown): IngredientStrapi | null {
 	const i = objet(v)
 	if (!i) return null
 	return {
-		id: idRel(i),
+		id: idRel(i) as number,
 		name: texte(i.name),
 		createdAt: texte(i.createdAt),
 		updatedAt: texte(i.updatedAt),
@@ -102,11 +115,11 @@ export function ingredientStrapi(v: unknown): Doc | null {
 }
 
 /** Catégorie sans relations. */
-export function categorieCourte(v: unknown): Doc | null {
+export function categorieCourte(v: unknown): CategorieCourteStrapi | null {
 	const c = objet(v)
 	if (!c) return null
 	return {
-		id: idRel(c),
+		id: idRel(c) as number,
 		name: texte(c.name),
 		createdAt: texte(c.createdAt),
 		updatedAt: texte(c.updatedAt),
@@ -117,11 +130,11 @@ export function categorieCourte(v: unknown): Doc | null {
 }
 
 /** Carte sans relations. */
-export function menuCourt(v: unknown): Doc | null {
+export function menuCourt(v: unknown): CarteCourteStrapi | null {
 	const m = objet(v)
 	if (!m) return null
 	return {
-		id: idRel(m),
+		id: idRel(m) as number,
 		title: texte(m.title),
 		description: texte(m.description),
 		activated: typeof m.activated === 'boolean' ? m.activated : null,
@@ -137,13 +150,13 @@ export function menuCourt(v: unknown): Doc | null {
 }
 
 /** Plat sans relations (les 14 allergènes et les régimes sous leurs noms Strapi). */
-export function platCourt(v: unknown): Doc | null {
+export function platCourt(v: unknown): PlatCourtStrapi | null {
 	const d = objet(v)
 	if (!d) return null
 	const allergenes = objet(d.allergens) ?? {}
 	const regimes = objet(d.diet) ?? {}
 	const plat: Doc = {
-		id: idRel(d),
+		id: idRel(d) as number,
 		activated: typeof d.activated === 'boolean' ? d.activated : null,
 		name: texte(d.name),
 		description: texte(d.description),
@@ -162,7 +175,7 @@ export function platCourt(v: unknown): Doc | null {
 		available_date_end: jourStrapi(d.availableTo),
 		is_pescetarian: typeof regimes.pescetarian === 'boolean' ? regimes.pescetarian : null,
 	})
-	return plat
+	return plat as PlatCourtStrapi
 }
 
 export type Index = {
@@ -179,20 +192,25 @@ const parId = (map: Map<number, Doc>, v: unknown): Doc | null => {
 }
 
 /** Type de plat avec son icône (forme imbriquée dans un plat). */
-export function typePlatStrapi(v: unknown, index: Index): Doc | null {
+export function typePlatStrapi(v: unknown, index: Index): TypePlatStrapi | null {
 	const t = parId(index.types, v)
 	if (!t) return null
-	return { id: idRel(t), name: texte(t.name), color: texte(t.color), icon: mediaStrapi(parId(index.medias, t.icon)) }
+	return {
+		id: idRel(t) as number,
+		name: texte(t.name),
+		color: texte(t.color),
+		icon: mediaStrapi(parId(index.medias, t.icon)),
+	}
 }
 
 /** Plat avec sa catégorie, ses ingrédients (dans leur ordre), son image et son type. */
-export function platComplet(v: unknown, index: Index): Doc | null {
+export function platComplet(v: unknown, index: Index): PlatStrapi | null {
 	const d = objet(v)
 	const plat = platCourt(d)
 	if (!d || !plat) return null
 	const ingredients = (Array.isArray(d.ingredients) ? d.ingredients : [])
 		.map(i => ingredientStrapi(parId(index.ingredients, i)))
-		.filter((i): i is Doc => i !== null)
+		.filter((i): i is IngredientStrapi => i !== null)
 	return {
 		...plat,
 		category: categorieCourte(parId(index.categories, d.category)),
@@ -203,10 +221,10 @@ export function platComplet(v: unknown, index: Index): Doc | null {
 }
 
 /** Types de plat, forme REST de Strapi (/api/type-dishes). */
-export function typesStrapi(types: Doc[]): Doc {
+export function typesStrapi(types: Doc[]): ListeRest<AttributsTypePlat> {
 	return {
 		data: types.map(t => ({
-			id: idRel(t),
+			id: idRel(t) as number,
 			attributes: {
 				color: texte(t.color),
 				createdAt: texte(t.createdAt),
@@ -219,24 +237,24 @@ export function typesStrapi(types: Doc[]): Doc {
 }
 
 /** Catégories filtrées, forme REST de Strapi (/api/categories?filters…). */
-export function categoriesRestStrapi(categories: Doc[]): Doc {
+export function categoriesRestStrapi(categories: Doc[]): ListeRest<AttributsCategorie> {
 	return {
 		data: categories.map(c => {
-			const { id, ...attributes } = categorieCourte(c) as Doc
-			return { id, attributes }
+			const { id, ...attributes } = categorieCourte(c) as CategorieCourteStrapi
+			return { id: id as number, attributes }
 		}),
 		meta: { pagination: { page: 1, pageSize: 25, pageCount: 1, total: categories.length } },
 	}
 }
 
 /** Réponse REST de Strapi à une création ou une modification : { data: { id, attributes } }. */
-export function reponseStrapi(doc: Doc | null): Doc {
+export function reponseStrapi<T extends { id?: unknown }>(doc: T | null): ReponseRest<Omit<T, 'id'>> {
 	if (!doc) return { data: null, meta: {} }
 	const { id, ...attributes } = doc
-	return { data: { id, attributes }, meta: {} }
+	return { data: { id: id as number, attributes }, meta: {} }
 }
 
 /** Relation dans une réponse REST de Strapi (populate) : { data: { id, attributes } } ou { data: null }. */
-export function relationStrapi(doc: Doc | null): Doc {
+export function relationStrapi<T extends { id?: unknown }>(doc: T | null): ReponseRest<Omit<T, 'id'>> {
 	return reponseStrapi(doc)
 }

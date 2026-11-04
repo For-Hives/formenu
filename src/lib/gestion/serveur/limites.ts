@@ -22,7 +22,7 @@ const DEFAUTS = {
 export type NomLimite = keyof typeof DEFAUTS
 
 export function regle(nom: NomLimite, env: Record<string, string | undefined> = process.env): Regle {
-	const brut = env[`FORMENU_LIMITE_${nom.replace(/[A-Z]/g, c => '_' + c).toUpperCase()}`]
+	const brut = env[`FORMENU_LIMITE_${nom.replace(/[A-Z]/g, c => `_${c}`).toUpperCase()}`]
 	const m = brut?.match(/^(\d+)\/(\d+)$/)
 	if (m && Number(m[1]) > 0 && Number(m[2]) > 0) return { max: Number(m[1]), fenetreMs: Number(m[2]) * 1000 }
 	return DEFAUTS[nom]
@@ -58,7 +58,8 @@ export class Limiteur {
 
 const globale = globalThis as typeof globalThis & { __formenuLimiteur?: Limiteur }
 /** Limiteur partagé par le processus (survit au rechargement des modules en développement). */
-export const limiteur: Limiteur = (globale.__formenuLimiteur ??= new Limiteur())
+globale.__formenuLimiteur ??= new Limiteur()
+export const limiteur: Limiteur = globale.__formenuLimiteur
 
 /**
  * Adresse IP du client.

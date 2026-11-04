@@ -1,0 +1,6 @@
+import { majCategorie } from '@/lib/gestion/actions'
+import { traiter } from '../reponse'
+
+export async function putCategory(id: number | string, category: Record<string, unknown>, _session?: unknown) {
+	return traiter(await majCategorie(id, category), 'Categorie modifié avec succès')
+}

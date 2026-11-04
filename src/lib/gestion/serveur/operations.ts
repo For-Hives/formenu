@@ -15,6 +15,25 @@
 import type { CollectionSlug, Payload, Where } from 'payload'
 
 import { ALLERGENES } from '../../../payload/champs'
+import type {
+	AttributsCategorie,
+	AttributsTypePlat,
+	CarteCourteStrapi,
+	CarteDetailleeStrapi,
+	CarteDuRestaurant,
+	CarteReglages,
+	CategorieCourteStrapi,
+	CategorieStrapi,
+	IngredientStrapi,
+	ListeRest,
+	MediaStrapi,
+	Moi,
+	PlatCourtStrapi,
+	PlatStrapi,
+	ReponseCategorie,
+	ReponseRest,
+	RestaurantMoi,
+} from '../types'
 import {
 	categorieCourte,
 	categoriesRestStrapi,
@@ -156,10 +175,10 @@ async function indexDuRestaurant(ctx: Ctx, cid: number) {
 }
 
 /** L'utilisateur connecté et son restaurant (Strapi : /api/users/me?populate=company), sans aucune donnée de compte. */
-export async function moi(ctx: Ctx): Promise<Doc> {
+export async function moi(ctx: Ctx): Promise<Moi> {
 	const u = await ctx.payload.findByID({ collection: 'users', id: ctx.user.id, depth: 0, ...comme(ctx) })
 	const cid = restaurantDe(ctx)
-	let company: Doc | null = null
+	let company: RestaurantMoi | null = null
 	if (cid !== null) {
 		const r = (await ctx.payload
 			.findByID({ collection: 'companies', id: cid, depth: 0, ...comme(ctx) })
@@ -209,7 +228,7 @@ export async function moi(ctx: Ctx): Promise<Doc> {
 const texte = (v: unknown): string | null => (typeof v === 'string' ? v : null)
 
 /** Cartes du restaurant, avec { id, slug } du restaurant (ancien get_data_menus). */
-export async function cartesDuRestaurant(ctx: Ctx): Promise<Doc[]> {
+export async function cartesDuRestaurant(ctx: Ctx): Promise<CarteDuRestaurant[]> {
 	const cid = restaurantDe(ctx)
 	if (cid === null) return []
 	const r = (await ctx.payload.findByID({
@@ -219,19 +238,19 @@ export async function cartesDuRestaurant(ctx: Ctx): Promise<Doc[]> {
 		...comme(ctx),
 	})) as unknown as Doc
 	const cartes = await tous(ctx, 'menus', duRestaurant(cid))
-	return cartes.map(m => ({ ...(menuCourt(m) as Doc), company: { id: cid, slug: texte(r.slug) } }))
+	return cartes.map(m => ({ ...(menuCourt(m) as CarteCourteStrapi), company: { id: cid, slug: texte(r.slug) } }))
 }
 
 /** Une carte et sa configuration complète (écran de modification de la carte, lot L7). */
-export async function carte(ctx: Ctx, idBrut: unknown): Promise<Doc> {
+export async function carte(ctx: Ctx, idBrut: unknown): Promise<CarteReglages> {
 	const m = await sien(ctx, 'menus', idBrut)
 	const media = await medias(ctx, [idRel(m.image), ...(Array.isArray(m.background) ? m.background.map(idRel) : [])])
 	return {
-		...(menuCourt(m) as Doc),
+		...(menuCourt(m) as CarteCourteStrapi),
 		image: mediaStrapi(media.get(idRel(m.image) ?? -1) ?? null),
 		background: (Array.isArray(m.background) ? m.background : [])
 			.map(b => mediaStrapi(media.get(idRel(b) ?? -1) ?? null))
-			.filter(Boolean),
+			.filter(Boolean) as MediaStrapi[],
 	}
 }
 
@@ -239,7 +258,7 @@ export async function carte(ctx: Ctx, idBrut: unknown): Promise<Doc> {
  * Une carte avec ses catégories et leurs plats (Strapi : /api/menu-deep/:id).
  * Catégories dans leur rang de la carte (`menuOrder`, puis `order`, puis id), plats dans leur ordre.
  */
-export async function carteDetaillee(ctx: Ctx, idBrut: unknown): Promise<Doc> {
+export async function carteDetaillee(ctx: Ctx, idBrut: unknown): Promise<CarteDetailleeStrapi> {
 	const cid = exigerRestaurant(ctx)
 	const m = await sien(ctx, 'menus', idBrut)
 	const { index, categories, plats } = await indexDuRestaurant(ctx, cid)
@@ -253,19 +272,19 @@ export async function carteDetaillee(ctx: Ctx, idBrut: unknown): Promise<Doc> {
 	const avecIcone = (c: Doc | undefined | null) =>
 		c
 			? {
-					...omettre(categorieCourte(c) as Doc, ['createdAt', 'updatedAt']),
+					...omettre(categorieCourte(c) as CategorieCourteStrapi, ['createdAt', 'updatedAt']),
 					icon: mediaStrapi(index.medias.get(idRel(c.icon) ?? -1) ?? null),
 				}
 			: null
 	return {
-		id: m.id,
+		id: m.id as number,
 		title: texte(m.title),
 		description: texte(m.description),
 		activated: m.activated === true,
 		locale: 'fr',
 		image: mediaStrapi(index.medias.get(idRel(m.image) ?? -1) ?? null),
 		categories: deLaCarte.map(c => ({
-			...avecIcone(c),
+			...avecIcone(c)!,
 			category: avecIcone(index.categories.get(idRel(c.parent) ?? -1)),
 			categories: categories
 				.filter(e => idRel(e.parent) === c.id)
@@ -279,26 +298,26 @@ export async function carteDetaillee(ctx: Ctx, idBrut: unknown): Promise<Doc> {
 	}
 }
 
-function omettre(d: Doc, cles: string[]): Doc {
+function omettre<T extends object, K extends keyof T>(d: T, cles: K[]): Omit<T, K> {
 	const r = { ...d }
 	for (const c of cles) delete r[c]
 	return r
 }
 
 /** Ingrédients du restaurant (Strapi : /api/my-ingredients). */
-export async function ingredientsDuRestaurant(ctx: Ctx): Promise<Doc[]> {
+export async function ingredientsDuRestaurant(ctx: Ctx): Promise<IngredientStrapi[]> {
 	const cid = restaurantDe(ctx)
 	if (cid === null) return []
-	return (await tous(ctx, 'ingredients', duRestaurant(cid))).map(i => ingredientStrapi(i) as Doc)
+	return (await tous(ctx, 'ingredients', duRestaurant(cid))).map(i => ingredientStrapi(i) as IngredientStrapi)
 }
 
 /** Types de plat, communs à tous (Strapi : /api/type-dishes). */
-export async function typesDePlat(ctx: Ctx): Promise<Doc> {
+export async function typesDePlat(ctx: Ctx): Promise<ListeRest<AttributsTypePlat>> {
 	return typesStrapi(await tous(ctx, 'type-dishes', {}))
 }
 
 /** Catégories du restaurant d'une profondeur donnée (Strapi : /api/categories?filters[depth]…). */
-export async function categoriesDeProfondeur(ctx: Ctx, profondeur: number): Promise<Doc> {
+export async function categoriesDeProfondeur(ctx: Ctx, profondeur: number): Promise<ListeRest<AttributsCategorie>> {
 	const cid = restaurantDe(ctx)
 	if (cid === null) return categoriesRestStrapi([])
 	return categoriesRestStrapi(
@@ -307,13 +326,13 @@ export async function categoriesDeProfondeur(ctx: Ctx, profondeur: number): Prom
 }
 
 /** Catégories du restaurant avec parent, enfants, icône, plats et carte (Strapi : /api/my-categories). */
-export async function categoriesDuRestaurant(ctx: Ctx): Promise<Doc[]> {
+export async function categoriesDuRestaurant(ctx: Ctx): Promise<CategorieStrapi[]> {
 	const cid = restaurantDe(ctx)
 	if (cid === null) return []
 	const { index, categories, plats, cartes } = await indexDuRestaurant(ctx, cid)
 	const cartesParId = new Map(cartes.map(m => [m.id as number, m]))
 	return categories.map(c => ({
-		...(categorieCourte(c) as Doc),
+		...(categorieCourte(c) as CategorieCourteStrapi),
 		category: categorieCourte(index.categories.get(idRel(c.parent) ?? -1) ?? null),
 		categories: categories
 			.filter(e => idRel(e.parent) === c.id)
@@ -326,11 +345,11 @@ export async function categoriesDuRestaurant(ctx: Ctx): Promise<Doc[]> {
 }
 
 /** Plats du restaurant avec catégorie, ingrédients, image et type (Strapi : /api/my-dish). */
-export async function platsDuRestaurant(ctx: Ctx): Promise<Doc[]> {
+export async function platsDuRestaurant(ctx: Ctx): Promise<PlatStrapi[]> {
 	const cid = restaurantDe(ctx)
 	if (cid === null) return []
 	const { index, plats } = await indexDuRestaurant(ctx, cid)
-	return plats.map(p => platComplet(p, index) as Doc)
+	return plats.map(p => platComplet(p, index) as PlatStrapi)
 }
 
 // ━━ Écritures : plats ━━
@@ -374,7 +393,7 @@ export function platVersPayload(p: Doc, { creation }: { creation: boolean }): Do
 	return data
 }
 
-export async function creerPlat(ctx: Ctx, p: Doc): Promise<Doc> {
+export async function creerPlat(ctx: Ctx, p: Doc): Promise<ReponseRest<Omit<PlatCourtStrapi, 'id'>>> {
 	exigerRestaurant(ctx)
 	const doc = await ctx.payload.create({
 		collection: 'dishes',
@@ -385,7 +404,7 @@ export async function creerPlat(ctx: Ctx, p: Doc): Promise<Doc> {
 	return reponseStrapi(platCourt(doc))
 }
 
-export async function majPlat(ctx: Ctx, idBrut: unknown, p: Doc): Promise<Doc> {
+export async function majPlat(ctx: Ctx, idBrut: unknown, p: Doc): Promise<ReponseRest<Omit<PlatCourtStrapi, 'id'>>> {
 	const actuel = await sien(ctx, 'dishes', idBrut)
 	const doc = await ctx.payload.update({
 		collection: 'dishes',
@@ -397,7 +416,7 @@ export async function majPlat(ctx: Ctx, idBrut: unknown, p: Doc): Promise<Doc> {
 	return reponseStrapi(platCourt(doc))
 }
 
-export async function supprimerPlat(ctx: Ctx, idBrut: unknown): Promise<Doc> {
+export async function supprimerPlat(ctx: Ctx, idBrut: unknown): Promise<ReponseRest<Omit<PlatCourtStrapi, 'id'>>> {
 	const actuel = await sien(ctx, 'dishes', idBrut)
 	// Les options (sous-plats) de ce plat perdent leur parent, elles ne sont pas supprimées.
 	await ctx.payload.update({
@@ -415,7 +434,7 @@ export async function basculer(
 	collection: 'dishes' | 'menus' | 'ingredients',
 	idBrut: unknown,
 	active: unknown
-): Promise<Doc> {
+): Promise<ReponseRest<{ activated: unknown }>> {
 	const actuel = await sien(ctx, collection, idBrut)
 	const doc = (await ctx.payload.update({
 		collection,
@@ -471,7 +490,7 @@ async function rattacherPlats(ctx: Ctx, categorie: number, platsBruts: unknown) 
 }
 
 /** Réponse de l'ancienne API à POST/PUT /api/categories?populate=category,menu,dishes. */
-async function reponseCategorie(ctx: Ctx, doc: Doc): Promise<Doc> {
+async function reponseCategorie(ctx: Ctx, doc: Doc): Promise<ReponseCategorie> {
 	const cid = exigerRestaurant(ctx)
 	const [parent, carteDoc, plats] = await Promise.all([
 		idRel(doc.parent) !== null ? sien(ctx, 'categories', doc.parent).catch(() => null) : null,
@@ -496,7 +515,7 @@ async function reponseCategorie(ctx: Ctx, doc: Doc): Promise<Doc> {
 			},
 		},
 		meta: {},
-	}
+	} as ReponseCategorie
 }
 
 /** Rang d'une nouvelle catégorie sans ordre : après ses voisines (la carte publique exige un `order`). */
@@ -512,7 +531,7 @@ async function ordreSuivant(ctx: Ctx, menu: unknown, parent: unknown): Promise<n
 	return voisines.reduce((max, v) => Math.max(max, typeof v.order === 'number' ? v.order : 0), 0) + 1
 }
 
-export async function creerCategorie(ctx: Ctx, c: Doc): Promise<Doc> {
+export async function creerCategorie(ctx: Ctx, c: Doc): Promise<ReponseCategorie> {
 	exigerRestaurant(ctx)
 	const data = categorieVersPayload(c, { creation: true })
 	if (data.order === null || data.order === undefined) data.order = await ordreSuivant(ctx, data.menu, data.parent)
@@ -526,7 +545,7 @@ export async function creerCategorie(ctx: Ctx, c: Doc): Promise<Doc> {
 	return reponseCategorie(ctx, doc)
 }
 
-export async function majCategorie(ctx: Ctx, idBrut: unknown, c: Doc): Promise<Doc> {
+export async function majCategorie(ctx: Ctx, idBrut: unknown, c: Doc): Promise<ReponseCategorie> {
 	const actuelle = await sien(ctx, 'categories', idBrut)
 	const data = categorieVersPayload(c, { creation: false })
 	if ('order' in data && data.order === null) {
@@ -565,7 +584,10 @@ async function recalculerProfondeurs(ctx: Ctx, parent: number, garde = 0) {
 	}
 }
 
-export async function supprimerCategorie(ctx: Ctx, idBrut: unknown): Promise<Doc> {
+export async function supprimerCategorie(
+	ctx: Ctx,
+	idBrut: unknown
+): Promise<ReponseRest<Omit<CategorieCourteStrapi, 'id'>>> {
 	const actuelle = await sien(ctx, 'categories', idBrut)
 	const cid = exigerRestaurant(ctx)
 	// Comme dans Strapi : les plats et sous-catégories restent, sans catégorie (ou remontés d'un niveau).
@@ -618,7 +640,7 @@ async function nomIngredientLibre(ctx: Ctx, nom: unknown, sauf?: number) {
 	if (memes.some(m => m.id !== sauf)) throw new ErreurAdmin('Cet ingrédient existe déjà.', 400)
 }
 
-export async function creerIngredient(ctx: Ctx, i: Doc): Promise<Doc> {
+export async function creerIngredient(ctx: Ctx, i: Doc): Promise<ReponseRest<Omit<IngredientStrapi, 'id'>>> {
 	exigerRestaurant(ctx)
 	const data = ingredientVersPayload(i, { creation: true })
 	await nomIngredientLibre(ctx, data.name)
@@ -626,7 +648,11 @@ export async function creerIngredient(ctx: Ctx, i: Doc): Promise<Doc> {
 	return reponseStrapi(ingredientStrapi(doc))
 }
 
-export async function majIngredient(ctx: Ctx, idBrut: unknown, i: Doc): Promise<Doc> {
+export async function majIngredient(
+	ctx: Ctx,
+	idBrut: unknown,
+	i: Doc
+): Promise<ReponseRest<Omit<IngredientStrapi, 'id'>>> {
 	const actuel = await sien(ctx, 'ingredients', idBrut)
 	const data = ingredientVersPayload(i, { creation: false })
 	if (data.name !== undefined) await nomIngredientLibre(ctx, data.name, actuel.id as number)
@@ -640,7 +666,10 @@ export async function majIngredient(ctx: Ctx, idBrut: unknown, i: Doc): Promise<
 	return reponseStrapi(ingredientStrapi(doc))
 }
 
-export async function supprimerIngredient(ctx: Ctx, idBrut: unknown): Promise<Doc> {
+export async function supprimerIngredient(
+	ctx: Ctx,
+	idBrut: unknown
+): Promise<ReponseRest<Omit<IngredientStrapi, 'id'>>> {
 	const actuel = await sien(ctx, 'ingredients', idBrut)
 	const cid = exigerRestaurant(ctx)
 	// Retiré des plats qui le citent (la relation est portée par le plat dans Payload).
@@ -666,7 +695,7 @@ export async function supprimerIngredient(ctx: Ctx, idBrut: unknown): Promise<Do
 export type Fichier = { data: Buffer; mimetype: string; name: string; size: number }
 
 /** Image d'un plat ou d'une carte (Strapi : POST /api/upload → tableau de fichiers). 1 Mo, PNG/JPG/WEBP (hook de Media). */
-export async function envoyerImage(ctx: Ctx, fichier: Fichier): Promise<Doc[]> {
+export async function envoyerImage(ctx: Ctx, fichier: Fichier): Promise<MediaStrapi[]> {
 	const cid = exigerRestaurant(ctx)
 	const doc = await ctx.payload.create({
 		collection: 'media',
@@ -675,7 +704,7 @@ export async function envoyerImage(ctx: Ctx, fichier: Fichier): Promise<Doc[]> {
 		depth: 0,
 		...comme(ctx),
 	})
-	return [mediaStrapi(doc) as Doc]
+	return [mediaStrapi(doc) as MediaStrapi]
 }
 
 // ━━ Compte ━━
@@ -715,7 +744,7 @@ export async function changerMotDePasse(ctx: Ctx, d: Doc): Promise<Doc> {
 }
 
 /** Profil (onglet « Configuration générale ») : nom, prénom, email, téléphone, photo. Ni rôle, ni restaurant. */
-export async function majProfil(ctx: Ctx, d: Doc, photo?: Fichier | null): Promise<Doc> {
+export async function majProfil(ctx: Ctx, d: Doc, photo?: Fichier | null): Promise<Moi> {
 	const data: Doc = {}
 	if ('lastname' in d) data.lastname = chaine(d.lastname, 200)
 	if ('firstname' in d) data.firstname = chaine(d.firstname, 200)
@@ -811,7 +840,7 @@ function carteVersPayload(c: Doc, { creation }: { creation: boolean }): Doc {
 	return data
 }
 
-export async function creerCarte(ctx: Ctx, c: Doc): Promise<Doc> {
+export async function creerCarte(ctx: Ctx, c: Doc): Promise<ReponseRest<Omit<CarteCourteStrapi, 'id'>>> {
 	exigerRestaurant(ctx)
 	const doc = await ctx.payload.create({
 		collection: 'menus',
@@ -822,7 +851,7 @@ export async function creerCarte(ctx: Ctx, c: Doc): Promise<Doc> {
 	return reponseStrapi(menuCourt(doc))
 }
 
-export async function majCarte(ctx: Ctx, idBrut: unknown, c: Doc): Promise<Doc> {
+export async function majCarte(ctx: Ctx, idBrut: unknown, c: Doc): Promise<ReponseRest<Omit<CarteCourteStrapi, 'id'>>> {
 	const actuelle = await sien(ctx, 'menus', idBrut)
 	const doc = await ctx.payload.update({
 		collection: 'menus',
@@ -835,7 +864,7 @@ export async function majCarte(ctx: Ctx, idBrut: unknown, c: Doc): Promise<Doc> 
 }
 
 /** Suppression d'une carte : ses catégories restent (sans carte), avec leurs plats ; rien d'autre n'est effacé. */
-export async function supprimerCarte(ctx: Ctx, idBrut: unknown): Promise<Doc> {
+export async function supprimerCarte(ctx: Ctx, idBrut: unknown): Promise<ReponseRest<Omit<CarteCourteStrapi, 'id'>>> {
 	const actuelle = await sien(ctx, 'menus', idBrut)
 	const cid = exigerRestaurant(ctx)
 	await ctx.payload.update({
@@ -848,13 +877,22 @@ export async function supprimerCarte(ctx: Ctx, idBrut: unknown): Promise<Doc> {
 	return reponseStrapi(menuCourt(doc))
 }
 
+/** Plat dans l'arborescence d'une carte. */
+export type PlatDeNoeud = {
+	id: number
+	name: string | null
+	order: number | null
+	activated: boolean
+	price: number | null
+}
+
 export type NoeudCategorie = {
 	id: number
 	name: string | null
 	order: number | null
 	depth: number | null
-	icon: Doc | null
-	dishes: Doc[]
+	icon: MediaStrapi | null
+	dishes: PlatDeNoeud[]
 	categories: NoeudCategorie[]
 }
 
@@ -877,7 +915,7 @@ export async function arbreDeLaCarte(ctx: Ctx, idBrut: unknown): Promise<NoeudCa
 			.filter(p => idRel(p.category) === c.id)
 			.sort(tri)
 			.map(p => ({
-				id: p.id,
+				id: p.id as number,
 				name: texte(p.name),
 				order: typeof p.order === 'number' ? p.order : null,
 				activated: p.activated === true,
