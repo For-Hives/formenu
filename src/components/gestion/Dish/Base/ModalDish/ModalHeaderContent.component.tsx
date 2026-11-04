@@ -30,9 +30,9 @@ export function ModalHeaderContentComponent(props: {
 					<div>
 						<div className={'flex items-center gap-4'}>
 							{active ? (
-								<span className={'text-sm font-light'}>Plat activé !</span>
+								<span className={'whitespace-nowrap text-sm font-light'}>Plat activé !</span>
 							) : (
-								<span className={'text-sm font-light'}>Plat désactivé !</span>
+								<span className={'whitespace-nowrap text-sm font-light'}>Plat désactivé !</span>
 							)}
 							<ToggleDishComponent
 								id={props.lastDishClicked.id}

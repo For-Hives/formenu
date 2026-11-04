@@ -1,5 +1,5 @@
+import CadreAdminComponent from '@/components/gestion/Cadre/CadreAdmin.component'
 import { DishTableComponent } from '@/components/gestion/Dish/Table/DishTable.component'
-import Nav from '@/components/gestion/Nav/Nav.component'
 import {
 	categoriesDeProfondeur,
 	ingredientsDuRestaurant,
@@ -20,19 +20,22 @@ export default async function Page() {
 	const categories = await categoriesDeProfondeur(ctx, 1)
 
 	return (
-		<>
-			<Nav />
-			<main className="flex min-h-screen w-full items-center justify-center overflow-hidden py-8 pl-[calc(250px+4rem)] pr-16">
-				<DishTableComponent
-					dishBase={dishes}
-					ingredients={ingredients}
-					allergens={allergensList}
-					diets={dietsList}
-					session={session}
-					categories={categories?.data}
-					typeDishes={typeDishes?.data}
-				/>
-			</main>
-		</>
+		<CadreAdminComponent>
+			<div className="flex flex-col gap-2" data-tuto="plats-entete">
+				<h1>Mes plats</h1>
+				<span className="text-sm sm:text-base">
+					Tous les plats de votre restaurant, toutes cartes confondues : recherchez, modifiez ou ajoutez un plat.
+				</span>
+			</div>
+			<DishTableComponent
+				dishBase={dishes}
+				ingredients={ingredients}
+				allergens={allergensList}
+				diets={dietsList}
+				session={session}
+				categories={categories?.data}
+				typeDishes={typeDishes?.data}
+			/>
+		</CadreAdminComponent>
 	)
 }

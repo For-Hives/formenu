@@ -1,37 +1,36 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { moi } from '@/lib/gestion/serveur/operations'
-import { exigerSession } from '@/lib/gestion/serveur/session'
 
-export default async function ProfilComponent() {
-	// Session revérifiée côté serveur (cookie HTTP-only de Payload) ; sans session, renvoi vers la connexion.
-	const user = await moi(await exigerSession())
+export type ProfilNav = {
+	nom: string
+	restaurant: string | null
+	photo: string | null
+}
 
+/** Lien vers le profil, en bas de la navigation (barre latérale et menu du téléphone). */
+export default function ProfilComponent({ profil, onNaviguer }: { profil: ProfilNav; onNaviguer?: () => void }) {
 	return (
 		<div className={'group flex flex-col gap-2 no-underline'}>
 			<span className="italic text-white">Profil</span>
 			<Link
 				href={'/admin/profil'}
-				className="flex w-full flex-row items-center justify-between rounded-lg p-2 no-underline transition hover:bg-sky-900"
+				data-tuto="nav-profil"
+				onClick={onNaviguer}
+				className="flex w-full flex-row items-center justify-between gap-2 rounded-lg p-2 no-underline transition hover:bg-sky-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
 			>
 				<Image
 					alt="photo profil"
-					src={user?.profilePictureUrl || '/assets/navbar/pp.png'}
-					unoptimized={!!user?.profilePictureUrl}
+					src={profil.photo || '/assets/navbar/pp.png'}
+					unoptimized={!!profil.photo}
 					width={35}
 					height={35}
 					className="h-[35px] w-[35px] shrink-0 rounded-full object-cover"
 				/>
-				<div className="flex flex-col">
-					<span className="text-sm text-slate-50">
-						{user?.lastname?.toUpperCase()} {user?.firstname}
-					</span>
-					<span className="text-xs text-slate-50/80">{user?.company?.name}</span>
+				<div className="flex min-w-0 flex-1 flex-col">
+					<span className="truncate text-sm text-slate-50">{profil.nom}</span>
+					{profil.restaurant && <span className="truncate text-xs text-slate-50/80">{profil.restaurant}</span>}
 				</div>
-				{/* @ts-expect-error href sur un div, recopié de l'ancien admin (sans effet) */}
-				<div href="/admin/profil">
-					<i className="fi fi-rr-menu-dots-vertical icon text-lg"></i>
-				</div>
+				<i aria-hidden="true" className="fi fi-rr-menu-dots-vertical icon text-lg"></i>
 			</Link>
 		</div>
 	)

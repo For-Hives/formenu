@@ -49,6 +49,7 @@ export function DishDetailsComponent({
 			</Modal>
 			<div
 				key={dish.id}
+				data-tuto="fiche-plat"
 				className="flex w-full flex-wrap items-center gap-x-4 gap-y-3 rounded-lg bg-white p-4 shadow-md transition hover:shadow-lg sm:flex-nowrap sm:px-6"
 			>
 				<Image src="/icons/food-tray.svg" alt="" width={48} height={48} className="hidden shrink-0 sm:block" />
@@ -62,11 +63,14 @@ export function DishDetailsComponent({
 					</span>
 				)}
 				<div className="ml-auto flex shrink-0 items-center gap-1">
-					<ToggleDishComponent id={dish.id} activated={dish.activated} nom={dish.name} />
+					<span data-tuto="fiche-plat-interrupteur" className="flex">
+						<ToggleDishComponent id={dish.id} activated={dish.activated} nom={dish.name} />
+					</span>
 					<Button
 						isIconOnly
 						variant="light"
 						aria-label={`Modifier le plat ${dish.name ?? ''}`}
+						data-tuto="fiche-plat-modifier"
 						className="!no-underline"
 						onPress={() => {
 							onOpenModalEdit()

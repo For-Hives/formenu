@@ -196,6 +196,7 @@ function Icone({ noeud }: { noeud: NoeudCategorie }) {
 	return (
 		<label
 			title="Changer l'icône"
+			data-tuto="editeur-icone"
 			className="relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-sky-900/20 bg-gray-50 transition hover:border-sky-700"
 		>
 			{noeud.icon?.url ? (
@@ -283,11 +284,17 @@ function LignePlat({
 		<li
 			ref={setNodeRef}
 			style={style}
+			data-tuto={horsCarte ? 'editeur-plat-non-range' : 'editeur-plat'}
 			className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border bg-white py-1 pl-1 pr-2 transition ${
 				isDragging ? 'border-dashed border-sky-400 opacity-40' : 'border-gray-200 hover:border-sky-200'
 			}`}
 		>
-			<Poignee libelle={`le plat « ${nom} »`} attributes={attributes} listeners={listeners} />
+			<Poignee
+				libelle={`le plat « ${nom} »`}
+				attributes={attributes}
+				listeners={listeners}
+				tuto="editeur-poignee-plat"
+			/>
 			<div className="flex min-w-[9rem] flex-1 items-center gap-2">
 				<NomModifiable
 					nom={nom}
@@ -319,13 +326,15 @@ function LignePlat({
 				)}
 				{!horsCarte && (
 					<>
-						<ToggleComponent
-							collection="dishes"
-							id={plat.id}
-							activated={plat.activated}
-							onUpdate={async (id, coche) => ed.activerPlat(id as number, coche)}
-							label={`Activer le plat ${nom}`}
-						/>
+						<span data-tuto="editeur-plat-interrupteur" className="flex">
+							<ToggleComponent
+								collection="dishes"
+								id={plat.id}
+								activated={plat.activated}
+								onUpdate={async (id, coche) => ed.activerPlat(id as number, coche)}
+								label={`Activer le plat ${nom}`}
+							/>
+						</span>
 						<Fleches
 							libelle={nom}
 							premier={index === 0}
@@ -382,7 +391,9 @@ function ListePlats({ categorie, plats, vide }: { categorie: number; plats: Plat
 					<FormulaireInsertion ou={fin} nombre={plats.length} />
 				</ul>
 			) : (
-				<BoutonAjout onClick={() => ed.inserer(fin)}>Ajouter un plat</BoutonAjout>
+				<BoutonAjout onClick={() => ed.inserer(fin)} tuto="editeur-ajout-plat">
+					Ajouter un plat
+				</BoutonAjout>
 			)}
 		</div>
 	)
@@ -409,13 +420,19 @@ function CarteSousSection({
 		<li
 			ref={setNodeRef}
 			style={style}
+			data-tuto="editeur-sous-section"
 			className={`rounded-lg border transition ${
 				isDragging ? 'border-dashed border-sky-400 bg-sky-50 opacity-40' : 'border-sky-900/10 bg-sky-50/60'
 			}`}
 		>
 			<ZoneDepot id={cle.zonePlats(noeud.id)} genre="plat" active={replie}>
 				<div className="flex flex-wrap items-center gap-2 p-2">
-					<Poignee libelle={`la sous-section « ${nom} »`} attributes={attributes} listeners={listeners} />
+					<Poignee
+						libelle={`la sous-section « ${nom} »`}
+						attributes={attributes}
+						listeners={listeners}
+						tuto="editeur-poignee-sous-section"
+					/>
 					<BoutonIcone
 						icone={replie ? 'fi-rr-angle-small-right' : 'fi-rr-angle-small-down'}
 						libelle={replie ? `Déplier ${nom}` : `Replier ${nom}`}
@@ -483,13 +500,19 @@ function CarteSection({ noeud, index, total }: { noeud: NoeudCategorie; index: n
 			ref={setNodeRef}
 			style={style}
 			data-section={noeud.id}
+			data-tuto="editeur-section"
 			className={`rounded-xl border-l-4 bg-white shadow-md transition ${
 				isDragging ? 'border-dashed border-sky-400 opacity-40' : 'border-sky-900'
 			}`}
 		>
 			<ZoneDepot id={cle.zoneSous(noeud.id)} genre="sous" active={replie || noeud.categories.length === 0}>
 				<div className="flex flex-wrap items-center gap-2 p-3">
-					<Poignee libelle={`la section « ${nom} »`} attributes={attributes} listeners={listeners} />
+					<Poignee
+						libelle={`la section « ${nom} »`}
+						attributes={attributes}
+						listeners={listeners}
+						tuto="editeur-poignee-section"
+					/>
 					<BoutonIcone
 						icone={replie ? 'fi-rr-angle-small-right' : 'fi-rr-angle-small-down'}
 						libelle={replie ? `Déplier ${nom}` : `Replier ${nom}`}
@@ -500,6 +523,7 @@ function CarteSection({ noeud, index, total }: { noeud: NoeudCategorie; index: n
 						<NomModifiable
 							nom={nom}
 							quoi="la section"
+							tuto="editeur-renommer"
 							className="font-playpen_sans text-lg font-bold"
 							onRenommer={n => ed.renommerCategorie(noeud.id, n)}
 						/>
@@ -515,14 +539,17 @@ function CarteSection({ noeud, index, total }: { noeud: NoeudCategorie; index: n
 							desactive={ed.enCours}
 							onMonter={() => ed.monter('categorie', noeud.id, 'haut')}
 							onDescendre={() => ed.monter('categorie', noeud.id, 'bas')}
+							tuto="editeur-fleches"
 						/>
 						<MenuAjout
+							tuto="editeur-menu-ajout"
 							libelle={`Ajouter une section à côté de ${nom}`}
 							choix={choixInsertion(ed, 'section', null, index, 'une section')}
 						/>
 						<BoutonIcone
 							icone="fi-rr-trash"
 							libelle={`Supprimer la section ${nom}`}
+							tuto="editeur-supprimer"
 							danger
 							onClick={() => ed.supprimer({ genre: 'section', noeud })}
 						/>
@@ -569,7 +596,9 @@ function CarteSection({ noeud, index, total }: { noeud: NoeudCategorie; index: n
 							<FormulaireInsertion ou={finSous} nombre={noeud.categories.length} />
 						</ul>
 					) : (
-						<BoutonAjout onClick={() => ed.inserer(finSous)}>Ajouter une sous-section</BoutonAjout>
+						<BoutonAjout onClick={() => ed.inserer(finSous)} tuto="editeur-ajout-sous-section">
+							Ajouter une sous-section
+						</BoutonAjout>
 					)}
 				</div>
 			)}
@@ -893,8 +922,8 @@ export default function ArbreCategoriesComponent({
 
 	return (
 		<ContexteEditeur.Provider value={editeur}>
-			<section aria-labelledby="titre-structure" className="flex w-full min-w-0 flex-col gap-4">
-				<div className="flex flex-wrap items-end justify-between gap-4">
+			<section aria-labelledby="titre-structure" data-tuto="editeur" className="flex w-full min-w-0 flex-col gap-4">
+				<div className="flex flex-wrap items-end justify-between gap-4" data-tuto="editeur-entete">
 					<div className="flex min-w-0 flex-col gap-1">
 						<h2 id="titre-structure" className="font-bold">
 							Sections et plats de la carte
@@ -906,7 +935,7 @@ export default function ArbreCategoriesComponent({
 						</p>
 					</div>
 					<div className="flex items-center gap-3">
-						<span aria-live="polite" className="flex items-center gap-2 text-sm">
+						<span aria-live="polite" data-tuto="editeur-statut" className="flex items-center gap-2 text-sm">
 							{enCours && (
 								<>
 									<Spinner size="sm" /> Enregistrement…
@@ -969,7 +998,10 @@ export default function ArbreCategoriesComponent({
 					}}
 				>
 					{etat.sections.length === 0 ? (
-						<div className="flex flex-col items-center gap-4 rounded-xl border-2 border-dashed border-sky-900/20 bg-white px-6 py-10 text-center">
+						<div
+							data-tuto="editeur-vide"
+							className="flex flex-col items-center gap-4 rounded-xl border-2 border-dashed border-sky-900/20 bg-white px-6 py-10 text-center"
+						>
 							<i aria-hidden="true" className="fi fi-rr-list flex text-4xl text-sky-900/50"></i>
 							<div className="flex flex-col gap-1">
 								<h3 className="font-playpen_sans text-lg font-bold">Votre carte est vide</h3>
@@ -1017,6 +1049,7 @@ export default function ArbreCategoriesComponent({
 						<Button
 							color="primary"
 							variant="bordered"
+							data-tuto="editeur-ajout-section"
 							className="w-full border-dashed !no-underline sm:w-fit"
 							startContent={<i aria-hidden="true" className="fi fi-rr-plus flex text-xs"></i>}
 							onPress={() => setInsertion(finSections)}
@@ -1026,7 +1059,7 @@ export default function ArbreCategoriesComponent({
 					)}
 
 					{etat.nonRanges.length > 0 && (
-						<div className="rounded-xl border border-gray-200 bg-white/80 p-3">
+						<div data-tuto="editeur-non-ranges" className="rounded-xl border border-gray-200 bg-white/80 p-3">
 							<button
 								type="button"
 								onClick={() => setVoirNonRanges(v => !v)}

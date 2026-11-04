@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import CadreCartesComponent from '@/components/gestion/Cartes/CadreCartes.component'
+import CadreAdminComponent from '@/components/gestion/Cadre/CadreAdmin.component'
 import FormulaireCarteComponent from '@/components/gestion/Cartes/FormulaireCarte.component'
 import { moi } from '@/lib/gestion/serveur/operations'
 import { exigerSession } from '@/lib/gestion/serveur/session'
@@ -9,7 +9,7 @@ export default async function Page() {
 	const user = await moi(await exigerSession())
 
 	return (
-		<CadreCartesComponent>
+		<CadreAdminComponent>
 			<nav aria-label="Fil d'Ariane" className="text-sm">
 				<Link href="/admin/cartes" className="text-sky-900">
 					Mes cartes
@@ -34,6 +34,6 @@ export default async function Page() {
 					<p>Votre compte n&apos;est pas associé à une entreprise. Contactez un administrateur.</p>
 				</div>
 			)}
-		</CadreCartesComponent>
+		</CadreAdminComponent>
 	)
 }

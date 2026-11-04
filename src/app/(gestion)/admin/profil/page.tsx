@@ -1,4 +1,4 @@
-import NavComponent from '@/components/gestion/Nav/Nav.component'
+import CadreAdminComponent from '@/components/gestion/Cadre/CadreAdmin.component'
 import FormTabsComponent from '@/components/gestion/Profil/FormTabs.component'
 import { logoDuRestaurant, moi, visibiliteDuRestaurant } from '@/lib/gestion/serveur/operations'
 import { exigerSession } from '@/lib/gestion/serveur/session'
@@ -14,22 +14,14 @@ export default async function Profile() {
 	const logo = restaurant ? await logoDuRestaurant(session) : null
 
 	return (
-		<>
-			<NavComponent />
-			{session && (
-				// +4rem -> equivalent of pr-16 / pl-16, space to don't be under the nav bar
-				<main className="min-h-screen w-full overflow-hidden py-8 pl-[calc(250px+4rem)]">
-					<div className="flex w-1/2 flex-col gap-8">
-						<div className="flex w-full flex-col gap-8">
-							<div className="flex flex-col">
-								<h1 className="pb-2">Modification de votre profil</h1>
-								<span>Configurez vos paramètres personnels</span>
-							</div>
-						</div>
-						<FormTabsComponent user={user} restaurant={restaurant} logo={logo} />
-					</div>
-				</main>
-			)}
-		</>
+		<CadreAdminComponent>
+			<div className="flex w-full max-w-3xl flex-col gap-8">
+				<div className="flex flex-col" data-tuto="profil-entete">
+					<h1 className="pb-2">Modification de votre profil</h1>
+					<span>Configurez vos paramètres personnels et ceux de votre restaurant.</span>
+				</div>
+				<FormTabsComponent user={user} restaurant={restaurant} logo={logo} />
+			</div>
+		</CadreAdminComponent>
 	)
 }

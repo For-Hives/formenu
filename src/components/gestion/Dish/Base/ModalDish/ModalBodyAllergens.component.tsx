@@ -11,8 +11,8 @@ export function ModalBodyAllergensComponent({
 	onClickAllergens: (allergensName: string) => void
 }) {
 	return (
-		<div className={'col-span-12 flex flex-col gap-3 px-20'}>
-			<div className={'grid grid-cols-7 gap-4'}>
+		<div className={'col-span-12 flex flex-col gap-3 lg:px-20'}>
+			<div className={'grid grid-cols-3 gap-4 sm:grid-cols-5 lg:grid-cols-7'}>
 				{(allergensFromStore as Option[]).map((allergen, index) => (
 					<div key={index}>
 						<button
@@ -31,7 +31,7 @@ export function ModalBodyAllergensComponent({
 								/>
 							</div>
 							<div
-								className={`pointer-events-none flex h-[100px] w-[100px] flex-col items-center justify-center gap-2 ${
+								className={`pointer-events-none flex h-[84px] w-[84px] flex-col sm:h-[100px] sm:w-[100px] items-center justify-center gap-2 ${
 									isAllergensSelected(allergen.key) ? 'bg-slate-800' : 'bg-slate-50'
 								} rounded-lg transition-all group-hover:bg-slate-800`}
 							>

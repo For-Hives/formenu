@@ -385,7 +385,7 @@ export default function MenusDetails({
 						onOpenChange={onOpenChange}
 						scrollBehavior="inside"
 						classNames={{
-							base: '!w-[90vw] max-w-[90vw]',
+							base: '!w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] lg:!w-[90vw] lg:max-w-[90vw]',
 							header: 'border-b-[1px] border-[#f0f9ff]',
 							footer: 'border-t-[1px] border-[#f0f9ff]',
 						}}
@@ -393,7 +393,7 @@ export default function MenusDetails({
 						<ModalContent>
 							{onClose => (
 								<>
-									<ModalHeader className="flex justify-between gap-1 pr-14">
+									<ModalHeader className="flex flex-wrap items-center justify-between gap-2 pr-14">
 										<ModalHeaderContentComponent
 											allergensUpdateOpen={isAllergensUpdateOpen}
 											ingredientsUpdateOpen={isIngredientsUpdateOpen}
@@ -402,7 +402,7 @@ export default function MenusDetails({
 										/>
 									</ModalHeader>
 									<ModalBody>
-										<div className={'grid h-full w-full grid-cols-12 gap-16 p-8'}>
+										<div className={'grid h-full w-full grid-cols-12 gap-6 p-0 sm:p-4 lg:gap-16 lg:p-8'}>
 											{!isAllergensUpdateOpen ? (
 												<>
 													{!isIngredientsUpdateOpen ? (
@@ -445,7 +445,7 @@ export default function MenusDetails({
 										</div>
 									</ModalBody>
 									<ModalFooter>
-										<div className={'flex h-full w-full items-center justify-between'}>
+										<div className={'flex h-full w-full flex-wrap items-center justify-between gap-4'}>
 											{
 												// ************** FOOTER **************
 												!isAllergensUpdateOpen ? (
@@ -477,6 +477,7 @@ export default function MenusDetails({
 					<div className="flex flex-wrap items-center justify-between gap-3">
 						<h2 className="font-bold">Plats de la carte</h2>
 						<Button
+							data-tuto="fiches-ajouter"
 							color="primary"
 							className="!no-underline"
 							startContent={<i aria-hidden="true" className="fi fi-rr-plus flex text-xs"></i>}

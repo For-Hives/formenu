@@ -38,7 +38,7 @@ export function ModalBodyMainContentComponent(props: {
 }) {
 	return (
 		<>
-			<div className={'col-span-6 flex flex-col gap-6'}>
+			<div className={'col-span-12 flex min-w-0 flex-col gap-6 lg:col-span-6'}>
 				<InputNameDishComponent
 					value={props.lastDishClicked.name}
 					control={props.control}
@@ -61,7 +61,7 @@ export function ModalBodyMainContentComponent(props: {
 					setUploadedImage={props.setUploadedImage}
 				/>
 			</div>
-			<div className={'col-span-6 flex flex-col gap-6'}>
+			<div className={'col-span-12 flex min-w-0 flex-col gap-6 lg:col-span-6'}>
 				<InputIngredientsDishComponent
 					selectedKeys={props.selectedKeys}
 					lastDishClicked={props.lastDishClicked}

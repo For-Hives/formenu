@@ -18,9 +18,20 @@ import type { CarteReglages, MediaStrapi } from '@/lib/gestion/types'
 /** Couleurs que la carte publique sait afficher (safelist de tailwind.carte.config.cjs). */
 export const COULEURS = ['blue', 'cyan', 'teal', 'indigo', 'purple', 'pink', 'red', 'yellow', 'stone', 'slate']
 
-function Question({ titre, aide, children }: { titre: string; aide?: string; children: ReactNode }) {
+function Question({
+	titre,
+	aide,
+	tuto,
+	children,
+}: {
+	titre: string
+	aide?: string
+	/** Repère du tutoriel (data-tuto). */
+	tuto?: string
+	children: ReactNode
+}) {
 	return (
-		<div className={'flex flex-col gap-3'}>
+		<div className={'flex flex-col gap-3'} data-tuto={tuto}>
 			<div className={'flex flex-col gap-1'}>
 				<h2 className={'font-kanit text-lg font-medium'}>{titre}</h2>
 				{aide && <p className={'text-sm italic'}>{aide}</p>}
@@ -164,7 +175,11 @@ export default function FormulaireCarteComponent({ carte = null }: { carte?: Car
 			className="grid w-full grid-cols-1 gap-10 rounded-lg bg-white p-6 shadow-md lg:grid-cols-12 lg:gap-16 lg:p-8 lg:px-16"
 		>
 			<div className="flex min-w-0 flex-col gap-6 lg:col-span-7">
-				<Question titre="Quel est le titre de votre carte ?" aide="Il apparaît dans la liste de vos cartes.">
+				<Question
+					titre="Quel est le titre de votre carte ?"
+					aide="Il apparaît dans la liste de vos cartes."
+					tuto="carte-titre"
+				>
 					<Input
 						aria-label="Titre de la carte"
 						name="title"
@@ -181,7 +196,11 @@ export default function FormulaireCarteComponent({ carte = null }: { carte?: Car
 						classNames={customInput}
 					/>
 				</Question>
-				<Question titre="Quelle est la description de votre carte ?" aide="Quelques mots pour vous y retrouver.">
+				<Question
+					titre="Quelle est la description de votre carte ?"
+					aide="Quelques mots pour vous y retrouver."
+					tuto="carte-description"
+				>
 					<Textarea
 						aria-label="Description de la carte"
 						name="description"
@@ -197,6 +216,7 @@ export default function FormulaireCarteComponent({ carte = null }: { carte?: Car
 				</Question>
 				<Question
 					titre="Quand votre carte est-elle disponible ?"
+					tuto="carte-dates"
 					aide="Laissez vide pour une carte toujours disponible. En dehors de ces dates, elle n'apparaît pas aux clients."
 				>
 					<div className="flex flex-wrap gap-4 sm:flex-nowrap">
@@ -232,13 +252,13 @@ export default function FormulaireCarteComponent({ carte = null }: { carte?: Car
 				</Question>
 			</div>
 			<div className="flex min-w-0 flex-col gap-6 lg:col-span-5">
-				<Question titre="Image de la carte" aide="Elle illustre votre carte.">
+				<Question titre="Image de la carte" aide="Elle illustre votre carte." tuto="carte-image">
 					<div className="flex items-center gap-4">
 						{image && <Apercu image={image} onRetirer={() => setImage(null)} />}
 						<ZoneImage id="image-carte" libelle="pour choisir l'image" onFichier={setImage} />
 					</div>
 				</Question>
-				<Question titre="Images de fond" aide="Elles défilent en fond de la carte.">
+				<Question titre="Images de fond" aide="Elles défilent en fond de la carte." tuto="carte-fonds">
 					<div className="flex flex-col gap-4">
 						{fonds.length > 0 && (
 							<div className="flex flex-wrap gap-2">
@@ -250,7 +270,7 @@ export default function FormulaireCarteComponent({ carte = null }: { carte?: Car
 						<ZoneImage id="fond-carte" libelle="pour ajouter un fond" onFichier={f => setFonds([...fonds, f])} />
 					</div>
 				</Question>
-				<Question titre="Quelle couleur pour votre carte ?">
+				<Question titre="Quelle couleur pour votre carte ?" tuto="carte-couleur">
 					<Select
 						aria-label="Couleur de la carte"
 						size="sm"
@@ -297,6 +317,7 @@ export default function FormulaireCarteComponent({ carte = null }: { carte?: Car
 				<div className="flex w-full justify-end">
 					<button
 						type="submit"
+						data-tuto="carte-enregistrer"
 						disabled={envoi}
 						className="w-full rounded-md bg-sky-900 p-2 sm:w-[275px] text-white no-underline hover:bg-sky-700 disabled:opacity-50"
 					>

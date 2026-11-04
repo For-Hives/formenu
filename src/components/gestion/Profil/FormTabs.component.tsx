@@ -164,24 +164,35 @@ export function FormTabsComponent({
 	}
 
 	return (
-		<Tabs aria-label="Options" selectedKey={activeTab} onSelectionChange={setActiveTab} className={'flex w-full'}>
-			<Tab key="general-configuration" title="Configuration générale" className={'text-base no-underline'}>
-				<form className="flex flex-col gap-6" onSubmit={onSubmitGeneral}>
+		<Tabs
+			aria-label="Options"
+			data-tuto="profil-onglets"
+			selectedKey={activeTab}
+			onSelectionChange={setActiveTab}
+			className={'flex w-full'}
+		>
+			<Tab
+				key="general-configuration"
+				title="Configuration générale"
+				data-tuto="profil-onglet-general"
+				className={'text-base no-underline'}
+			>
+				<form className="flex flex-col gap-6" onSubmit={onSubmitGeneral} data-tuto="profil-general">
 					<div className="flex flex-col gap-2">
 						<span>Comment vous appelez vous ?</span>
-						<div className="flex w-full flex-row gap-4">
+						<div className="flex w-full flex-col gap-4 sm:flex-row">
 							<input
 								type="text"
 								name="lastname"
 								placeholder="Nom"
-								className="grow rounded-md border-sky-900 shadow-sm"
+								className="min-w-0 grow rounded-md border-sky-900 shadow-sm"
 								defaultValue={user.lastname as string}
 							/>
 							<input
 								type="text"
 								name="firstname"
 								placeholder="Prénom"
-								className="grow rounded-md border-sky-900 shadow-sm"
+								className="min-w-0 grow rounded-md border-sky-900 shadow-sm"
 								defaultValue={user.firstname as string}
 							/>
 						</div>
@@ -206,7 +217,7 @@ export function FormTabsComponent({
 							defaultValue={user.phoneNumber as string}
 						/>
 					</div>
-					<div className="flex flex-col gap-2">
+					<div className="flex flex-col gap-2" data-tuto="profil-photo">
 						<span>Image de profil</span>
 						<ZoneImageComponent
 							apercu={apercuPhoto}
@@ -223,14 +234,19 @@ export function FormTabsComponent({
 						<button
 							type="submit"
 							disabled={envoiProfil}
-							className="w-[275px] rounded-md bg-sky-900 p-2 text-white no-underline hover:bg-sky-700 disabled:cursor-wait disabled:opacity-60"
+							className="w-full rounded-md bg-sky-900 sm:w-[275px] p-2 text-white no-underline hover:bg-sky-700 disabled:cursor-wait disabled:opacity-60"
 						>
 							{envoiProfil ? 'Enregistrement…' : 'Enregistrer les changements'}
 						</button>
 					</div>
 				</form>
 			</Tab>
-			<Tab key="password" title="Mot de passe" className={'text-base no-underline'}>
+			<Tab
+				key="password"
+				title="Mot de passe"
+				data-tuto="profil-onglet-mot-de-passe"
+				className={'text-base no-underline'}
+			>
 				<form onSubmit={handleSubmit(onSubmit)} method="POST" className="flex flex-col gap-6">
 					<div className="flex flex-col gap-2">
 						<span>Quel est votre ancien mot de passe ?</span>
@@ -269,7 +285,7 @@ export function FormTabsComponent({
 					<div className="flex w-full justify-end">
 						<button
 							type="submit"
-							className="w-[275px] rounded-md bg-sky-900 p-2 text-white no-underline hover:bg-sky-700"
+							className="w-full rounded-md bg-sky-900 sm:w-[275px] p-2 text-white no-underline hover:bg-sky-700"
 						>
 							Changer mon mot de passe
 						</button>
@@ -277,8 +293,13 @@ export function FormTabsComponent({
 				</form>
 			</Tab>
 			{restaurant && (
-				<Tab key="restaurant" title="Mon restaurant" className={'text-base no-underline'}>
-					<section className="mb-10 flex flex-col gap-3" aria-labelledby="titre-logo">
+				<Tab
+					key="restaurant"
+					title="Mon restaurant"
+					data-tuto="profil-onglet-restaurant"
+					className={'text-base no-underline'}
+				>
+					<section className="mb-10 flex flex-col gap-3" aria-labelledby="titre-logo" data-tuto="profil-logo">
 						<div className="flex flex-col gap-1">
 							<span id="titre-logo">Logo de votre restaurant</span>
 							<p className="text-sm text-gray-500">
@@ -313,7 +334,7 @@ export function FormTabsComponent({
 							)}
 						</div>
 					</section>
-					<form className="flex flex-col gap-6" onSubmit={onSubmitRestaurant}>
+					<form className="flex flex-col gap-6" onSubmit={onSubmitRestaurant} data-tuto="profil-liste-publique">
 						<div className="flex flex-col gap-2">
 							<span>Votre restaurant dans la liste publique</span>
 							<p className="text-sm text-gray-500">
@@ -337,7 +358,7 @@ export function FormTabsComponent({
 						<div className="flex w-full justify-end">
 							<button
 								type="submit"
-								className="w-[275px] rounded-md bg-sky-900 p-2 text-white no-underline hover:bg-sky-700"
+								className="w-full rounded-md bg-sky-900 sm:w-[275px] p-2 text-white no-underline hover:bg-sky-700"
 							>
 								Enregistrer les changements
 							</button>
