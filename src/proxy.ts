@@ -30,6 +30,20 @@ const ADMIN_PUBLIC = [
 	'/admin/verification',
 ]
 
+/**
+ * Ressources de ces pages servies sous /admin, libres elles aussi (chemin exact, rien d'autre) : le logo de la page de
+ * connexion restait cassé sans session (307 vers la connexion), comme dans l'ancien admin.
+ */
+const RESSOURCES_ADMIN_PUBLIQUES = ['/admin/menu_final.svg']
+
+/** Chemin de l'admin accessible sans session : pages publiques (et leurs sous-chemins), ressources listées. */
+export function adminSansSession(pathname: string): boolean {
+	return (
+		RESSOURCES_ADMIN_PUBLIQUES.includes(pathname) ||
+		ADMIN_PUBLIC.some(p => pathname === p || pathname.startsWith(`${p}/`))
+	)
+}
+
 const ANCIENNES_URL: Record<string, string> = {
 	'/auth/signin': '/admin/connexion',
 	'/auth/signout': '/admin/deconnexion',
@@ -124,8 +138,7 @@ export function proxy(req: NextRequest) {
 	}
 
 	if (pathname === '/admin' || pathname.startsWith('/admin/')) {
-		const libre = ADMIN_PUBLIC.some(p => pathname === p || pathname.startsWith(`${p}/`))
-		if (!libre && !req.cookies.has('payload-token')) {
+		if (!adminSansSession(pathname) && !req.cookies.has('payload-token')) {
 			const url = req.nextUrl.clone()
 			url.pathname = '/admin/connexion'
 			url.search = ''

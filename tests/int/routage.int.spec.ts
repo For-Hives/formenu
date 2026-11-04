@@ -4,7 +4,7 @@ import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { SLUGS_RESERVES, validerSlug } from '../../src/lib/slugs'
-import { cheminAncienSlug, cheminCarte, estHoteCarte } from '../../src/proxy'
+import { adminSansSession, cheminAncienSlug, cheminCarte, estHoteCarte } from '../../src/proxy'
 
 describe('slugs réservés', () => {
 	it('couvrent chaque entrée de public/ (sinon /icons/... deviendrait une carte)', () => {
@@ -27,6 +27,24 @@ describe('slugs réservés', () => {
 		// Ancien slug du restaurant de démo : redirigé, donc réservé.
 		expect(validerSlug('les-pieds-dans-l-eau')).not.toBe(true)
 		for (const s of ['admin', 'logo.svg', 'Les-Pieds', 'a', '-x', 'x--y', 'é']) expect(validerSlug(s)).not.toBe(true)
+	})
+})
+
+describe('admin sans session (proxy)', () => {
+	it.each([
+		['/admin/connexion', true],
+		['/admin/inscription', true],
+		['/admin/mot-de-passe-oublie', true],
+		// Logo de la page de connexion : chemin exact seulement.
+		['/admin/menu_final.svg', true],
+		['/admin/menu_final.svg/x', false],
+		['/admin/autre.svg', false],
+		['/admin/menu_final.svgx', false],
+		['/admin', false],
+		['/admin/plats', false],
+		['/admin/cartes/5', false],
+	])('%s → %s', (chemin, attendu) => {
+		expect(adminSansSession(chemin)).toBe(attendu)
 	})
 })
 

@@ -22,6 +22,7 @@ export function tailleLisible(octets: number): string {
 }
 
 export const MESSAGE_FORMAT = `Format non accepté : envoyez une image ${TEXTE_FORMATS}.`
+export const MESSAGE_ILLISIBLE = `Image illisible (fichier abîmé ou incomplet) : envoyez une autre image ${TEXTE_FORMATS}.`
 export const MESSAGE_TAILLE = `Image trop lourde : ${tailleLisible(TAILLE_MAX_IMAGE)} au maximum.`
 
 /** Le fichier respecte-t-il les règles ? null si oui, sinon le message à afficher. */

@@ -199,6 +199,9 @@ super-admin ne vient donc que du seed. Lancer le seed **avant** de brancher les 
    modification du restaurant de démo dans `/admin`. L'ancien slug y est réservé et redirigé vers
    `le-cormoran-bleu` : tant que le seed n'est pas repassé, l'enregistrement du restaurant 1 échoue et la redirection
    mène à une 404. Le seed corrige le slug lui-même (vérifié sur une base locale qui portait encore l'ancien).
+5. Plus généralement, relancer le seed ponctuel après tout déploiement qui change `seed/demo/donnees.json` : la base
+   n'en profite qu'à ce moment-là. Par exemple, la version du 04/11/2026 rattache à une catégorie les 5 plats de la
+   démo qui n'en avaient pas (sinon absents de la carte publique) et corrige leurs régimes.
 
 ## 6. Retour arrière
 

@@ -370,10 +370,15 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 	})
 
 	it('admin (lot L6) : pages relues côté serveur, rien d’un autre restaurant, aucun jeton dans la page', async () => {
-		// Sans session : la page de connexion, et le logo de l'admin reste derrière la connexion (comme avant).
+		// Sans session : la page de connexion ; le logo de l'admin (affiché sur la page de connexion) reste servi.
 		expect((await api('/admin/cartes')).status).toBe(307)
 		const logo = await api('/admin/menu_final.svg')
-		expect(new URL(logo.headers.get('location') ?? '', URL_TEST).pathname).toBe('/admin/connexion')
+		expect(new URL(logo.headers.get('location') ?? '', URL_TEST).pathname).toMatch(
+			/^\/_next\/static\/media\/menu_final\.[0-9a-f]+\.svg$/
+		)
+		expect(new URL((await api('/admin/menu_final.svg/x')).headers.get('location') ?? '', URL_TEST).pathname).toBe(
+			'/admin/connexion'
+		)
 		// Un cookie quelconque passe le proxy, pas la page : elle relit la session et renvoie vers la connexion.
 		// Le loading.js de l'admin (gardé de l'ancien) ouvre le flux avant : statut 200 et redirection dans le flux.
 		const faux = await api('/admin/cartes', { cookie: 'payload-token=faux' })

@@ -3,10 +3,8 @@ import { notFound } from 'next/navigation'
 import { cache } from 'react'
 import { idDuSlug, lireContenuSite, lireRestaurant, lireRestaurants } from '@/lib/carte/services/lecture'
 import { type CarteCategory, mapAllCompanyPayload, mapContentWebsitePayload } from '@/lib/carte/services/menuMappers'
+import { sectionsParCarte, voisine, voisines } from '@/lib/carte/services/voisines'
 import { payload } from '@/lib/payload'
-
-/** Catégorie dont l'ordre et la profondeur sont renseignés (le cas de toutes les catégories lues ici). */
-type CategorieOrdonnee = CarteCategory & { order: number; depth: number }
 
 /*
  * SERVER-ONLY MODULE (v2 : Payload). Les fonctions publiques gardent les noms, les arguments et
@@ -92,20 +90,19 @@ const getIdFromSlug = cache(async (slug: string) => {
 })
 
 /**
- * Get all data categories with depth = 0 & sort by order
+ * Sections (depth = 0) of the company, grouped by menu: menus in their order, sections by order.
+ * v2: with several menus, the old flat list sorted by order mixed the sections of all menus.
  * @public
  * @param company_slug
- * @returns {Promise<*[]>}
  */
-export async function getAllData_CategoriesWith0DepthAndSortByOrder(company_slug: string) {
+export async function getSectionsByMenu(company_slug: string) {
 	const company_id = await getIdFromSlug(company_slug)
 	const data = await get_data_all(company_id)
 	// check if data exist if not throw error
-	if (!data.categories) {
-		throw new Error('Categories not found')
+	if (!data.menus) {
+		throw new Error('Menus not found')
 	}
-	// 	filter data.categories, to get all categories with depth = 0 & sort by order
-	return data.categories.filter(category => category.depth === 0).sort((a, b) => a.order! - b.order!)
+	return sectionsParCarte(data.menus)
 }
 
 /**
@@ -222,7 +219,22 @@ export async function getCurrentCategoryInfos(categoryId: string | number, compa
 }
 
 /**
- * Get all data categories from parent category
+ * Menus of the company, read with the categories of the category pages (same response).
+ * @private
+ */
+async function get_fresh_menus(company_slug: string) {
+	const company_id = await getIdFromSlug(company_slug)
+	const data = await get_fresh_data_all(company_id)
+	// check if data exist if not throw error
+	if (!data.menus) {
+		throw new Error('Menus not found')
+	}
+	return data.menus
+}
+
+/**
+ * Categories listed in the bar of a category page: v2, those of the same menu and the same depth,
+ * not those of the whole company (several menus).
  * @public
  * @param current_category_data
  * @param company_slug
@@ -230,61 +242,25 @@ export async function getCurrentCategoryInfos(categoryId: string | number, compa
  */
 export async function getCategoriesParent(current_category_data: CarteCategory | undefined, company_slug: string) {
 	if (!current_category_data) return []
-	const data = await get_data_categories(company_slug)
-	// check if data exist if not throw error
-	if (!data) {
-		throw new Error('Categories not found')
-	}
-	// get the parent category (depth - 1) of current_category_data
-	return data.filter(record => record.depth!.toString() === current_category_data.depth!.toString())
+	return voisines(await get_fresh_menus(company_slug), current_category_data)
 }
 
 /**
- * Get all data categories from previous category
+ * Previous category of the same depth in the same menu (undefined for the first one)
  * @public
  * @param current_category_data
  * @param company_slug
- * @returns {Promise<*>}
  */
 export async function getPreviousCategoryInfos(current_category_data: CarteCategory | undefined, company_slug: string) {
-	const data = await get_data_categories(company_slug)
-	const previous_category = (() => {
-		if ((current_category_data as CategorieOrdonnee | undefined)?.order.toString() === '0') return []
-
-		return data.filter(
-			record =>
-				record.order!.toString() === ((current_category_data?.order as number) - 1).toString() &&
-				record.depth!.toString() === (current_category_data as CategorieOrdonnee | undefined)?.depth.toString()
-		)
-	})()
-	// check if data exist if not throw error
-	if (!previous_category) {
-		throw new Error('Category not found')
-	}
-	return previous_category[0]
+	return voisine(await get_fresh_menus(company_slug), current_category_data, -1)
 }
 
 /**
- * Get all data categories from next category
+ * Next category of the same depth in the same menu (undefined for the last one)
  * @public
  * @param current_category_data
  * @param company_slug
- * @returns {Promise<*>}
  */
 export async function getNextCategoryInfos(current_category_data: CarteCategory | undefined, company_slug: string) {
-	const data = await get_data_categories(company_slug)
-	const next_category = (() => {
-		if ((current_category_data as CategorieOrdonnee | undefined)?.order.toString() === (data.length - 1).toString())
-			return []
-		return data.filter(
-			record =>
-				record.order!.toString() === ((current_category_data?.order as number) + 1).toString() &&
-				record.depth!.toString() === (current_category_data as CategorieOrdonnee | undefined)?.depth.toString()
-		)
-	})()
-	// check if data exist if not throw error
-	if (!next_category) {
-		throw new Error('Category not found')
-	}
-	return next_category[0]
+	return voisine(await get_fresh_menus(company_slug), current_category_data, 1)
 }

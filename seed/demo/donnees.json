@@ -469,12 +469,12 @@
 				"mollusks": true
 			},
 			"diet": {
-				"vegetarian": true,
-				"vegan": true,
+				"vegetarian": false,
+				"vegan": false,
 				"pescetarian": true
 			},
 			"isSideDish": false,
-			"category": null,
+			"category": 2,
 			"parentDish": null,
 			"typeDish": 2,
 			"ingredients": [
@@ -609,7 +609,7 @@
 				"pescetarian": false
 			},
 			"isSideDish": false,
-			"category": null,
+			"category": 1,
 			"parentDish": null,
 			"typeDish": 2,
 			"ingredients": [
@@ -700,12 +700,12 @@
 				"mollusks": true
 			},
 			"diet": {
-				"vegetarian": true,
+				"vegetarian": false,
 				"vegan": false,
 				"pescetarian": true
 			},
 			"isSideDish": false,
-			"category": null,
+			"category": 1,
 			"parentDish": null,
 			"typeDish": 2,
 			"ingredients": [
@@ -795,7 +795,7 @@
 				"pescetarian": false
 			},
 			"isSideDish": false,
-			"category": null,
+			"category": 2,
 			"parentDish": null,
 			"typeDish": 4,
 			"ingredients": [],
@@ -834,7 +834,7 @@
 				"pescetarian": false
 			},
 			"isSideDish": false,
-			"category": null,
+			"category": 3,
 			"parentDish": null,
 			"typeDish": 3,
 			"ingredients": [

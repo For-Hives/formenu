@@ -1,4 +1,5 @@
 import { Select, SelectItem } from '@nextui-org/react'
+import Link from 'next/link'
 import type { Control, FieldErrors, Path } from 'react-hook-form'
 import { Controller } from 'react-hook-form'
 import { customInput } from '@/lib/gestion/styles/customConfNextui'
@@ -10,13 +11,17 @@ export function InputCategoryDishComponent({
 	name,
 	value,
 	categories,
+	lienCategories,
 }: {
 	control: Control<FormulairePlat>
 	errors: FieldErrors<FormulairePlat>
 	name: Path<FormulairePlat>
 	value?: number | null
 	categories: EntreeRest<AttributsCategorie>[] | Record<string, never>
+	/** Écran où créer une catégorie, proposé quand la liste est vide (compte neuf). */
+	lienCategories?: string
 }) {
+	const aucune = !Array.isArray(categories) || categories.length === 0
 	return (
 		<div className={'flex flex-col gap-3'}>
 			<div className={'flex flex-col gap-1'}>
@@ -60,6 +65,19 @@ export function InputCategoryDishComponent({
 						</Select>
 					)}
 				/>
+				{aucune && (
+					<p className="mt-2 text-sm text-gray-600" data-testid="aucune-categorie">
+						Aucune catégorie pour l&apos;instant : créez d&apos;abord une section et une sous-section dans{' '}
+						{lienCategories ? (
+							<Link href={lienCategories} className="font-medium text-sky-900 underline">
+								les réglages de la carte
+							</Link>
+						) : (
+							'les réglages de la carte'
+						)}
+						.
+					</p>
+				)}
 			</div>
 		</div>
 	)

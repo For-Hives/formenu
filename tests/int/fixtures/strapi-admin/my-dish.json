@@ -17,8 +17,8 @@
     "is_allergen_sulphurous_anhydre": true,
     "is_allergen_lupins": true,
     "is_allergen_mollusks": true,
-    "is_vegetarian": true,
-    "is_vegan": true,
+    "is_vegetarian": false,
+    "is_vegan": false,
     "is_sidedish": false,
     "createdAt": "2023-09-10T13:43:22.100Z",
     "updatedAt": "2023-11-11T17:15:09.009Z",
@@ -29,7 +29,15 @@
     "available_date_end": null,
     "is_allergen_shellfishes": true,
     "is_pescetarian": true,
-    "category": null,
+    "category": {
+      "id": 2,
+      "name": "Entrées",
+      "createdAt": "2023-09-10T13:34:52.317Z",
+      "updatedAt": "2024-02-24T17:39:54.228Z",
+      "locale": "fr",
+      "order": 2,
+      "depth": 1
+    },
     "ingredients": [
       {
         "id": 2,
@@ -432,7 +440,15 @@
     "available_date_end": null,
     "is_allergen_shellfishes": null,
     "is_pescetarian": null,
-    "category": null,
+    "category": {
+      "id": 1,
+      "name": "Nos fruits de Mer",
+      "createdAt": "2023-09-10T13:34:42.363Z",
+      "updatedAt": "2023-10-08T12:17:20.173Z",
+      "locale": "fr",
+      "order": 1,
+      "depth": 1
+    },
     "ingredients": [
       {
         "id": 10,
@@ -766,7 +782,7 @@
     "is_allergen_sulphurous_anhydre": true,
     "is_allergen_lupins": true,
     "is_allergen_mollusks": true,
-    "is_vegetarian": true,
+    "is_vegetarian": false,
     "is_vegan": false,
     "is_sidedish": false,
     "createdAt": "2023-09-19T10:18:22.303Z",
@@ -778,7 +794,15 @@
     "available_date_end": null,
     "is_allergen_shellfishes": false,
     "is_pescetarian": true,
-    "category": null,
+    "category": {
+      "id": 1,
+      "name": "Nos fruits de Mer",
+      "createdAt": "2023-09-10T13:34:42.363Z",
+      "updatedAt": "2023-10-08T12:17:20.173Z",
+      "locale": "fr",
+      "order": 1,
+      "depth": 1
+    },
     "ingredients": [
       {
         "id": 20,
@@ -1064,7 +1088,15 @@
     "available_date_end": null,
     "is_allergen_shellfishes": true,
     "is_pescetarian": null,
-    "category": null,
+    "category": {
+      "id": 2,
+      "name": "Entrées",
+      "createdAt": "2023-09-10T13:34:52.317Z",
+      "updatedAt": "2024-02-24T17:39:54.228Z",
+      "locale": "fr",
+      "order": 2,
+      "depth": 1
+    },
     "ingredients": [],
     "image": {
       "id": 13,
@@ -1152,7 +1184,15 @@
     "available_date_end": null,
     "is_allergen_shellfishes": false,
     "is_pescetarian": null,
-    "category": null,
+    "category": {
+      "id": 3,
+      "name": "Plats",
+      "createdAt": "2023-09-10T13:34:58.776Z",
+      "updatedAt": "2023-10-13T22:19:22.521Z",
+      "locale": "fr",
+      "order": 3,
+      "depth": 1
+    },
     "ingredients": [
       {
         "id": 29,

@@ -14,7 +14,14 @@ export const viewport = { width: 'device-width', initialScale: 1 }
 
 export default function Document({ children }: { children: ReactNode }) {
 	return (
-		<html className="h-full scroll-smooth bg-white antialiased [font-feature-settings:'ss01']" lang="fr">
+		// suppressHydrationWarning : le polyfill focus-visible (chargé avant l'hydratation) ajoute js-focus-visible et
+		// data-js-focus-visible à <html>, ce que React signalait comme une erreur d'hydratation. Ne vaut que pour les
+		// attributs de <html>, pas pour ses enfants.
+		<html
+			className="h-full scroll-smooth bg-white antialiased [font-feature-settings:'ss01']"
+			lang="fr"
+			suppressHydrationWarning
+		>
 			<body className="flex flex-col">
 				<div id="__next">{children}</div>
 				<PolyfillFocusVisible />

@@ -118,10 +118,13 @@ describe('lecture publique (droits du public, aucun jeton)', () => {
 		const cats = categories as Categorie[]
 		expect(cats.map(c => c.id).sort((a, b) => a - b)).toEqual(d.categories.map(c => c.id).sort((a, b) => a - b))
 		const c1 = cats.find(c => c.id === 1) as Categorie
-		expect(c1.dishes.map(p => p.id)).toEqual([3, 5])
+		// Plats sans catégorie dans Strapi (1, 4, 6, 9, 10) rattachés par le seed le 04/11/2026 : ils sont sur la carte.
+		expect(c1.dishes.map(p => p.id)).toEqual([3, 4, 5, 6])
+		expect((cats.find(c => c.id === 2) as Categorie).dishes.map(p => p.id)).toEqual([1, 2, 9])
+		expect((cats.find(c => c.id === 3) as Categorie).dishes.map(p => p.id)).toEqual([7, 10])
 		const c10 = cats.find(c => c.id === 10) as Categorie
 		expect(c10.categories.map(c => c.id)).toEqual([1, 2, 3, 4])
-		const huitres = (cats.find(c => c.id === 2) as Categorie).dishes[0]
+		const huitres = (cats.find(c => c.id === 2) as Categorie).dishes.find(p => p.id === 2) as Plat
 		const attendu = (d.dishes.find(p => p.id === 2) as { ingredients: number[] }).ingredients.map(
 			i => d.ingredients.find(x => x.id === i)?.name
 		)

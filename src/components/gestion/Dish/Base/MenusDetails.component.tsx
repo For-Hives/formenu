@@ -23,10 +23,13 @@ import type {
 	EntreeRest,
 	FormulairePlat,
 	IngredientStrapi,
-	MediaStrapi,
 	PlatEnEdition,
 } from '@/lib/gestion/types'
+import { useImageDuPlat } from '@/lib/gestion/useImageDuPlat'
 
+const MESSAGE_CATEGORIE_REQUISE = "Choisissez une catégorie : sans elle, le plat n'apparaît pas sur la carte."
+
+// Mêmes règles que la modale de /admin/plats (DishesModal).
 const formSchema = z.object({
 	name_dish: z.string({ required_error: 'Le nom du plat est requis.' }).min(1, 'Le nom du plat est requis.'),
 	description_dish: z
@@ -34,13 +37,13 @@ const formSchema = z.object({
 		.min(1, 'La description du plat est requise.'),
 	price_dish: z
 		.string({ required_error: 'Le prix du plat est requis.' })
-		.regex(/^\d+(\.\d{1,2})?$/, 'Le prix est invalide.'),
-	category_dish: z.string({
-		required_error: 'La catégorie du plat est requise.',
-	}),
-	type_dish: z.string({ required_error: 'Le type du plat est requis.' }),
-	// selectedKeys: z.array(z.string()).optional(),
-	// image: z.any().optional(),
+		.min(1, 'Le prix du plat est requis.')
+		.regex(/^\d+(\.\d{1,2})?$/, 'Le prix est invalide (par exemple 12 ou 12.50).'),
+	// Sans catégorie, le plat n'apparaît pas sur la carte publique : elle reste obligatoire (liste vide si le plat
+	// n'en a pas encore, jamais celle du plat ouvert juste avant).
+	category_dish: z.string({ required_error: MESSAGE_CATEGORIE_REQUISE }).min(1, MESSAGE_CATEGORIE_REQUISE),
+	// Type facultatif (aucun effet sur la carte publique).
+	type_dish: z.string(),
 })
 
 /** Écran d'une carte : ses catégories et leurs plats, et la modale d'un plat. */
@@ -122,7 +125,8 @@ export default function MenusDetails({
 
 	const [isIngredientsUpdateOpen, setIsIngredientsUpdateOpen] = useState(false)
 	const [isAllergensUpdateOpen, setIsAllergensUpdateOpen] = useState(false)
-	const [uploadedImage, setUploadedImage] = useState<MediaStrapi | null>(null)
+	// Image envoyée pendant cette ouverture seulement (oubliée à chaque ouverture et fermeture, envoi lent compris).
+	const { image: uploadedImage, commencerEnvoi, oublier: oublierImage } = useImageDuPlat(isOpen)
 
 	const openIngredientsUpdate = () => setIsIngredientsUpdateOpen(true)
 	const closeIngredientsUpdate = () => setIsIngredientsUpdateOpen(false)
@@ -209,9 +213,11 @@ export default function MenusDetails({
 				category => category.id.toString() === data.category_dish.toString()
 			),
 			type_dish: (typeDishesFromStore as EntreeRest<AttributsTypePlat>[]).find(
-				typeDish => typeDish.id.toString() === data.type_dish.toString()
+				typeDish => typeDish.id.toString() === data.type_dish
 			),
-			image: uploadedImage, // Assuming uploadedImage is already in the desired format
+			// Sans nouvelle image, le plat garde la sienne, y compris dans la liste et à la prochaine ouverture (envoyer
+			// null laissait l'image en base, mais l'aperçu disparaissait jusqu'au rechargement).
+			image: uploadedImage ?? lastDishClicked.image ?? null,
 		}
 
 		// if isAddMode is true, then we are adding a new dish
@@ -248,17 +254,28 @@ export default function MenusDetails({
 			putDishes(updatedLastDishClicked.id!, updatedLastDishClicked, sessionFromStore).then(() => {
 				setLastDishClicked(updatedLastDishClicked)
 
-				// Efficiently update menuFromStore without deep cloning
+				// Le plat reste à sa place, ou passe dans sa nouvelle catégorie si elle a changé (hors de cette carte : il
+				// n'y apparaît plus).
+				const nouvelleCategorie = updatedLastDishClicked.category?.id
 				const updatedMenuFromStore = { ...menuFromStore }
-				updatedMenuFromStore.categories = updatedMenuFromStore.categories!.map(category => ({
-					...category,
-					dishes: category.dishes.map(dish => {
-						if (dish!.id === updatedLastDishClicked.id) {
-							return updatedLastDishClicked
+				updatedMenuFromStore.categories = updatedMenuFromStore.categories!.map(category => {
+					const ici = category.dishes.some(dish => dish!.id === updatedLastDishClicked.id)
+					if (ici && category.id === nouvelleCategorie) {
+						return {
+							...category,
+							dishes: category.dishes.map(dish =>
+								dish!.id === updatedLastDishClicked.id ? updatedLastDishClicked : dish
+							),
 						}
-						return dish
-					}),
-				}))
+					}
+					if (ici) {
+						return { ...category, dishes: category.dishes.filter(dish => dish!.id !== updatedLastDishClicked.id) }
+					}
+					if (category.id === nouvelleCategorie) {
+						return { ...category, dishes: [...category.dishes, updatedLastDishClicked] }
+					}
+					return category
+				})
 
 				// deep copy of the updatedMenuFromStore
 				const copy = JSON.parse(JSON.stringify(updatedMenuFromStore))
@@ -286,7 +303,7 @@ export default function MenusDetails({
 		setStore(initialMenu)
 		setLastDishClicked(initialLastDishClicked)
 		setTypeDishes(initialTypeDishes)
-		setUploadedImage(null)
+		oublierImage()
 		setSelectedIngredients(initialSelectedKeys)
 		setInputValue(initialInputValue)
 		setIsIngredientsUpdateOpen(initialIsIngredientsUpdateOpen)
@@ -364,8 +381,10 @@ export default function MenusDetails({
 				name_dish: lastDishClicked.name as string,
 				description_dish: lastDishClicked.description as string,
 				price_dish: lastDishClicked.price?.toString() as string,
-				category_dish: lastDishClicked.category?.id?.toString() as string,
-				type_dish: lastDishClicked.type_dish?.id?.toString() as string,
+				// '' (liste vide) quand le plat n'a pas de catégorie ou de type : `undefined` gardait la valeur du plat
+				// ouvert juste avant, affichée comme si c'était la sienne.
+				category_dish: lastDishClicked.category?.id != null ? String(lastDishClicked.category.id) : '',
+				type_dish: lastDishClicked.type_dish?.id != null ? String(lastDishClicked.type_dish.id) : '',
 			})
 		}
 	}, [lastDishClicked, reset, isAddMode])
@@ -420,7 +439,8 @@ export default function MenusDetails({
 															closeIngredientsUpdate={closeIngredientsUpdate}
 															session={sessionFromStore}
 															uploadedImage={uploadedImage}
-															setUploadedImage={setUploadedImage}
+															commencerEnvoi={commencerEnvoi}
+															lienCategories={`/admin/cartes/${menu.id}/modifier`}
 															categoryId={categoryId}
 															categoriesFromStore={categoriesFromStore}
 															typeDishesFromStore={typeDishesFromStore}
@@ -511,7 +531,10 @@ export default function MenusDetails({
 												<DishDetailsComponent
 													dish={dish!}
 													menuId={menuFromStore?.id}
-													onOpenModalEdit={onOpen}
+													onOpenModalEdit={() => {
+														oublierImage()
+														onOpen()
+													}}
 													setLastDishClicked={setLastDishClicked}
 													setIsAddMode={setIsAddMode}
 													onOpendelete={onOpendelete}
