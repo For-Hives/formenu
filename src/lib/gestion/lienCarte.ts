@@ -8,3 +8,17 @@ export function lienCartePublique(slug: string | null | undefined): string | nul
 	const base = (process.env.FORMENU_URL_CARTE || '').replace(/\/+$/, '')
 	return base ? `${base}/${encodeURIComponent(slug)}` : `/carte/${encodeURIComponent(slug)}`
 }
+
+/**
+ * Adresse complète de la carte, celle que porte son QR code (un QR code a besoin d'une adresse absolue) :
+ * FORMENU_URL_CARTE (lu à l'exécution), sinon NEXT_PUBLIC_URL, sinon app.formenu.fr, puis `/<slug>`. Même règle
+ * que le lien de la page /demo. Elle ne change pas quand les cartes du restaurant changent : seul le slug compte.
+ */
+export function adresseCarteAbsolue(slug: string | null | undefined): string | null {
+	if (!slug) return null
+	const base = (process.env.FORMENU_URL_CARTE || process.env.NEXT_PUBLIC_URL || 'https://app.formenu.fr').replace(
+		/\/+$/,
+		''
+	)
+	return `${base}/${encodeURIComponent(slug)}`
+}

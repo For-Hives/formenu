@@ -1,9 +1,11 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import CadreAdminComponent from '@/components/gestion/Cadre/CadreAdmin.component'
+import QrCarteComponent from '@/components/gestion/Cartes/QrCarte.component'
 import ToggleMenuComponent from '@/components/gestion/Toggle/ToggleMenu.component'
 import { lienCartePublique } from '@/lib/gestion/lienCarte'
 import { periode } from '@/lib/gestion/periode'
+import { qrDeLaCarte } from '@/lib/gestion/qrCarte'
 import { cartesDuRestaurant, moi } from '@/lib/gestion/serveur/operations'
 import { exigerSession } from '@/lib/gestion/serveur/session'
 
@@ -31,6 +33,7 @@ export default async function Cartes() {
 	const companie_data = await cartesDuRestaurant(ctx)
 	const companie_menus = companie_data.filter(data => data.company.slug === companySlug)
 	const lienPublic = lienCartePublique(companySlug)
+	const qr = await qrDeLaCarte(companySlug).catch(() => null)
 
 	return (
 		<CadreAdminComponent>
@@ -52,6 +55,7 @@ export default async function Cartes() {
 							Voir la carte publique
 						</a>
 					)}
+					{qr && <QrCarteComponent qr={qr} restaurant={userData?.company?.name || companySlug} />}
 					<Link
 						href="/admin/cartes/nouvelle"
 						data-tuto="cartes-nouvelle"
