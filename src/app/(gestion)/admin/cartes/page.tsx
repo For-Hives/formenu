@@ -91,7 +91,7 @@ export default async function Cartes() {
 							</span>
 						</div>
 						<div className="flex flex-wrap items-center gap-3">
-							<ToggleMenuComponent id={menu.id} activated={menu.activated} />
+							<ToggleMenuComponent id={menu.id} activated={menu.activated} titre={menu.title} />
 							<Link
 								href={`/admin/cartes/${menu.id}/modifier`}
 								title="Réglages de la carte"

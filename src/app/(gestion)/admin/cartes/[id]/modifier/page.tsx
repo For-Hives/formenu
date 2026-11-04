@@ -45,7 +45,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
 					</span>
 				</div>
 				<div className="flex flex-wrap items-center gap-3">
-					<ToggleMenuComponent id={carte.id} activated={carte.activated} />
+					<ToggleMenuComponent id={carte.id} activated={carte.activated} titre={carte.title} />
 					{lienPublic && (
 						<a
 							href={lienPublic}

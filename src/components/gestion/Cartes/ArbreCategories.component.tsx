@@ -320,9 +320,11 @@ function LignePlat({
 				{!horsCarte && (
 					<>
 						<ToggleComponent
+							collection="dishes"
 							id={plat.id}
 							activated={plat.activated}
 							onUpdate={async (id, coche) => ed.activerPlat(id as number, coche)}
+							label={`Activer le plat ${nom}`}
 						/>
 						<Fleches
 							libelle={nom}
