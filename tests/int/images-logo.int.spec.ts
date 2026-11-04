@@ -16,6 +16,7 @@ import { urlMemeOrigine } from '../../src/lib/gestion/serveur/strapi'
 import {
 	erreurImage,
 	MESSAGE_FORMAT,
+	MESSAGE_ILLISIBLE,
 	MESSAGE_TAILLE,
 	TAILLE_MAX_IMAGE,
 	tailleLisible,
@@ -102,6 +103,15 @@ describe('envoi d’une image de plat', () => {
 		expect(reponseErreurPayload(erreurPlat)).toEqual({ statut: 400, message: MESSAGE_FORMAT })
 		const erreurLogo = await ops.majLogoRestaurant(ctx(m.B.user), faux).catch(e => e)
 		expect(reponseErreurPayload(erreurLogo)).toEqual({ statut: 400, message: MESSAGE_FORMAT })
+		// PNG tronqué (sharp ne le lit pas) : message en français, pas celui de Payload en anglais.
+		const png = await sharp({ create: { width: 64, height: 48, channels: 3, background: '#c0392b' } })
+			.png()
+			.toBuffer()
+		const tronque = png.subarray(0, png.length - 20)
+		const illisible = { data: tronque, mimetype: 'image/png', name: 'abime.png', size: tronque.length }
+		const erreurIllisible = await ops.envoyerImage(ctx(m.B.user), illisible).catch(e => e)
+		expect(erreurIllisible).toBeInstanceOf(Error)
+		expect(reponseErreurPayload(erreurIllisible)).toEqual({ statut: 400, message: MESSAGE_ILLISIBLE })
 		// Autres erreurs : pas de détail interne.
 		expect(reponseErreurPayload(new Error('boom'))).toEqual({ statut: 500, message: null })
 	})
