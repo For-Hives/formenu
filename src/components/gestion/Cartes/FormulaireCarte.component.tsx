@@ -159,8 +159,11 @@ export default function FormulaireCarteComponent({ carte = null }: { carte?: Car
 	}
 
 	return (
-		<form onSubmit={enregistrer} className="grid w-full grid-cols-12 gap-16 rounded-lg bg-white p-8 px-16 shadow-md">
-			<div className="col-span-7 flex flex-col gap-6">
+		<form
+			onSubmit={enregistrer}
+			className="grid w-full grid-cols-1 gap-10 rounded-lg bg-white p-6 shadow-md lg:grid-cols-12 lg:gap-16 lg:p-8 lg:px-16"
+		>
+			<div className="flex min-w-0 flex-col gap-6 lg:col-span-7">
 				<Question titre="Quel est le titre de votre carte ?" aide="Il apparaît dans la liste de vos cartes.">
 					<Input
 						aria-label="Titre de la carte"
@@ -196,7 +199,7 @@ export default function FormulaireCarteComponent({ carte = null }: { carte?: Car
 					titre="Quand votre carte est-elle disponible ?"
 					aide="Laissez vide pour une carte toujours disponible. En dehors de ces dates, elle n'apparaît pas aux clients."
 				>
-					<div className="flex gap-4">
+					<div className="flex flex-wrap gap-4 sm:flex-nowrap">
 						<Input
 							aria-label="Disponible à partir du"
 							label="Du"
@@ -228,7 +231,7 @@ export default function FormulaireCarteComponent({ carte = null }: { carte?: Car
 					</div>
 				</Question>
 			</div>
-			<div className="col-span-5 flex flex-col gap-6">
+			<div className="flex min-w-0 flex-col gap-6 lg:col-span-5">
 				<Question titre="Image de la carte" aide="Elle illustre votre carte.">
 					<div className="flex items-center gap-4">
 						{image && <Apercu image={image} onRetirer={() => setImage(null)} />}
@@ -270,7 +273,7 @@ export default function FormulaireCarteComponent({ carte = null }: { carte?: Car
 					titre="Polices"
 					aide="Lato pour le texte, Fraunces pour les titres (les seules proposées pour le moment)."
 				>
-					<div className="flex gap-4">
+					<div className="flex flex-wrap gap-4 sm:flex-nowrap">
 						<Input
 							aria-label="Police du texte"
 							size="sm"
@@ -295,7 +298,7 @@ export default function FormulaireCarteComponent({ carte = null }: { carte?: Car
 					<button
 						type="submit"
 						disabled={envoi}
-						className="w-[275px] rounded-md bg-sky-900 p-2 text-white no-underline hover:bg-sky-700 disabled:opacity-50"
+						className="w-full rounded-md bg-sky-900 p-2 sm:w-[275px] text-white no-underline hover:bg-sky-700 disabled:opacity-50"
 					>
 						{creation ? 'Créer la carte' : 'Enregistrer les changements'}
 					</button>
