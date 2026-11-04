@@ -244,17 +244,20 @@ function Visite({ visite }: { visite: VisiteEnCours }) {
 
 	const terminer = useCallback(() => {
 		const titre = ch?.titre
-		const suivant = terminerChapitre()
+		// Sans carte, les étapes sur une carte ont été sautées : le chapitre reste à faire.
+		const complet = !(sansCarteConnue && etapes.some(e => demandeUneCarte(e.page)))
+		const suivant = terminerChapitre({ marquer: complet })
 		const { termines } = storeTutoriel.getState()
 		if (titre) {
-			toast(`Chapitre « ${titre} » terminé : ${termines.length} sur ${chapitres.length}.`, {
-				type: 'success',
-				toastId: `tutoriel-${visite.chapitre}`,
-				autoClose: 4000,
-			})
+			toast(
+				complet
+					? `Chapitre « ${titre} » terminé : ${termines.length} sur ${chapitres.length}.`
+					: `Chapitre « ${titre} » à reprendre quand vous aurez une carte.`,
+				{ type: complet ? 'success' : 'info', toastId: `tutoriel-${visite.chapitre}`, autoClose: 4000 }
+			)
 		}
 		if (!suivant) router.push('/admin/tutoriel')
-	}, [ch?.titre, visite.chapitre, router])
+	}, [ch?.titre, visite.chapitre, router, sansCarteConnue, etapes])
 
 	const suivant = useCallback(() => {
 		const i = etapeAccessible(etapes, visite.etape + 1, 1, sansCarteConnue)
@@ -336,7 +339,6 @@ function rectTrou(r: Rect): Rect {
  * l'élément d'une étape « à faire », laissé cliquable.
  */
 function Calque({ trou, interactif, attente }: { trou: Rect | null; interactif: boolean; attente: boolean }) {
-	const transition = 'motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out'
 	if (!trou) {
 		return (
 			<div
@@ -362,7 +364,7 @@ function Calque({ trou, interactif, attente }: { trou: Rect | null; interactif: 
 	return (
 		<div aria-hidden="true" data-tuto-calque="">
 			<div
-				className={`pointer-events-none fixed z-[60] rounded-xl ${transition}`}
+				className="pointer-events-none fixed z-[60] rounded-xl"
 				style={{
 					top: trou.top,
 					left: trou.left,
@@ -523,7 +525,7 @@ function Bulle(props: {
 				left: position?.left ?? -9999,
 				visibility: position ? 'visible' : 'hidden',
 			}}
-			className="fixed z-[61] flex flex-col gap-3 rounded-2xl border border-sky-900/10 bg-white p-5 text-slate-800 shadow-2xl motion-safe:transition-[top,left] motion-safe:duration-300 motion-safe:ease-out"
+			className="fixed z-[61] flex flex-col gap-3 rounded-2xl border border-sky-900/10 bg-white p-5 text-slate-800 shadow-2xl"
 		>
 			{fleche && (
 				<span

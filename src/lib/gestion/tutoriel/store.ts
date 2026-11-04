@@ -145,17 +145,18 @@ export function fermerVisite() {
 }
 
 /**
- * Fin du chapitre affiché : il est marqué terminé. En parcours, la visite passe au chapitre suivant pas encore
- * terminé ; sinon elle s'arrête. Rend l'id du chapitre suivant (ou null).
+ * Fin du chapitre affiché : il est marqué terminé (sauf `marquer: false`, chapitre vu en partie faute de carte).
+ * En parcours, la visite passe au chapitre suivant pas encore terminé, toujours en avant (« Voir le tutoriel »
+ * part du premier chapitre à faire) ; sinon elle s'arrête. Rend l'id du chapitre suivant (ou null).
  */
-export function terminerChapitre(): string | null {
+export function terminerChapitre({ marquer = true }: { marquer?: boolean } = {}): string | null {
 	const { visite, termines } = storeTutoriel.getState()
 	if (!visite) return null
-	const nouveaux = termines.includes(visite.chapitre) ? termines : [...termines, visite.chapitre]
-	const suivant = visite.parcours ? (prochainChapitre(nouveaux, visite.chapitre) ?? prochainChapitre(nouveaux)) : null
+	const nouveaux = !marquer || termines.includes(visite.chapitre) ? termines : [...termines, visite.chapitre]
+	const suivant = visite.parcours ? prochainChapitre(nouveaux, visite.chapitre) : null
 	maj({
 		termines: nouveaux,
-		dernierTermine: visite.chapitre,
+		dernierTermine: marquer ? visite.chapitre : null,
 		visite: suivant ? { chapitre: suivant, etape: 0, parcours: true, carte: visite.carte } : null,
 	})
 	return suivant

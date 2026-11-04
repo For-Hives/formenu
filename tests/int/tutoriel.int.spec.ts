@@ -200,10 +200,19 @@ describe('progression gardée par navigateur', () => {
 		s.chargerTutoriel('1')
 		expect(s.storeTutoriel.getState().visite?.chapitre).toBe(chapitres[0].id)
 
-		// Parcours : un chapitre fini passe au suivant pas encore terminé (creer-carte est sauté).
+		// Parcours : un chapitre fini passe au suivant pas encore terminé (creer-carte est sauté), toujours en avant.
 		const avant = chapitres.findIndex(c => c.id === 'creer-carte') - 1
 		s.storeTutoriel.setState({ visite: { chapitre: chapitres[avant].id, etape: 0, parcours: true } })
 		expect(s.terminerChapitre()).toBe(chapitres[avant + 2].id)
+		// Dernier chapitre : le parcours s'arrête (pas de retour en arrière sur un chapitre laissé de côté).
+		s.storeTutoriel.setState({ visite: { chapitre: chapitres.at(-1)!.id, etape: 0, parcours: true } })
+		expect(s.terminerChapitre()).toBeNull()
+		// Vu en partie (pas de carte) : pas coché.
+		const avantFin = s.storeTutoriel.getState().termines
+		s.storeTutoriel.setState({ visite: { chapitre: 'sections', etape: 0, parcours: false } })
+		expect(s.terminerChapitre({ marquer: false })).toBeNull()
+		expect(s.storeTutoriel.getState().termines).toEqual(avantFin)
+		expect(avantFin).not.toContain('sections')
 
 		// Données abîmées ou d'une ancienne version : ignorées.
 		session.donnees.set('formenu:tutoriel:v1:visite:3', JSON.stringify({ chapitre: 'inconnu', etape: 0 }))
