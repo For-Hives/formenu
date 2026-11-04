@@ -12,6 +12,23 @@ test('/admin sans session renvoie vers la connexion ; anciennes URL redirigées'
 	await expect(page).toHaveURL(/\/admin\/connexion$/)
 })
 
+test('pages publiques de l’admin : logo ForMenu affiché sans session, aucune image cassée', async ({ page }) => {
+	for (const chemin of ['connexion', 'inscription', 'mot-de-passe-oublie', 'reinitialiser', 'verification']) {
+		await page.goto(`/admin/${chemin}`)
+		await page.waitForLoadState('networkidle')
+		await expect(page.getByAltText('Logo ForMenu').first()).toBeVisible()
+		// Images affichées (les images masquées en « lazy », jamais chargées, ne comptent pas).
+		const cassees = await page
+			.locator('img')
+			.evaluateAll((images: HTMLImageElement[]) =>
+				images.filter(i => i.checkVisibility() && (!i.complete || i.naturalWidth === 0)).map(i => i.alt || i.src)
+			)
+		expect(cassees, chemin).toEqual([])
+	}
+	// Seul ce chemin exact est libre : le reste de l'admin demande toujours une session.
+	expect((await page.request.get('/admin/menu_final.svg/x', { maxRedirects: 0 })).status()).toBe(307)
+})
+
 test('mauvais mot de passe refusé, bon mot de passe accepté, déconnexion', async ({ page }) => {
 	await page.goto('/admin/connexion')
 	await page.locator('#email').fill(COMPTE_TEST.email)
