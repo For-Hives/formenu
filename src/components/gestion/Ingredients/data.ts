@@ -1,8 +1,8 @@
 export const columnsIngredients = [
-	{ name: 'ID', uid: 'id', sortable: true },
-	{ name: 'NAME', uid: 'name', sortable: true },
-	{ name: 'ACTIVÉ', uid: 'activated', sortable: true },
-	{ name: 'DEBUT ACTIVATION', uid: 'available_date_start', sortable: true },
-	{ name: 'FIN ACTIVATION', uid: 'available_date_end', sortable: true },
-	{ name: 'ACTIONS', uid: 'actions' },
+	{ name: 'N°', uid: 'id', sortable: true },
+	{ name: 'Nom', uid: 'name', sortable: true },
+	{ name: 'Activé', uid: 'activated', sortable: true },
+	{ name: 'Début', uid: 'available_date_start', sortable: true },
+	{ name: 'Fin', uid: 'available_date_end', sortable: true },
+	{ name: 'Actions', uid: 'actions' },
 ]

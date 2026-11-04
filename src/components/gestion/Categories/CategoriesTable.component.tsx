@@ -118,7 +118,11 @@ export function CategoriesTableComponent({
 				case 'order':
 					return <div className="flex flex-col">{category.order}</div>
 				case 'depth':
-					return <div className="flex flex-col">{category.depth}</div>
+					return (
+						<div className="flex w-fit flex-col" data-tuto="categories-niveau">
+							{category.depth === 0 ? 'Section' : category.depth === 1 ? 'Sous-section' : category.depth}
+						</div>
+					)
 				case 'dishes':
 					return <div className="flex flex-col">{(category.dishes as unknown[] | undefined)?.length || 0}</div>
 				case 'actions':

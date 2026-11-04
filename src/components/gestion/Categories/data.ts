@@ -1,8 +1,8 @@
 export const columnsCategories = [
-	{ name: 'ID', uid: 'id', sortable: true },
-	{ name: 'NAME', uid: 'name', sortable: true },
-	{ name: 'ORDER  ', uid: 'order', sortable: true },
-	{ name: 'DEPTH', uid: 'depth', sortable: true },
-	{ name: 'DISHES', uid: 'dishes', sortable: true },
-	{ name: 'ACTIONS', uid: 'actions' },
+	{ name: 'N°', uid: 'id', sortable: true },
+	{ name: 'Nom', uid: 'name', sortable: true },
+	{ name: 'Ordre', uid: 'order', sortable: true },
+	{ name: 'Niveau', uid: 'depth', sortable: true },
+	{ name: 'Plats', uid: 'dishes', sortable: true },
+	{ name: 'Actions', uid: 'actions' },
 ]

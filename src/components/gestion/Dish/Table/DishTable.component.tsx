@@ -134,7 +134,7 @@ export function DishTableComponent({
 
 				case 'actions':
 					return (
-						<div className="relative flex items-center justify-start gap-2">
+						<div className="relative flex w-fit items-center justify-start gap-2" data-tuto="plats-actions">
 							<span
 								title="Modifier le plat"
 								className="cursor-pointer text-lg text-default-400 hover:text-primary active:opacity-50"

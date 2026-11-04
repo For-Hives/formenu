@@ -116,10 +116,14 @@ export function IngredientsTableComponent({
 						</div>
 					)
 				case 'activated':
-					return <div className="flex flex-col">{ingredient.activated ? 'Oui' : 'Non'}</div>
+					return (
+						<div className="flex w-fit flex-col" data-tuto="ingredients-active">
+							{ingredient.activated ? 'Oui' : 'Non'}
+						</div>
+					)
 				case 'actions':
 					return (
-						<div className="relative flex items-center justify-start gap-2">
+						<div className="relative flex w-fit items-center justify-start gap-2" data-tuto="ingredients-actions">
 							<span
 								title="Modifier l'ingredient"
 								className="cursor-pointer text-lg text-default-400 hover:text-primary active:opacity-50"
