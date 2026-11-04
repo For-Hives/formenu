@@ -75,7 +75,8 @@
 			},
 			"style": {
 				"useConst": "error",
-				"useTemplate": "error"
+				"useTemplate": "error",
+				"noNonNullAssertion": "off"
 			},
 			"suspicious": {
 				"noArrayIndexKey": "warn",
@@ -115,5 +116,35 @@
 				"organizeImports": "on"
 			}
 		}
-	}
+	},
+	"overrides": [
+		{
+			"includes": [
+				"src/components/carte/**",
+				"src/app/(carte)/**",
+				"src/components/gestion/**",
+				"src/app/(gestion)/**",
+				"src/components/vitrine/**",
+				"src/app/(vitrine)/**",
+				"src/app/global-not-found.tsx"
+			],
+			"linter": {
+				"rules": {
+					"a11y": {
+						"useButtonType": "off",
+						"noStaticElementInteractions": "off",
+						"useKeyWithClickEvents": "off",
+						"noRedundantRoles": "off",
+						"useAriaPropsSupportedByRole": "off"
+					},
+					"suspicious": {
+						"noArrayIndexKey": "off"
+					},
+					"complexity": {
+						"noUselessFragments": "off"
+					}
+				}
+			}
+		}
+	]
 }

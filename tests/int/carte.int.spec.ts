@@ -43,6 +43,9 @@ afterAll(async () => {
 	await payload.update({ collection: 'companies', id: monde.B.company, data: { activated: false }, ...o })
 })
 
+/** Dates exigées par les types Payload, sans effet sur ce que testent ces cas. */
+const D = { createdAt: '2024-01-01T00:00:00.000Z', updatedAt: '2024-01-01T00:00:00.000Z' }
+
 describe('allergènes', () => {
 	it('les 14 allergènes de Payload arrivent sous les clés que la carte affiche et filtre, crustacés compris', () => {
 		expect(ALLERGENES.map(a => `is_allergen_${a}`).sort()).toEqual([...ALLERGEN_KEYS].sort())
@@ -52,10 +55,12 @@ describe('allergènes', () => {
 	it('un plat avec crustacés est marqué comme tel après les mappers (le filtre « Crustacés » l’exclut)', () => {
 		const tous = Object.fromEntries(ALLERGENES.map(a => [a, false]))
 		const brut = restaurantStrapi({
-			company: { id: 9, name: 'R', slug: 'r', activated: true },
-			menus: [{ id: 1, title: 'M', activated: true }],
-			categories: [{ id: 2, name: 'C', order: 0, depth: 0, menu: 1 }],
-			dishes: [{ id: 3, name: 'P', activated: true, category: 2, allergens: { ...tous, shellfishes: true }, diet: {} }],
+			company: { id: 9, name: 'R', slug: 'r', activated: true, ...D },
+			menus: [{ id: 1, title: 'M', activated: true, ...D }],
+			categories: [{ id: 2, name: 'C', order: 0, depth: 0, menu: 1, ...D }],
+			dishes: [
+				{ id: 3, name: 'P', activated: true, category: 2, allergens: { ...tous, shellfishes: true }, diet: {}, ...D },
+			],
 		})
 		const { dishes } = mapAllCompanyPayload([brut], 9)
 		expect(dishes[0].allergens).toEqual({
@@ -75,12 +80,20 @@ describe('liste blanche', () => {
 			users: [{ email: 'fuite@exemple.fr' }],
 		}
 		const brut = restaurantStrapi({
-			company: { id: 9, name: 'R', slug: 'r', activated: true, ...poison, content: { homeTitle: 'T', ...poison } },
-			menus: [{ id: 1, title: 'M', activated: true, ...poison }],
-			categories: [{ id: 2, name: 'C', order: 0, depth: 0, menu: 1, ...poison }],
-			dishes: [{ id: 3, name: 'P', activated: true, category: 2, allergens: {}, diet: {}, ...poison }],
+			company: {
+				id: 9,
+				name: 'R',
+				slug: 'r',
+				activated: true,
+				...D,
+				...poison,
+				content: { homeTitle: 'T', ...poison },
+			},
+			menus: [{ id: 1, title: 'M', activated: true, ...D, ...poison }],
+			categories: [{ id: 2, name: 'C', order: 0, depth: 0, menu: 1, ...D, ...poison }],
+			dishes: [{ id: 3, name: 'P', activated: true, category: 2, allergens: {}, diet: {}, ...D, ...poison }],
 			ingredients: [],
-			medias: [{ id: 4, filename: 'x.png', url: 'http://localhost:3360/api/media/file/x.png', ...poison }],
+			medias: [{ id: 4, filename: 'x.png', url: 'http://localhost:3360/api/media/file/x.png', ...D, ...poison }],
 		})
 		const json = JSON.stringify(mapAllCompanyPayload([{ ...brut, ...poison }], 9))
 		for (const v of ['fuite@exemple.fr', 'motdepasse', 'h4sh', 's4lt', '"email"', '"password"', '"users"'])
@@ -92,7 +105,7 @@ describe('lecture publique (droits du public, aucun jeton)', () => {
 	it('restaurant de démo : mêmes catégories, ids, ordre des plats et des ingrédients que Strapi', async () => {
 		const id = await idDuSlug(payload, 'les-pieds-dans-l-eau')
 		expect(id).toBe(1)
-		const { companies, categories } = mapAllCompanyPayload(await lireRestaurant(payload, id), id)
+		const { companies, categories } = mapAllCompanyPayload(await lireRestaurant(payload, id!), id)
 		expect(companies[0]).toMatchObject({
 			name: "Les pieds dans l'eau",
 			slug: 'les-pieds-dans-l-eau',
@@ -101,7 +114,7 @@ describe('lecture publique (droits du public, aucun jeton)', () => {
 			fonts_title: 'fraunces',
 		})
 		// Médias servis par la même origine (mask-image sans CORS), extension conservée.
-		expect(companies[0].home_image.url).toBe('/api/media/file/logo_restaurant_32f5dbe359.svg')
+		expect(companies[0].home_image!.url).toBe('/api/media/file/logo_restaurant_32f5dbe359.svg')
 		const cats = categories as Categorie[]
 		expect(cats.map(c => c.id).sort((a, b) => a - b)).toEqual(d.categories.map(c => c.id).sort((a, b) => a - b))
 		const c1 = cats.find(c => c.id === 1) as Categorie
@@ -127,7 +140,7 @@ describe('lecture publique (droits du public, aucun jeton)', () => {
 		try {
 			const id = await idDuSlug(payload, 'restaurant-b')
 			expect(id).toBe(monde.B.company)
-			const donnees = mapAllCompanyPayload(await lireRestaurant(payload, id), id)
+			const donnees = mapAllCompanyPayload(await lireRestaurant(payload, id!), id)
 			expect(donnees.dishes.map(p => p.id)).toEqual([monde.B.platActif])
 			const json = JSON.stringify(donnees)
 			expect(json).not.toContain('Plat caché')
@@ -155,7 +168,7 @@ describe('lecture publique (droits du public, aucun jeton)', () => {
 	it('accueil de app.formenu.fr : contenu du global `site` au format de l’ancienne API', async () => {
 		const site = mapContentWebsitePayload(await lireContenuSite(payload))
 		expect(site).toMatchObject({ home_title: d.site.homeTitle, home_subtitle: d.site.homeSubtitle })
-		expect(site.home_background_images.data).toHaveLength(3)
+		expect(site.home_background_images!.data).toHaveLength(3)
 		expect(site.home_image.data.attributes.url).toMatch(/^\/api\/media\/file\/menu_final_[0-9a-f]+\.svg$/)
 	})
 })
