@@ -71,8 +71,7 @@ export function Faqs() {
 						Les questions les plus fréquentes
 					</h2>
 					<p className="mt-4 text-lg tracking-tight text-slate-700">
-						Si la question que vous vous posez {"n'est"} pas dans la liste,{' '}
-						n&apos;hésitez pas à nous contacter&nbsp;!
+						Si la question que vous vous posez {"n'est"} pas dans la liste, n&apos;hésitez pas à nous contacter&nbsp;!
 					</p>
 				</div>
 				<ul role="list" className="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-8 lg:max-w-none lg:grid-cols-3">
