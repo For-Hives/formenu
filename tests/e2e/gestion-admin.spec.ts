@@ -73,7 +73,8 @@ test('un plat basculé dans sa rangée l’est aussi dans sa modale, et inversem
 	await seConnecter(page, COMPTE_TEST.email, COMPTE_TEST.password)
 	// Carte du restaurant de démo (id gardé par le seed).
 	await page.goto('/admin/cartes/5')
-	const rangee = page.locator('div.group.relative.grid').first()
+	// Repère stable de la rangée d'un plat (l'ancien sélecteur de classes ne suivait plus la mise en page).
+	const rangee = page.locator('[data-tuto="fiche-plat"]').first()
 	const interrupteur = rangee.locator('input[role="switch"]')
 	await expect(interrupteur).toBeChecked()
 
@@ -82,8 +83,7 @@ test('un plat basculé dans sa rangée l’est aussi dans sa modale, et inversem
 	await expect(interrupteur).not.toBeChecked()
 	await fermerNotifications(page)
 
-	await rangee.hover()
-	await rangee.locator('a').first().click()
+	await rangee.getByRole('button', { name: /^Modifier le plat/ }).click()
 	const modale = page.locator('[role="dialog"]')
 	await expect(modale.getByText('Plat désactivé !')).toBeVisible()
 	await expect(modale.locator('input[role="switch"]')).not.toBeChecked()
@@ -95,7 +95,7 @@ test('un plat basculé dans sa rangée l’est aussi dans sa modale, et inversem
 	await modale.getByRole('button', { name: 'Close', exact: true }).click()
 
 	await page.reload()
-	await expect(page.locator('div.group.relative.grid').first().locator('input[role="switch"]')).toBeChecked()
+	await expect(page.locator('[data-tuto="fiche-plat"]').first().locator('input[role="switch"]')).toBeChecked()
 })
 
 test('une image envoyée dans la modale d’un plat puis abandonnée ne passe pas au plat ouvert ensuite', async ({
