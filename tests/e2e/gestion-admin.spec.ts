@@ -71,31 +71,45 @@ test('logo du restaurant : ForMenu par défaut, puis le sien dans la navigation,
 
 test('un plat basculé dans sa rangée l’est aussi dans sa modale, et inversement', async ({ page }) => {
 	await seConnecter(page, COMPTE_TEST.email, COMPTE_TEST.password)
-	// Carte du restaurant de démo (id gardé par le seed).
+	// Carte du restaurant de démo (id gardé par le seed). Écran refait par le lot de l'éditeur : une rangée par plat,
+	// interrupteur et bouton « Modifier » nommés d'après le plat.
 	await page.goto('/admin/cartes/5')
-	const rangee = page.locator('div.group.relative.grid').first()
-	const interrupteur = rangee.locator('input[role="switch"]')
+	const modifier = page.getByRole('button', { name: /^Modifier le plat / }).first()
+	await expect(modifier).toBeVisible()
+	const nom = ((await modifier.getAttribute('aria-label')) ?? '').replace('Modifier le plat ', '')
+	const interrupteur = page.getByRole('switch', { name: `Activer le plat ${nom}` })
 	await expect(interrupteur).toBeChecked()
+	// Activé : le rond est poussé à droite (il restait à 16 px, posé sur le mot « activé »).
+	const margeDuRond = () =>
+		page
+			.locator('label')
+			.filter({ has: interrupteur })
+			.evaluate(l => {
+				const rond = [...l.querySelectorAll('span')].find(s => s.className.includes('h-[20px]'))
+				return rond ? getComputedStyle(rond).marginLeft : null
+			})
+	expect(await margeDuRond()).toBe('59px')
 
-	await rangee.locator('label:has(input[role="switch"])').click()
+	await page.locator('label').filter({ has: interrupteur }).click()
 	await expect(page.getByText('Plat modifié avec succès')).toBeVisible()
 	await expect(interrupteur).not.toBeChecked()
 	await fermerNotifications(page)
 
-	await rangee.hover()
-	await rangee.locator('a').first().click()
-	const modale = page.locator('[role="dialog"]')
+	await modifier.click()
+	const modale = page.getByRole('dialog')
 	await expect(modale.getByText('Plat désactivé !')).toBeVisible()
-	await expect(modale.locator('input[role="switch"]')).not.toBeChecked()
+	const interrupteurModale = modale.getByRole('switch')
+	await expect(interrupteurModale).not.toBeChecked()
 
 	await modale.locator('label:has(input[role="switch"])').click()
 	await expect(modale.getByText('Plat activé !')).toBeVisible()
-	await expect(interrupteur).toBeChecked()
 	await fermerNotifications(page)
 	await modale.getByRole('button', { name: 'Close', exact: true }).click()
+	await expect(modale).toBeHidden()
+	await expect(interrupteur).toBeChecked()
 
 	await page.reload()
-	await expect(page.locator('div.group.relative.grid').first().locator('input[role="switch"]')).toBeChecked()
+	await expect(page.getByRole('switch', { name: `Activer le plat ${nom}` })).toBeChecked()
 })
 
 test('une image envoyée dans la modale d’un plat puis abandonnée ne passe pas au plat ouvert ensuite', async ({
@@ -148,4 +162,70 @@ test('une image envoyée dans la modale d’un plat puis abandonnée ne passe pa
 	await modale.getByRole('button', { name: 'Enregistrer & fermer' }).click()
 	await expect(modale).toBeHidden()
 	expect(await imageDe(idB)).toEqual(imageAvant)
+})
+
+test('« voir une carte » : l’image d’un plat ne passe pas au plat ouvert ensuite, et reste après enregistrement', async ({
+	page,
+}) => {
+	await seConnecter(page, COMPTE_TEST.email, COMPTE_TEST.password)
+	await page.goto('/admin/cartes/5')
+	const modale = page.getByRole('dialog')
+	const boutons = page.getByRole('button', { name: /^Modifier le plat / })
+	await expect(boutons.first()).toBeVisible()
+	const nomDe = async (i: number) =>
+		((await boutons.nth(i).getAttribute('aria-label')) ?? '').replace('Modifier le plat ', '')
+	const idDe = async (nom: string) => {
+		const r = await (
+			await page.request.get(`/api/dishes?where[name][equals]=${encodeURIComponent(nom)}&depth=0`)
+		).json()
+		return r.docs[0].id as number
+	}
+	const imageDe = async (id: number) =>
+		(await (await page.request.get(`/api/dishes/${id}?depth=0`)).json()).image ?? null
+	const apercu = modale.getByTestId('zone-image').locator('img')
+	const ouvrir = async (i: number) => {
+		await boutons.nth(i).click()
+		await expect(modale).toBeVisible()
+	}
+	const fermer = async () => {
+		await page.keyboard.press('Escape')
+		await expect(modale).toBeHidden()
+	}
+	const envoyer = async (nom: string) => {
+		await modale
+			.getByTestId('zone-image')
+			.locator('input[type=file]')
+			.setInputFiles({ name: nom, mimeType: 'image/png', buffer: PNG })
+		await expect(page.getByText('Image envoyée avec succès')).toBeVisible()
+		await expect(apercu).toHaveAttribute('src', new RegExp(nom.replace('.png', '')))
+		await fermerNotifications(page)
+	}
+	const idB = await idDe(await nomDe(1))
+	const imageB = await imageDe(idB)
+
+	// Plat A : image envoyée, puis modale fermée par Échap sans enregistrer.
+	await ouvrir(0)
+	await envoyer('carte-plat-a.png')
+	await fermer()
+
+	// Plat B : son image à lui, et l'enregistrer tel quel ne la change pas.
+	await ouvrir(1)
+	if (await apercu.count()) await expect(apercu).not.toHaveAttribute('src', /carte-plat-a/)
+	await modale.getByRole('button', { name: 'Enregistrer & fermer' }).click()
+	await expect(modale).toBeHidden()
+	expect(await imageDe(idB)).toEqual(imageB)
+
+	// Plat B enregistré avec une nouvelle image : l'aperçu reste à la réouverture, et ne passe pas au plat C.
+	await fermerNotifications(page)
+	await ouvrir(1)
+	await envoyer('carte-plat-b.png')
+	await modale.getByRole('button', { name: 'Enregistrer & fermer' }).click()
+	await expect(modale).toBeHidden()
+	await fermerNotifications(page)
+	await ouvrir(1)
+	await expect(apercu).toHaveAttribute('src', /carte-plat-b/)
+	await fermer()
+	await ouvrir(2)
+	if (await apercu.count()) await expect(apercu).not.toHaveAttribute('src', /carte-plat-b/)
+	await fermer()
 })
