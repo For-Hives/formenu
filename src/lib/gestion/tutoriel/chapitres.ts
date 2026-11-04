@@ -48,7 +48,14 @@ export const chapitres: Chapitre[] = [
 				page: '/admin',
 				cible: 'accueil-cartes',
 				titre: 'Le tableau de bord',
-				texte: 'Deux raccourcis : voir vos cartes, ou en créer une nouvelle. Le reste se trouve dans le menu.',
+				texte: 'Premier raccourci : « Voir les cartes existantes » ouvre la liste de vos cartes (« Mes menus »).',
+			},
+			{
+				page: '/admin',
+				cible: 'accueil-nouvelle-carte',
+				titre: 'Une nouvelle carte',
+				texte:
+					'Second raccourci : « Créer une nouvelle carte » ouvre directement son formulaire. Le reste se trouve dans le menu.',
 			},
 			{
 				page: '/admin',
@@ -295,8 +302,8 @@ export const chapitres: Chapitre[] = [
 				cible: 'editeur-ajout-sous-section',
 				ouvrir: 'onglet-structure',
 				titre: 'Ajouter une sous-section',
-				texte: 'Un champ apparaît : tapez le nom, Entrée pour l’ajouter. Rien n’est créé tant que vous ne validez pas.',
-				aFaire: 'Cliquez sur « Ajouter une sous-section ».',
+				texte:
+					'Après la visite, un clic ici ouvre un champ : tapez le nom, Entrée pour l’ajouter, Échap pour renoncer. Rien n’est créé tant que vous ne validez pas.',
 				sansCible: 'Sous chaque section, « Ajouter une sous-section » ouvre un champ pour la nommer.',
 			},
 			{
@@ -425,9 +432,11 @@ export const chapitres: Chapitre[] = [
 			},
 			{
 				page: '/admin/plats',
-				cible: 'plats-tableau',
-				titre: 'Le tableau',
-				texte: 'Triez par colonne. Le crayon modifie un plat, la corbeille le supprime (après confirmation).',
+				cible: 'plats-actions',
+				titre: 'Modifier ou supprimer',
+				texte:
+					'Dans la colonne « Actions » de chaque ligne : le crayon ouvre la fiche du plat, la corbeille le supprime (après confirmation). Un clic sur un en-tête trie le tableau.',
+				sansCible: 'Vos plats s’afficheront ici. Sur chaque ligne, le crayon ouvre la fiche, la corbeille supprime.',
 			},
 		],
 	},
@@ -470,10 +479,12 @@ export const chapitres: Chapitre[] = [
 			},
 			{
 				page: '/admin/ingredients',
-				cible: 'ingredients-tableau',
+				cible: 'ingredients-actions',
 				titre: 'Un ingrédient en rupture',
 				texte:
-					'Désactiver un ingrédient cache tous les plats qui le contiennent : un seul geste pour toute la carte quand il manque.',
+					'Le crayon de l’ingrédient ouvre sa fiche : basculez « Activé » sur non, puis « Modifier ». Tous les plats qui le contiennent quittent la carte d’un coup, et reviennent quand vous le réactivez.',
+				sansCible:
+					'Vos ingrédients s’afficheront ici. Le crayon d’un ingrédient ouvre sa fiche, où « Activé » le met en rupture.',
 			},
 		],
 	},
@@ -546,10 +557,12 @@ export const chapitres: Chapitre[] = [
 			},
 			{
 				page: '/admin/categories',
-				cible: 'categories-tableau',
+				cible: 'categories-niveau',
 				titre: 'Le tableau',
 				texte:
-					'Profondeur 0 : une section ; 1 : une sous-section. L’ordre fixe sa place dans la carte, la colonne « plats » compte ses plats.',
+					'La colonne « Niveau » dit si c’est une section ou une sous-section. « Ordre » fixe sa place dans la carte, « Plats » compte ses plats.',
+				sansCible:
+					'Vos sections s’afficheront ici : « Niveau » (section ou sous-section), « Ordre » (sa place) et « Plats » (combien elle en contient).',
 			},
 			{
 				page: '/admin/categories',
@@ -587,10 +600,12 @@ export const chapitres: Chapitre[] = [
 			},
 			{
 				page: '/admin/ingredients',
-				cible: 'ingredients-tableau',
+				cible: 'ingredients-active',
 				titre: 'Activé ou non',
 				texte:
-					'Un ingrédient désactivé cache sur la carte tous les plats qui le contiennent. Réactivez-le : ils reviennent.',
+					'La colonne « Activé » : « Non » cache sur la carte tous les plats qui contiennent l’ingrédient. Pour changer, crayon de la ligne, interrupteur « Activé », puis « Modifier ».',
+				sansCible:
+					'Pour chaque ingrédient, la colonne « Activé » dit s’il est disponible ; le crayon de la ligne le change.',
 			},
 			{
 				page: '/admin/cartes/:carte',
@@ -613,8 +628,8 @@ export const chapitres: Chapitre[] = [
 	},
 	{
 		id: 'partager',
-		titre: 'Partager sa carte',
-		resume: 'Voir la carte comme vos clients, la faire connaître.',
+		titre: 'Partager sa carte et le QR code',
+		resume: 'Voir la carte comme vos clients, imprimer son QR code, la faire connaître.',
 		icone: 'fi-rr-share',
 		etapes: [
 			{
@@ -624,6 +639,14 @@ export const chapitres: Chapitre[] = [
 				texte:
 					'Ouvre votre carte comme la voient vos clients, dans un nouvel onglet. Son adresse est celle à partager : site, réseaux, ou QR code imprimé sur vos tables.',
 				sansCible: 'Le lien « Voir la carte publique » apparaît ici dès que votre restaurant a son adresse.',
+			},
+			{
+				page: '/admin/cartes',
+				cible: 'cartes-qr',
+				titre: 'Le QR code',
+				texte:
+					'Il ouvre votre carte d’un coup de téléphone. Téléchargez-le en PNG pour l’imprimer (chevalets, vitrine, addition), ou en SVG pour un graphiste. Il ne change jamais : vos cartes se mettent à jour derrière.',
+				sansCible: 'Le bouton « QR code » apparaît ici dès que votre restaurant a son adresse.',
 			},
 			{
 				page: '/admin/cartes',
@@ -647,6 +670,11 @@ export const chapitres: Chapitre[] = [
 				titre: 'Vous êtes prêt',
 				texte:
 					'Carte créée, plats rangés, en ligne : votre restaurant est sur ForMenu. Le tutoriel reste dans le menu, pour revoir un chapitre au besoin.',
+				siPasDeCarte: {
+					titre: 'Il reste votre première carte',
+					texte:
+						'Vous savez où tout se trouve ; il manque une carte à vos clients. Créez-la, ajoutez-y sections et plats, puis mettez-la en ligne : les chapitres sautés vous attendent ensuite dans « Tutoriel ».',
+				},
 			},
 		],
 	},

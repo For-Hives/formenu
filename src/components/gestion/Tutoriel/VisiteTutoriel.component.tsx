@@ -30,7 +30,9 @@ import {
 	allerAEtape,
 	chargerTutoriel,
 	fermerVisite,
+	lancerChapitre,
 	chapitre as lireChapitre,
+	marquerAtteinte,
 	retenirCarte,
 	storeTutoriel,
 	terminerChapitre,
@@ -48,8 +50,13 @@ const RETRAIT_TROU = 6
 /** Hauteur de la barre du haut sur téléphone (sticky) : l'élément ne doit pas finir dessous. */
 const BARRE_HAUT = 64
 
-const SANS_CARTE =
-	'Ce passage se fait sur une de vos cartes, et vous n’en avez pas encore. Créez-en une (chapitre « Créer une carte »), puis revenez : la suite vous attend.'
+const SANS_CARTE = {
+	titre: 'Il vous faut d’abord une carte',
+	texte:
+		'Ce passage se fait sur une de vos cartes, et vous n’en avez pas encore. Créez-en une avec le chapitre « Créer une carte », puis revenez : la suite vous attend.',
+}
+/** Durée pendant laquelle la page affichée après la fermeture de la visite rend le focus au contenu. */
+const RENDRE_FOCUS = 10_000
 
 type Mode = 'attente' | 'trouvee' | 'repli' | 'centre'
 type Rect = { top: number; left: number; width: number; height: number }
@@ -68,11 +75,16 @@ function elementVisible(cle: string | undefined): HTMLElement | null {
 const mouvementReduit = () =>
 	typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-/** Amène l'élément à l'écran s'il n'y est pas entièrement (sous la barre du haut sur téléphone). */
+/**
+ * Amène l'élément à l'écran s'il n'y est pas entièrement (sous la barre du haut sur téléphone), y compris à
+ * l'intérieur d'un tableau qui défile de côté (colonne « Actions » à 390 px : le calque empêche de la faire
+ * défiler soi-même).
+ */
 function amenerALEcran(el: HTMLElement) {
 	const r = el.getBoundingClientRect()
 	const haut = window.innerWidth < 1024 ? BARRE_HAUT : MARGE
-	if (r.top >= haut && r.bottom <= window.innerHeight - MARGE) return
+	const visibleX = r.left >= 0 && r.right <= window.innerWidth
+	if (visibleX && r.top >= haut && r.bottom <= window.innerHeight - MARGE) return
 	const grand = r.height > window.innerHeight * 0.5
 	el.scrollIntoView({
 		block: grand ? 'start' : 'center',
@@ -95,6 +107,19 @@ export default function VisiteTutorielComponent({ compte }: { compte: string }) 
 		chargerTutoriel(compte)
 	}, [compte])
 	const visite = useStore(storeTutoriel, e => (e.compte === compte ? e.visite : null))
+	const fermeeA = useStore(storeTutoriel, e => e.fermeeA)
+	// Visite fermée, souvent sur une autre page que celle où elle a commencé : l'élément qui avait le focus
+	// n'existe plus. Le focus revient au contenu de la page (#contenu) au lieu de retomber sur <body>.
+	useEffect(() => {
+		if (visite || fermeeA === null || Date.now() - fermeeA > RENDRE_FOCUS) return
+		const minuteur = window.setTimeout(() => {
+			const actif = document.activeElement
+			if (!actif || actif === document.body || !actif.isConnected) {
+				document.getElementById('contenu')?.focus({ preventScroll: true })
+			}
+		}, 60)
+		return () => window.clearTimeout(minuteur)
+	}, [visite, fermeeA])
 	if (!visite) return null
 	return <Visite visite={visite} />
 }
@@ -110,15 +135,25 @@ function Visite({ visite }: { visite: VisiteEnCours }) {
 	const [mode, setMode] = useState<Mode>('attente')
 	const [element, setElement] = useState<HTMLElement | null>(null)
 	const [rect, setRect] = useState<Rect | null>(null)
+	const [tailleBulle, setTailleBulle] = useState<{ largeur: number; hauteur: number } | null>(null)
+	const majTailleBulle = useCallback(
+		(t: { largeur: number; hauteur: number }) =>
+			setTailleBulle(avant => (avant && avant.largeur === t.largeur && avant.hauteur === t.hauteur ? avant : t)),
+		[]
+	)
 	const pousse = useRef<string | null>(null)
 	const focusAvant = useRef<Element | null>(null)
 
 	// Carte de la visite : celle de la page, sinon la première du restaurant (Server Action), sinon aucune.
 	const carteDeLaPage = carteDuChemin(chemin)
-	const besoinCarte = !!etape && demandeUneCarte(etape.page)
-	const sansCarte = besoinCarte && carteDeLaPage === null && visite.carte === null
+	const demandeCarte = !!etape && demandeUneCarte(etape.page)
+	// Étape sur une carte, ou dont le texte change sans carte : il faut savoir si le restaurant en a une.
+	const chercheCarte = demandeCarte || !!etape?.siPasDeCarte
+	const pasDeCarte = carteDeLaPage === null && visite.carte === null
+	const carteInconnue = carteDeLaPage === null && visite.carte === undefined
+	const sansCarte = demandeCarte && pasDeCarte
 	useEffect(() => {
-		if (!besoinCarte || carteDeLaPage !== null || visite.carte !== undefined) return
+		if (!chercheCarte || carteDeLaPage !== null || visite.carte !== undefined) return
 		let annule = false
 		carteDuTutoriel()
 			.then(r => {
@@ -130,14 +165,14 @@ function Visite({ visite }: { visite: VisiteEnCours }) {
 		return () => {
 			annule = true
 		}
-	}, [besoinCarte, carteDeLaPage, visite.carte])
+	}, [chercheCarte, carteDeLaPage, visite.carte])
 
 	// Focus d'avant la visite, rendu à la fermeture.
 	useEffect(() => {
 		focusAvant.current = document.activeElement
 		return () => {
 			const el = focusAvant.current
-			if (el instanceof HTMLElement && el.isConnected) el.focus({ preventScroll: true })
+			if (el instanceof HTMLElement && el !== document.body && el.isConnected) el.focus({ preventScroll: true })
 		}
 	}, [])
 
@@ -151,9 +186,24 @@ function Visite({ visite }: { visite: VisiteEnCours }) {
 			setMode('centre')
 			return
 		}
+		if (etape.siPasDeCarte && carteInconnue) return // le texte dépend de la carte, en cours de recherche
 		const cible = cheminDeLEtape(etape.page, chemin, visite.carte)
 		if (cible === null) return // carte en cours de recherche
 		if (!surLaPage(etape.page, chemin)) {
+			// La page de l'étape était atteinte et le chemin a changé sans la visite (bouton Retour, adresse tapée,
+			// lien suivi) : l'utilisateur est parti ailleurs. On ne le ramène pas de force, la visite s'arrête.
+			const enCours = storeTutoriel.getState().visite
+			// Visite déjà fermée ou passée à une autre étape (effet rejoué) : surtout ne pas naviguer.
+			if (!enCours || `${enCours.chapitre}:${enCours.etape}` !== cleEtape) return
+			if (enCours.atteinte) {
+				fermerVisite()
+				toast('Visite du tutoriel arrêtée. Reprenez-la quand vous voulez, depuis « Tutoriel ».', {
+					type: 'info',
+					toastId: 'tutoriel-quitte',
+					autoClose: 5000,
+				})
+				return
+			}
 			const cle = `${cleEtape}|${cible}`
 			if (pousse.current !== cle) {
 				pousse.current = cle
@@ -163,6 +213,7 @@ function Visite({ visite }: { visite: VisiteEnCours }) {
 			const delai = window.setTimeout(() => setMode('centre'), ATTENTE_MAX)
 			return () => window.clearTimeout(delai)
 		}
+		marquerAtteinte()
 		if (!etape.cible) {
 			setMode('centre')
 			return
@@ -205,7 +256,7 @@ function Visite({ visite }: { visite: VisiteEnCours }) {
 			if (chercher()) window.clearInterval(minuteur)
 		}, 150)
 		return () => window.clearInterval(minuteur)
-	}, [etape, cleEtape, chemin, visite.carte, sansCarte, router])
+	}, [etape, cleEtape, chemin, visite.carte, sansCarte, carteInconnue, router])
 
 	// L'élément trouvé est amené à l'écran, puis suivi (défilement, redimensionnement, contenu qui bouge).
 	useEffect(() => {
@@ -240,12 +291,12 @@ function Visite({ visite }: { visite: VisiteEnCours }) {
 	}, [element])
 
 	const etapes = ch?.etapes ?? []
-	const sansCarteConnue = visite.carte === null && carteDeLaPage === null
+	const sansCarteConnue = pasDeCarte
+	// Sans carte, les étapes sur une carte sont sautées : le chapitre reste à faire.
+	const complet = !(sansCarteConnue && etapes.some(e => demandeUneCarte(e.page)))
 
 	const terminer = useCallback(() => {
 		const titre = ch?.titre
-		// Sans carte, les étapes sur une carte ont été sautées : le chapitre reste à faire.
-		const complet = !(sansCarteConnue && etapes.some(e => demandeUneCarte(e.page)))
 		const suivant = terminerChapitre({ marquer: complet })
 		const { termines } = storeTutoriel.getState()
 		if (titre) {
@@ -257,7 +308,7 @@ function Visite({ visite }: { visite: VisiteEnCours }) {
 			)
 		}
 		if (!suivant) router.push('/admin/tutoriel')
-	}, [ch?.titre, visite.chapitre, router, sansCarteConnue, etapes])
+	}, [ch?.titre, visite.chapitre, router, complet])
 
 	const suivant = useCallback(() => {
 		const i = etapeAccessible(etapes, visite.etape + 1, 1, sansCarteConnue)
@@ -283,19 +334,33 @@ function Visite({ visite }: { visite: VisiteEnCours }) {
 	if (!ch || !etape) return null
 
 	const interactive = !!etape.aFaire && mode === 'trouvee'
-	const texte =
-		mode === 'repli'
-			? (etape.texteRepli ?? etape.texte)
-			: mode === 'centre'
-				? sansCarte
-					? SANS_CARTE
-					: etape.cible
-						? (etape.sansCible ?? etape.texte)
-						: etape.texte
-				: etape.texte
+	const blocSansCarte = mode === 'centre' && sansCarte
+	const variante = pasDeCarte ? etape.siPasDeCarte : undefined
+	const titre = blocSansCarte ? SANS_CARTE.titre : (variante?.titre ?? etape.titre)
+	const texte = blocSansCarte
+		? SANS_CARTE.texte
+		: variante
+			? variante.texte
+			: mode === 'repli'
+				? (etape.texteRepli ?? etape.texte)
+				: mode === 'centre' && etape.cible
+					? (etape.sansCible ?? etape.texte)
+					: etape.texte
 	const premier = etapeAccessible(etapes, visite.etape - 1, -1, sansCarteConnue) === null
 	const dernier = etapeAccessible(etapes, visite.etape + 1, 1, sansCarteConnue) === null
-	const trou = (mode === 'trouvee' || mode === 'repli') && rect ? rectTrou(rect) : null
+	const libelleSuivant = !dernier
+		? 'Suivant'
+		: !complet
+			? visite.parcours
+				? 'Continuer'
+				: 'Fermer'
+			: visite.parcours
+				? 'Chapitre terminé'
+				: 'Terminer le chapitre'
+	// Restaurant sans carte : la bulle propose de commencer par là (sauf dans le chapitre qui la crée).
+	const proposerCarte = pasDeCarte && visite.chapitre !== 'creer-carte' && (blocSansCarte || !!variante)
+	const trouBrut = (mode === 'trouvee' || mode === 'repli') && rect ? rectTrou(rect) : null
+	const trou = trouBrut && tailleBulle ? ajusterTrou(trouBrut, tailleBulle.largeur, tailleBulle.hauteur) : trouBrut
 
 	return createPortal(
 		<>
@@ -308,17 +373,20 @@ function Visite({ visite }: { visite: VisiteEnCours }) {
 				chapitreTitre={ch.titre}
 				chapitreIcone={ch.icone}
 				numeroChapitre={indexChapitre + 1}
-				parcours={visite.parcours}
 				etapeIndex={visite.etape}
 				nbEtapes={etapes.length}
-				titre={mode === 'attente' ? 'Un instant…' : etape.titre}
+				aReprendre={blocSansCarte}
+				titre={mode === 'attente' ? 'Un instant…' : titre}
 				texte={mode === 'attente' ? 'Ouverture de la page.' : texte}
 				aFaire={interactive ? etape.aFaire : undefined}
 				premier={premier}
 				dernier={dernier}
+				libelleSuivant={libelleSuivant}
 				onPrecedent={precedent}
 				onSuivant={suivant}
 				onFermer={fermerVisite}
+				onCreerCarte={proposerCarte && mode !== 'attente' ? () => lancerChapitre('creer-carte') : undefined}
+				onTaille={majTailleBulle}
 			/>
 		</>,
 		document.body
@@ -418,8 +486,30 @@ function placer(trou: Rect | null, largeur: number, hauteur: number): Position {
 		const top = borneY(milieuY - hauteur / 2)
 		return { top, left: trou.left - ECART - largeur, fleche: 'droite', flecheX: 0, flecheY: milieuY - top }
 	}
-	// Élément plus grand que la place libre : la bulle se pose en bas de l'écran, par-dessus.
-	return { top: vh - hauteur - MARGE, left: centreX, fleche: null, flecheX: 0, flecheY: 0 }
+	// Élément plus grand que la place libre (voir ajusterTrou) : la bulle se pose en haut ou en bas de l'écran,
+	// du côté où elle cache le moins de l'élément.
+	const enBas = vh - hauteur - MARGE
+	const recouvre = (y: number) => Math.max(0, Math.min(y + hauteur, trou.top + trou.height) - Math.max(y, trou.top))
+	const top = recouvre(haut) < recouvre(enBas) ? haut : enBas
+	return { top, left: centreX, fleche: null, flecheX: 0, flecheY: 0 }
+}
+
+/**
+ * Grand élément (tableau, formulaire) qui ne laisse la place à la bulle ni dessous, ni dessus, ni à côté : le
+ * projecteur n'en éclaire que le haut, et la bulle se pose juste dessous, sans rien cacher de ce qui est éclairé.
+ */
+function ajusterTrou(trou: Rect, largeur: number, hauteur: number): Rect {
+	const vw = window.innerWidth
+	const vh = window.innerHeight
+	const haut = vw < 1024 ? BARRE_HAUT - 8 : MARGE
+	const place =
+		vh - (trou.top + trou.height) - ECART - MARGE >= hauteur ||
+		trou.top - ECART - haut >= hauteur ||
+		vw - (trou.left + trou.width) - ECART - MARGE >= largeur ||
+		trou.left - ECART - MARGE >= largeur
+	if (place) return trou
+	const reste = vh - MARGE - hauteur - ECART - trou.top
+	return reste >= 64 ? { ...trou, height: reste } : trou
 }
 
 function Bulle(props: {
@@ -429,19 +519,23 @@ function Bulle(props: {
 	chapitreTitre: string
 	chapitreIcone: string
 	numeroChapitre: number
-	parcours: boolean
 	etapeIndex: number
 	nbEtapes: number
+	/** Passage sauté faute de carte : pas de compteur d'étapes, « À reprendre » à la place. */
+	aReprendre: boolean
 	titre: string
 	texte: string
 	aFaire?: string
 	premier: boolean
 	dernier: boolean
+	libelleSuivant: string
 	onPrecedent: () => void
 	onSuivant: () => void
 	onFermer: () => void
+	onCreerCarte?: () => void
+	onTaille: (taille: { largeur: number; hauteur: number }) => void
 }) {
-	const { mode, trou, onPrecedent, onSuivant, onFermer } = props
+	const { mode, trou, onPrecedent, onSuivant, onFermer, onTaille } = props
 	const id = useId()
 	const bulle = useRef<HTMLDivElement>(null)
 	const boutonSuivant = useRef<HTMLButtonElement>(null)
@@ -452,12 +546,14 @@ function Bulle(props: {
 	useLayoutEffect(() => {
 		const el = bulle.current
 		if (!el) return
-		const calculer = () =>
+		const calculer = () => {
+			onTaille({ largeur: el.offsetWidth, hauteur: el.offsetHeight })
 			setPosition(placer(mode === 'trouvee' || mode === 'repli' ? trou : null, el.offsetWidth, el.offsetHeight))
+		}
 		calculer()
 		window.addEventListener('resize', calculer)
 		return () => window.removeEventListener('resize', calculer)
-	}, [mode, trou])
+	}, [mode, trou, onTaille, props.texte, props.aFaire])
 
 	// Focus dans la bulle à chaque étape affichée, une fois posée (une bulle encore cachée ne prend pas le focus),
 	// sans faire défiler la page.
@@ -555,23 +651,29 @@ function Bulle(props: {
 						Chapitre {props.numeroChapitre} · {props.chapitreTitre}
 					</span>
 				</span>
-				<span className="shrink-0 tabular-nums text-slate-500">
-					Étape {props.etapeIndex + 1} sur {props.nbEtapes}
-				</span>
+				{props.aReprendre ? (
+					<span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-900">À reprendre</span>
+				) : (
+					<span className="shrink-0 tabular-nums text-slate-500">
+						Étape {props.etapeIndex + 1} sur {props.nbEtapes}
+					</span>
+				)}
 			</div>
-			<div
-				className="h-1 w-full overflow-hidden rounded-full bg-sky-100"
-				role="progressbar"
-				aria-label="Avancement du chapitre"
-				aria-valuemin={1}
-				aria-valuemax={props.nbEtapes}
-				aria-valuenow={props.etapeIndex + 1}
-			>
+			{!props.aReprendre && (
 				<div
-					className="h-full rounded-full bg-sky-700 motion-safe:transition-[width] motion-safe:duration-300"
-					style={{ width: `${progression}%` }}
-				/>
-			</div>
+					className="h-1 w-full overflow-hidden rounded-full bg-sky-100"
+					role="progressbar"
+					aria-label="Avancement du chapitre"
+					aria-valuemin={1}
+					aria-valuemax={props.nbEtapes}
+					aria-valuenow={props.etapeIndex + 1}
+				>
+					<div
+						className="h-full rounded-full bg-sky-700 motion-safe:transition-[width] motion-safe:duration-300"
+						style={{ width: `${progression}%` }}
+					/>
+				</div>
+			)}
 			<h2 id={`${id}-titre`} className="font-playpen_sans text-lg font-bold leading-snug text-sky-950">
 				{props.titre}
 			</h2>
@@ -606,6 +708,16 @@ function Bulle(props: {
 						Précédent
 					</button>
 				)}
+				{props.onCreerCarte && (
+					<button
+						type="button"
+						onClick={props.onCreerCarte}
+						className="flex items-center gap-1 rounded-md border border-sky-900/20 px-3 py-2 text-sm text-sky-900 no-underline transition hover:bg-sky-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700"
+					>
+						<i aria-hidden="true" className="fi fi-rr-add-document flex"></i>
+						Créer une carte
+					</button>
+				)}
 				<button
 					ref={boutonSuivant}
 					type="button"
@@ -613,13 +725,17 @@ function Bulle(props: {
 					disabled={mode === 'attente'}
 					className="flex items-center gap-1 rounded-md bg-sky-900 px-4 py-2 text-sm font-medium text-white no-underline transition hover:bg-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:cursor-wait disabled:opacity-60"
 				>
-					{props.dernier ? (props.parcours ? 'Chapitre terminé' : 'Terminer le chapitre') : 'Suivant'}
+					{props.libelleSuivant}
 					<i aria-hidden="true" className={`fi ${props.dernier ? 'fi-rr-check' : 'fi-rr-arrow-small-right'} flex`}></i>
 				</button>
 			</div>
 			<p className="hidden text-[11px] text-slate-500 sm:block">← → pour avancer ou reculer · Échap pour quitter</p>
 			<p className="sr-only" aria-live="polite">
-				{mode === 'attente' ? '' : `Étape ${props.etapeIndex + 1} sur ${props.nbEtapes} : ${props.titre}`}
+				{mode === 'attente'
+					? ''
+					: props.aReprendre
+						? props.titre
+						: `Étape ${props.etapeIndex + 1} sur ${props.nbEtapes} : ${props.titre}`}
 			</p>
 		</div>
 	)

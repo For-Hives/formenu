@@ -35,7 +35,8 @@ export default async function CadreAdminComponent({
 			/>
 			<main
 				id="contenu"
-				className={`flex min-h-screen w-full min-w-0 flex-col gap-6 px-4 py-6 lg:py-8 lg:pl-[calc(250px+4rem)] lg:pr-16 ${className}`}
+				tabIndex={-1}
+				className={`flex min-h-screen w-full min-w-0 flex-col gap-6 px-4 py-6 outline-none lg:py-8 lg:pl-[calc(250px+4rem)] lg:pr-16 ${className}`}
 			>
 				{children}
 			</main>

@@ -16,6 +16,12 @@ export type Visite = {
 	parcours: boolean
 	/** Carte montrée par les étapes `:carte` (undefined : pas encore cherchée ; null : le restaurant n'en a pas). */
 	carte?: number | null
+	/**
+	 * La page de l'étape a été atteinte. Si le chemin en change ensuite sans que la visite l'ait demandé (bouton
+	 * Retour, adresse tapée, lien suivi), c'est l'utilisateur qui est parti : la visite s'arrête au lieu de le
+	 * ramener de force. Gardé avec la visite car le cadre de l'admin est remonté à chaque page.
+	 */
+	atteinte?: boolean
 }
 
 export type EtatTutoriel = {
@@ -26,6 +32,8 @@ export type EtatTutoriel = {
 	visite: Visite | null
 	/** Dernier chapitre terminé (mis en avant sur la page du tutoriel). */
 	dernierTermine: string | null
+	/** Moment où la visite s'est fermée : la page affichée ensuite rend le focus au contenu (pas gardé). */
+	fermeeA: number | null
 }
 
 const VERSION = 'v1'
@@ -38,6 +46,7 @@ export const storeTutoriel = createStore<EtatTutoriel>(() => ({
 	invitationFermee: false,
 	visite: null,
 	dernierTermine: null,
+	fermeeA: null,
 }))
 
 function lire(stockage: () => Storage, cle: string): unknown {
@@ -65,7 +74,7 @@ const idsChapitres = new Set(chapitres.map(c => c.id))
 /** Visite relue du stockage, gardée seulement si elle désigne encore un chapitre et une étape qui existent. */
 function visiteValide(v: unknown): Visite | null {
 	if (!v || typeof v !== 'object') return null
-	const { chapitre, etape, parcours, carte } = v as Record<string, unknown>
+	const { chapitre, etape, parcours, carte, atteinte } = v as Record<string, unknown>
 	const ch = chapitres.find(c => c.id === chapitre)
 	if (!ch || typeof etape !== 'number' || !Number.isInteger(etape) || etape < 0 || etape >= ch.etapes.length)
 		return null
@@ -74,6 +83,7 @@ function visiteValide(v: unknown): Visite | null {
 		etape,
 		parcours: parcours === true,
 		carte: typeof carte === 'number' || carte === null ? carte : undefined,
+		atteinte: atteinte === true,
 	}
 }
 
@@ -97,6 +107,8 @@ export function chargerTutoriel(compte: string) {
 }
 
 function maj(partiel: Partial<EtatTutoriel>) {
+	const ouverte = !!storeTutoriel.getState().visite
+	if ('visite' in partiel && ouverte && !partiel.visite) partiel = { ...partiel, fermeeA: Date.now() }
 	storeTutoriel.setState(partiel)
 	const { compte, termines, invitationFermee, visite } = storeTutoriel.getState()
 	if (!compte) return
@@ -132,7 +144,13 @@ export function allerAEtape(etape: number) {
 	if (!visite) return
 	const ch = chapitre(visite.chapitre)
 	if (!ch || etape < 0 || etape >= ch.etapes.length) return
-	maj({ visite: { ...visite, etape } })
+	maj({ visite: { ...visite, etape, atteinte: false } })
+}
+
+/** La page de l'étape affichée est atteinte (voir `Visite.atteinte`). */
+export function marquerAtteinte() {
+	const { visite } = storeTutoriel.getState()
+	if (visite && !visite.atteinte) maj({ visite: { ...visite, atteinte: true } })
 }
 
 export function retenirCarte(carte: number | null) {

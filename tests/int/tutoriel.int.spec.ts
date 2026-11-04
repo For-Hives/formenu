@@ -101,6 +101,38 @@ describe('contenu du tutoriel', () => {
 		// Jamais un geste qui enregistre : ni interrupteur, ni bouton d'enregistrement ou de suppression.
 		const interdits = /interrupteur|enregistrer|supprimer|ajout-plat$|fiches-ajouter/
 		expect(etapes.filter(e => e.aFaire && interdits.test(e.cible ?? '')).map(e => e.ou)).toEqual([])
+		// Ni un bouton qui ouvre un champ à remplir (« Ajouter une sous-section » : le calque bloquait le champ
+		// ouvert, laissé ensuite à l'abandon) : seulement un lien qui change de page, ou un onglet.
+		const permis = /^(cartes-nouvelle|carte-fiches|(profil-)?onglet-[a-z-]+)$/
+		expect(etapes.filter(e => e.aFaire && !permis.test(e.cible ?? '')).map(e => `${e.ou} → ${e.cible}`)).toEqual([])
+	})
+
+	it('les textes citent les libellés réellement affichés (tableaux en français)', async () => {
+		const { columnsCategories } = await import('../../src/components/gestion/Categories/data')
+		const { columnsIngredients } = await import('../../src/components/gestion/Ingredients/data')
+		const { columnsDish } = await import('../../src/components/gestion/Dish/Table/data')
+		const entetes = [...columnsCategories, ...columnsIngredients, ...columnsDish].map(c => c.name)
+		for (const nom of entetes) {
+			expect(nom, 'en-tête en anglais ou mal recopié').not.toMatch(/^(ID|NAME|ORDER|DEPTH|DISHES|ACTIONS|PRIX)\b|\s$/)
+		}
+		// Une colonne citée entre guillemets dans une étape d'un tableau existe vraiment.
+		const tableaux = etapes.filter(e => ['/admin/categories', '/admin/ingredients', '/admin/plats'].includes(e.page))
+		for (const e of tableaux) {
+			for (const m of e.texte.matchAll(/colonne « ([^»]+) »/g)) expect(entetes, e.ou).toContain(m[1])
+		}
+		// Plus de « un seul geste » promis sans interrupteur dans le tableau des ingrédients.
+		expect(etapes.filter(e => /un seul geste/.test(e.texte) && e.page === '/admin/ingredients')).toEqual([])
+	})
+
+	it('les étapes des tableaux visent une cellule ou un bouton, pas le tableau entier', () => {
+		expect(etapes.filter(e => /-tableau$/.test(e.cible ?? '')).map(e => e.ou)).toEqual([])
+	})
+
+	it('un texte « sans carte » seulement pour une étape hors carte, et le QR code est montré', () => {
+		for (const e of etapes) if (e.siPasDeCarte) expect(demandeUneCarte(e.page), e.ou).toBe(false)
+		const partager = chapitres.find(c => c.id === 'partager')
+		expect(partager?.etapes.some(e => e.cible === 'cartes-qr')).toBe(true)
+		expect(partager?.etapes.at(-1)?.siPasDeCarte?.texte).toBeTruthy()
 	})
 })
 
@@ -213,6 +245,18 @@ describe('progression gardée par navigateur', () => {
 		expect(s.terminerChapitre({ marquer: false })).toBeNull()
 		expect(s.storeTutoriel.getState().termines).toEqual(avantFin)
 		expect(avantFin).not.toContain('sections')
+
+		// Page atteinte : gardée avec la visite (le cadre est remonté à chaque page), oubliée à l'étape suivante.
+		s.lancerChapitre('creer-carte')
+		s.marquerAtteinte()
+		expect(s.storeTutoriel.getState().visite?.atteinte).toBe(true)
+		expect(JSON.parse(session.donnees.get('formenu:tutoriel:v1:visite:1') ?? '{}').atteinte).toBe(true)
+		s.allerAEtape(1)
+		expect(s.storeTutoriel.getState().visite?.atteinte).toBe(false)
+		// Fermeture : moment retenu pour rendre le focus au contenu de la page suivante.
+		s.storeTutoriel.setState({ fermeeA: null })
+		s.fermerVisite()
+		expect(s.storeTutoriel.getState().fermeeA).toBeGreaterThan(0)
 
 		// Données abîmées ou d'une ancienne version : ignorées.
 		session.donnees.set('formenu:tutoriel:v1:visite:3', JSON.stringify({ chapitre: 'inconnu', etape: 0 }))

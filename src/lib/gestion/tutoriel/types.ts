@@ -23,8 +23,14 @@ export type Etape = {
 	/** Texte quand la cible n'est pas sur la page (bulle au centre). Par défaut : `texte`. */
 	sansCible?: string
 	/**
+	 * Titre et texte quand le restaurant n'a encore aucune carte (étape qui ne se passe pas sur une carte, mais
+	 * dont le texte en suppose une : la conclusion, par exemple).
+	 */
+	siPasDeCarte?: { titre?: string; texte: string }
+	/**
 	 * Étape à faire soi-même (consigne affichée) : elle avance quand l'utilisateur clique sur la cible. « Suivant »
-	 * reste toujours possible. Jamais sur un geste qui enregistre quelque chose.
+	 * reste toujours possible. Seulement un lien qui change de page ou un onglet : jamais un geste qui enregistre,
+	 * ni un bouton qui ouvre un champ à remplir (le calque empêcherait de s'en servir).
 	 */
 	aFaire?: string
 	/**

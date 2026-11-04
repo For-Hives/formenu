@@ -77,8 +77,48 @@ test('visite multi-pages : invitation, étape à faire, rechargement, chapitre c
 	await page.keyboard.press('Escape')
 	await expect(bulle(page)).toHaveCount(0)
 	await expect(page.locator('[data-chapitre="decouvrir"]')).toHaveCount(0) // on est sur /admin
+	// Le bouton qui a lancé la visite n'existe plus (autre page) : le focus revient au contenu, pas sur <body>.
+	await expect(page.locator('#contenu')).toBeFocused()
 	await page.goto('/admin/tutoriel')
 	await expect(page.locator('[data-chapitre="decouvrir"]')).toHaveAttribute('data-termine', 'non')
+})
+
+test('la visite ne ramène jamais de force : Retour ou adresse tapée l’arrêtent', async ({ page }) => {
+	await seConnecter(page, COMPTE_TEST.email, COMPTE_TEST.password)
+	await page.goto('/admin/tutoriel')
+	await page.getByRole('button', { name: 'Lancer le chapitre « Créer une carte »' }).click()
+	await etapeAffichee(page, 'creer-carte:0')
+	await bulle(page).getByRole('button', { name: 'Suivant' }).click()
+	await etapeAffichee(page, 'creer-carte:1')
+	await bulle(page).getByRole('button', { name: 'Suivant' }).click()
+	await expect(page).toHaveURL(/\/admin\/cartes\/nouvelle$/)
+	await etapeAffichee(page, 'creer-carte:2')
+
+	// Bouton Retour du navigateur : on reste où l'utilisateur est allé, la visite s'arrête et le dit.
+	await page.goBack()
+	await expect(page).toHaveURL(/\/admin\/cartes$/)
+	await expect(bulle(page)).toHaveCount(0)
+	await expect(page.getByText('Visite du tutoriel arrêtée')).toBeVisible()
+	await page.waitForTimeout(1500)
+	await expect(page).toHaveURL(/\/admin\/cartes$/)
+
+	// Le QR code de la carte (chapitre « Partager sa carte et le QR code ») : image et téléchargements.
+	await page.getByRole('button', { name: 'QR code' }).click()
+	const qr = page.getByRole('dialog', { name: 'Le QR code de votre carte' })
+	await expect(qr.getByRole('img', { name: /QR code de la carte/ })).toBeVisible()
+	await expect(qr.getByRole('link', { name: 'Télécharger en PNG' })).toHaveAttribute('href', /^data:image\/png;base64,/)
+	await expect(qr.getByRole('link', { name: 'Télécharger en SVG' })).toHaveAttribute('download', /\.svg$/)
+	await page.keyboard.press('Escape')
+	await expect(qr).toHaveCount(0)
+
+	// Adresse tapée pendant une étape (chargement complet) : pareil, pas de retour forcé à la page de l'étape.
+	await page.goto('/admin/tutoriel')
+	await page.getByRole('button', { name: 'Lancer le chapitre « Créer une carte »' }).click()
+	await etapeAffichee(page, 'creer-carte:0')
+	await page.goto('/admin/categories')
+	await page.waitForTimeout(2000)
+	await expect(page).toHaveURL(/\/admin\/categories$/)
+	await expect(bulle(page)).toHaveCount(0)
 })
 
 test('sur téléphone : menu de l’admin, et la visite montre le bouton « Menu » à la place des liens', async ({
@@ -135,16 +175,22 @@ test('restaurant sans carte : les étapes sur une carte s’affichent au centre,
 	await page.getByRole('button', { name: 'Lancer le chapitre « Sections et sous-sections »' }).click()
 	await etapeAffichee(page, 'sections:0')
 	await expect(bulle(page)).toHaveAttribute('data-cible', 'centre')
+	// Pas d'« Étape 1 sur 14 » ni de « Terminer le chapitre » : le passage est à reprendre, avec une carte.
+	await expect(bulle(page).getByRole('heading', { name: 'Il vous faut d’abord une carte' })).toBeVisible()
 	await expect(bulle(page).getByText('vous n’en avez pas encore')).toBeVisible()
+	await expect(bulle(page).getByText('À reprendre', { exact: true })).toBeVisible()
+	await expect(bulle(page).getByText(/^Étape \d+ sur/)).toHaveCount(0)
+	await expect(bulle(page).getByRole('button', { name: /Terminer le chapitre/ })).toHaveCount(0)
 	// Toutes ses étapes demandent une carte : la visite s'arrête, le chapitre reste à faire.
-	await bulle(page)
-		.getByRole('button', { name: /Terminer le chapitre/ })
-		.click()
+	await bulle(page).getByRole('button', { name: 'Fermer' }).click()
 	await expect(page).toHaveURL(/\/admin\/tutoriel$/)
 	await expect(page.locator('[data-chapitre="sections"]')).toHaveAttribute('data-termine', 'non')
 
-	// La liste vide de « Mes cartes » : bulle au centre, avec le texte prévu.
-	await page.getByRole('button', { name: 'Lancer le chapitre « Créer une carte »' }).click()
+	// La bulle propose de créer la carte : elle lance le chapitre « Créer une carte ».
+	await page.getByRole('button', { name: 'Lancer le chapitre « Sections et sous-sections »' }).click()
+	await etapeAffichee(page, 'sections:0')
+	await bulle(page).getByRole('button', { name: 'Créer une carte' }).click()
+	await expect(page).toHaveURL(/\/admin\/cartes$/)
 	await etapeAffichee(page, 'creer-carte:0')
 	for (let i = 0; i < 8; i++) {
 		await page.keyboard.press('ArrowRight')
