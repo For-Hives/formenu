@@ -23,9 +23,9 @@ import type {
 	EntreeRest,
 	FormulairePlat,
 	IngredientStrapi,
-	MediaStrapi,
 	PlatEnEdition,
 } from '@/lib/gestion/types'
+import { useImageDuPlat } from '@/lib/gestion/useImageDuPlat'
 
 const MESSAGE_CATEGORIE_REQUISE = "Choisissez une catégorie : sans elle, le plat n'apparaît pas sur la carte."
 
@@ -37,7 +37,8 @@ const formSchema = z.object({
 		.min(1, 'La description du plat est requise.'),
 	price_dish: z
 		.string({ required_error: 'Le prix du plat est requis.' })
-		.regex(/^\d+(\.\d{1,2})?$/, 'Le prix est invalide.'),
+		.min(1, 'Le prix du plat est requis.')
+		.regex(/^\d+(\.\d{1,2})?$/, 'Le prix est invalide (par exemple 12 ou 12.50).'),
 	// Sans catégorie, le plat n'apparaît pas sur la carte publique : elle reste obligatoire (liste vide si le plat
 	// n'en a pas encore, jamais celle du plat ouvert juste avant).
 	category_dish: z.string({ required_error: MESSAGE_CATEGORIE_REQUISE }).min(1, MESSAGE_CATEGORIE_REQUISE),
@@ -124,7 +125,8 @@ export default function MenusDetails({
 
 	const [isIngredientsUpdateOpen, setIsIngredientsUpdateOpen] = useState(false)
 	const [isAllergensUpdateOpen, setIsAllergensUpdateOpen] = useState(false)
-	const [uploadedImage, setUploadedImage] = useState<MediaStrapi | null>(null)
+	// Image envoyée pendant cette ouverture seulement (oubliée à chaque ouverture et fermeture, envoi lent compris).
+	const { image: uploadedImage, commencerEnvoi, oublier: oublierImage } = useImageDuPlat(isOpen)
 
 	const openIngredientsUpdate = () => setIsIngredientsUpdateOpen(true)
 	const closeIngredientsUpdate = () => setIsIngredientsUpdateOpen(false)
@@ -301,7 +303,7 @@ export default function MenusDetails({
 		setStore(initialMenu)
 		setLastDishClicked(initialLastDishClicked)
 		setTypeDishes(initialTypeDishes)
-		setUploadedImage(null)
+		oublierImage()
 		setSelectedIngredients(initialSelectedKeys)
 		setInputValue(initialInputValue)
 		setIsIngredientsUpdateOpen(initialIsIngredientsUpdateOpen)
@@ -387,12 +389,6 @@ export default function MenusDetails({
 		}
 	}, [lastDishClicked, reset, isAddMode])
 
-	// Toute fermeture (Échap, croix, Annuler, après enregistrement) oublie l'image envoyée : elle appartenait au plat
-	// de cette ouverture, et ne doit jamais passer au plat ouvert ensuite.
-	useEffect(() => {
-		if (!isOpen) setUploadedImage(null)
-	}, [isOpen])
-
 	useEffect(() => {
 		setSession(session)
 	}, [session, setSession])
@@ -443,7 +439,8 @@ export default function MenusDetails({
 															closeIngredientsUpdate={closeIngredientsUpdate}
 															session={sessionFromStore}
 															uploadedImage={uploadedImage}
-															setUploadedImage={setUploadedImage}
+															commencerEnvoi={commencerEnvoi}
+															lienCategories={`/admin/cartes/${menu.id}/modifier`}
 															categoryId={categoryId}
 															categoriesFromStore={categoriesFromStore}
 															typeDishesFromStore={typeDishesFromStore}
@@ -534,7 +531,7 @@ export default function MenusDetails({
 													dish={dish!}
 													menuId={menuFromStore?.id}
 													onOpenModalEdit={() => {
-														setUploadedImage(null)
+														oublierImage()
 														onOpen()
 													}}
 													setLastDishClicked={setLastDishClicked}

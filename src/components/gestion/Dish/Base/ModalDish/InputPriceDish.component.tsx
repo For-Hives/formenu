@@ -19,9 +19,7 @@ export function InputPriceDishComponent({
 		<div className={'flex flex-col gap-3'}>
 			<div className={'flex flex-col gap-1'}>
 				<h2 className={'font-kanit text-lg font-medium'}>Quel est le prix de votre plat ?</h2>
-				<p className={'text-sm italic'}>
-					Ici vous indiquez le prix du plat en question, laissez vide si vous voulez juste l’incorporer dans un menu !
-				</p>
+				<p className={'text-sm italic'}>Indiquez le prix du plat en euros, par exemple 12 ou 12.50.</p>
 			</div>
 			<div>
 				<Controller

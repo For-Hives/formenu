@@ -31,7 +31,9 @@ export function ModalBodyMainContentComponent(props: {
 	closeIngredientsUpdate: () => void
 	session: unknown
 	uploadedImage: MediaStrapi | null
-	setUploadedImage: (image: MediaStrapi) => void
+	commencerEnvoi: () => (image: MediaStrapi) => void
+	/** Lien vers l'écran où créer une catégorie, montré quand la liste est vide. */
+	lienCategories?: string
 	categoryId?: string | number
 	categoriesFromStore: EntreeRest<AttributsCategorie>[] | Record<string, never>
 	typeDishesFromStore: EntreeRest<AttributsTypePlat>[] | Record<string, never>
@@ -58,7 +60,7 @@ export function ModalBodyMainContentComponent(props: {
 					session={props.session}
 					uploadedImage={props.uploadedImage}
 					imageActuelle={props.lastDishClicked.image ?? null}
-					setUploadedImage={props.setUploadedImage}
+					commencerEnvoi={props.commencerEnvoi}
 				/>
 			</div>
 			<div className={'col-span-6 flex flex-col gap-6'}>
@@ -80,6 +82,7 @@ export function ModalBodyMainContentComponent(props: {
 					errors={props.errors}
 					name={'category_dish'}
 					categories={props.categoriesFromStore}
+					lienCategories={props.lienCategories}
 				/>
 				<InputTypeDishComponent
 					value={props.lastDishClicked?.type_dish?.id}

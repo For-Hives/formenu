@@ -8,7 +8,7 @@ import type { FormulairePlat, MediaStrapi } from '@/lib/gestion/types'
 export function InputDropzoneImageDishComponent({
 	uploadedImage,
 	imageActuelle,
-	setUploadedImage,
+	commencerEnvoi,
 	session,
 }: {
 	control: Control<FormulairePlat>
@@ -17,17 +17,19 @@ export function InputDropzoneImageDishComponent({
 	uploadedImage: MediaStrapi | null
 	/** Image déjà enregistrée du plat, affichée tant qu'aucune nouvelle n'est envoyée. */
 	imageActuelle?: MediaStrapi | null
-	setUploadedImage: (image: MediaStrapi) => void
+	/** Appelée au début d'un envoi : rend la fonction qui posera l'image, ignorée si la modale a changé de plat entre-temps. */
+	commencerEnvoi: () => (image: MediaStrapi) => void
 	session: unknown
 }) {
 	const [enCours, setEnCours] = useState(false)
 	const image = uploadedImage ?? imageActuelle ?? null
 
 	const envoyer = async (file: File) => {
+		const poser = commencerEnvoi()
 		setEnCours(true)
 		try {
 			const envoi = await uploadFile(session, file)
-			if (envoi.res.ok && Array.isArray(envoi.data) && envoi.data[0]) setUploadedImage(envoi.data[0])
+			if (envoi.res.ok && Array.isArray(envoi.data) && envoi.data[0]) poser(envoi.data[0])
 		} finally {
 			setEnCours(false)
 		}
