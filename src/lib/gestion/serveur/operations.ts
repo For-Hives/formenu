@@ -47,6 +47,7 @@ import {
 	platCourt,
 	reponseStrapi,
 	typesStrapi,
+	urlMemeOrigine,
 } from './strapi'
 
 type Doc = Record<string, unknown>
@@ -220,7 +221,7 @@ export async function moi(ctx: Ctx): Promise<Moi> {
 		lastname: texte(v.lastname),
 		phoneNumber: texte(v.phoneNumber),
 		profilePicture: photo,
-		profilePictureUrl: avatar && typeof avatar.url === 'string' ? avatar.url : null,
+		profilePictureUrl: avatar ? urlMemeOrigine(avatar.url) : null,
 		company,
 	}
 }
@@ -805,6 +806,102 @@ export async function majListePublique(
 	// Un champ refusé par le contrôle d'accès est ignoré sans erreur par Payload : on vérifie qu'il a bien changé.
 	if (apres.listePublique !== valeur) throw new ErreurAdmin('Modification refusée.', 403)
 	return apres
+}
+
+// ━━ Mon restaurant : logo ━━
+
+export type LogoDuRestaurant = { nom: string | null; url: string | null }
+
+/**
+ * Logo du restaurant (`content.homeImage`, le même que l'accueil de sa carte publique), pour la navigation de
+ * l'admin et l'onglet « Mon restaurant ». URL relative, servie par Payload avec le contrôle d'accès.
+ * Aucun restaurant (super-admin) : rien, la navigation garde le logo ForMenu.
+ */
+export async function logoDuRestaurant(ctx: Ctx): Promise<LogoDuRestaurant> {
+	const cid = restaurantDe(ctx)
+	if (cid === null) return { nom: null, url: null }
+	const r = (await ctx.payload
+		.findByID({ collection: 'companies', id: cid, depth: 0, ...comme(ctx) })
+		.catch(() => null)) as Doc | null
+	if (!r) return { nom: null, url: null }
+	const contenu = (r.content ?? {}) as Doc
+	const idLogo = idRel(contenu.homeImage)
+	const media =
+		idLogo === null
+			? null
+			: ((await ctx.payload
+					.findByID({ collection: 'media', id: idLogo, depth: 0, ...comme(ctx) })
+					.catch(() => null)) as Doc | null)
+	const image = mediaStrapi(media)
+	return { nom: texte(r.name), url: image?.formats?.small?.url ?? image?.url ?? null }
+}
+
+/**
+ * Supprime un ancien logo s'il appartient au restaurant et que plus rien ne l'utilise (accueil et fonds du
+ * restaurant, plats, cartes, catégories, types de plat, réglages du site). Un média commun ou encore utilisé
+ * est gardé. Ne lève jamais : le logo est déjà changé, un échec ici laisse seulement l'image dans les médias.
+ */
+async function supprimerAncienLogo(ctx: Ctx, cid: number, idMedia: number): Promise<void> {
+	try {
+		const media = (await ctx.payload.findByID({
+			collection: 'media',
+			id: idMedia,
+			depth: 0,
+			overrideAccess: true,
+		})) as unknown as Doc
+		if (idRel(media.company) !== cid) return
+		const utilisations = (collection: CollectionSlug, where: Where) =>
+			ctx.payload.count({ collection, where, overrideAccess: true }).then(r => r.totalDocs)
+		const comptes = await Promise.all([
+			utilisations('companies', {
+				or: [{ 'content.homeImage': { equals: idMedia } }, { 'content.homeBackgroundImages': { in: [idMedia] } }],
+			}),
+			utilisations('dishes', { image: { equals: idMedia } }),
+			utilisations('menus', { or: [{ image: { equals: idMedia } }, { background: { in: [idMedia] } }] }),
+			utilisations('categories', { icon: { equals: idMedia } }),
+			utilisations('type-dishes', { icon: { equals: idMedia } }),
+		])
+		if (comptes.some(n => n > 0)) return
+		const site = (await ctx.payload.findGlobal({ slug: 'site', depth: 0, overrideAccess: true })) as unknown as Doc
+		const fonds = Array.isArray(site.homeBackgroundImages) ? site.homeBackgroundImages.map(idRel) : []
+		if (idRel(site.homeImage) === idMedia || fonds.includes(idMedia)) return
+		await ctx.payload.delete({ collection: 'media', id: idMedia, ...comme(ctx) })
+	} catch {
+		// Image gardée dans les médias du restaurant.
+	}
+}
+
+/**
+ * Change le logo du restaurant de l'utilisateur (id lu de la session, jamais du client) : l'image est créée
+ * chez lui (hook de Media : format, taille, restaurant imposé), puis seule `content.homeImage` change.
+ * `fichier` null retire le logo. L'ancien logo est supprimé des médias s'il n'est plus utilisé nulle part.
+ */
+export async function majLogoRestaurant(ctx: Ctx, fichier: Fichier | null): Promise<LogoDuRestaurant> {
+	const cid = exigerRestaurant(ctx)
+	const avant = (await ctx.payload
+		.findByID({ collection: 'companies', id: cid, depth: 0, ...comme(ctx) })
+		.catch(() => null)) as Doc | null
+	const ancienLogo = idRel(((avant?.content ?? {}) as Doc).homeImage)
+	let idLogo: number | null = null
+	if (fichier) {
+		const media = await ctx.payload.create({
+			collection: 'media',
+			data: { company: cid } as never,
+			file: fichier,
+			depth: 0,
+			...comme(ctx),
+		})
+		idLogo = media.id as number
+	}
+	await ctx.payload.update({
+		collection: 'companies',
+		id: cid,
+		data: { content: { homeImage: idLogo } } as never,
+		depth: 0,
+		...comme(ctx),
+	})
+	if (ancienLogo !== null && ancienLogo !== idLogo) await supprimerAncienLogo(ctx, cid, ancienLogo)
+	return logoDuRestaurant(ctx)
 }
 
 // ━━ Cartes (lot L7) ━━

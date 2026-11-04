@@ -342,7 +342,7 @@ describe('corrections de l’ancien admin', () => {
 		expect(ok.user?.id).toBe(m.B.user.id)
 	})
 
-	it('image : PNG de 1 Mo au plus, rattachée au restaurant de l’utilisateur', async () => {
+	it('image : PNG de 5 Mo au plus, rattachée au restaurant de l’utilisateur', async () => {
 		const [img] = await ops.envoyerImage(A, { data: PNG, mimetype: 'image/png', name: 'plat.png', size: PNG.length })
 		const doc = await payload.findByID({ collection: 'media', id: img.id as number, ...o })
 		expect(doc.company).toBe(1)

@@ -8,8 +8,10 @@ import config from '@payload-config'
  * Réponse : { ok: true, data } ou { ok: false, statut, message } (jamais le détail d'une erreur interne).
  */
 import { login as connexionPayload, logout as deconnexionPayload } from '@payloadcms/next/auth'
+import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { payload } from '@/lib/payload'
+import { reponseErreurPayload } from './serveur/erreurs'
 import { ipDe, limiteur } from './serveur/limites'
 import * as ops from './serveur/operations'
 import { utilisateurConnecte } from './serveur/session'
@@ -19,9 +21,6 @@ import type { ReponseAction } from './types'
 type Donnees = Record<string, unknown>
 /** Identifiant envoyé par le navigateur, vérifié par operations.ts. */
 type Id = number | string
-/** Erreur levée par Payload (accès refusé, validation, introuvable). */
-type ErreurPayload = { status?: unknown; message?: unknown; isPublic?: unknown } | null | undefined
-
 async function executer<T>(operation: (ctx: ops.Ctx) => Promise<T>): Promise<ReponseAction<T>> {
 	const user = await utilisateurConnecte()
 	if (!user) return { ok: false, statut: 401, message: 'Session expirée, reconnectez-vous.' }
@@ -29,10 +28,8 @@ async function executer<T>(operation: (ctx: ops.Ctx) => Promise<T>): Promise<Rep
 		return { ok: true, data: await operation({ payload: await payload(), user }) }
 	} catch (e) {
 		if (e instanceof ops.ErreurAdmin) return { ok: false, statut: e.statut, message: e.message }
-		const err = e as ErreurPayload
-		const statut = typeof err?.status === 'number' ? err.status : 500
-		// Erreurs de Payload : accès refusé, validation (ex. document d'un autre restaurant), introuvable.
-		const message = statut === 400 && typeof err?.message === 'string' && err.isPublic ? err.message : null
+		// Erreurs de Payload : accès refusé, validation (ex. fichier qui n'est pas une image), introuvable.
+		const { statut, message } = reponseErreurPayload(e)
 		return { ok: false, statut, message }
 	}
 }
@@ -80,6 +77,18 @@ export async function seDeconnecter() {
 
 // ━━ Mon restaurant ━━
 export const majListePublique = async (valeur: unknown) => executer(ctx => ops.majListePublique(ctx, valeur))
+
+/** Logo du restaurant : champ fichier `logo` ; `retirer=1` sans fichier l'enlève. Navigation revalidée. */
+export async function majLogo(formData: FormData) {
+	const fichier = await fichierDe(formData, 'logo')
+	if (!fichier && formData?.get?.('retirer') !== '1') {
+		return { ok: false, statut: 400, message: 'Aucun fichier.' } as const
+	}
+	const reponse = await executer(ctx => ops.majLogoRestaurant(ctx, fichier))
+	// Toutes les pages de l'admin affichent le logo dans leur navigation.
+	if (reponse.ok) revalidatePath('/admin', 'layout')
+	return reponse
+}
 
 // ━━ Plats ━━
 export const creerPlat = async (plat: Donnees) => executer(ctx => ops.creerPlat(ctx, plat))

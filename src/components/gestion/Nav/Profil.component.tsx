@@ -20,6 +20,7 @@ export default async function ProfilComponent() {
 					unoptimized={!!user?.profilePictureUrl}
 					width={35}
 					height={35}
+					className="h-[35px] w-[35px] shrink-0 rounded-full object-cover"
 				/>
 				<div className="flex flex-col">
 					<span className="text-sm text-slate-50">

@@ -6,10 +6,21 @@ import { type FormEvent, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
 import * as zod from 'zod'
-import { majListePublique, majProfil } from '@/lib/gestion/actions'
-import { ICONE_ERREUR, ICONE_OK } from '@/lib/gestion/icones-toast'
+import { ZoneImageComponent } from '@/components/gestion/Images/ZoneImage.component'
+import { majListePublique, majLogo, majProfil } from '@/lib/gestion/actions'
+import { ICONE_ERREUR, ICONE_OK, idToast } from '@/lib/gestion/icones-toast'
+import { preparerImage } from '@/lib/gestion/images'
 import { changePassword } from '@/lib/gestion/services/auth/changePassword'
+import { MESSAGE_SANS_REPONSE } from '@/lib/gestion/services/reponse'
+import { MESSAGE_ENVOI_IMPOSSIBLE } from '@/lib/gestion/services/uploadFile'
 import type { VisibiliteRestaurant } from '@/lib/gestion/types'
+
+const erreur = (message: string | null | undefined) => {
+	const texte = message || 'Une erreur est survenue, veuillez réessayer plus tard'
+	toast(texte, { type: 'error', icon: ICONE_ERREUR, toastId: idToast('error', texte) })
+}
+const succes = (message: string) =>
+	toast(message, { type: 'success', icon: ICONE_OK, toastId: idToast('success', message) })
 
 const schema = zod
 	.object({
@@ -33,11 +44,26 @@ const schema = zod
 export function FormTabsComponent({
 	user,
 	restaurant = null,
+	logo = null,
 }: {
-	user: { lastname: string | null; firstname: string | null; email: string | null; phoneNumber: string | null }
+	user: {
+		lastname: string | null
+		firstname: string | null
+		email: string | null
+		phoneNumber: string | null
+		profilePictureUrl?: string | null
+	}
 	restaurant?: VisibiliteRestaurant | null
+	/** Logo actuel du restaurant (URL relative) et nom du restaurant. */
+	logo?: { url: string | null; nom: string | null } | null
 }) {
 	const [activeTab, setActiveTab] = useState<string | number>('general-configuration')
+	// Photo de profil choisie (réduite au besoin), envoyée avec le formulaire ; aperçu immédiat.
+	const [photo, setPhoto] = useState<File | null>(null)
+	const [apercuPhoto, setApercuPhoto] = useState<string | null>(user.profilePictureUrl ?? null)
+	const [envoiProfil, setEnvoiProfil] = useState(false)
+	const [logoUrl, setLogoUrl] = useState<string | null>(logo?.url ?? null)
+	const [envoiLogo, setEnvoiLogo] = useState(false)
 
 	// Plus de session dans le navigateur : les Server Actions relisent l'utilisateur depuis le cookie HTTP-only.
 	const session = null
@@ -56,19 +82,67 @@ export function FormTabsComponent({
 		reset()
 	}
 
+	const choisirPhoto = async (fichier: File) => {
+		const preparee = await preparerImage(fichier)
+		if (!preparee.ok) {
+			erreur(preparee.message)
+			return
+		}
+		setPhoto(preparee.fichier)
+		setApercuPhoto(URL.createObjectURL(preparee.fichier))
+	}
+
 	// « Configuration générale » : l'ancien formulaire n'enregistrait rien (aucun gestionnaire d'envoi).
 	const onSubmitGeneral = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault()
-		const reponse = await majProfil(new FormData(event.currentTarget))
-		if (reponse?.ok) {
-			toast('Profil modifié avec succès', { type: 'success', icon: ICONE_OK, toastId: 'toast-alert' })
-			router.refresh()
+		const donnees = new FormData(event.currentTarget)
+		donnees.delete('photo')
+		if (photo) donnees.set('photo', photo)
+		setEnvoiProfil(true)
+		try {
+			const reponse = await majProfil(donnees)
+			if (reponse?.ok) {
+				succes('Profil modifié avec succès')
+				setPhoto(null)
+				router.refresh()
+			} else {
+				erreur(reponse?.message)
+			}
+		} catch {
+			erreur(photo ? MESSAGE_ENVOI_IMPOSSIBLE : MESSAGE_SANS_REPONSE)
+		} finally {
+			setEnvoiProfil(false)
+		}
+	}
+
+	// « Mon restaurant » : logo, affiché dans la navigation de l'admin et sur l'accueil de la carte publique.
+	const envoyerLogo = async (fichier: File | null) => {
+		const donnees = new FormData()
+		if (fichier) {
+			const preparee = await preparerImage(fichier)
+			if (!preparee.ok) {
+				erreur(preparee.message)
+				return
+			}
+			donnees.set('logo', preparee.fichier)
 		} else {
-			toast(reponse?.message || 'Une erreur est survenue, veuillez réessayer plus tard', {
-				type: 'error',
-				icon: ICONE_ERREUR,
-				toastId: 'toast-alert',
-			})
+			donnees.set('retirer', '1')
+		}
+		setEnvoiLogo(true)
+		try {
+			const reponse = await majLogo(donnees)
+			if (reponse?.ok) {
+				setLogoUrl(reponse.data.url)
+				succes(fichier ? 'Logo enregistré' : 'Logo retiré')
+				// La navigation (rendue par le serveur) affiche le nouveau logo sans rechargement.
+				router.refresh()
+			} else {
+				erreur(reponse?.message)
+			}
+		} catch {
+			erreur(fichier ? MESSAGE_ENVOI_IMPOSSIBLE : MESSAGE_SANS_REPONSE)
+		} finally {
+			setEnvoiLogo(false)
 		}
 	}
 
@@ -76,16 +150,16 @@ export function FormTabsComponent({
 	const onSubmitRestaurant = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault()
 		const valeur = new FormData(event.currentTarget).get('listePublique') === 'on'
-		const reponse = await majListePublique(valeur)
-		if (reponse?.ok) {
-			toast('Choix enregistré', { type: 'success', icon: ICONE_OK, toastId: 'toast-alert' })
-			router.refresh()
-		} else {
-			toast(reponse?.message || 'Une erreur est survenue, veuillez réessayer plus tard', {
-				type: 'error',
-				icon: ICONE_ERREUR,
-				toastId: 'toast-alert',
-			})
+		try {
+			const reponse = await majListePublique(valeur)
+			if (reponse?.ok) {
+				succes('Choix enregistré')
+				router.refresh()
+			} else {
+				erreur(reponse?.message)
+			}
+		} catch {
+			erreur(MESSAGE_SANS_REPONSE)
 		}
 	}
 
@@ -134,48 +208,24 @@ export function FormTabsComponent({
 					</div>
 					<div className="flex flex-col gap-2">
 						<span>Image de profil</span>
-						<div className="flex w-full items-center justify-center">
-							<label
-								htmlFor="dropzone-file"
-								className="dark:hover:bg-bray-800 flex h-48 w-full cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-700 dark:hover:border-gray-500 dark:hover:bg-gray-600"
-							>
-								<div className="flex flex-col items-center justify-center pb-6 pt-5">
-									<svg
-										className="mb-4 h-8 w-8 text-gray-500 dark:text-gray-400"
-										aria-hidden="true"
-										xmlns="http://www.w3.org/2000/svg"
-										fill="none"
-										viewBox="0 0 20 16"
-									>
-										<path
-											stroke="currentColor"
-											strokeLinecap="round"
-											strokeLinejoin="round"
-											strokeWidth="2"
-											d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"
-										/>
-									</svg>
-									<p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
-										<span className="font-semibold">Click to upload</span> or drag and drop
-									</p>
-									<p className="text-xs text-gray-500 dark:text-gray-400">SVG, PNG or JPG</p>
-								</div>
-								<input
-									id="dropzone-file"
-									name="photo"
-									type="file"
-									accept="image/png,image/jpeg,image/webp"
-									className="hidden"
-								/>
-							</label>
-						</div>
+						<ZoneImageComponent
+							apercu={apercuPhoto}
+							alt="Votre photo de profil"
+							onFichier={choisirPhoto}
+							ajustement="object-contain"
+						>
+							{photo && (
+								<p className="mt-2 text-xs font-semibold text-sky-900">Nouvelle photo prête à être enregistrée</p>
+							)}
+						</ZoneImageComponent>
 					</div>
 					<div className="flex w-full justify-end">
 						<button
 							type="submit"
-							className="w-[275px] rounded-md bg-sky-900 p-2 text-white no-underline hover:bg-sky-700"
+							disabled={envoiProfil}
+							className="w-[275px] rounded-md bg-sky-900 p-2 text-white no-underline hover:bg-sky-700 disabled:cursor-wait disabled:opacity-60"
 						>
-							Enregistrer les changements
+							{envoiProfil ? 'Enregistrement…' : 'Enregistrer les changements'}
 						</button>
 					</div>
 				</form>
@@ -228,6 +278,41 @@ export function FormTabsComponent({
 			</Tab>
 			{restaurant && (
 				<Tab key="restaurant" title="Mon restaurant" className={'text-base no-underline'}>
+					<section className="mb-10 flex flex-col gap-3" aria-labelledby="titre-logo">
+						<div className="flex flex-col gap-1">
+							<span id="titre-logo">Logo de votre restaurant</span>
+							<p className="text-sm text-gray-500">
+								Il s'affiche en haut à gauche de votre administration et sur l'accueil de votre carte. Un logo carré ou
+								sur fond transparent rend le mieux.
+							</p>
+						</div>
+						<div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+							<div className="w-full sm:w-64">
+								<ZoneImageComponent
+									apercu={logoUrl}
+									alt={`Logo de ${logo?.nom ?? 'votre restaurant'}`}
+									onFichier={envoyerLogo}
+									enCours={envoiLogo}
+									ajustement="object-contain"
+								/>
+							</div>
+							{logoUrl && (
+								<button
+									type="button"
+									onClick={() => {
+										// Le logo est aussi l'image d'accueil de la carte publique : on demande avant de le retirer.
+										if (window.confirm("Retirer le logo ? Il disparaîtra aussi de l'accueil de votre carte.")) {
+											void envoyerLogo(null)
+										}
+									}}
+									disabled={envoiLogo}
+									className="rounded-md border border-red-700 px-4 py-2 text-sm text-red-700 hover:bg-red-50 disabled:opacity-60"
+								>
+									Retirer le logo
+								</button>
+							)}
+						</div>
+					</section>
 					<form className="flex flex-col gap-6" onSubmit={onSubmitRestaurant}>
 						<div className="flex flex-col gap-2">
 							<span>Votre restaurant dans la liste publique</span>

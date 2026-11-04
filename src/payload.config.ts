@@ -119,7 +119,7 @@ export default buildConfig({
 	),
 	globals: [{ ...Site, lockDocuments: false as const }],
 	upload: {
-		// Plafond du serveur. La limite de 1 Mo des restaurateurs est vérifiée par collection.
+		// Plafond du serveur. La limite des restaurateurs (5 Mo, src/lib/regles-images.ts) est vérifiée par collection.
 		limits: { fileSize: 10 * 1024 * 1024 },
 	},
 	email,

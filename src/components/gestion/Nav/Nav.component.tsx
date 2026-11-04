@@ -2,6 +2,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import LogoutButtonComponent from '@/components/gestion/Nav/LogoutButton.component'
 import ProfilComponent from '@/components/gestion/Nav/Profil.component'
+import { logoDuRestaurant } from '@/lib/gestion/serveur/operations'
+import { exigerSession } from '@/lib/gestion/serveur/session'
 
 const menuItems = [
 	{
@@ -14,7 +16,8 @@ const menuItems = [
 		href: '/admin/cartes',
 		flaticon: 'fi fi-rr-folder-open',
 		text: 'Mes menus',
-		enabled: false,
+		// Les cartes se gèrent dans /admin/cartes (lot L7) : le lien n'était resté grisé que par l'ancien admin.
+		enabled: true,
 	},
 	{
 		href: '/admin/categories',
@@ -54,13 +57,31 @@ const menuItems = [
 	},
 ]
 
-function NavComponent() {
+async function NavComponent() {
+	// Logo du restaurant (onglet « Mon restaurant » du profil), sinon celui de ForMenu.
+	const logo = await logoDuRestaurant(await exigerSession()).catch(() => ({ nom: null, url: null }))
 	return (
 		<nav className="fixed left-0 top-0 flex h-full min-h-screen w-[250px] flex-col justify-between bg-sky-950 p-6">
 			<div className="h-full w-full flex-col">
 				<div className="flex w-full flex-col gap-16">
-					<Link href="/admin" className="flex flex-row items-center">
-						<Image alt="Logo ForMenu" width={50} height={50} src="/admin/menu_final.svg" />
+					<Link href="/admin" className="flex flex-row items-center gap-3 no-underline" data-testid="logo-nav">
+						{logo.url ? (
+							<>
+								<span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-1 shadow">
+									{/* biome-ignore lint/performance/noImgElement: média du restaurant servi par Payload avec la session (l'optimiseur de next/image le lirait sans cookie) */}
+									<img
+										alt={`Logo de ${logo.nom ?? 'votre restaurant'}`}
+										src={logo.url}
+										width={56}
+										height={56}
+										className="h-full w-full object-contain"
+									/>
+								</span>
+								{logo.nom && <span className="line-clamp-2 text-sm font-medium text-white">{logo.nom}</span>}
+							</>
+						) : (
+							<Image alt="Logo ForMenu" width={50} height={50} src="/admin/menu_final.svg" />
+						)}
 					</Link>
 					<ul className="flex w-full flex-col items-start justify-center gap-8">
 						{menuItems.map(({ href, flaticon, text, enabled }) => (

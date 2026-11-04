@@ -57,6 +57,7 @@ export function ModalBodyMainContentComponent(props: {
 					name={'image_dish'}
 					session={props.session}
 					uploadedImage={props.uploadedImage}
+					imageActuelle={props.lastDishClicked.image ?? null}
 					setUploadedImage={props.setUploadedImage}
 				/>
 			</div>

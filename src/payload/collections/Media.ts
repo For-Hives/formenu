@@ -1,15 +1,15 @@
 import type { CollectionConfig, Where } from 'payload'
 import { APIError } from 'payload'
-
+import { FORMATS_IMAGE, MESSAGE_FORMAT, MESSAGE_TAILLE, TAILLE_MAX_IMAGE } from '../../lib/regles-images'
 import { creationCloisonnee, ecritureCloisonnee, estSuperAdmin, imposerRestaurant, restaurantDe } from '../acces'
 import { champRestaurant } from '../champs'
 import { dossierFichiers } from '../fichiers'
 
-/** Taille maximale d'un fichier envoyé par un restaurateur (le texte de l'admin annonce 1 Mo). */
-export const TAILLE_MAX_RESTAURATEUR = 1024 * 1024
+/** Taille maximale d'un fichier envoyé par un restaurateur (src/lib/regles-images.ts, 5 Mo). */
+export const TAILLE_MAX_RESTAURATEUR = TAILLE_MAX_IMAGE
 
 /** Formats acceptés pour un restaurateur. Le SVG (qui peut porter du script) est réservé au super-admin. */
-export const FORMATS_RESTAURATEUR = ['image/png', 'image/jpeg', 'image/webp']
+export const FORMATS_RESTAURATEUR = FORMATS_IMAGE
 
 const PUBLIC: Where = {
 	or: [{ company: { exists: false } }, { 'company.activated': { equals: true } }],
@@ -41,10 +41,10 @@ export const Media: CollectionConfig = {
 					const fichier = req.file
 					if (fichier) {
 						if (!FORMATS_RESTAURATEUR.includes(fichier.mimetype)) {
-							throw new APIError('Formats acceptés : PNG, JPG, WEBP.', 400, undefined, true)
+							throw new APIError(MESSAGE_FORMAT, 400, undefined, true)
 						}
 						if (Math.max(fichier.size ?? 0, Number(data.filesize) || 0) > TAILLE_MAX_RESTAURATEUR) {
-							throw new APIError('Fichier trop lourd (1 Mo au maximum).', 400, undefined, true)
+							throw new APIError(MESSAGE_TAILLE, 400, undefined, true)
 						}
 					}
 					return imposerRestaurant({ data, operation: operation === 'create' ? 'create' : 'update', originalDoc, req })
