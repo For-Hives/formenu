@@ -299,7 +299,12 @@ export function FormTabsComponent({
 							{logoUrl && (
 								<button
 									type="button"
-									onClick={() => envoyerLogo(null)}
+									onClick={() => {
+										// Le logo est aussi l'image d'accueil de la carte publique : on demande avant de le retirer.
+										if (window.confirm("Retirer le logo ? Il disparaîtra aussi de l'accueil de votre carte.")) {
+											void envoyerLogo(null)
+										}
+									}}
 									disabled={envoiLogo}
 									className="rounded-md border border-red-700 px-4 py-2 text-sm text-red-700 hover:bg-red-50 disabled:opacity-60"
 								>

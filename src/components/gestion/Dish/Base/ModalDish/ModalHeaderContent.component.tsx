@@ -34,7 +34,11 @@ export function ModalHeaderContentComponent(props: {
 							) : (
 								<span className={'text-sm font-light'}>Plat désactivé !</span>
 							)}
-							<ToggleDishComponent id={props.lastDishClicked.id} activated={props.lastDishClicked.activated} />
+							<ToggleDishComponent
+								id={props.lastDishClicked.id}
+								activated={props.lastDishClicked.activated}
+								nom={props.lastDishClicked.name}
+							/>
 						</div>
 					</div>
 				</div>

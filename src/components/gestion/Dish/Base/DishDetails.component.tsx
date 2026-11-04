@@ -78,7 +78,7 @@ export function DishDetailsComponent({
 				</div>
 
 				<div className="col-span-2 flex h-full items-center justify-end">
-					<ToggleDishComponent id={dish.id} activated={dish.activated} />
+					<ToggleDishComponent id={dish.id} activated={dish.activated} nom={dish.name} />
 				</div>
 
 				<div className="absolute -top-4 right-0 z-10 flex items-center justify-start gap-0 p-[10px]">

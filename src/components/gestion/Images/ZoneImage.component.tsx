@@ -59,7 +59,7 @@ export function ZoneImageComponent({
 			onDrop={surDepot}
 			aria-busy={enCours}
 			data-testid="zone-image"
-			className={`group relative flex ${hauteur} w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded-lg border-2 border-dashed transition ${
+			className={`group relative flex ${hauteur} w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded-lg border-2 border-dashed transition focus-within:ring-2 focus-within:ring-sky-700 focus-within:ring-offset-2 ${
 				survol ? 'border-sky-700 bg-sky-50' : 'border-gray-300 bg-gray-50 hover:bg-gray-100'
 			} ${enCours ? 'cursor-wait' : ''}`}
 		>

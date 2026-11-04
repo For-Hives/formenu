@@ -20,7 +20,9 @@ const WrapNextUiProvider = ({ children }: { children: ReactNode }) => {
 	return (
 		<>
 			<NextUIProvider>{children}</NextUIProvider>
-			<ToastContainer />
+			{/* En haut au centre : en haut à droite, les notifications cachaient l'interrupteur de l'en-tête de la
+			    modale d'un plat (et la fermeture), à droite de l'en-tête. */}
+			<ToastContainer position="top-center" />
 		</>
 	)
 }

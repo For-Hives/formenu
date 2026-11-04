@@ -52,7 +52,8 @@ function ToggleComponent({
 		<Switch
 			onValueChange={handleChange}
 			isSelected={isSelected}
-			isDisabled={enCours}
+			// Sans id (plat pas encore créé), rien à enregistrer : l'interrupteur est grisé au lieu de ne rien faire.
+			isDisabled={enCours || id === null || id === undefined}
 			aria-label={label ?? (isSelected ? 'Activé' : 'Désactivé')}
 			aria-busy={enCours}
 			size="sm"
