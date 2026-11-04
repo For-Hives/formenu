@@ -1,15 +1,4 @@
 'use client'
-/**
- * Éditeur de la structure d'une carte : sections → sous-sections → plats, dans l'ordre de la carte publique.
- *
- * - Glisser-déposer (@dnd-kit) à la souris, au doigt (appui long sur la poignée) et au clavier (poignée, Espace,
- *   flèches, Espace ; Échap annule) : sections entre elles, sous-sections dans leur section ou vers une autre,
- *   plats dans leur sous-section, vers une autre, ou depuis les « plats non rangés ».
- * - L'écran change tout de suite (état optimiste) ; le serveur vérifie et enregistre (Server Actions cloisonnées
- *   par restaurant), et en cas d'échec l'écran revient à l'état d'avant. Un seul enregistrement à la fois.
- * - Renommer en place, ajouter une section, une sous-section ou un plat à l'endroit voulu, activer ou désactiver
- *   un plat, supprimer avec confirmation, icône de catégorie.
- */
 import {
 	type Announcements,
 	type CollisionDetection,
@@ -71,6 +60,18 @@ import { ICONE_ERREUR, ICONE_OK } from '@/lib/gestion/icones-toast'
 import type { NoeudCategorie, PlatDeNoeud } from '@/lib/gestion/serveur/operations'
 import { uploadFile } from '@/lib/gestion/services/uploadFile'
 import type { MediaStrapi, ReponseAction } from '@/lib/gestion/types'
+/**
+ * Éditeur de la structure d'une carte : sections → sous-sections → plats, dans l'ordre de la carte publique.
+ *
+ * - Glisser-déposer (@dnd-kit) à la souris, au doigt (appui long sur la poignée) et au clavier (poignée, Espace,
+ *   flèches, Espace ; Échap annule) : sections entre elles, sous-sections dans leur section ou vers une autre,
+ *   plats dans leur sous-section, vers une autre, ou depuis les « plats non rangés ».
+ * - L'écran change tout de suite (état optimiste) ; le serveur vérifie et enregistre (Server Actions cloisonnées
+ *   par restaurant), et en cas d'échec l'écran revient à l'état d'avant. Un seul enregistrement à la fois.
+ * - Renommer en place, ajouter une section, une sous-section ou un plat à l'endroit voulu, activer ou désactiver
+ *   un plat, supprimer avec confirmation, icône de catégorie.
+ */
+import { formaterPrix } from '@/lib/prix'
 import {
 	avecPlats,
 	cle,
@@ -333,9 +334,7 @@ function LignePlat({
 			</div>
 			<div className="ml-auto flex items-center gap-1">
 				{plat.price !== null && (
-					<span className="mr-2 whitespace-nowrap text-sm font-medium tabular-nums">
-						{plat.price.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} €
-					</span>
+					<span className="mr-2 whitespace-nowrap text-sm font-medium tabular-nums">{formaterPrix(plat.price)}</span>
 				)}
 				{!horsCarte && (
 					<>

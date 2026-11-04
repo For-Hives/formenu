@@ -7,7 +7,9 @@
  *   npm run seed -- --production  base de production : refuse sans stockage S3 (S3_*) ni super-admin (FORMENU_SUPERADMIN_*)
  *
  * Garanties :
- * - mêmes ids que Strapi pour tous les documents (les URL de catégorie sont imprimées en QR codes) ;
+ * - mêmes ids que Strapi pour tous les documents (les URL de catégorie sont imprimées en QR codes) ; les plats et
+ *   ingrédients ajoutés à la main après l'extraction prennent leurs ids à partir de 9001, hors de portée de ceux que
+ *   les restaurants inscrits ont déjà reçus (vider() ne supprime que le restaurant de démo) ;
  * - mêmes createdAt / updatedAt (le tri « récent » de la carte s'en sert) et même ordre ;
  * - médias recopiés depuis leurs URL publiques R2 (cache local seed/medias-cache/, empreinte sha256) ;
  * - séquences Postgres recalées : le prochain document créé depuis l'admin ne heurte aucun id.

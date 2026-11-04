@@ -18,9 +18,9 @@ export function ModalHeaderContentComponent(props: {
 		<>
 			<h2 className={'font-semibold'}>
 				{props.allergensUpdateOpen
-					? 'Modifier les allergènes'
+					? `Modifier les allergènes${props.lastDishClicked.name ? ` : ${props.lastDishClicked.name}` : ''}`
 					: props.ingredientsUpdateOpen
-						? 'Modifier les ingrédients'
+						? `Modifier les ingrédients${props.lastDishClicked.name ? ` : ${props.lastDishClicked.name}` : ''}`
 						: `${
 								props.lastDishClicked.name ? `Modifier le plat ${props.lastDishClicked.name}` : 'Créer un nouveau plat'
 							} `}

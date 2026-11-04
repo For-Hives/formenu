@@ -28,7 +28,7 @@ export const diets: Regime[] = [
 	{
 		key: 'pescetarian',
 		url: '/icons/pescetarian.svg',
-		title: 'Péscétarien',
+		title: 'Pescétarien',
 		alt: 'pescetarian',
 	},
 ]

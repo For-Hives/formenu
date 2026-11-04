@@ -142,7 +142,7 @@ export const IngredientsModal = forwardRef<
 			>
 				<ModalContent>
 					<ModalHeader>
-						{isAddMode ? 'Ajouter un nouvel ingrédient' : `Modifier l’ingrédient ${ingredientToEdit?.id}`}
+						{isAddMode ? 'Ajouter un nouvel ingrédient' : `Modifier l’ingrédient ${ingredientToEdit?.name ?? ''}`}
 					</ModalHeader>
 					<ModalBody>
 						<div className={'grid h-full w-full grid-cols-12 gap-6 p-0 sm:p-4 lg:gap-16 lg:p-8'}>

@@ -11,25 +11,26 @@ import legal from '@/images/vitrine/1 - ForMenu - Legal.webp'
 import malin from '@/images/vitrine/1 - ForMenu - Malin.webp'
 import pratique from '@/images/vitrine/1 - ForMenu - Pratique.webp'
 import surmesure from '@/images/vitrine/1 - ForMenu - Sur-Mesure.webp'
-import surmesure_mobile from '@/images/vitrine/figma-export/0 - ForMenu - Carte - Accueil.webp'
-import legal_mobile from '@/images/vitrine/figma-export/1 - ForMenu - Carte - Desserts.webp'
-import pratique_mobile from '@/images/vitrine/figma-export/1 - ForMenu - Carte - Desserts-1.webp'
-import intelligent_mobile from '@/images/vitrine/figma-export/1 - ForMenu - Carte - Desserts-8.webp'
-import malin_mobile from '@/images/vitrine/figma-export/1 - ForMenu - Carte - Fruits de mer-4.webp'
-import facile_mobile from '@/images/vitrine/figma-export/1 - ForMenu - Carte - Fruits de mer-7.webp'
+// Captures réelles de la v2 (restaurant fictif « Le Cormoran Bleu ») : scripts/demo/captures-vitrine.mjs.
+import pratique_mobile from '@/images/vitrine/carte-mobile/admin-ingredient-desactive.webp'
+import malin_mobile from '@/images/vitrine/carte-mobile/admin-qr-code.webp'
+import surmesure_mobile from '@/images/vitrine/carte-mobile/carte-accueil.webp'
+import facile_mobile from '@/images/vitrine/carte-mobile/carte-entrees.webp'
+import intelligent_mobile from '@/images/vitrine/carte-mobile/carte-filtres.webp'
+import legal_mobile from '@/images/vitrine/carte-mobile/carte-plat-allergenes.webp'
 
 const features = [
 	{
 		title: 'Sur-mesure !',
 		description:
-			"Votre identité visuelle est unique, votre menu doit l'être aussi ! tout est prévu pour que vous puissiez créer un menu qui vous ressemble.",
+			"Votre identité visuelle est unique, votre menu doit l'être aussi ! Tout est prévu pour que vous puissiez créer un menu qui vous ressemble.",
 		image: surmesure,
 		imageMobile: surmesure_mobile,
 	},
 	{
 		title: 'Pratique !',
 		description:
-			"En cas de rupture de stock d'un aliment, plus besoin de prévenir chaque client, désactivez-le simplement dans votre menu ! Vos clients n'auront plus accès aux plats utilisant ce dernier.",
+			"En cas de rupture de stock d'un aliment, plus besoin de prévenir chaque client, désactivez-le simplement dans vos ingrédients ! Vos clients n'auront plus accès aux plats utilisant ce dernier.",
 		image: pratique,
 		imageMobile: pratique_mobile,
 	},
@@ -43,21 +44,21 @@ const features = [
 	{
 		title: 'Intelligent !',
 		description:
-			'Des conseils personnalisés pour vous aider à améliorer votre menu, des statistiques pour vous aider à prendre les bonnes décisions. ',
+			"Un tutoriel intégré vous guide pas à pas dans chaque partie de l'administration, et vos clients filtrent la carte selon leur régime et leurs allergies.",
 		image: intelligent,
 		imageMobile: intelligent_mobile,
 	},
 	{
 		title: 'Malin !',
 		description:
-			"Faites des économies et gagnez du temps ! (et oui ! plus besoin d'aller voir un imprimeur pour faire imprimer vos menus !)",
+			"Faites des économies et gagnez du temps ! Le QR code de votre carte s'imprime une fois pour toutes : vos modifications sont en ligne aussitôt, plus besoin de repasser chez l'imprimeur !",
 		image: malin,
 		imageMobile: malin_mobile,
 	},
 	{
 		title: 'Légal !',
 		description:
-			'Saviez vous que la loi vous oblige à afficher les allergènes sur vos menus ? ForMenu vous permet de le faire facilement !',
+			'Saviez-vous que la loi vous oblige à informer vos clients des allergènes présents dans vos plats ? ForMenu vous permet de le faire facilement !',
 		image: legal,
 		imageMobile: legal_mobile,
 	},

@@ -2,6 +2,7 @@ import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDi
 import Image from 'next/image'
 import ToggleDishComponent from '@/components/gestion/Toggle/ToggleDish.component'
 import type { PlatEnEdition } from '@/lib/gestion/types'
+import { formaterPrix } from '@/lib/prix'
 
 /** Un plat de la carte, avec ses boutons de modification et de suppression. */
 export function DishDetailsComponent({
@@ -71,9 +72,7 @@ export function DishDetailsComponent({
 					{dish.description && <p className="line-clamp-2 text-sm font-light">{dish.description}</p>}
 				</div>
 				{typeof dish.price === 'number' && (
-					<span className="whitespace-nowrap font-medium tabular-nums">
-						{dish.price.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} €
-					</span>
+					<span className="whitespace-nowrap font-medium tabular-nums">{formaterPrix(dish.price)}</span>
 				)}
 				<div className="ml-auto flex shrink-0 items-center gap-1">
 					<span data-tuto="fiche-plat-interrupteur" className="flex">

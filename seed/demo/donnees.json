@@ -316,24 +316,6 @@
 			"updatedAt": "2023-10-08T14:21:14.989Z"
 		},
 		{
-			"id": 21,
-			"name": "6 huîtres Marennes Oléron fìnes de claire n°3",
-			"activated": true,
-			"availableFrom": null,
-			"availableTo": null,
-			"createdAt": "2023-09-19T12:19:36.942Z",
-			"updatedAt": "2023-11-21T07:12:57.754Z"
-		},
-		{
-			"id": 22,
-			"name": "6 huitres creuses de Bretagne n°3",
-			"activated": true,
-			"availableFrom": null,
-			"availableTo": null,
-			"createdAt": "2023-09-19T12:19:46.530Z",
-			"updatedAt": "2023-10-08T14:24:45.479Z"
-		},
-		{
 			"id": 23,
 			"name": "Sur pommes caramélisées à la renverse",
 			"activated": true,
@@ -440,6 +422,294 @@
 			"availableTo": null,
 			"createdAt": "2023-11-07T21:25:12.906Z",
 			"updatedAt": "2023-11-07T21:25:50.534Z"
+		},
+		{
+			"id": 9001,
+			"name": "Pruneaux d'Agen",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:00:00.100Z",
+			"updatedAt": "2024-03-04T10:00:00.100Z"
+		},
+		{
+			"id": 9002,
+			"name": "Beurre demi-sel",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:01:07.113Z",
+			"updatedAt": "2024-03-04T10:01:07.113Z"
+		},
+		{
+			"id": 9003,
+			"name": "Glace caramel au beurre salé",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:02:14.126Z",
+			"updatedAt": "2024-03-04T10:02:14.126Z"
+		},
+		{
+			"id": 9004,
+			"name": "Lambig",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:03:21.139Z",
+			"updatedAt": "2024-03-04T10:03:21.139Z"
+		},
+		{
+			"id": 9005,
+			"name": "Pommes de Bretagne",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:04:28.152Z",
+			"updatedAt": "2024-03-04T10:04:28.152Z"
+		},
+		{
+			"id": 9006,
+			"name": "Poissons de la criée",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:05:35.165Z",
+			"updatedAt": "2024-03-04T10:05:35.165Z"
+		},
+		{
+			"id": 9007,
+			"name": "Moules de bouchot",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:06:42.178Z",
+			"updatedAt": "2024-03-04T10:06:42.178Z"
+		},
+		{
+			"id": 9008,
+			"name": "Pommes de terre",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:07:49.191Z",
+			"updatedAt": "2024-03-04T10:07:49.191Z"
+		},
+		{
+			"id": 9009,
+			"name": "Tagliatelles fraîches",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:08:56.204Z",
+			"updatedAt": "2024-03-04T10:08:56.204Z"
+		},
+		{
+			"id": 9010,
+			"name": "Sauce tomate maison",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:09:03.217Z",
+			"updatedAt": "2024-03-04T10:09:03.217Z"
+		},
+		{
+			"id": 9011,
+			"name": "Fromage à pâte dure (présure végétale)",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:10:10.230Z",
+			"updatedAt": "2024-03-04T10:10:10.230Z"
+		},
+		{
+			"id": 9012,
+			"name": "Légumes grillés",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:11:17.243Z",
+			"updatedAt": "2024-03-04T10:11:17.243Z"
+		},
+		{
+			"id": 9013,
+			"name": "Sarrasin",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:12:24.256Z",
+			"updatedAt": "2024-03-04T10:12:24.256Z"
+		},
+		{
+			"id": 9014,
+			"name": "Crème de sésame",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:13:31.269Z",
+			"updatedAt": "2024-03-04T10:13:31.269Z"
+		},
+		{
+			"id": 9015,
+			"name": "Daurade royale",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:14:38.282Z",
+			"updatedAt": "2024-03-04T10:14:38.282Z"
+		},
+		{
+			"id": 9016,
+			"name": "Agrumes",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:15:45.295Z",
+			"updatedAt": "2024-03-04T10:15:45.295Z"
+		},
+		{
+			"id": 9017,
+			"name": "Noix de Saint-Jacques",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:16:52.308Z",
+			"updatedAt": "2024-03-04T10:16:52.308Z"
+		},
+		{
+			"id": 9018,
+			"name": "Beurre blanc",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:17:59.321Z",
+			"updatedAt": "2024-03-04T10:17:59.321Z"
+		},
+		{
+			"id": 9019,
+			"name": "Poireaux fondants",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:18:06.334Z",
+			"updatedAt": "2024-03-04T10:18:06.334Z"
+		},
+		{
+			"id": 9020,
+			"name": "Bar de ligne",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:19:13.347Z",
+			"updatedAt": "2024-03-04T10:19:13.347Z"
+		},
+		{
+			"id": 9021,
+			"name": "Purée de céleri",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:20:20.360Z",
+			"updatedAt": "2024-03-04T10:20:20.360Z"
+		},
+		{
+			"id": 9022,
+			"name": "Jus de crustacés",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:21:27.373Z",
+			"updatedAt": "2024-03-04T10:21:27.373Z"
+		},
+		{
+			"id": 9023,
+			"name": "Chocolat noir",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:22:34.386Z",
+			"updatedAt": "2024-03-04T10:22:34.386Z"
+		},
+		{
+			"id": 9024,
+			"name": "Frites maison",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:23:41.399Z",
+			"updatedAt": "2024-03-04T10:23:41.399Z"
+		},
+		{
+			"id": 9025,
+			"name": "Vin blanc",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:24:48.412Z",
+			"updatedAt": "2024-03-04T10:24:48.412Z"
+		},
+		{
+			"id": 9026,
+			"name": "Dos de cabillaud",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:25:55.425Z",
+			"updatedAt": "2024-03-04T10:25:55.425Z"
+		},
+		{
+			"id": 9027,
+			"name": "Pommes grenaille",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:26:02.438Z",
+			"updatedAt": "2024-03-04T10:26:02.438Z"
+		},
+		{
+			"id": 9028,
+			"name": "Crêpe de froment",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:27:09.451Z",
+			"updatedAt": "2024-03-04T10:27:09.451Z"
+		},
+		{
+			"id": 9029,
+			"name": "Farine de froment",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:28:00.000Z",
+			"updatedAt": "2024-03-04T10:28:00.000Z"
+		},
+		{
+			"id": 9030,
+			"name": "Œufs frais",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:29:01.000Z",
+			"updatedAt": "2024-03-04T10:29:01.000Z"
+		},
+		{
+			"id": 9031,
+			"name": "Croûtons à l'ail",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:30:02.000Z",
+			"updatedAt": "2024-03-04T10:30:02.000Z"
+		},
+		{
+			"id": 9032,
+			"name": "Bouillon aux aromates (céleri, poireau)",
+			"activated": true,
+			"availableFrom": null,
+			"availableTo": null,
+			"createdAt": "2024-03-04T10:31:03.000Z",
+			"updatedAt": "2024-03-04T10:31:03.000Z"
 		}
 	],
 	"dishes": [
@@ -454,18 +724,18 @@
 			"availableTo": null,
 			"allergens": {
 				"gluten": true,
-				"shellfishes": true,
-				"eggs": true,
-				"fishes": true,
-				"peanuts": true,
-				"soybeans": true,
-				"milk": true,
-				"nuts": true,
-				"celery": true,
-				"mustard": true,
-				"sesams": true,
+				"shellfishes": false,
+				"eggs": false,
+				"fishes": false,
+				"peanuts": false,
+				"soybeans": false,
+				"milk": false,
+				"nuts": false,
+				"celery": false,
+				"mustard": false,
+				"sesams": false,
 				"sulphurous_anhydre": true,
-				"lupins": true,
+				"lupins": false,
 				"mollusks": true
 			},
 			"diet": {
@@ -497,20 +767,20 @@
 			"availableFrom": null,
 			"availableTo": null,
 			"allergens": {
-				"gluten": false,
+				"gluten": true,
 				"shellfishes": false,
-				"eggs": true,
+				"eggs": false,
 				"fishes": false,
-				"peanuts": true,
-				"soybeans": true,
+				"peanuts": false,
+				"soybeans": false,
 				"milk": false,
-				"nuts": true,
+				"nuts": false,
 				"celery": false,
 				"mustard": false,
 				"sesams": false,
-				"sulphurous_anhydre": false,
-				"lupins": true,
-				"mollusks": false
+				"sulphurous_anhydre": true,
+				"lupins": false,
+				"mollusks": true
 			},
 			"diet": {
 				"vegetarian": false,
@@ -520,14 +790,12 @@
 			"isSideDish": false,
 			"category": 2,
 			"parentDish": null,
-			"typeDish": 5,
+			"typeDish": 2,
 			"ingredients": [
 				6,
 				5,
 				3,
-				4,
-				2,
-				1
+				4
 			],
 			"image": null,
 			"createdAt": "2023-09-10T15:58:45.844Z",
@@ -543,25 +811,25 @@
 			"availableFrom": null,
 			"availableTo": null,
 			"allergens": {
-				"gluten": true,
-				"shellfishes": false,
+				"gluten": false,
+				"shellfishes": true,
 				"eggs": false,
 				"fishes": false,
 				"peanuts": false,
 				"soybeans": false,
 				"milk": false,
-				"nuts": true,
-				"celery": true,
-				"mustard": true,
+				"nuts": false,
+				"celery": false,
+				"mustard": false,
 				"sesams": false,
 				"sulphurous_anhydre": false,
 				"lupins": false,
-				"mollusks": false
+				"mollusks": true
 			},
 			"diet": {
 				"vegetarian": false,
 				"vegan": false,
-				"pescetarian": false
+				"pescetarian": true
 			},
 			"isSideDish": false,
 			"category": 1,
@@ -588,25 +856,25 @@
 			"availableFrom": null,
 			"availableTo": null,
 			"allergens": {
-				"gluten": true,
-				"shellfishes": false,
+				"gluten": false,
+				"shellfishes": true,
 				"eggs": false,
 				"fishes": false,
 				"peanuts": false,
-				"soybeans": true,
-				"milk": true,
+				"soybeans": false,
+				"milk": false,
 				"nuts": false,
-				"celery": true,
+				"celery": false,
 				"mustard": false,
 				"sesams": false,
 				"sulphurous_anhydre": false,
 				"lupins": false,
-				"mollusks": false
+				"mollusks": true
 			},
 			"diet": {
 				"vegetarian": false,
 				"vegan": false,
-				"pescetarian": false
+				"pescetarian": true
 			},
 			"isSideDish": false,
 			"category": 1,
@@ -636,25 +904,25 @@
 			"availableFrom": null,
 			"availableTo": null,
 			"allergens": {
-				"gluten": true,
-				"shellfishes": false,
+				"gluten": false,
+				"shellfishes": true,
 				"eggs": false,
-				"fishes": true,
+				"fishes": false,
 				"peanuts": false,
-				"soybeans": true,
-				"milk": true,
+				"soybeans": false,
+				"milk": false,
 				"nuts": false,
 				"celery": false,
 				"mustard": false,
 				"sesams": false,
 				"sulphurous_anhydre": false,
 				"lupins": false,
-				"mollusks": false
+				"mollusks": true
 			},
 			"diet": {
 				"vegetarian": false,
 				"vegan": false,
-				"pescetarian": false
+				"pescetarian": true
 			},
 			"isSideDish": false,
 			"category": 1,
@@ -685,18 +953,18 @@
 			"availableTo": null,
 			"allergens": {
 				"gluten": false,
-				"shellfishes": false,
-				"eggs": true,
+				"shellfishes": true,
+				"eggs": false,
 				"fishes": false,
 				"peanuts": false,
-				"soybeans": true,
+				"soybeans": false,
 				"milk": false,
-				"nuts": true,
-				"celery": true,
-				"mustard": true,
+				"nuts": false,
+				"celery": false,
+				"mustard": false,
 				"sesams": false,
-				"sulphurous_anhydre": true,
-				"lupins": true,
+				"sulphurous_anhydre": false,
+				"lupins": false,
 				"mollusks": true
 			},
 			"diet": {
@@ -713,7 +981,7 @@
 				14,
 				15,
 				6,
-				21,
+				5,
 				16,
 				17,
 				18,
@@ -735,17 +1003,17 @@
 			"allergens": {
 				"gluten": false,
 				"shellfishes": false,
-				"eggs": true,
+				"eggs": false,
 				"fishes": false,
 				"peanuts": false,
-				"soybeans": true,
-				"milk": false,
-				"nuts": true,
+				"soybeans": false,
+				"milk": true,
+				"nuts": false,
 				"celery": false,
 				"mustard": false,
 				"sesams": false,
-				"sulphurous_anhydre": true,
-				"lupins": true,
+				"sulphurous_anhydre": false,
+				"lupins": false,
 				"mollusks": false
 			},
 			"diet": {
@@ -754,7 +1022,7 @@
 				"pescetarian": false
 			},
 			"isSideDish": false,
-			"category": 3,
+			"category": 2,
 			"parentDish": null,
 			"typeDish": 3,
 			"ingredients": [
@@ -775,30 +1043,34 @@
 			"availableTo": null,
 			"allergens": {
 				"gluten": false,
-				"shellfishes": true,
+				"shellfishes": false,
 				"eggs": true,
 				"fishes": false,
-				"peanuts": true,
-				"soybeans": true,
+				"peanuts": false,
+				"soybeans": false,
 				"milk": true,
-				"nuts": true,
+				"nuts": false,
 				"celery": false,
-				"mustard": true,
-				"sesams": true,
-				"sulphurous_anhydre": true,
-				"lupins": true,
+				"mustard": false,
+				"sesams": false,
+				"sulphurous_anhydre": false,
+				"lupins": false,
 				"mollusks": false
 			},
 			"diet": {
-				"vegetarian": false,
+				"vegetarian": true,
 				"vegan": false,
-				"pescetarian": false
+				"pescetarian": true
 			},
 			"isSideDish": false,
 			"category": 2,
 			"parentDish": null,
 			"typeDish": 4,
-			"ingredients": [],
+			"ingredients": [
+				24,
+				25,
+				26
+			],
 			"image": 13,
 			"createdAt": "2023-09-19T13:19:04.159Z",
 			"updatedAt": "2024-02-18T18:44:48.078Z"
@@ -813,17 +1085,17 @@
 			"availableFrom": null,
 			"availableTo": null,
 			"allergens": {
-				"gluten": false,
+				"gluten": true,
 				"shellfishes": false,
-				"eggs": false,
+				"eggs": true,
 				"fishes": false,
 				"peanuts": false,
 				"soybeans": false,
-				"milk": false,
+				"milk": true,
 				"nuts": false,
 				"celery": false,
-				"mustard": false,
-				"sesams": false,
+				"mustard": true,
+				"sesams": true,
 				"sulphurous_anhydre": false,
 				"lupins": false,
 				"mollusks": false
@@ -850,6 +1122,569 @@
 			"image": 30,
 			"createdAt": "2023-11-07T21:18:29.707Z",
 			"updatedAt": "2023-11-07T23:13:01.537Z"
+		},
+		{
+			"id": 9001,
+			"name": "Far breton aux pruneaux",
+			"description": "Le far de notre grand-mère, cuit doucement au four jusqu'à ce que le dessus caramélise. Servi tiède, avec ses pruneaux fondants.",
+			"price": 8,
+			"activated": true,
+			"order": 12,
+			"availableFrom": null,
+			"availableTo": null,
+			"allergens": {
+				"gluten": true,
+				"shellfishes": false,
+				"eggs": true,
+				"fishes": false,
+				"peanuts": false,
+				"soybeans": false,
+				"milk": true,
+				"nuts": false,
+				"celery": false,
+				"mustard": false,
+				"sesams": false,
+				"sulphurous_anhydre": false,
+				"lupins": false,
+				"mollusks": false
+			},
+			"diet": {
+				"vegetarian": true,
+				"vegan": false,
+				"pescetarian": true
+			},
+			"isSideDish": false,
+			"category": 4,
+			"parentDish": null,
+			"typeDish": 9001,
+			"ingredients": [
+				9001,
+				9029,
+				9030,
+				9002
+			],
+			"image": null,
+			"createdAt": "2024-03-04T11:00:00.200Z",
+			"updatedAt": "2024-03-04T11:00:00.200Z"
+		},
+		{
+			"id": 9002,
+			"name": "Kouign-amann tiède, glace caramel au beurre salé",
+			"description": "Une part de kouign-amann réchauffée minute, croustillante dehors et fondante dedans, avec une boule de glace caramel au beurre salé.",
+			"price": 9,
+			"activated": true,
+			"order": 13,
+			"availableFrom": null,
+			"availableTo": null,
+			"allergens": {
+				"gluten": true,
+				"shellfishes": false,
+				"eggs": true,
+				"fishes": false,
+				"peanuts": false,
+				"soybeans": false,
+				"milk": true,
+				"nuts": false,
+				"celery": false,
+				"mustard": false,
+				"sesams": false,
+				"sulphurous_anhydre": false,
+				"lupins": false,
+				"mollusks": false
+			},
+			"diet": {
+				"vegetarian": true,
+				"vegan": false,
+				"pescetarian": true
+			},
+			"isSideDish": false,
+			"category": 4,
+			"parentDish": null,
+			"typeDish": 9001,
+			"ingredients": [
+				9029,
+				9002,
+				9003
+			],
+			"image": null,
+			"createdAt": "2024-03-04T11:03:11.217Z",
+			"updatedAt": "2024-03-04T11:03:11.217Z"
+		},
+		{
+			"id": 9003,
+			"name": "Crêpe flambée au Lambig",
+			"description": "Crêpe de froment au beurre et au sucre, flambée en salle à l'eau-de-vie de cidre de Bretagne.",
+			"price": 8,
+			"activated": true,
+			"order": 14,
+			"availableFrom": null,
+			"availableTo": null,
+			"allergens": {
+				"gluten": true,
+				"shellfishes": false,
+				"eggs": true,
+				"fishes": false,
+				"peanuts": false,
+				"soybeans": false,
+				"milk": true,
+				"nuts": false,
+				"celery": false,
+				"mustard": false,
+				"sesams": false,
+				"sulphurous_anhydre": false,
+				"lupins": false,
+				"mollusks": false
+			},
+			"diet": {
+				"vegetarian": true,
+				"vegan": false,
+				"pescetarian": true
+			},
+			"isSideDish": false,
+			"category": 4,
+			"parentDish": null,
+			"typeDish": 9001,
+			"ingredients": [
+				9028,
+				9002,
+				9004
+			],
+			"image": null,
+			"createdAt": "2024-03-04T11:06:22.234Z",
+			"updatedAt": "2024-03-04T11:06:22.234Z"
+		},
+		{
+			"id": 9004,
+			"name": "Tarte fine aux pommes, crème crue",
+			"description": "Pâte feuilletée pur beurre, fines lamelles de pommes de Bretagne et un trait de caramel. Servie avec une quenelle de crème crue.",
+			"price": 8.5,
+			"activated": true,
+			"order": 15,
+			"availableFrom": null,
+			"availableTo": null,
+			"allergens": {
+				"gluten": true,
+				"shellfishes": false,
+				"eggs": true,
+				"fishes": false,
+				"peanuts": false,
+				"soybeans": false,
+				"milk": true,
+				"nuts": false,
+				"celery": false,
+				"mustard": false,
+				"sesams": false,
+				"sulphurous_anhydre": false,
+				"lupins": false,
+				"mollusks": false
+			},
+			"diet": {
+				"vegetarian": true,
+				"vegan": false,
+				"pescetarian": true
+			},
+			"isSideDish": false,
+			"category": 4,
+			"parentDish": null,
+			"typeDish": 9001,
+			"ingredients": [
+				9005,
+				9029,
+				9030,
+				9002
+			],
+			"image": null,
+			"createdAt": "2024-03-04T11:09:33.251Z",
+			"updatedAt": "2024-03-04T11:09:33.251Z"
+		},
+		{
+			"id": 9005,
+			"name": "Cotriade du jour",
+			"description": "La soupe de poissons des pêcheurs bretons : poissons de la criée du matin, moules et pommes de terre dans un bouillon parfumé. Servie avec ses croûtons.",
+			"price": 19,
+			"activated": true,
+			"order": 16,
+			"availableFrom": null,
+			"availableTo": null,
+			"allergens": {
+				"gluten": true,
+				"shellfishes": false,
+				"eggs": false,
+				"fishes": true,
+				"peanuts": false,
+				"soybeans": false,
+				"milk": false,
+				"nuts": false,
+				"celery": true,
+				"mustard": false,
+				"sesams": false,
+				"sulphurous_anhydre": false,
+				"lupins": false,
+				"mollusks": true
+			},
+			"diet": {
+				"vegetarian": false,
+				"vegan": false,
+				"pescetarian": true
+			},
+			"isSideDish": false,
+			"category": 11,
+			"parentDish": null,
+			"typeDish": 2,
+			"ingredients": [
+				9006,
+				9007,
+				9008,
+				9032,
+				9031
+			],
+			"image": null,
+			"createdAt": "2024-03-04T11:12:44.268Z",
+			"updatedAt": "2024-03-04T11:12:44.268Z"
+		},
+		{
+			"id": 9006,
+			"name": "Tagliatelles fraîches à la tomate",
+			"description": "Tagliatelles aux œufs faites maison, sauce tomate mijotée et copeaux de fromage affiné à présure végétale. Le plat végétarien du jour.",
+			"price": 16,
+			"activated": true,
+			"order": 17,
+			"availableFrom": null,
+			"availableTo": null,
+			"allergens": {
+				"gluten": true,
+				"shellfishes": false,
+				"eggs": true,
+				"fishes": false,
+				"peanuts": false,
+				"soybeans": false,
+				"milk": true,
+				"nuts": false,
+				"celery": false,
+				"mustard": false,
+				"sesams": false,
+				"sulphurous_anhydre": false,
+				"lupins": false,
+				"mollusks": false
+			},
+			"diet": {
+				"vegetarian": true,
+				"vegan": false,
+				"pescetarian": true
+			},
+			"isSideDish": false,
+			"category": 11,
+			"parentDish": null,
+			"typeDish": 9002,
+			"ingredients": [
+				9009,
+				9010,
+				9011
+			],
+			"image": 24,
+			"createdAt": "2024-03-04T11:15:55.285Z",
+			"updatedAt": "2024-03-04T11:15:55.285Z"
+		},
+		{
+			"id": 9007,
+			"name": "Légumes grillés, sarrasin et crème de sésame",
+			"description": "Aubergines, poivrons et courgettes grillés à la plancha sur un lit de sarrasin, nappés d'une crème de sésame citronnée.",
+			"price": 15,
+			"activated": true,
+			"order": 18,
+			"availableFrom": null,
+			"availableTo": null,
+			"allergens": {
+				"gluten": false,
+				"shellfishes": false,
+				"eggs": false,
+				"fishes": false,
+				"peanuts": false,
+				"soybeans": false,
+				"milk": false,
+				"nuts": false,
+				"celery": false,
+				"mustard": false,
+				"sesams": true,
+				"sulphurous_anhydre": false,
+				"lupins": false,
+				"mollusks": false
+			},
+			"diet": {
+				"vegetarian": true,
+				"vegan": true,
+				"pescetarian": true
+			},
+			"isSideDish": false,
+			"category": 11,
+			"parentDish": null,
+			"typeDish": 9002,
+			"ingredients": [
+				9012,
+				9013,
+				9014
+			],
+			"image": 26,
+			"createdAt": "2024-03-04T11:18:06.302Z",
+			"updatedAt": "2024-03-04T11:18:06.302Z"
+		},
+		{
+			"id": 9008,
+			"name": "Tartare de daurade aux agrumes",
+			"description": "Daurade royale taillée au couteau, marinée aux agrumes et à l'huile d'olive. Une entrée fraîche pour ouvrir le repas.",
+			"price": 16,
+			"activated": true,
+			"order": 19,
+			"availableFrom": null,
+			"availableTo": null,
+			"allergens": {
+				"gluten": false,
+				"shellfishes": false,
+				"eggs": false,
+				"fishes": true,
+				"peanuts": false,
+				"soybeans": false,
+				"milk": false,
+				"nuts": false,
+				"celery": false,
+				"mustard": false,
+				"sesams": false,
+				"sulphurous_anhydre": false,
+				"lupins": false,
+				"mollusks": false
+			},
+			"diet": {
+				"vegetarian": false,
+				"vegan": false,
+				"pescetarian": true
+			},
+			"isSideDish": false,
+			"category": 12,
+			"parentDish": null,
+			"typeDish": 2,
+			"ingredients": [
+				9015,
+				9016
+			],
+			"image": null,
+			"createdAt": "2024-03-04T11:21:17.319Z",
+			"updatedAt": "2024-03-04T11:21:17.319Z"
+		},
+		{
+			"id": 9009,
+			"name": "Saint-Jacques snackées, beurre blanc et poireaux fondants",
+			"description": "Noix de Saint-Jacques des Côtes-d'Armor saisies à la poêle, posées sur une fondue de poireaux et nappées d'un beurre blanc.",
+			"price": 29,
+			"activated": true,
+			"order": 20,
+			"availableFrom": null,
+			"availableTo": null,
+			"allergens": {
+				"gluten": false,
+				"shellfishes": false,
+				"eggs": false,
+				"fishes": false,
+				"peanuts": false,
+				"soybeans": false,
+				"milk": true,
+				"nuts": false,
+				"celery": false,
+				"mustard": false,
+				"sesams": false,
+				"sulphurous_anhydre": true,
+				"lupins": false,
+				"mollusks": true
+			},
+			"diet": {
+				"vegetarian": false,
+				"vegan": false,
+				"pescetarian": true
+			},
+			"isSideDish": false,
+			"category": 12,
+			"parentDish": null,
+			"typeDish": 2,
+			"ingredients": [
+				9017,
+				9018,
+				9019
+			],
+			"image": null,
+			"createdAt": "2024-03-04T11:24:28.336Z",
+			"updatedAt": "2024-03-04T11:24:28.336Z"
+		},
+		{
+			"id": 9010,
+			"name": "Bar de ligne rôti, purée de céleri et jus de crustacés",
+			"description": "Filet de bar de ligne rôti sur la peau, purée de céleri au beurre et jus de crustacés réduit.",
+			"price": 31,
+			"activated": true,
+			"order": 21,
+			"availableFrom": null,
+			"availableTo": null,
+			"allergens": {
+				"gluten": false,
+				"shellfishes": true,
+				"eggs": false,
+				"fishes": true,
+				"peanuts": false,
+				"soybeans": false,
+				"milk": true,
+				"nuts": false,
+				"celery": true,
+				"mustard": false,
+				"sesams": false,
+				"sulphurous_anhydre": false,
+				"lupins": false,
+				"mollusks": false
+			},
+			"diet": {
+				"vegetarian": false,
+				"vegan": false,
+				"pescetarian": true
+			},
+			"isSideDish": false,
+			"category": 12,
+			"parentDish": null,
+			"typeDish": 2,
+			"ingredients": [
+				9020,
+				9021,
+				9022
+			],
+			"image": null,
+			"createdAt": "2024-03-04T11:27:39.353Z",
+			"updatedAt": "2024-03-04T11:27:39.353Z"
+		},
+		{
+			"id": 9011,
+			"name": "Moelleux au chocolat, cœur caramel au beurre salé",
+			"description": "Un moelleux au chocolat noir cuit à la commande, au cœur coulant de caramel au beurre salé.",
+			"price": 10,
+			"activated": true,
+			"order": 22,
+			"availableFrom": null,
+			"availableTo": null,
+			"allergens": {
+				"gluten": true,
+				"shellfishes": false,
+				"eggs": true,
+				"fishes": false,
+				"peanuts": false,
+				"soybeans": true,
+				"milk": true,
+				"nuts": false,
+				"celery": false,
+				"mustard": false,
+				"sesams": false,
+				"sulphurous_anhydre": false,
+				"lupins": false,
+				"mollusks": false
+			},
+			"diet": {
+				"vegetarian": true,
+				"vegan": false,
+				"pescetarian": true
+			},
+			"isSideDish": false,
+			"category": 12,
+			"parentDish": null,
+			"typeDish": 9001,
+			"ingredients": [
+				9023,
+				9029,
+				9030,
+				9002
+			],
+			"image": null,
+			"createdAt": "2024-03-04T11:30:50.370Z",
+			"updatedAt": "2024-03-04T11:30:50.370Z"
+		},
+		{
+			"id": 9012,
+			"name": "Moules marinières, frites maison",
+			"description": "Moules de bouchot cuites au vin blanc, échalotes et persil, servies en cocotte avec des frites maison.",
+			"price": 19,
+			"activated": true,
+			"order": 23,
+			"availableFrom": null,
+			"availableTo": null,
+			"allergens": {
+				"gluten": false,
+				"shellfishes": false,
+				"eggs": false,
+				"fishes": false,
+				"peanuts": false,
+				"soybeans": false,
+				"milk": true,
+				"nuts": false,
+				"celery": true,
+				"mustard": false,
+				"sesams": false,
+				"sulphurous_anhydre": true,
+				"lupins": false,
+				"mollusks": true
+			},
+			"diet": {
+				"vegetarian": false,
+				"vegan": false,
+				"pescetarian": true
+			},
+			"isSideDish": false,
+			"category": 3,
+			"parentDish": null,
+			"typeDish": 2,
+			"ingredients": [
+				9007,
+				9025,
+				9024
+			],
+			"image": null,
+			"createdAt": "2024-03-04T11:33:01.387Z",
+			"updatedAt": "2024-03-04T11:33:01.387Z"
+		},
+		{
+			"id": 9013,
+			"name": "Dos de cabillaud, beurre blanc et pommes grenaille",
+			"description": "Dos de cabillaud cuit à l'unilatérale, beurre blanc au muscadet et pommes grenaille rôties au thym.",
+			"price": 24,
+			"activated": true,
+			"order": 24,
+			"availableFrom": null,
+			"availableTo": null,
+			"allergens": {
+				"gluten": false,
+				"shellfishes": false,
+				"eggs": false,
+				"fishes": true,
+				"peanuts": false,
+				"soybeans": false,
+				"milk": true,
+				"nuts": false,
+				"celery": false,
+				"mustard": false,
+				"sesams": false,
+				"sulphurous_anhydre": true,
+				"lupins": false,
+				"mollusks": false
+			},
+			"diet": {
+				"vegetarian": false,
+				"vegan": false,
+				"pescetarian": true
+			},
+			"isSideDish": false,
+			"category": 3,
+			"parentDish": null,
+			"typeDish": 2,
+			"ingredients": [
+				9026,
+				9018,
+				9027
+			],
+			"image": null,
+			"createdAt": "2024-03-04T11:36:12.404Z",
+			"updatedAt": "2024-03-04T11:36:12.404Z"
 		}
 	],
 	"typeDishes": [
@@ -886,44 +1721,20 @@
 			"updatedAt": "2024-02-20T10:32:40.959Z"
 		},
 		{
-			"id": 6,
-			"name": "Nouveau type custom",
-			"color": "gray-850",
-			"icon": null,
-			"createdAt": "2024-03-19T15:10:54.284Z",
-			"updatedAt": "2024-03-19T15:10:54.284Z"
+			"id": 9001,
+			"name": "dessert",
+			"color": "pink-500",
+			"icon": 20,
+			"createdAt": "2024-03-04T09:50:00.000Z",
+			"updatedAt": "2024-03-04T09:50:00.000Z"
 		},
 		{
-			"id": 7,
-			"name": "Nouveau type 2",
-			"color": "gray-700",
-			"icon": null,
-			"createdAt": "2024-03-19T15:14:15.719Z",
-			"updatedAt": "2024-03-19T15:14:15.719Z"
-		},
-		{
-			"id": 8,
-			"name": "Nouveau type 3",
-			"color": "couleur",
-			"icon": null,
-			"createdAt": "2024-03-19T15:17:02.280Z",
-			"updatedAt": "2024-03-19T15:17:02.280Z"
-		},
-		{
-			"id": 9,
-			"name": "Type de plat de test",
-			"color": "encore",
-			"icon": null,
-			"createdAt": "2024-03-19T15:20:19.992Z",
-			"updatedAt": "2024-03-19T15:20:19.992Z"
-		},
-		{
-			"id": 10,
-			"name": "Quatrieme test de type",
-			"color": "Quatrieme test de type",
-			"icon": null,
-			"createdAt": "2024-03-19T15:28:08.276Z",
-			"updatedAt": "2024-03-19T15:28:08.276Z"
+			"id": 9002,
+			"name": "végétarien",
+			"color": "teal-600",
+			"icon": 32,
+			"createdAt": "2024-03-04T09:51:00.000Z",
+			"updatedAt": "2024-03-04T09:51:00.000Z"
 		}
 	],
 	"blogArticles": [

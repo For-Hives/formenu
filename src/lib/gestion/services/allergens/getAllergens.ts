@@ -1,5 +1,5 @@
 export const allergensList = [
-	{ key: 'is_allergen_eggs', name: 'Oeufs' },
+	{ key: 'is_allergen_eggs', name: 'Œufs' },
 	{ key: 'is_allergen_fishes', name: 'Poissons' },
 	{ key: 'is_allergen_shellfishes', name: 'Crustacés' },
 	{ key: 'is_allergen_peanuts', name: 'Arachides' },

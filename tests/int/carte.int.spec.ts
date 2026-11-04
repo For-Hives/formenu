@@ -120,8 +120,12 @@ describe('lecture publique (droits du public, aucun jeton)', () => {
 		const c1 = cats.find(c => c.id === 1) as Categorie
 		// Plats sans catégorie dans Strapi (1, 4, 6, 9, 10) rattachés par le seed le 04/11/2026 : ils sont sur la carte.
 		expect(c1.dishes.map(p => p.id)).toEqual([3, 4, 5, 6])
-		expect((cats.find(c => c.id === 2) as Categorie).dishes.map(p => p.id)).toEqual([1, 2, 9])
-		expect((cats.find(c => c.id === 3) as Categorie).dishes.map(p => p.id)).toEqual([7, 10])
+		// Foie gras (7) rangé avec les entrées le 04/11/2026 ; plats fictifs ajoutés (ids 9001+) dans les sections vides.
+		expect((cats.find(c => c.id === 2) as Categorie).dishes.map(p => p.id)).toEqual([1, 2, 7, 9])
+		expect((cats.find(c => c.id === 3) as Categorie).dishes.map(p => p.id)).toEqual([10, 9012, 9013])
+		expect((cats.find(c => c.id === 4) as Categorie).dishes.map(p => p.id)).toEqual([9001, 9002, 9003, 9004])
+		expect((cats.find(c => c.id === 11) as Categorie).dishes.map(p => p.id)).toEqual([9005, 9006, 9007])
+		expect((cats.find(c => c.id === 12) as Categorie).dishes.map(p => p.id)).toEqual([9008, 9009, 9010, 9011])
 		const c10 = cats.find(c => c.id === 10) as Categorie
 		expect(c10.categories.map(c => c.id)).toEqual([1, 2, 3, 4])
 		const huitres = (cats.find(c => c.id === 2) as Categorie).dishes.find(p => p.id === 2) as Plat

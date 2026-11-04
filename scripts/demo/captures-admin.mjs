@@ -35,11 +35,18 @@ const ECRANS = [
 	{ nom: 'carte', chemin: '/admin/cartes/5' },
 	// Onglet « Informations et apparence » : la légende de /demo parle des réglages (titre, dates, couleur…).
 	{ nom: 'reglages-carte', chemin: '/admin/cartes/5/modifier', onglet: 'Informations et apparence' },
-	// Plat visé par son nom (et non le premier de la liste) : la fiche montrée sur /demo reste cohérente.
-	{ nom: 'plat', chemin: '/admin/plats', plat: "Douzaine d'huîtres" },
+	// Plat visé par son nom (et non le premier de la liste) : la fiche montrée sur /demo reste cohérente. La légende
+	// annonce une photo : la demi-douzaine en a une, et ses ingrédients sont courts.
+	{ nom: 'plat', chemin: '/admin/plats', plat: "Demi-douzaine d'huîtres" },
 ]
 
-const navigateur = await chromium.launch()
+// Chromium complet (channel « chromium ») et non le headless shell, qui n'embarque que l'anglais : avec --lang,
+// les champs de date affichent « jj/mm/aaaa » et non « dd/mm/yyyy ».
+const navigateur = await chromium.launch({
+	channel: 'chromium',
+	args: ['--lang=fr-FR'],
+	env: { ...process.env, LANG: 'fr_FR.UTF-8' },
+})
 const contexte = await navigateur.newContext({
 	viewport: { width: 1440, height: 900 },
 	locale: 'fr-FR',

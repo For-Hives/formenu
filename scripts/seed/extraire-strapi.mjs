@@ -4,7 +4,8 @@
  * (restaurant 1 de la v1, slug SLUG ci-dessous) et les écrit dans seed/demo/donnees.json, la source unique du seed.
  *
  * ATTENTION : dans Strapi, ce restaurant porte encore le nom, l'adresse et les plats d'un VRAI restaurant.
- * seed/demo/donnees.json a été rendu fictif à la main (« Le Cormoran Bleu », plats renommés, adresse fictive) :
+ * seed/demo/donnees.json a été rendu fictif à la main (« Le Cormoran Bleu », plats renommés, adresse fictive ; le
+ * 04/11/2026 : plats ajoutés à partir de l'id 9001, allergènes et régimes corrigés, types de plat de test retirés) :
  * réextraire écraserait ce travail. Ne relancer que vers un autre fichier (premier argument), puis reporter
  * à la main ce qui doit l'être.
  *

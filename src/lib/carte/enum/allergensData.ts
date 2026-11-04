@@ -25,7 +25,7 @@ export const allergens: Allergene[] = [
 		key: 'is_allergen_eggs',
 		src: '/images/allergens/eggs.svg',
 		alt: 'eggs',
-		title: 'Oeufs',
+		title: 'Œufs',
 	},
 	{
 		key: 'is_allergen_fishes',

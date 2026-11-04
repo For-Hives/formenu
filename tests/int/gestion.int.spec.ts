@@ -2,7 +2,8 @@
  * Admin des restaurateurs (lots L6-L7) : les opérations appelées par les Server Actions.
  *
  * 1. Les données remises au format de l'ancienne API sont celles que l'ancien Strapi renvoyait au compte
- *    de test (réponses enregistrées dans fixtures/strapi-admin), sur tout ce que l'écran affiche.
+ *    de test (réponses enregistrées dans fixtures/strapi-admin), sur tout ce que l'écran affiche. Réponses
+ *    réalignées le 04/11/2026 sur seed/demo/donnees.json (plats fictifs ajoutés, allergènes corrigés, types de test retirés).
  * 2. Cloisonnement : le restaurateur A ne lit, ne crée, ne modifie ni ne supprime rien chez B.
  * 3. Corrections de l'ancien admin : image conservée, dates d'ingrédient, plats d'une catégorie, mot de passe.
  * 4. Gestion des cartes (L7) : création, réglages, ordre des catégories et des plats, suppression.
@@ -127,7 +128,9 @@ describe('données au format de l’ancienne API (compte de test, restaurant de 
 			])
 		// Strapi rendait les types dans l'ordre physique de la table (3, 5, 2…) ; la v2 les trie par id (liste déroulante).
 		const parId = (l: unknown[][]) => [...l].sort((a, b) => (a[0] as number) - (b[0] as number))
-		expect(rest(await ops.typesDePlat(A))).toEqual(parId(rest(fixture('type-dishes'))))
+		// Types du jeu de démo seulement : une base plus ancienne garde des types de test que le seed ne supprime pas.
+		const idsTypes = new Set(rest(fixture('type-dishes')).map(t => t[0]))
+		expect(rest(await ops.typesDePlat(A)).filter(t => idsTypes.has(t[0]))).toEqual(parId(rest(fixture('type-dishes'))))
 		expect(rest(await ops.categoriesDeProfondeur(A, 1))).toEqual(rest(fixture('categories-depth1')))
 		const carte = (c: Doc) => [c.id, c.title, c.description, c.activated, c.fonts, c.fonts_title]
 		expect((await ops.cartesDuRestaurant(A)).map(carte)).toEqual(fixture('my-menus').map(carte))

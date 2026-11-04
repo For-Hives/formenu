@@ -214,18 +214,6 @@ export function BusinessReferralProgram() {
 								télécharger l&apos;image
 							</a>
 						</div>
-						<div>
-							Vous pouvez télécharger la maquette de ForMenu -{' '}
-							<a
-								className={'font-semibold text-indigo-700 underline'}
-								target={'_blank'}
-								href={'/ForMenu-Maquette.pdf'}
-								download
-								rel="noopener"
-							>
-								télécharger la maquette
-							</a>
-						</div>
 						<div className={'mt-8'}>
 							<Button href="mailto:contact@formenu.fr" color="blue">
 								Intéressés ? Des questions ? Contactez-nous !

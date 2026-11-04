@@ -74,7 +74,7 @@ const ECRANS = [
 	{
 		image: reglagesCarte,
 		titre: 'Les réglages de la carte',
-		texte: 'Titre, description, dates, image, couleur et catégories : la carte est prête à être mise en ligne.',
+		texte: 'Titre, description, dates, image, fonds, couleur et polices : la carte est prête à être mise en ligne.',
 		alt: "Réglages d'une carte dans l'administration ForMenu",
 	},
 ]

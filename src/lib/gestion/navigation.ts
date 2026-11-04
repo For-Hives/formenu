@@ -32,7 +32,6 @@ export const liensNav: LienNav[] = [
 	{ href: '/admin/plats', icone: 'fi-rr-room-service', texte: 'Mes plats', actif: true, tuto: 'nav-plats' },
 	{ href: '/admin/tutoriel', icone: 'fi-rr-graduation-cap', texte: 'Tutoriel', actif: true, tuto: 'nav-tutoriel' },
 	{ href: '/admin/mes-stats', icone: 'fi-rr-chart-pie-alt', texte: 'Mes stats', actif: false },
-	{ href: '/admin/exporter', icone: 'fi-rr-file-export', texte: 'Exporter', actif: false },
 	{ href: '/admin/mes-parametres', icone: 'fi-rr-settings-sliders', texte: 'Mes paramètres', actif: false },
 ]
 

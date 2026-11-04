@@ -5,6 +5,7 @@ import { AllergensComponents } from '@/components/carte/Dishes/Allergens.compone
 import { ShoppingCartButtonAddComponents } from '@/components/carte/ShoppingCartComponents/ShoppingCartButtonAdd.components'
 import SkeletonDishComponents from '@/components/carte/Skeletons/SkeletonComponent/SkeletonDish.components'
 import type { AvecRestaurant, CarteDish } from '@/lib/carte/types'
+import { formaterPrix } from '@/lib/prix'
 
 export function DishesComponents({
 	dish,
@@ -49,7 +50,7 @@ export function DishesComponents({
 						}}
 						className={`flex h-full w-full flex-col gap-4`}
 					>
-						<div className={'flex w-full items-center justify-start gap-4'}>
+						<div className={`flex w-full items-center justify-start gap-4 ${cartView ? '' : 'pr-8'}`}>
 							{image && (
 								<Image
 									alt={dish?.name ?? 'icon'}
@@ -78,7 +79,9 @@ export function DishesComponents({
 								<div className={'w-5/12'} />
 								<div className={'h-full w-7/12'}>
 									<p className={'text-start text-sm text-gray-600'}>{dish?.description}</p>
-									<p className={'text-end text-xs italic text-gray-700'}>{dish?.price}&nbsp;€</p>
+									{typeof dish.price === 'number' && (
+										<p className={'text-end text-xs italic text-gray-700'}>{formaterPrix(dish.price)}</p>
+									)}
 								</div>
 							</div>
 						)}
@@ -104,9 +107,9 @@ export function DishesComponents({
 									</p>
 								</div>
 							)}
-							{!isExpanded && dish?.price && (
+							{!isExpanded && typeof dish?.price === 'number' && (
 								<div className={'flex h-full flex-col items-end justify-end'}>
-									<p className={'text-xs italic text-gray-700'}>{dish?.price}&nbsp;€</p>
+									<p className={'text-xs italic text-gray-700'}>{formaterPrix(dish.price)}</p>
 								</div>
 							)}
 						</div>

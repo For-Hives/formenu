@@ -29,6 +29,7 @@ import type {
 	PlatEnEdition,
 	PlatStrapi,
 } from '@/lib/gestion/types'
+import { formaterPrix } from '@/lib/prix'
 import { SearchIcon } from '../../IconsJSX/SearchIcon'
 
 /** Description d'un plat raccourcie pour le tableau ; un plat de l'ajout rapide n'en a pas (null). */
@@ -132,8 +133,7 @@ export function DishTableComponent({
 				case 'price':
 					return (
 						<div className="">
-							<span className={'italic'}>{dish.price}</span>
-							<span className={'opacity-80'}>€</span>
+							<span className={'italic'}>{typeof dish.price === 'number' ? formaterPrix(dish.price) : '—'}</span>
 						</div>
 					)
 

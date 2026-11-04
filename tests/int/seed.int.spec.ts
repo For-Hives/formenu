@@ -109,7 +109,12 @@ describe('seed du restaurant de démo', () => {
 		expect(menus.docs.map(x => [x.id, x.title, x.description, x.activated, iso(x.createdAt)])).toEqual(
 			d.menus.map(x => [x.id, x.title, x.description, x.activated, x.createdAt])
 		)
-		const types = await payload.find({ collection: 'type-dishes', ...o })
+		// Types du jeu de démo seulement : le seed ne supprime jamais un type (une base plus ancienne garde ses types de test).
+		const types = await payload.find({
+			collection: 'type-dishes',
+			where: { id: { in: d.typeDishes.map(t => t.id) } },
+			...o,
+		})
 		expect(types.docs.map(t => [t.id, t.name, t.color, rel(t.icon)])).toEqual(
 			d.typeDishes.map(t => [t.id, t.name, t.color, t.icon])
 		)
@@ -158,7 +163,11 @@ describe('seed du restaurant de démo', () => {
 		const a = await payload.findByID({ collection: 'users', id: m.A.user.id, ...u })
 		expect(rel(a.company)).toBe(1)
 		// Le jeu de démo est bien remis : types de plat et médias communs au complet.
-		const types = await payload.find({ collection: 'type-dishes', ...u })
+		const types = await payload.find({
+			collection: 'type-dishes',
+			where: { id: { in: d.typeDishes.map(t => t.id) } },
+			...u,
+		})
 		expect(types.docs.map(t => [t.id, t.name, rel(t.icon)])).toEqual(d.typeDishes.map(t => [t.id, t.name, t.icon]))
 		expect(
 			(

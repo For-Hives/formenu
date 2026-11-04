@@ -27,7 +27,6 @@ export function Pricing() {
 						features={[
 							'Créations de 3 menus personnalisés',
 							'Customisation partielle avec les thèmes par défaut',
-							'Export imprimable des menus',
 							'Désactivation des plats, et ingrédient à la volée',
 							'Le client à accès au tri, recherche, et filtre des plats',
 							'Le client peut voir les ingrédients des plats',

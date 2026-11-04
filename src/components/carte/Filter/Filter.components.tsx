@@ -32,7 +32,7 @@ function FilterComponents({ dishes, content_website_from_company }: AvecRestaura
 						toggleFilterModal()
 					}}
 				/>
-				<div className={'z-50 ml-4 flex w-full flex-col items-end justify-center gap-4'}>
+				<div className={'z-50 mx-4 flex flex-col items-end justify-center gap-4'}>
 					<button
 						onClick={() => {
 							toggleFilterModal()
@@ -54,7 +54,7 @@ function FilterComponents({ dishes, content_website_from_company }: AvecRestaura
 					<FuzzySearchFieldComponents dishes={dishes} content_website_from_company={content_website_from_company} />
 					<div className={'relative flex w-full max-w-lg items-center justify-end shadow-xl'}>
 						<div
-							className={`relative flex h-full w-full flex-col gap-8 rounded-l-lg border border-${
+							className={`relative flex h-full w-full flex-col gap-8 rounded-lg border border-${
 								content_website_from_company?.color ?? 'blue'
 							}-950 bg-gray-50 pb-10`}
 						>
@@ -83,7 +83,7 @@ function FilterComponents({ dishes, content_website_from_company }: AvecRestaura
 									<Image src={'/icons/regime_alimentaire.svg'} alt={'regime alimentaire'} width={20} height={20} />
 									<p className={'text-sm font-bold'}>
 										Régime alimentaire{' '}
-										<span className={'text-xs font-light italic'}>(Selectionnez votre régime alimentaire)</span>
+										<span className={'text-xs font-light italic'}>(Sélectionnez votre régime alimentaire)</span>
 									</p>
 								</div>
 							</div>
@@ -94,7 +94,7 @@ function FilterComponents({ dishes, content_website_from_company }: AvecRestaura
 									<p className={'text-sm font-bold'}>
 										Allergènes{' '}
 										<span className={'text-xs font-light italic'}>
-											(Selectionnez les éléments dont vous êtes allergique)
+											(Sélectionnez les éléments auxquels vous êtes allergique)
 										</span>
 									</p>
 								</div>
