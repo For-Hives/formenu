@@ -10,6 +10,7 @@ import type { Payload } from 'payload'
 import sharp from 'sharp'
 import { beforeAll, describe, expect, it } from 'vitest'
 
+import { reponseErreurPayload } from '../../src/lib/gestion/serveur/erreurs'
 import * as ops from '../../src/lib/gestion/serveur/operations'
 import { urlMemeOrigine } from '../../src/lib/gestion/serveur/strapi'
 import {
@@ -92,6 +93,18 @@ describe('envoi d’une image de plat', () => {
 			ops.envoyerImage(ctx(m.B.user), { data: gif, mimetype: 'image/gif', name: 'x.gif', size: gif.length })
 		).rejects.toBeTruthy()
 	})
+
+	it('contenu qui n’est pas une image (SVG déclaré PNG) : refusé, message en français (plat et logo)', async () => {
+		const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect/></svg>')
+		const faux = { data: svg, mimetype: 'image/png', name: 'faux.png', size: svg.length }
+		const erreurPlat = await ops.envoyerImage(ctx(m.B.user), faux).catch(e => e)
+		expect(erreurPlat).toBeInstanceOf(Error)
+		expect(reponseErreurPayload(erreurPlat)).toEqual({ statut: 400, message: MESSAGE_FORMAT })
+		const erreurLogo = await ops.majLogoRestaurant(ctx(m.B.user), faux).catch(e => e)
+		expect(reponseErreurPayload(erreurLogo)).toEqual({ statut: 400, message: MESSAGE_FORMAT })
+		// Autres erreurs : pas de détail interne.
+		expect(reponseErreurPayload(new Error('boom'))).toEqual({ statut: 500, message: null })
+	})
 })
 
 describe('logo du restaurant', () => {
@@ -148,5 +161,65 @@ describe('logo du restaurant', () => {
 		}
 		expect(apresB.content?.homeImage ?? null).toEqual(avantB.content?.homeImage ?? null)
 		await expect(ops.majLogoRestaurant(ctx(m.superadmin), png('x.png'))).rejects.toBeInstanceOf(ops.ErreurAdmin)
+	})
+
+	it('l’ancien logo est supprimé s’il n’est plus utilisé, gardé s’il sert ailleurs', async () => {
+		const premier = await ops.majLogoRestaurant(ctx(m.B.user), png('logo-1.png'))
+		const idPremier = (
+			(await payload.findByID({ collection: 'companies', id: m.B.company, ...o })) as unknown as {
+				content: { homeImage: number }
+			}
+		).content.homeImage
+		expect(premier.url).toMatch(/logo-1/)
+		await ops.majLogoRestaurant(ctx(m.B.user), png('logo-2.png'))
+		await expect(payload.findByID({ collection: 'media', id: idPremier, ...o })).rejects.toBeTruthy()
+
+		// Logo aussi utilisé comme image d'un plat : gardé quand on le retire.
+		const idSecond = (
+			(await payload.findByID({ collection: 'companies', id: m.B.company, ...o })) as unknown as {
+				content: { homeImage: number }
+			}
+		).content.homeImage
+		const plat = await payload.create({
+			collection: 'dishes',
+			data: { name: 'Plat au logo', company: m.B.company, image: idSecond } as never,
+			...o,
+		})
+		await ops.majLogoRestaurant(ctx(m.B.user), null)
+		expect((await payload.findByID({ collection: 'media', id: idSecond, ...o })).id).toBe(idSecond)
+		await payload.delete({ collection: 'dishes', id: plat.id, ...o })
+
+		// Logo aussi image de fond de l'accueil (champ à plusieurs images) : gardé.
+		const troisieme = await ops.majLogoRestaurant(ctx(m.B.user), png('logo-3.png'))
+		expect(troisieme.url).toMatch(/logo-3/)
+		const idTroisieme = (
+			(await payload.findByID({ collection: 'companies', id: m.B.company, ...o })) as unknown as {
+				content: { homeImage: number }
+			}
+		).content.homeImage
+		await payload.update({
+			collection: 'companies',
+			id: m.B.company,
+			data: { content: { homeBackgroundImages: [idTroisieme] } } as never,
+			...o,
+		})
+		await ops.majLogoRestaurant(ctx(m.B.user), null)
+		expect((await payload.findByID({ collection: 'media', id: idTroisieme, ...o })).id).toBe(idTroisieme)
+
+		// Logo aussi fond d'une carte (champ à plusieurs images) : gardé.
+		await ops.majLogoRestaurant(ctx(m.B.user), png('logo-4.png'))
+		const idQuatrieme = (
+			(await payload.findByID({ collection: 'companies', id: m.B.company, ...o })) as unknown as {
+				content: { homeImage: number }
+			}
+		).content.homeImage
+		const carte = await payload.create({
+			collection: 'menus',
+			data: { title: 'Carte au logo', company: m.B.company, background: [idQuatrieme] } as never,
+			...o,
+		})
+		await ops.majLogoRestaurant(ctx(m.B.user), null)
+		expect((await payload.findByID({ collection: 'media', id: idQuatrieme, ...o })).id).toBe(idQuatrieme)
+		await payload.delete({ collection: 'menus', id: carte.id, ...o })
 	})
 })

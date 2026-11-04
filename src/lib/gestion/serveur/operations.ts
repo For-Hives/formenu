@@ -837,12 +837,51 @@ export async function logoDuRestaurant(ctx: Ctx): Promise<LogoDuRestaurant> {
 }
 
 /**
+ * Supprime un ancien logo s'il appartient au restaurant et que plus rien ne l'utilise (accueil et fonds du
+ * restaurant, plats, cartes, catégories, types de plat, réglages du site). Un média commun ou encore utilisé
+ * est gardé. Ne lève jamais : le logo est déjà changé, un échec ici laisse seulement l'image dans les médias.
+ */
+async function supprimerAncienLogo(ctx: Ctx, cid: number, idMedia: number): Promise<void> {
+	try {
+		const media = (await ctx.payload.findByID({
+			collection: 'media',
+			id: idMedia,
+			depth: 0,
+			overrideAccess: true,
+		})) as unknown as Doc
+		if (idRel(media.company) !== cid) return
+		const utilisations = (collection: CollectionSlug, where: Where) =>
+			ctx.payload.count({ collection, where, overrideAccess: true }).then(r => r.totalDocs)
+		const comptes = await Promise.all([
+			utilisations('companies', {
+				or: [{ 'content.homeImage': { equals: idMedia } }, { 'content.homeBackgroundImages': { in: [idMedia] } }],
+			}),
+			utilisations('dishes', { image: { equals: idMedia } }),
+			utilisations('menus', { or: [{ image: { equals: idMedia } }, { background: { in: [idMedia] } }] }),
+			utilisations('categories', { icon: { equals: idMedia } }),
+			utilisations('type-dishes', { icon: { equals: idMedia } }),
+		])
+		if (comptes.some(n => n > 0)) return
+		const site = (await ctx.payload.findGlobal({ slug: 'site', depth: 0, overrideAccess: true })) as unknown as Doc
+		const fonds = Array.isArray(site.homeBackgroundImages) ? site.homeBackgroundImages.map(idRel) : []
+		if (idRel(site.homeImage) === idMedia || fonds.includes(idMedia)) return
+		await ctx.payload.delete({ collection: 'media', id: idMedia, ...comme(ctx) })
+	} catch {
+		// Image gardée dans les médias du restaurant.
+	}
+}
+
+/**
  * Change le logo du restaurant de l'utilisateur (id lu de la session, jamais du client) : l'image est créée
  * chez lui (hook de Media : format, taille, restaurant imposé), puis seule `content.homeImage` change.
- * `fichier` null retire le logo (l'image reste dans les médias du restaurant).
+ * `fichier` null retire le logo. L'ancien logo est supprimé des médias s'il n'est plus utilisé nulle part.
  */
 export async function majLogoRestaurant(ctx: Ctx, fichier: Fichier | null): Promise<LogoDuRestaurant> {
 	const cid = exigerRestaurant(ctx)
+	const avant = (await ctx.payload
+		.findByID({ collection: 'companies', id: cid, depth: 0, ...comme(ctx) })
+		.catch(() => null)) as Doc | null
+	const ancienLogo = idRel(((avant?.content ?? {}) as Doc).homeImage)
 	let idLogo: number | null = null
 	if (fichier) {
 		const media = await ctx.payload.create({
@@ -861,6 +900,7 @@ export async function majLogoRestaurant(ctx: Ctx, fichier: Fichier | null): Prom
 		depth: 0,
 		...comme(ctx),
 	})
+	if (ancienLogo !== null && ancienLogo !== idLogo) await supprimerAncienLogo(ctx, cid, ancienLogo)
 	return logoDuRestaurant(ctx)
 }
 
