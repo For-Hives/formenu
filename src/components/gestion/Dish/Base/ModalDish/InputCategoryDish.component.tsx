@@ -40,7 +40,8 @@ export function InputCategoryDishComponent({
 							classNames={customInput}
 							color="primary"
 							variant="bordered"
-							selectedKeys={field.value.toString()}
+							// Un ensemble de clés : une chaîne était parcourue caractère par caractère ("12" sélectionnait 1 et 2).
+							selectedKeys={field.value ? [String(field.value)] : []}
 							radius="sm"
 							data-cy={name}
 							id={name}

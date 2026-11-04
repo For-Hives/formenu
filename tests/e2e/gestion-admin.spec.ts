@@ -1,6 +1,7 @@
 /**
  * Admin des restaurateurs (04/11/2026) : logo du restaurant en haut à gauche, envoi d'image avec message
- * clair, interrupteurs d'un même plat qui ne se contredisent plus.
+ * clair, interrupteurs d'un même plat qui ne se contredisent plus, image d'un plat jamais reprise par le
+ * plat ouvert ensuite.
  */
 import { expect, type Page, test } from '@playwright/test'
 
@@ -61,6 +62,8 @@ test('logo du restaurant : ForMenu par défaut, puis le sien dans la navigation,
 
 	await page.goto('/admin/profil')
 	await page.getByRole('tab', { name: 'Mon restaurant' }).click()
+	// Le logo est aussi l'accueil de la carte publique : confirmation demandée avant de le retirer.
+	page.once('dialog', dialogue => dialogue.accept())
 	await page.getByRole('button', { name: 'Retirer le logo' }).click()
 	await expect(page.getByText('Logo retiré')).toBeVisible()
 	await expect(logoNav).toHaveAttribute('alt', 'Logo ForMenu')
@@ -93,4 +96,56 @@ test('un plat basculé dans sa rangée l’est aussi dans sa modale, et inversem
 
 	await page.reload()
 	await expect(page.locator('div.group.relative.grid').first().locator('input[role="switch"]')).toBeChecked()
+})
+
+test('une image envoyée dans la modale d’un plat puis abandonnée ne passe pas au plat ouvert ensuite', async ({
+	page,
+}) => {
+	await seConnecter(page, COMPTE_TEST.email, COMPTE_TEST.password)
+	await page.goto('/admin/plats')
+	const rangees = page.locator('tbody tr')
+	const modale = page.getByRole('dialog')
+	await expect(rangees.first()).toBeVisible()
+	const idDe = async (i: number) => (await rangees.nth(i).locator('td').first().innerText()).trim()
+	const imageDe = async (id: string) =>
+		(await (await page.request.get(`/api/dishes/${id}?depth=0`)).json()).image ?? null
+
+	// Plat B : le premier (après A) dont la catégorie est renseignée, pour pouvoir l'enregistrer tel quel.
+	const ouvrir = async (i: number) => {
+		await rangees.nth(i).getByTitle('Modifier le plat').click()
+		await expect(modale).toBeVisible()
+	}
+	const fermer = async () => {
+		await page.keyboard.press('Escape')
+		await expect(modale).toBeHidden()
+	}
+	let indiceB = -1
+	for (let i = 1; i < (await rangees.count()) && indiceB < 0; i++) {
+		await ouvrir(i)
+		const categorie = (await modale.locator('button[data-slot=trigger]').first().innerText()).trim()
+		if (!categorie.startsWith('Catégorie du plat')) indiceB = i
+		await fermer()
+	}
+	expect(indiceB).toBeGreaterThan(0)
+	const idB = await idDe(indiceB)
+	const imageAvant = await imageDe(idB)
+
+	// Plat A : image envoyée, puis modale fermée par Échap sans enregistrer.
+	await ouvrir(0)
+	await modale
+		.getByTestId('zone-image')
+		.locator('input[type=file]')
+		.setInputFiles({ name: 'image-du-plat-a.png', mimeType: 'image/png', buffer: PNG })
+	await expect(page.getByText('Image envoyée avec succès')).toBeVisible()
+	await expect(modale.getByTestId('zone-image').locator('img')).toHaveAttribute('src', /image-du-plat-a/)
+	await fermerNotifications(page)
+	await fermer()
+
+	// Plat B : son image à lui (ou aucune), et l'enregistrer ne la change pas.
+	await ouvrir(indiceB)
+	const apercu = modale.getByTestId('zone-image').locator('img')
+	if (await apercu.count()) await expect(apercu).not.toHaveAttribute('src', /image-du-plat-a/)
+	await modale.getByRole('button', { name: 'Enregistrer & fermer' }).click()
+	await expect(modale).toBeHidden()
+	expect(await imageDe(idB)).toEqual(imageAvant)
 })

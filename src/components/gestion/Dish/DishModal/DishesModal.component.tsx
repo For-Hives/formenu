@@ -26,6 +26,8 @@ import type {
 	PlatEnEdition,
 } from '@/lib/gestion/types'
 
+const MESSAGE_CATEGORIE_REQUISE = "Choisissez une catégorie : sans elle, le plat n'apparaît pas sur la carte."
+
 const dishschema = z.object({
 	name_dish: z.string({ required_error: 'Le nom du plat est requis.' }).min(1, 'Le nom du plat est requis.'),
 	description_dish: z
@@ -34,10 +36,11 @@ const dishschema = z.object({
 	price_dish: z
 		.string({ required_error: 'Le prix du plat est requis.' })
 		.regex(/^\d+(\.\d{1,2})?$/, 'Le prix est invalide.'),
-	category_dish: z.string({
-		required_error: 'La catégorie du plat est requise.',
-	}),
-	type_dish: z.string({ required_error: 'Le type du plat est requis.' }),
+	// Sans catégorie, le plat n'apparaît pas sur la carte publique : elle reste obligatoire (liste vide si le plat
+	// n'en a pas encore, jamais celle du plat ouvert juste avant).
+	category_dish: z.string({ required_error: MESSAGE_CATEGORIE_REQUISE }).min(1, MESSAGE_CATEGORIE_REQUISE),
+	// Type facultatif (aucun effet sur la carte publique).
+	type_dish: z.string(),
 })
 
 /** Commandes de la modale, par sa ref. */
@@ -92,6 +95,8 @@ export const DishesModal = forwardRef<
 			setLastDishClicked(newDish)
 
 			setIsAddMode(false)
+			// L'image envoyée dans un autre plat (puis abandonnée ou enregistrée) ne doit jamais passer à celui-ci.
+			setUploadedImage(null)
 
 			// Champs absents du formulaire (il attend name_dish…) : ces setValue de l'ancien admin n'ont aucun effet,
 			// les valeurs arrivent par le reset() de l'effet plus bas. Gardés tels quels.
@@ -220,7 +225,7 @@ export const DishesModal = forwardRef<
 				category => category.id.toString() === data.category_dish.toString()
 			),
 			type_dish: (typeDishesFromStore as EntreeRest<AttributsTypePlat>[]).find(
-				typeDish => typeDish.id.toString() === data.type_dish.toString()
+				typeDish => typeDish.id.toString() === data.type_dish
 			),
 			// Sans nouvelle image, le plat garde la sienne (et le tableau aussi).
 			image: uploadedImage ?? lastDishClicked.image ?? null,
@@ -322,11 +327,19 @@ export const DishesModal = forwardRef<
 				name_dish: lastDishClicked.name as string,
 				description_dish: lastDishClicked.description as string,
 				price_dish: lastDishClicked.price?.toString() as string,
-				category_dish: lastDishClicked.category?.id?.toString() as string,
-				type_dish: lastDishClicked.type_dish?.id?.toString() as string,
+				// '' (liste vide) quand le plat n'a pas de catégorie ou de type : `undefined` gardait la valeur du plat
+				// ouvert juste avant, affichée comme si c'était la sienne.
+				category_dish: lastDishClicked.category?.id != null ? String(lastDishClicked.category.id) : '',
+				type_dish: lastDishClicked.type_dish?.id != null ? String(lastDishClicked.type_dish.id) : '',
 			})
 		}
 	}, [lastDishClicked, reset, isAddMode])
+
+	// Toute fermeture (Échap, croix, Annuler, après enregistrement) oublie l'image envoyée : elle appartenait au
+	// plat de cette ouverture.
+	useEffect(() => {
+		if (!isOpen) setUploadedImage(null)
+	}, [isOpen])
 
 	useEffect(() => {
 		setSession(session)
