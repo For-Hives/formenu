@@ -67,27 +67,38 @@ test('carte créée, remplie, réordonnée, activée, visible en public, puis su
 	const id = Number(page.url().match(/cartes\/(\d+)\/modifier/)?.[1])
 	expect(id).toBeGreaterThan(0)
 
-	// 2. Deux catégories, chacune avec une sous-catégorie (les plats se rangent dans les sous-catégories,
-	//    comme dans l'ancienne API : profondeur 0 = rubrique de la carte, profondeur 1 = liste de plats).
-	const ajouter = async (bouton: string, nom: string) => {
-		await page.getByRole('button', { name: bouton }).last().click()
-		await page.getByLabel('Nom de la nouvelle catégorie').fill(nom)
+	// 2. Deux sections, chacune avec une sous-section (les plats se rangent dans les sous-sections, comme dans
+	//    l'ancienne API : profondeur 0 = rubrique de la carte, profondeur 1 = liste de plats).
+	const ajouterSection = async (nom: string) => {
+		await page.getByRole('button', { name: 'Ajouter une section', exact: true }).click()
+		await page.getByLabel('Nom de la nouvelle section').fill(nom)
 		await action(page, () => page.getByRole('button', { name: 'Ajouter', exact: true }).click())
-		await expect(page.getByText(nom).first()).toBeVisible()
+		await expect(page.getByRole('button', { name: `Renommer la section « ${nom} »` })).toBeVisible()
 	}
-	await ajouter('+ Ajouter une catégorie', 'Entrées E2E')
-	await ajouter('+ Ajouter une sous-catégorie', 'Froides E2E')
-	await ajouter('+ Ajouter une catégorie', 'Plats E2E')
-	await ajouter('+ Ajouter une sous-catégorie', 'Chauds E2E')
+	const ajouterSousSection = async (section: string, nom: string) => {
+		await page
+			.locator('li[data-section]', { has: page.getByRole('button', { name: `Renommer la section « ${section} »` }) })
+			.getByRole('button', { name: 'Ajouter une sous-section' })
+			.click()
+		await page.getByLabel('Nom de la nouvelle sous-section').fill(nom)
+		await action(page, () => page.getByRole('button', { name: 'Ajouter', exact: true }).click())
+		await expect(page.getByRole('button', { name: `Renommer la sous-section « ${nom} »` })).toBeVisible()
+	}
+	await ajouterSection('Entrées E2E')
+	await ajouterSousSection('Entrées E2E', 'Froides E2E')
+	await ajouterSection('Plats E2E')
+	await ajouterSousSection('Plats E2E', 'Chauds E2E')
 
-	// 3. « Plats » remonte au-dessus de « Entrées ».
-	await action(page, () => page.getByRole('button', { name: 'Monter Plats E2E' }).click())
-	await expect
-		.poll(async () => {
-			const ordre = await page.locator('span.font-playpen_sans.font-bold').allInnerTexts()
-			return ordre.indexOf('Plats E2E') < ordre.indexOf('Entrées E2E')
-		})
-		.toBe(true)
+	// 3. « Plats » remonte au-dessus de « Entrées » par glisser-déposer au clavier (poignée, Espace, flèche, Espace).
+	const sections = () => page.locator('li[data-section] button[aria-label^="Renommer la section"]').allInnerTexts()
+	await page.getByRole('button', { name: 'Tout replier' }).click()
+	await page.getByRole('button', { name: 'Déplacer la section « Plats E2E »' }).focus()
+	await page.keyboard.press('Space')
+	await page.keyboard.press('ArrowUp')
+	await action(page, () => page.keyboard.press('Space'))
+	await expect.poll(sections).toEqual(['Plats E2E', 'Entrées E2E'])
+	await page.reload()
+	await expect.poll(sections).toEqual(['Plats E2E', 'Entrées E2E'])
 
 	// 4. Activation de la carte.
 	await action(page, () => page.locator('main label:has(input[role="switch"])').first().click())

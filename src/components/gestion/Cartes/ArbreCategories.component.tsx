@@ -1,32 +1,87 @@
 'use client'
-import { Button, Input } from '@nextui-org/react'
+/**
+ * Éditeur de la structure d'une carte : sections → sous-sections → plats, dans l'ordre de la carte publique.
+ *
+ * - Glisser-déposer (@dnd-kit) à la souris, au doigt (appui long sur la poignée) et au clavier (poignée, Espace,
+ *   flèches, Espace ; Échap annule) : sections entre elles, sous-sections dans leur section ou vers une autre,
+ *   plats dans leur sous-section, vers une autre, ou depuis les « plats non rangés ».
+ * - L'écran change tout de suite (état optimiste) ; le serveur vérifie et enregistre (Server Actions cloisonnées
+ *   par restaurant), et en cas d'échec l'écran revient à l'état d'avant. Un seul enregistrement à la fois.
+ * - Renommer en place, ajouter une section, une sous-section ou un plat à l'endroit voulu, activer ou désactiver
+ *   un plat, supprimer avec confirmation, icône de catégorie.
+ */
+import {
+	type Announcements,
+	type CollisionDetection,
+	closestCenter,
+	DndContext,
+	type DragEndEvent,
+	type DragOverEvent,
+	DragOverlay,
+	type DragStartEvent,
+	KeyboardSensor,
+	MeasuringStrategy,
+	MouseSensor,
+	pointerWithin,
+	TouchSensor,
+	useDroppable,
+	useSensor,
+	useSensors,
+} from '@dnd-kit/core'
+import {
+	arrayMove,
+	SortableContext,
+	sortableKeyboardCoordinates,
+	useSortable,
+	verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { Button, Chip, Spinner } from '@nextui-org/react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-/**
- * Lot L7 : arborescence des catégories d'une carte et ordre des catégories et des plats.
- * Chaque niveau s'affiche dans l'ordre de la carte publique ; les flèches échangent un élément avec son
- * voisin (le serveur renumérote 1, 2, 3…). Ajout d'une catégorie (à la racine ou sous une autre),
- * icône de catégorie, suppression confirmée. Les plats se modifient dans l'écran de la carte.
- */
-import { type ChangeEvent, useRef, useState } from 'react'
+import { type ChangeEvent, createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react'
 import { toast } from 'react-toastify'
 import ConfirmationModal, { type CommandesConfirmation } from '@/components/gestion/ConfirmationModal.component'
-import { PlusIcon } from '@/components/gestion/IconsJSX/PlusIcon'
+import ToggleComponent from '@/components/gestion/Toggle/Toggle.component'
 import {
+	basculerPlat,
 	creerCategorie,
+	creerPlat,
 	deplacerCategorie,
 	deplacerPlat,
+	deplacerSousCategorie,
 	majCategorie,
+	majPlat as majPlatAction,
+	ordonnerCategories,
+	ordonnerPlats,
+	rangerPlat,
 	supprimerCategorie,
+	supprimerPlat,
 } from '@/lib/gestion/actions'
 import { ICONE_ERREUR, ICONE_OK } from '@/lib/gestion/icones-toast'
-import type { NoeudCategorie } from '@/lib/gestion/serveur/operations'
+import type { NoeudCategorie, PlatDeNoeud } from '@/lib/gestion/serveur/operations'
 import { uploadFile } from '@/lib/gestion/services/uploadFile'
-import { customInput } from '@/lib/gestion/styles/customConfNextui'
 import type { MediaStrapi, ReponseAction } from '@/lib/gestion/types'
+import {
+	avecPlats,
+	cle,
+	conteneurDuPlat,
+	deplacerPlatVers,
+	deplacerSousVers,
+	type Etat,
+	type Genre,
+	lireCle,
+	majCategorie as majCategorieEtat,
+	majPlat,
+	NON_RANGES,
+	nomDe,
+	platsDe,
+	sectionDe,
+} from './editeur/arbre'
+import { AjoutRapide, BoutonAjout, BoutonIcone, Fleches, NomModifiable, Poignee } from './editeur/Elements.component'
 
-function notifier(reponse: ReponseAction<unknown>, succes?: string) {
+function notifier(reponse: ReponseAction<unknown> | undefined, succes?: string) {
 	if (reponse?.ok) {
 		if (succes) toast(succes, { type: 'success', icon: ICONE_OK, toastId: 'toast-alert' })
 		return true
@@ -39,278 +94,898 @@ function notifier(reponse: ReponseAction<unknown>, succes?: string) {
 	return false
 }
 
-function Fleches({
-	libelle,
-	premier,
-	dernier,
-	onMonter,
-	onDescendre,
+const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`
+
+type Suppression =
+	| { genre: 'section'; noeud: NoeudCategorie }
+	| { genre: 'sous'; noeud: NoeudCategorie }
+	| { genre: 'plat'; plat: PlatDeNoeud }
+
+type Editeur = {
+	etat: Etat
+	menuId: number
+	/** genre de l'élément en cours de glisser */
+	actif: Genre | null
+	/** un enregistrement est en cours : glisser et flèches attendent */
+	enCours: boolean
+	replies: Set<number>
+	basculerRepli: (id: number) => void
+	renommerCategorie: (id: number, nom: string) => Promise<boolean>
+	renommerPlat: (id: number, nom: string) => Promise<boolean>
+	activerPlat: (id: number, actif: boolean) => Promise<void>
+	changerIcone: (id: number, event: ChangeEvent<HTMLInputElement>) => Promise<void>
+	ajouterCategorie: (nom: string, parent: number | null) => Promise<boolean>
+	ajouterPlat: (nom: string, prix: number | null, categorie: number) => Promise<boolean>
+	monter: (genre: 'categorie' | 'plat', id: number, sens: 'haut' | 'bas') => Promise<void>
+	supprimer: (cible: Suppression) => void
+}
+
+const ContexteEditeur = createContext<Editeur | null>(null)
+const useEditeur = () => useContext(ContexteEditeur) as Editeur
+
+/** Élément triable : poignée, styles pendant le glisser, droppable seulement pour le même genre. */
+function useTriable(genre: Genre, id: number, desactiveDepot = false) {
+	const { actif, enCours } = useEditeur()
+	const triable = useSortable({
+		id: cle[genre](id),
+		data: { genre },
+		disabled: { draggable: enCours, droppable: desactiveDepot || (actif !== null && actif !== genre) },
+	})
+	const style = {
+		transform: CSS.Translate.toString(triable.transform),
+		transition: triable.transition,
+	}
+	return { ...triable, style }
+}
+
+/** Zone de dépôt d'un conteneur vide ou replié. */
+function ZoneDepot({
+	id,
+	genre,
+	active,
+	children,
+	className = '',
 }: {
-	libelle: string | null
-	premier: boolean
-	dernier: boolean
-	onMonter: () => void
-	onDescendre: () => void
+	id: string
+	genre: Genre
+	active: boolean
+	children: ReactNode
+	className?: string
 }) {
+	const { actif } = useEditeur()
+	const { setNodeRef, isOver } = useDroppable({ id, data: { genre }, disabled: !active || actif !== genre })
 	return (
-		<div className="flex gap-1">
-			<button
-				type="button"
-				title={`Monter ${libelle}`}
-				aria-label={`Monter ${libelle}`}
-				disabled={premier}
-				onClick={onMonter}
-				className="flex h-[30px] w-[30px] items-center justify-center rounded bg-sky-900 text-white no-underline transition hover:bg-sky-700 disabled:opacity-25"
-			>
-				<i className="fi fi-rr-angle-small-up icon-button"></i>
-			</button>
-			<button
-				type="button"
-				title={`Descendre ${libelle}`}
-				aria-label={`Descendre ${libelle}`}
-				disabled={dernier}
-				onClick={onDescendre}
-				className="flex h-[30px] w-[30px] items-center justify-center rounded bg-sky-900 text-white no-underline transition hover:bg-sky-700 disabled:opacity-25"
-			>
-				<i className="fi fi-rr-angle-small-down icon-button"></i>
-			</button>
+		<div
+			ref={setNodeRef}
+			className={`${className} ${actif === genre && active ? 'rounded-lg outline-dashed outline-2 outline-sky-300' : ''} ${
+				isOver ? 'bg-sky-100 outline-sky-600' : ''
+			}`}
+		>
+			{children}
 		</div>
 	)
 }
 
-function AjoutCategorie({
-	menuId,
-	parent,
-	ordre,
-	onAjout,
-}: {
-	menuId: number | null
-	parent?: number | null
-	ordre: number
-	onAjout: () => void
-}) {
-	const [nom, setNom] = useState('')
-	const [ouvert, setOuvert] = useState(false)
-	if (!ouvert) {
-		return (
-			<button
-				type="button"
-				onClick={() => setOuvert(true)}
-				className="w-fit text-sm text-sky-900 no-underline hover:underline"
-			>
-				+ {parent ? 'Ajouter une sous-catégorie' : 'Ajouter une catégorie'}
-			</button>
-		)
-	}
+function Icone({ noeud }: { noeud: NoeudCategorie }) {
+	const { changerIcone } = useEditeur()
 	return (
-		<form
-			className="flex items-center gap-3"
-			onSubmit={async event => {
-				event.preventDefault()
-				if (!nom.trim()) return
-				const reponse = await creerCategorie({ name: nom.trim(), menu: menuId, category: parent ?? null, order: ordre })
-				if (notifier(reponse, 'Catégorie ajoutée avec succès')) {
-					setNom('')
-					setOuvert(false)
-					onAjout()
-				}
-			}}
+		<label
+			title="Changer l'icône"
+			className="relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-sky-900/20 bg-gray-50 transition hover:border-sky-700"
 		>
-			<Input
-				aria-label="Nom de la nouvelle catégorie"
-				autoFocus
-				size="sm"
-				radius="sm"
-				variant="bordered"
-				color="primary"
-				placeholder="Nom de la categorie..."
-				value={nom}
-				onValueChange={setNom}
-				classNames={customInput}
-				className="max-w-xs"
+			{noeud.icon?.url ? (
+				<Image src={noeud.icon.url} alt="" width={26} height={26} unoptimized />
+			) : (
+				<i aria-hidden="true" className="fi fi-rr-picture flex text-gray-500"></i>
+			)}
+			<span className="sr-only">Changer l&apos;icône de « {noeud.name} »</span>
+			<input
+				type="file"
+				accept="image/png,image/jpeg,image/webp"
+				className="sr-only"
+				onChange={e => changerIcone(noeud.id, e)}
 			/>
-			<Button type="submit" size="sm" color="primary">
-				Ajouter
-			</Button>
-			<Button type="button" size="sm" variant="light" color="primary" onPress={() => setOuvert(false)}>
-				Annuler
-			</Button>
-		</form>
+		</label>
 	)
 }
 
-function Noeud({
-	noeud,
-	menuId,
-	rang,
+// ━━ Plats ━━
+
+function LignePlat({
+	plat,
+	index,
 	total,
-	onChange,
-	onSupprimer,
+	horsCarte = false,
 }: {
-	noeud: NoeudCategorie
-	menuId: number | null
-	rang: number
+	plat: PlatDeNoeud
+	index: number
 	total: number
-	onChange: () => void
-	onSupprimer: (noeud: NoeudCategorie) => void
+	horsCarte?: boolean
 }) {
-	const envoyerIcone = async (event: ChangeEvent<HTMLInputElement>) => {
-		const fichier = event.target.files?.[0]
-		event.target.value = ''
-		if (!fichier) return
-		const { data, res } = await uploadFile(null, fichier)
-		if (!res.ok) return
-		if (notifier(await majCategorie(noeud.id, { icon: (data as MediaStrapi[])[0].id }), 'Icône modifiée avec succès'))
-			onChange()
-	}
-	const deplacer = async (sens: 'haut' | 'bas') => {
-		if (notifier(await deplacerCategorie(noeud.id, sens))) onChange()
-	}
+	const ed = useEditeur()
+	const { setNodeRef, attributes, listeners, style, isDragging } = useTriable('plat', plat.id, horsCarte)
+	const nom = plat.name ?? 'Sans nom'
 	return (
-		<li className="flex w-full flex-col gap-3">
-			<div className="flex w-full items-center justify-between gap-4 rounded-lg bg-white p-4 px-8 shadow-md">
-				<div className="flex items-center gap-4">
-					<label
-						title="Changer l'icône"
-						className="relative flex h-[40px] w-[40px] cursor-pointer items-center justify-center overflow-hidden rounded border border-cyan-900/50 bg-gray-50"
-					>
-						{noeud.icon?.url ? (
-							<Image src={noeud.icon.url} alt={noeud.name ?? 'icône'} width={30} height={30} unoptimized />
-						) : (
-							<i className="fi fi-rr-picture text-gray-500"></i>
-						)}
-						<input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={envoyerIcone} />
-					</label>
-					<div className="flex flex-col">
-						<span className="font-playpen_sans font-bold">{noeud.name}</span>
-						<span className="text-xs text-gray-500">
-							{noeud.dishes.length} plat{noeud.dishes.length > 1 ? 's' : ''}
-							{noeud.categories.length > 0 &&
-								` · ${noeud.categories.length} sous-catégorie${noeud.categories.length > 1 ? 's' : ''}`}
-						</span>
-					</div>
-				</div>
-				<div className="flex items-center gap-4">
-					<Fleches
-						libelle={noeud.name}
-						premier={rang === 0}
-						dernier={rang === total - 1}
-						onMonter={() => deplacer('haut')}
-						onDescendre={() => deplacer('bas')}
-					/>
-					<button
-						type="button"
-						title={`Supprimer ${noeud.name}`}
-						onClick={() => onSupprimer(noeud)}
-						className="relative flex h-[30px] w-[30px] items-center justify-center no-underline"
-					>
-						<Image src="/icons/delete.svg" alt="icone delete" width={30} height={30} />
-					</button>
-				</div>
+		<li
+			ref={setNodeRef}
+			style={style}
+			className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border bg-white py-1 pl-1 pr-2 transition ${
+				isDragging ? 'border-dashed border-sky-400 opacity-40' : 'border-gray-200 hover:border-sky-200'
+			}`}
+		>
+			<Poignee libelle={`le plat « ${nom} »`} attributes={attributes} listeners={listeners} desactive={ed.enCours} />
+			<div className="flex min-w-[9rem] flex-1 items-center gap-2">
+				<NomModifiable
+					nom={nom}
+					quoi="le plat"
+					className={`text-sm ${plat.activated ? '' : 'text-gray-500'}`}
+					onRenommer={n => ed.renommerPlat(plat.id, n)}
+				/>
+				{!plat.activated && (
+					<Chip size="sm" variant="flat" className="h-5 shrink-0 text-[11px]">
+						hors ligne
+					</Chip>
+				)}
+				{plat.accompagnement && (
+					<Chip size="sm" variant="flat" color="warning" className="h-5 shrink-0 text-[11px]">
+						accompagnement
+					</Chip>
+				)}
+				{plat.option && (
+					<Chip size="sm" variant="flat" color="secondary" className="h-5 shrink-0 text-[11px]">
+						option
+					</Chip>
+				)}
 			</div>
-			{noeud.dishes.length > 0 && (
-				<ul className="ml-12 flex flex-col gap-2">
-					{noeud.dishes.map((plat, i) => (
-						<li key={plat.id} className="flex items-center justify-between gap-4 rounded-md bg-gray-50 px-6 py-2">
-							<span className={plat.activated ? '' : 'text-gray-500 line-through'}>
-								{plat.name}
-								{plat.price !== null && <span className="ml-2 text-sm font-light">{plat.price} €</span>}
-							</span>
-							<Fleches
-								libelle={plat.name}
-								premier={i === 0}
-								dernier={i === noeud.dishes.length - 1}
-								onMonter={async () => notifier(await deplacerPlat(plat.id, 'haut')) && onChange()}
-								onDescendre={async () => notifier(await deplacerPlat(plat.id, 'bas')) && onChange()}
-							/>
-						</li>
-					))}
-				</ul>
-			)}
-			<ul className="ml-12 flex flex-col gap-3">
-				{noeud.categories.map((enfant, i) => (
-					<Noeud
-						key={enfant.id}
-						noeud={enfant}
-						menuId={menuId}
-						rang={i}
-						total={noeud.categories.length}
-						onChange={onChange}
-						onSupprimer={onSupprimer}
-					/>
-				))}
-				<li>
-					<AjoutCategorie menuId={menuId} parent={noeud.id} ordre={noeud.categories.length + 1} onAjout={onChange} />
-				</li>
-			</ul>
+			<div className="ml-auto flex items-center gap-1">
+				{plat.price !== null && (
+					<span className="mr-2 whitespace-nowrap text-sm font-medium tabular-nums">
+						{plat.price.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} €
+					</span>
+				)}
+				{!horsCarte && (
+					<>
+						<ToggleComponent
+							id={plat.id}
+							activated={plat.activated}
+							onUpdate={async (id, coche) => ed.activerPlat(id as number, coche)}
+						/>
+						<Fleches
+							libelle={nom}
+							premier={index === 0}
+							dernier={index === total - 1}
+							desactive={ed.enCours}
+							onMonter={() => ed.monter('plat', plat.id, 'haut')}
+							onDescendre={() => ed.monter('plat', plat.id, 'bas')}
+						/>
+					</>
+				)}
+				<BoutonIcone
+					icone="fi-rr-trash"
+					libelle={`Supprimer le plat ${nom}`}
+					danger
+					onClick={() => ed.supprimer({ genre: 'plat', plat })}
+				/>
+			</div>
 		</li>
 	)
 }
 
-/**
- * @param {{ menuId: number, arbre: Array<Record<string, any>> }} props
- */
+/** Liste des plats d'une catégorie, triable, avec sa zone de dépôt et l'ajout d'un plat. */
+function ListePlats({
+	categorie,
+	plats,
+	sousSection,
+}: {
+	categorie: number
+	plats: PlatDeNoeud[]
+	sousSection: boolean
+}) {
+	const ed = useEditeur()
+	const [ajout, setAjout] = useState(false)
+	return (
+		<div className="flex flex-col gap-2">
+			<SortableContext items={plats.map(p => cle.plat(p.id))} strategy={verticalListSortingStrategy}>
+				<ZoneDepot id={cle.zonePlats(categorie)} genre="plat" active={plats.length === 0}>
+					{plats.length > 0 ? (
+						<ul className="flex flex-col gap-1">
+							{plats.map((p, i) => (
+								<LignePlat key={p.id} plat={p} index={i} total={plats.length} />
+							))}
+						</ul>
+					) : (
+						<p className="rounded-lg border border-dashed border-gray-300 px-3 py-3 text-center text-xs text-gray-500">
+							Aucun plat ici. Glissez un plat dans ce cadre, ou ajoutez-en un.
+						</p>
+					)}
+				</ZoneDepot>
+			</SortableContext>
+			{ajout ? (
+				<AjoutRapide
+					libelle="Nom du nouveau plat"
+					placeholder="Nom du plat (ex. Tartare de saumon)"
+					avecPrix
+					onFermer={() => setAjout(false)}
+					onAjouter={async (nom, prix) => {
+						const ok = await ed.ajouterPlat(nom, prix, categorie)
+						if (ok) setAjout(false)
+						return ok
+					}}
+				/>
+			) : (
+				sousSection && <BoutonAjout onClick={() => setAjout(true)}>Ajouter un plat</BoutonAjout>
+			)}
+		</div>
+	)
+}
+
+// ━━ Sous-sections ━━
+
+function CarteSousSection({ noeud, index, total }: { noeud: NoeudCategorie; index: number; total: number }) {
+	const ed = useEditeur()
+	const { setNodeRef, attributes, listeners, style, isDragging } = useTriable('sous', noeud.id)
+	const replie = ed.replies.has(noeud.id) || ed.actif === 'sous'
+	const nom = noeud.name ?? 'Sans nom'
+	return (
+		<li
+			ref={setNodeRef}
+			style={style}
+			className={`rounded-lg border transition ${
+				isDragging ? 'border-dashed border-sky-400 bg-sky-50 opacity-40' : 'border-sky-900/10 bg-sky-50/60'
+			}`}
+		>
+			<ZoneDepot id={cle.zonePlats(noeud.id)} genre="plat" active={replie}>
+				<div className="flex flex-wrap items-center gap-2 p-2">
+					<Poignee
+						libelle={`la sous-section « ${nom} »`}
+						attributes={attributes}
+						listeners={listeners}
+						desactive={ed.enCours}
+					/>
+					<BoutonIcone
+						icone={replie ? 'fi-rr-angle-small-right' : 'fi-rr-angle-small-down'}
+						libelle={replie ? `Déplier ${nom}` : `Replier ${nom}`}
+						onClick={() => ed.basculerRepli(noeud.id)}
+					/>
+					<Icone noeud={noeud} />
+					<div className="flex min-w-[8rem] flex-1 flex-col">
+						<NomModifiable
+							nom={nom}
+							quoi="la sous-section"
+							className="font-playpen_sans font-bold"
+							onRenommer={n => ed.renommerCategorie(noeud.id, n)}
+						/>
+						<span className="px-1 text-xs text-gray-500">{pluriel(noeud.dishes.length, 'plat')}</span>
+					</div>
+					<div className="ml-auto flex items-center">
+						<Fleches
+							libelle={nom}
+							premier={index === 0}
+							dernier={index === total - 1}
+							desactive={ed.enCours}
+							onMonter={() => ed.monter('categorie', noeud.id, 'haut')}
+							onDescendre={() => ed.monter('categorie', noeud.id, 'bas')}
+						/>
+						<BoutonIcone
+							icone="fi-rr-trash"
+							libelle={`Supprimer la sous-section ${nom}`}
+							danger
+							onClick={() => ed.supprimer({ genre: 'sous', noeud })}
+						/>
+					</div>
+				</div>
+			</ZoneDepot>
+			{!replie && (
+				<div className="px-2 pb-2 sm:pl-12">
+					<ListePlats categorie={noeud.id} plats={noeud.dishes} sousSection />
+					{noeud.categories.length > 0 && (
+						<p className="mt-2 text-xs text-amber-700">
+							Sous-catégories plus profondes ({noeud.categories.map(c => c.name).join(', ')}) : la carte publique ne les
+							affiche pas.
+						</p>
+					)}
+				</div>
+			)}
+		</li>
+	)
+}
+
+// ━━ Sections ━━
+
+function CarteSection({ noeud, index, total }: { noeud: NoeudCategorie; index: number; total: number }) {
+	const ed = useEditeur()
+	const { setNodeRef, attributes, listeners, style, isDragging } = useTriable('section', noeud.id)
+	const [ajout, setAjout] = useState(false)
+	const replie = ed.replies.has(noeud.id) || ed.actif === 'section'
+	const nom = noeud.name ?? 'Sans nom'
+	const nbPlats = noeud.dishes.length + noeud.categories.reduce((n, c) => n + c.dishes.length, 0)
+	return (
+		<li
+			ref={setNodeRef}
+			style={style}
+			data-section={noeud.id}
+			className={`rounded-xl border-l-4 bg-white shadow-md transition ${
+				isDragging ? 'border-dashed border-sky-400 opacity-40' : 'border-sky-900'
+			}`}
+		>
+			<ZoneDepot id={cle.zoneSous(noeud.id)} genre="sous" active={replie || noeud.categories.length === 0}>
+				<div className="flex flex-wrap items-center gap-2 p-3">
+					<Poignee
+						libelle={`la section « ${nom} »`}
+						attributes={attributes}
+						listeners={listeners}
+						desactive={ed.enCours}
+					/>
+					<BoutonIcone
+						icone={replie ? 'fi-rr-angle-small-right' : 'fi-rr-angle-small-down'}
+						libelle={replie ? `Déplier ${nom}` : `Replier ${nom}`}
+						onClick={() => ed.basculerRepli(noeud.id)}
+					/>
+					<Icone noeud={noeud} />
+					<div className="flex min-w-[8rem] flex-1 flex-col">
+						<NomModifiable
+							nom={nom}
+							quoi="la section"
+							className="font-playpen_sans text-lg font-bold"
+							onRenommer={n => ed.renommerCategorie(noeud.id, n)}
+						/>
+						<span className="px-1 text-xs text-gray-500">
+							{pluriel(noeud.categories.length, 'sous-section')} · {pluriel(nbPlats, 'plat')}
+						</span>
+					</div>
+					<div className="ml-auto flex items-center">
+						<Fleches
+							libelle={nom}
+							premier={index === 0}
+							dernier={index === total - 1}
+							desactive={ed.enCours}
+							onMonter={() => ed.monter('categorie', noeud.id, 'haut')}
+							onDescendre={() => ed.monter('categorie', noeud.id, 'bas')}
+						/>
+						<BoutonIcone
+							icone="fi-rr-trash"
+							libelle={`Supprimer la section ${nom}`}
+							danger
+							onClick={() => ed.supprimer({ genre: 'section', noeud })}
+						/>
+					</div>
+				</div>
+			</ZoneDepot>
+			{!replie && (
+				<div className="flex flex-col gap-3 px-3 pb-3 sm:pl-12">
+					{noeud.dishes.length > 0 && (
+						<div className="flex flex-col gap-1">
+							<p className="text-xs text-amber-700">
+								Plats rangés directement dans la section : sur la carte publique, les plats s&apos;affichent dans les
+								sous-sections. Glissez-les dans une sous-section.
+							</p>
+							<ListePlats categorie={noeud.id} plats={noeud.dishes} sousSection={false} />
+						</div>
+					)}
+					<SortableContext items={noeud.categories.map(c => cle.sous(c.id))} strategy={verticalListSortingStrategy}>
+						{noeud.categories.length > 0 ? (
+							<ul className="flex flex-col gap-2">
+								{noeud.categories.map((c, i) => (
+									<CarteSousSection key={c.id} noeud={c} index={i} total={noeud.categories.length} />
+								))}
+							</ul>
+						) : (
+							<p className="rounded-lg border border-dashed border-gray-300 px-3 py-3 text-center text-xs text-gray-500">
+								Pas encore de sous-section. Les plats se rangent dans des sous-sections (ex. « Entrées froides », « Vins
+								rouges »).
+							</p>
+						)}
+					</SortableContext>
+					{ajout ? (
+						<AjoutRapide
+							libelle="Nom de la nouvelle sous-section"
+							placeholder="Nom de la sous-section (ex. Entrées froides)"
+							onFermer={() => setAjout(false)}
+							onAjouter={async n => {
+								const ok = await ed.ajouterCategorie(n, noeud.id)
+								if (ok) setAjout(false)
+								return ok
+							}}
+						/>
+					) : (
+						<BoutonAjout onClick={() => setAjout(true)}>Ajouter une sous-section</BoutonAjout>
+					)}
+				</div>
+			)}
+		</li>
+	)
+}
+
+/** Aperçu de l'élément glissé, sous le pointeur. */
+function Apercu({ id }: { id: string }) {
+	const { etat } = useEditeur()
+	const k = lireCle(id)
+	const libelle = nomDe(etat, id).replace(/^.*« /, '').replace(/ »$/, '')
+	const sousTitre = k?.genre === 'plat' ? 'Plat' : k?.genre === 'section' ? 'Section' : 'Sous-section'
+	return (
+		<div className="flex cursor-grabbing items-center gap-3 rounded-lg border border-sky-700 bg-white px-3 py-2 shadow-2xl ring-4 ring-sky-100">
+			<i aria-hidden="true" className="fi fi-rr-grip-dots-vertical flex text-lg text-sky-900"></i>
+			<div className="flex flex-col">
+				<span className="text-[10px] uppercase tracking-wide text-sky-700">{sousTitre}</span>
+				<span className="font-playpen_sans font-bold">{libelle}</span>
+			</div>
+		</div>
+	)
+}
+
+const SUGGESTIONS = ['Entrées', 'Plats', 'Desserts', 'Boissons']
+
 export default function ArbreCategoriesComponent({
 	menuId,
 	arbre,
+	nonRanges = [],
 }: {
-	menuId: number | null
+	menuId: number
 	arbre: NoeudCategorie[]
+	nonRanges?: PlatDeNoeud[]
 }) {
 	const router = useRouter()
 	const confirmation = useRef<CommandesConfirmation>(null)
-	const [aSupprimer, setASupprimer] = useState<NoeudCategorie | null>(null)
-	const rafraichir = () => router.refresh()
+	const [etat, setEtat] = useState<Etat>({ sections: arbre, nonRanges })
+	const [actifId, setActifId] = useState<string | null>(null)
+	const [enCours, setEnCours] = useState(false)
+	const [statut, setStatut] = useState<'enregistre' | 'erreur' | null>(null)
+	const [replies, setReplies] = useState<Set<number>>(new Set())
+	const [aSupprimer, setASupprimer] = useState<Suppression | null>(null)
+	const [ajoutSection, setAjoutSection] = useState(false)
+	const [voirNonRanges, setVoirNonRanges] = useState(false)
+	const avantGlisser = useRef<Etat | null>(null)
+	const etatRef = useRef(etat)
+	etatRef.current = etat
+
+	// Après un enregistrement (router.refresh), le serveur fait foi, sauf pendant un glisser.
+	useEffect(() => {
+		if (avantGlisser.current === null) setEtat({ sections: arbre, nonRanges })
+	}, [arbre, nonRanges])
+
+	const actif = actifId ? (lireCle(actifId)?.genre as Genre) : null
+
+	/** Enregistre (un seul à la fois) ; en cas d'échec, l'écran revient à `retour`. */
+	const enregistrer = async (appel: () => Promise<ReponseAction<unknown>>, retour: Etat | null, succes?: string) => {
+		setEnCours(true)
+		setStatut(null)
+		let reponse: ReponseAction<unknown> | undefined
+		try {
+			reponse = await appel()
+		} catch {
+			reponse = undefined
+		}
+		setEnCours(false)
+		if (!notifier(reponse, succes)) {
+			if (retour) setEtat(retour)
+			setStatut('erreur')
+			if (reponse && !reponse.ok && reponse.statut === 409) router.refresh()
+			return false
+		}
+		setStatut('enregistre')
+		router.refresh()
+		return true
+	}
+
+	const sensors = useSensors(
+		useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
+		useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 8 } }),
+		useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+	)
+
+	/** Seuls les éléments (et zones) du même genre que l'élément glissé comptent ; un élément l'emporte sur une zone. */
+	const collisions: CollisionDetection = args => {
+		const genre = args.active.data.current?.genre
+		const memes = args.droppableContainers.filter(d => d.data.current?.genre === genre)
+		const a = { ...args, droppableContainers: memes }
+		const sous = pointerWithin(a)
+		if (sous.length) {
+			const elements = sous.filter(c => !String(c.id).startsWith('z'))
+			return elements.length ? elements : sous
+		}
+		return closestCenter(a)
+	}
+
+	/** Conteneur visé par `over` pour un plat (catégorie) ou une sous-section (section). */
+	const conteneurVise = (genre: Genre, overId: string | number): number | null => {
+		const k = lireCle(overId)
+		if (!k) return null
+		const e = etatRef.current
+		if (genre === 'plat') {
+			if (k.genre === 'plat') return conteneurDuPlat(e, k.id)
+			if (k.genre === 'zonePlats') return k.id
+		}
+		if (genre === 'sous') {
+			if (k.genre === 'sous') return sectionDe(e, k.id)
+			if (k.genre === 'zoneSous') return k.id
+		}
+		return null
+	}
+
+	const onDragStart = ({ active }: DragStartEvent) => {
+		avantGlisser.current = etatRef.current
+		setActifId(String(active.id))
+		setStatut(null)
+	}
+
+	// Passage d'un conteneur à un autre pendant le glisser (sous-section → autre section, plat → autre catégorie).
+	const onDragOver = ({ active, over }: DragOverEvent) => {
+		const k = lireCle(active.id)
+		if (!k || !over || k.genre === 'section') return
+		const e = etatRef.current
+		const vers = conteneurVise(k.genre as Genre, over.id)
+		if (vers === null || vers === NON_RANGES) return
+		const ko = lireCle(over.id)
+		if (k.genre === 'plat') {
+			if (conteneurDuPlat(e, k.id) === vers) return
+			const liste = platsDe(e, vers)
+			const index = ko?.genre === 'plat' ? liste.findIndex(p => p.id === ko.id) : liste.length
+			setEtat(deplacerPlatVers(e, k.id, vers, index < 0 ? liste.length : index))
+		} else if (k.genre === 'sous') {
+			if (sectionDe(e, k.id) === vers) return
+			const liste = e.sections.find(s => s.id === vers)?.categories ?? []
+			const index = ko?.genre === 'sous' ? liste.findIndex(c => c.id === ko.id) : liste.length
+			setEtat(deplacerSousVers(e, k.id, vers, index < 0 ? liste.length : index))
+		}
+	}
+
+	const terminer = () => {
+		setActifId(null)
+		avantGlisser.current = null
+	}
+
+	const onDragCancel = () => {
+		if (avantGlisser.current) setEtat(avantGlisser.current)
+		terminer()
+	}
+
+	const onDragEnd = async ({ active, over }: DragEndEvent) => {
+		const avant = avantGlisser.current
+		const k = lireCle(active.id)
+		terminer()
+		if (!avant || !k) return
+		if (!over) {
+			setEtat(avant)
+			return
+		}
+		let e = etatRef.current
+		const ko = lireCle(over.id)
+
+		if (k.genre === 'section') {
+			const de = e.sections.findIndex(s => s.id === k.id)
+			const vers = ko?.genre === 'section' ? e.sections.findIndex(s => s.id === ko.id) : -1
+			if (de < 0 || vers < 0 || de === vers) return
+			e = { ...e, sections: arrayMove(e.sections, de, vers) }
+			setEtat(e)
+			const ids = e.sections.map(s => s.id)
+			await enregistrer(() => ordonnerCategories(menuId, null, ids), avant)
+			return
+		}
+
+		if (k.genre === 'sous') {
+			const section = sectionDe(e, k.id)
+			if (section === null) return setEtat(avant)
+			const liste = e.sections.find(s => s.id === section)?.categories ?? []
+			const de = liste.findIndex(c => c.id === k.id)
+			const vers = ko?.genre === 'sous' ? liste.findIndex(c => c.id === ko.id) : -1
+			let finale = liste
+			if (vers >= 0 && de !== vers) {
+				finale = arrayMove(liste, de, vers)
+				e = { ...e, sections: e.sections.map(s => (s.id === section ? { ...s, categories: finale } : s)) }
+				setEtat(e)
+			}
+			const idsAvant = avant.sections.find(s => s.id === section)?.categories.map(c => c.id) ?? []
+			const ids = finale.map(c => c.id)
+			if (sectionDe(avant, k.id) !== section) {
+				await enregistrer(() => deplacerSousCategorie(menuId, k.id, section, ids.indexOf(k.id)), avant)
+			} else if (ids.join() !== idsAvant.join()) {
+				await enregistrer(() => ordonnerCategories(menuId, section, ids), avant)
+			}
+			return
+		}
+
+		if (k.genre === 'plat') {
+			const conteneur = conteneurDuPlat(e, k.id)
+			if (conteneur === null || conteneur === NON_RANGES) return setEtat(avant)
+			const liste = platsDe(e, conteneur)
+			const de = liste.findIndex(p => p.id === k.id)
+			const vers = ko?.genre === 'plat' ? liste.findIndex(p => p.id === ko.id) : -1
+			let finale = liste
+			if (vers >= 0 && de !== vers) {
+				finale = arrayMove(liste, de, vers)
+				e = avecPlats(e, conteneur, finale)
+				setEtat(e)
+			}
+			const ids = finale.map(p => p.id)
+			if (conteneurDuPlat(avant, k.id) !== conteneur) {
+				await enregistrer(() => rangerPlat(menuId, k.id, conteneur, ids.indexOf(k.id)), avant)
+			} else if (
+				ids.join() !==
+				platsDe(avant, conteneur)
+					.map(p => p.id)
+					.join()
+			) {
+				await enregistrer(() => ordonnerPlats(menuId, conteneur, ids), avant)
+			}
+		}
+	}
+
+	const annonces: Announcements = {
+		onDragStart: ({ active }) =>
+			`${nomDe(etatRef.current, active.id)} est saisi. Flèches pour le déplacer, Espace pour le déposer, Échap pour annuler.`,
+		onDragOver: ({ active, over }) =>
+			over
+				? `${nomDe(etatRef.current, active.id)} est au niveau de ${nomDe(etatRef.current, over.id)}.`
+				: `${nomDe(etatRef.current, active.id)} n'est au-dessus d'aucune place.`,
+		onDragEnd: ({ active, over }) =>
+			over
+				? `${nomDe(etatRef.current, active.id)} est déposé à la place de ${nomDe(etatRef.current, over.id)}.`
+				: `${nomDe(etatRef.current, active.id)} est relâché.`,
+		onDragCancel: ({ active }) => `Déplacement annulé : ${nomDe(etatRef.current, active.id)} reprend sa place.`,
+	}
+
+	const editeur: Editeur = {
+		etat,
+		menuId,
+		actif,
+		enCours,
+		replies,
+		basculerRepli: id =>
+			setReplies(r => {
+				const n = new Set(r)
+				if (n.has(id)) n.delete(id)
+				else n.add(id)
+				return n
+			}),
+		renommerCategorie: async (id, nom) => {
+			const avant = etatRef.current
+			setEtat(majCategorieEtat(avant, id, c => ({ ...c, name: nom })))
+			return enregistrer(() => majCategorie(id, { name: nom }), avant, 'Nom enregistré')
+		},
+		renommerPlat: async (id, nom) => {
+			const avant = etatRef.current
+			setEtat(majPlat(avant, id, { name: nom }))
+			return enregistrer(() => majPlatAction(id, { name: nom }), avant, 'Nom enregistré')
+		},
+		activerPlat: async (id, coche) => {
+			const avant = etatRef.current
+			setEtat(majPlat(avant, id, { activated: coche }))
+			const ok = await enregistrer(
+				() => basculerPlat(id, coche),
+				avant,
+				coche ? 'Plat en ligne sur la carte' : 'Plat retiré de la carte'
+			)
+			// L'interrupteur revient à son état réel si l'enregistrement échoue.
+			if (!ok) throw new Error('échec')
+		},
+		changerIcone: async (id, event) => {
+			const fichier = event.target.files?.[0]
+			event.target.value = ''
+			if (!fichier) return
+			const { data, res } = await uploadFile(null, fichier)
+			if (!res.ok) return
+			await enregistrer(() => majCategorie(id, { icon: (data as MediaStrapi[])[0].id }), null, 'Icône modifiée')
+		},
+		ajouterCategorie: async (nom, parent) =>
+			enregistrer(
+				() => creerCategorie({ name: nom, menu: menuId, category: parent }),
+				null,
+				parent ? 'Sous-section ajoutée' : 'Section ajoutée'
+			),
+		ajouterPlat: async (nom, prix, categorie) => {
+			const plats = platsDe(etatRef.current, categorie)
+			const ordre = plats.reduce((max, p) => Math.max(max, p.order ?? 0), 0) + 1
+			return enregistrer(
+				() => creerPlat({ name: nom, price: prix, category: categorie, order: ordre, activated: false }),
+				null,
+				'Plat ajouté, hors ligne : activez-le quand il est prêt'
+			)
+		},
+		monter: async (genre, id, sens) => {
+			await enregistrer(() => (genre === 'plat' ? deplacerPlat(id, sens) : deplacerCategorie(id, sens)), null)
+		},
+		supprimer: cible => {
+			setASupprimer(cible)
+			confirmation.current?.open()
+		},
+	}
+
+	const messageSuppression = (() => {
+		if (!aSupprimer) return ''
+		if (aSupprimer.genre === 'plat')
+			return `Supprimer définitivement le plat « ${aSupprimer.plat.name} » ? Cette action est irréversible.`
+		const n = aSupprimer.noeud
+		if (aSupprimer.genre === 'sous')
+			return `Supprimer la sous-section « ${n.name} » ? Ses plats ne sont pas supprimés : ils passent dans « Plats non rangés ».`
+		return `Supprimer la section « ${n.name} » ? ${
+			n.categories.length ? 'Ses sous-sections deviennent des sections, avec leurs plats. ' : ''
+		}Aucun plat n'est supprimé.`
+	})()
+
+	const toutesReplies = etat.sections.length > 0 && etat.sections.every(s => replies.has(s.id))
 
 	return (
-		<div className="flex w-full flex-col gap-6">
-			<div className="flex items-end justify-between">
-				<div className="flex flex-col gap-2">
-					<h2 className="font-bold">Catégories et plats de la carte</h2>
-					<span className="text-sm">
-						L&apos;ordre ci-dessous est celui de la carte vue par vos clients. Les plats se modifient dans{' '}
-						<Link href={`/admin/cartes/${menuId}`} className="text-sky-900">
-							l&apos;écran de la carte
-						</Link>
-						.
-					</span>
+		<ContexteEditeur.Provider value={editeur}>
+			<section aria-labelledby="titre-structure" className="flex w-full min-w-0 flex-col gap-4">
+				<div className="flex flex-wrap items-end justify-between gap-4">
+					<div className="flex min-w-0 flex-col gap-1">
+						<h2 id="titre-structure" className="font-bold">
+							Sections et plats de la carte
+						</h2>
+						<p className="text-sm">
+							L&apos;ordre ci-dessous est celui que voient vos clients. Glissez la poignée{' '}
+							<i aria-hidden="true" className="fi fi-rr-grip-dots-vertical inline-flex align-middle"></i> pour
+							réordonner, cliquez sur un nom pour le renommer.
+						</p>
+					</div>
+					<div className="flex items-center gap-3">
+						<span aria-live="polite" className="flex items-center gap-2 text-sm">
+							{enCours && (
+								<>
+									<Spinner size="sm" /> Enregistrement…
+								</>
+							)}
+							{!enCours && statut === 'enregistre' && (
+								<span className="flex items-center gap-1 text-green-700">
+									<i aria-hidden="true" className="fi fi-rr-check flex"></i> Enregistré
+								</span>
+							)}
+							{!enCours && statut === 'erreur' && <span className="text-red-600">Non enregistré</span>}
+						</span>
+						{etat.sections.length > 0 && (
+							<Button
+								size="sm"
+								variant="bordered"
+								color="primary"
+								className="!no-underline"
+								onPress={() => setReplies(toutesReplies ? new Set() : new Set(etat.sections.map(s => s.id)))}
+							>
+								{toutesReplies ? 'Tout déplier' : 'Tout replier'}
+							</Button>
+						)}
+					</div>
 				</div>
-				<Button
-					as={Link}
-					href={`/admin/cartes/${menuId}`}
-					color="primary"
-					endContent={<PlusIcon />}
-					className="no-underline"
+
+				<ConfirmationModal
+					ref={confirmation}
+					message={messageSuppression}
+					onConfirm={async () => {
+						const cible = aSupprimer
+						if (!cible) return
+						await enregistrer(
+							() => (cible.genre === 'plat' ? supprimerPlat(cible.plat.id) : supprimerCategorie(cible.noeud.id)),
+							null,
+							cible.genre === 'plat'
+								? 'Plat supprimé'
+								: cible.genre === 'sous'
+									? 'Sous-section supprimée'
+									: 'Section supprimée'
+						)
+					}}
+				/>
+
+				<DndContext
+					id="editeur-carte"
+					sensors={sensors}
+					collisionDetection={collisions}
+					measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
+					onDragStart={onDragStart}
+					onDragOver={onDragOver}
+					onDragEnd={onDragEnd}
+					onDragCancel={onDragCancel}
+					accessibility={{
+						announcements: annonces,
+						screenReaderInstructions: {
+							draggable:
+								'Pour déplacer cet élément : Espace ou Entrée pour le saisir, flèches pour le déplacer, Espace ou Entrée pour le déposer, Échap pour annuler.',
+						},
+					}}
 				>
-					Gérer les plats
-				</Button>
-			</div>
-			<ConfirmationModal
-				ref={confirmation}
-				message={`Supprimer la catégorie « ${aSupprimer?.name ?? ''} » ? Ses plats et sous-catégories sont gardés, sans cette catégorie.`}
-				onConfirm={async () => {
-					if (notifier(await supprimerCategorie(aSupprimer!.id), 'Catégorie supprimée avec succès')) rafraichir()
-				}}
-			/>
-			<ul className="flex w-full flex-col gap-3">
-				{arbre.map((noeud, i) => (
-					<Noeud
-						key={noeud.id}
-						noeud={noeud}
-						menuId={menuId}
-						rang={i}
-						total={arbre.length}
-						onChange={rafraichir}
-						onSupprimer={n => {
-							setASupprimer(n)
-							confirmation.current?.open()
-						}}
-					/>
-				))}
-				<li>
-					<AjoutCategorie menuId={menuId} parent={null} ordre={arbre.length + 1} onAjout={rafraichir} />
-				</li>
-			</ul>
-		</div>
+					{etat.sections.length === 0 ? (
+						<div className="flex flex-col items-center gap-4 rounded-xl border-2 border-dashed border-sky-900/20 bg-white px-6 py-10 text-center">
+							<i aria-hidden="true" className="fi fi-rr-list flex text-4xl text-sky-900/50"></i>
+							<div className="flex flex-col gap-1">
+								<h3 className="font-playpen_sans text-lg font-bold">Votre carte est vide</h3>
+								<p className="max-w-md text-sm text-gray-600">
+									Commencez par les grandes sections (Entrées, Plats…), ajoutez-y des sous-sections, puis vos plats.
+								</p>
+							</div>
+							<div className="flex flex-wrap justify-center gap-2">
+								{SUGGESTIONS.map(s => (
+									<Button
+										key={s}
+										size="sm"
+										variant="flat"
+										color="primary"
+										className="!no-underline"
+										isDisabled={enCours}
+										onPress={() => editeur.ajouterCategorie(s, null)}
+									>
+										+ {s}
+									</Button>
+								))}
+							</div>
+						</div>
+					) : (
+						<SortableContext items={etat.sections.map(s => cle.section(s.id))} strategy={verticalListSortingStrategy}>
+							<ul className="flex flex-col gap-4">
+								{etat.sections.map((s, i) => (
+									<CarteSection key={s.id} noeud={s} index={i} total={etat.sections.length} />
+								))}
+							</ul>
+						</SortableContext>
+					)}
+
+					{ajoutSection ? (
+						<AjoutRapide
+							libelle="Nom de la nouvelle section"
+							placeholder="Nom de la section (ex. Desserts)"
+							onFermer={() => setAjoutSection(false)}
+							onAjouter={async n => {
+								const ok = await editeur.ajouterCategorie(n, null)
+								if (ok) setAjoutSection(false)
+								return ok
+							}}
+						/>
+					) : (
+						<Button
+							color="primary"
+							variant="bordered"
+							className="w-full border-dashed !no-underline sm:w-fit"
+							startContent={<i aria-hidden="true" className="fi fi-rr-plus flex text-xs"></i>}
+							onPress={() => setAjoutSection(true)}
+						>
+							Ajouter une section
+						</Button>
+					)}
+
+					{etat.nonRanges.length > 0 && (
+						<div className="rounded-xl border border-gray-200 bg-white/80 p-3">
+							<button
+								type="button"
+								onClick={() => setVoirNonRanges(v => !v)}
+								aria-expanded={voirNonRanges}
+								className="flex w-full flex-wrap items-center gap-2 text-left no-underline"
+							>
+								<i
+									aria-hidden="true"
+									className={`fi ${voirNonRanges ? 'fi-rr-angle-small-down' : 'fi-rr-angle-small-right'} flex`}
+								></i>
+								<i aria-hidden="true" className="fi fi-rr-box-open flex text-sky-900/60"></i>
+								<span className="font-medium">Plats non rangés</span>
+								<Chip size="sm" variant="flat">
+									{etat.nonRanges.length}
+								</Chip>
+								<span className="text-xs text-gray-500 sm:ml-auto">
+									Absents de la carte : glissez-les dans une sous-section
+								</span>
+							</button>
+							{voirNonRanges && (
+								<SortableContext items={etat.nonRanges.map(p => cle.plat(p.id))} strategy={verticalListSortingStrategy}>
+									<ul className="mt-3 flex flex-col gap-1">
+										{etat.nonRanges.map((p, i) => (
+											<LignePlat key={p.id} plat={p} index={i} total={etat.nonRanges.length} horsCarte />
+										))}
+									</ul>
+								</SortableContext>
+							)}
+						</div>
+					)}
+
+					<DragOverlay dropAnimation={{ duration: 180, easing: 'cubic-bezier(0.2, 0, 0, 1)' }}>
+						{actifId ? <Apercu id={actifId} /> : null}
+					</DragOverlay>
+				</DndContext>
+
+				<p className="text-xs text-gray-500">
+					Au clavier : Tab jusqu&apos;à une poignée, Espace pour saisir, flèches pour déplacer, Espace pour déposer
+					(Échap annule). La fiche complète d&apos;un plat (description, allergènes, photo) se modifie dans{' '}
+					<Link href={`/admin/cartes/${menuId}`} className="text-sky-900">
+						la liste des plats de la carte
+					</Link>
+					.
+				</p>
+			</section>
+		</ContexteEditeur.Provider>
 	)
 }
