@@ -41,7 +41,7 @@ async function choisir(page: Page, declencheur: RegExp, option?: string) {
 }
 
 async function ajouterPlat(page: Page, nom: string, prix: string, categorie: string) {
-	await page.locator('a:has(img[src="/icons/add.svg"]), button:has(img[src="/icons/add.svg"])').first().click()
+	await page.getByRole('button', { name: 'Ajouter un plat', exact: true }).click()
 	const modale = page.locator('[role="dialog"]').first()
 	await expect(modale).toBeVisible()
 	await modale.getByPlaceholder('Nom du plat...').fill(nom)
@@ -78,7 +78,7 @@ test('carte créée, remplie, réordonnée, activée, visible en public, puis su
 	const ajouterSousSection = async (section: string, nom: string) => {
 		await page
 			.locator('li[data-section]', { has: page.getByRole('button', { name: `Renommer la section « ${section} »` }) })
-			.getByRole('button', { name: 'Ajouter une sous-section' })
+			.getByRole('button', { name: 'Ajouter une sous-section', exact: true })
 			.click()
 		await page.getByLabel('Nom de la nouvelle sous-section').fill(nom)
 		await action(page, () => page.getByRole('button', { name: 'Ajouter', exact: true }).click())
@@ -101,6 +101,16 @@ test('carte créée, remplie, réordonnée, activée, visible en public, puis su
 	await action(page, () => page.keyboard.press('Space'))
 	await expect.poll(sections).toEqual(['Plats E2E', 'Entrées E2E'])
 	await page.reload()
+	await expect.poll(sections).toEqual(['Plats E2E', 'Entrées E2E'])
+
+	// 3 bis. Ajout à l'endroit voulu (menu « + » d'une ligne), puis suppression avec confirmation.
+	await page.getByRole('button', { name: 'Ajouter une section à côté de Entrées E2E' }).click()
+	await page.getByRole('button', { name: 'Ajouter une section au-dessus' }).click()
+	await page.getByLabel('Nom de la nouvelle section').fill('Milieu E2E')
+	await action(page, () => page.getByRole('button', { name: 'Ajouter', exact: true }).click())
+	await expect.poll(sections).toEqual(['Plats E2E', 'Milieu E2E', 'Entrées E2E'])
+	await page.getByRole('button', { name: 'Supprimer la section Milieu E2E' }).click()
+	await action(page, () => page.getByRole('button', { name: 'Confirmer' }).click())
 	await expect.poll(sections).toEqual(['Plats E2E', 'Entrées E2E'])
 
 	// 4. Activation de la carte.

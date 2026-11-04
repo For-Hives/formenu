@@ -40,14 +40,23 @@ import { Button, Chip, Spinner } from '@nextui-org/react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { type ChangeEvent, createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react'
+import {
+	type ChangeEvent,
+	createContext,
+	Fragment,
+	type ReactNode,
+	useContext,
+	useEffect,
+	useRef,
+	useState,
+} from 'react'
 import { toast } from 'react-toastify'
 import ConfirmationModal, { type CommandesConfirmation } from '@/components/gestion/ConfirmationModal.component'
 import ToggleComponent from '@/components/gestion/Toggle/Toggle.component'
 import {
 	basculerPlat,
-	creerCategorie,
-	creerPlat,
+	creerCategorieA,
+	creerPlatA,
 	deplacerCategorie,
 	deplacerPlat,
 	deplacerSousCategorie,
@@ -79,7 +88,15 @@ import {
 	platsDe,
 	sectionDe,
 } from './editeur/arbre'
-import { AjoutRapide, BoutonAjout, BoutonIcone, Fleches, NomModifiable, Poignee } from './editeur/Elements.component'
+import {
+	AjoutRapide,
+	BoutonAjout,
+	BoutonIcone,
+	Fleches,
+	MenuAjout,
+	NomModifiable,
+	Poignee,
+} from './editeur/Elements.component'
 
 function notifier(reponse: ReponseAction<unknown> | undefined, succes?: string) {
 	if (reponse?.ok) {
@@ -101,6 +118,12 @@ type Suppression =
 	| { genre: 'sous'; noeud: NoeudCategorie }
 	| { genre: 'plat'; plat: PlatDeNoeud }
 
+/** Formulaire d'ajout ouvert : quoi, dans quel parent (null : les sections), à quelle position. */
+type Insertion = { genre: 'section' | 'sous' | 'plat'; parent: number | null; position: number }
+
+const memeInsertion = (a: Insertion | null, b: Insertion) =>
+	!!a && a.genre === b.genre && a.parent === b.parent && a.position === b.position
+
 type Editeur = {
 	etat: Etat
 	menuId: number
@@ -114,8 +137,10 @@ type Editeur = {
 	renommerPlat: (id: number, nom: string) => Promise<boolean>
 	activerPlat: (id: number, actif: boolean) => Promise<void>
 	changerIcone: (id: number, event: ChangeEvent<HTMLInputElement>) => Promise<void>
-	ajouterCategorie: (nom: string, parent: number | null) => Promise<boolean>
-	ajouterPlat: (nom: string, prix: number | null, categorie: number) => Promise<boolean>
+	ajouterCategorie: (nom: string, parent: number | null, position: number) => Promise<boolean>
+	ajouterPlat: (nom: string, prix: number | null, categorie: number, position: number) => Promise<boolean>
+	insertion: Insertion | null
+	inserer: (i: Insertion | null) => void
 	monter: (genre: 'categorie' | 'plat', id: number, sens: 'haut' | 'bas') => Promise<void>
 	supprimer: (cible: Suppression) => void
 }
@@ -189,6 +214,53 @@ function Icone({ noeud }: { noeud: NoeudCategorie }) {
 	)
 }
 
+/** Formulaire d'ajout, affiché à l'endroit demandé (`ou`) d'une liste. */
+function FormulaireInsertion({ ou, nombre }: { ou: Insertion; nombre: number }) {
+	const ed = useEditeur()
+	if (!memeInsertion(ed.insertion, ou)) return null
+	const fin = ou.position >= nombre
+	const textes = {
+		section: { libelle: 'Nom de la nouvelle section', placeholder: 'Nom de la section (ex. Desserts)' },
+		sous: { libelle: 'Nom de la nouvelle sous-section', placeholder: 'Nom de la sous-section (ex. Entrées froides)' },
+		plat: { libelle: 'Nom du nouveau plat', placeholder: 'Nom du plat (ex. Tartare de saumon)' },
+	}[ou.genre]
+	return (
+		<li className="list-none" data-insertion={ou.genre}>
+			{!fin && (
+				<span className="mb-1 block px-1 text-xs font-medium text-sky-800">
+					Nouvel élément inséré ici (position {ou.position + 1})
+				</span>
+			)}
+			<AjoutRapide
+				libelle={textes.libelle}
+				placeholder={textes.placeholder}
+				avecPrix={ou.genre === 'plat'}
+				onFermer={() => ed.inserer(null)}
+				onAjouter={async (nom, prix) => {
+					const ok =
+						ou.genre === 'plat'
+							? await ed.ajouterPlat(nom, prix, ou.parent as number, ou.position)
+							: await ed.ajouterCategorie(nom, ou.parent, ou.position)
+					if (ok) ed.inserer(null)
+					return ok
+				}}
+			/>
+		</li>
+	)
+}
+
+/** Choix « au-dessus / en dessous » d'une ligne. */
+function choixInsertion(ed: Editeur, genre: Insertion['genre'], parent: number | null, index: number, mot: string) {
+	return [
+		{ cle: 'avant', texte: `Ajouter ${mot} au-dessus`, action: () => ed.inserer({ genre, parent, position: index }) },
+		{
+			cle: 'apres',
+			texte: `Ajouter ${mot} en dessous`,
+			action: () => ed.inserer({ genre, parent, position: index + 1 }),
+		},
+	]
+}
+
 // ━━ Plats ━━
 
 function LignePlat({
@@ -196,11 +268,13 @@ function LignePlat({
 	index,
 	total,
 	horsCarte = false,
+	categorie = null,
 }: {
 	plat: PlatDeNoeud
 	index: number
 	total: number
 	horsCarte?: boolean
+	categorie?: number | null
 }) {
 	const ed = useEditeur()
 	const { setNodeRef, attributes, listeners, style, isDragging } = useTriable('plat', plat.id, horsCarte)
@@ -258,6 +332,12 @@ function LignePlat({
 							onMonter={() => ed.monter('plat', plat.id, 'haut')}
 							onDescendre={() => ed.monter('plat', plat.id, 'bas')}
 						/>
+						{categorie !== null && (
+							<MenuAjout
+								libelle={`Ajouter un plat à côté de ${nom}`}
+								choix={choixInsertion(ed, 'plat', categorie, index, 'un plat')}
+							/>
+						)}
 					</>
 				)}
 				<BoutonIcone
@@ -271,18 +351,10 @@ function LignePlat({
 	)
 }
 
-/** Liste des plats d'une catégorie, triable, avec sa zone de dépôt et l'ajout d'un plat. */
-function ListePlats({
-	categorie,
-	plats,
-	sousSection,
-}: {
-	categorie: number
-	plats: PlatDeNoeud[]
-	sousSection: boolean
-}) {
+/** Liste des plats d'une catégorie, triable, avec sa zone de dépôt et l'ajout d'un plat (où l'on veut). */
+function ListePlats({ categorie, plats, vide }: { categorie: number; plats: PlatDeNoeud[]; vide?: string }) {
 	const ed = useEditeur()
-	const [ajout, setAjout] = useState(false)
+	const fin: Insertion = { genre: 'plat', parent: categorie, position: plats.length }
 	return (
 		<div className="flex flex-col gap-2">
 			<SortableContext items={plats.map(p => cle.plat(p.id))} strategy={verticalListSortingStrategy}>
@@ -290,30 +362,25 @@ function ListePlats({
 					{plats.length > 0 ? (
 						<ul className="flex flex-col gap-1">
 							{plats.map((p, i) => (
-								<LignePlat key={p.id} plat={p} index={i} total={plats.length} />
+								<Fragment key={p.id}>
+									<FormulaireInsertion ou={{ genre: 'plat', parent: categorie, position: i }} nombre={plats.length} />
+									<LignePlat plat={p} index={i} total={plats.length} categorie={categorie} />
+								</Fragment>
 							))}
 						</ul>
 					) : (
 						<p className="rounded-lg border border-dashed border-gray-300 px-3 py-3 text-center text-xs text-gray-500">
-							Aucun plat ici. Glissez un plat dans ce cadre, ou ajoutez-en un.
+							{vide ?? 'Aucun plat ici. Glissez un plat dans ce cadre, ou ajoutez-en un.'}
 						</p>
 					)}
 				</ZoneDepot>
 			</SortableContext>
-			{ajout ? (
-				<AjoutRapide
-					libelle="Nom du nouveau plat"
-					placeholder="Nom du plat (ex. Tartare de saumon)"
-					avecPrix
-					onFermer={() => setAjout(false)}
-					onAjouter={async (nom, prix) => {
-						const ok = await ed.ajouterPlat(nom, prix, categorie)
-						if (ok) setAjout(false)
-						return ok
-					}}
-				/>
+			{memeInsertion(ed.insertion, fin) ? (
+				<ul>
+					<FormulaireInsertion ou={fin} nombre={plats.length} />
+				</ul>
 			) : (
-				sousSection && <BoutonAjout onClick={() => setAjout(true)}>Ajouter un plat</BoutonAjout>
+				<BoutonAjout onClick={() => ed.inserer(fin)}>Ajouter un plat</BoutonAjout>
 			)}
 		</div>
 	)
@@ -321,7 +388,17 @@ function ListePlats({
 
 // ━━ Sous-sections ━━
 
-function CarteSousSection({ noeud, index, total }: { noeud: NoeudCategorie; index: number; total: number }) {
+function CarteSousSection({
+	noeud,
+	index,
+	total,
+	section,
+}: {
+	noeud: NoeudCategorie
+	index: number
+	total: number
+	section: number
+}) {
 	const ed = useEditeur()
 	const { setNodeRef, attributes, listeners, style, isDragging } = useTriable('sous', noeud.id)
 	const replie = ed.replies.has(noeud.id) || ed.actif === 'sous'
@@ -361,6 +438,10 @@ function CarteSousSection({ noeud, index, total }: { noeud: NoeudCategorie; inde
 							onMonter={() => ed.monter('categorie', noeud.id, 'haut')}
 							onDescendre={() => ed.monter('categorie', noeud.id, 'bas')}
 						/>
+						<MenuAjout
+							libelle={`Ajouter une sous-section à côté de ${nom}`}
+							choix={choixInsertion(ed, 'sous', section, index, 'une sous-section')}
+						/>
 						<BoutonIcone
 							icone="fi-rr-trash"
 							libelle={`Supprimer la sous-section ${nom}`}
@@ -372,7 +453,7 @@ function CarteSousSection({ noeud, index, total }: { noeud: NoeudCategorie; inde
 			</ZoneDepot>
 			{!replie && (
 				<div className="px-2 pb-2 sm:pl-12">
-					<ListePlats categorie={noeud.id} plats={noeud.dishes} sousSection />
+					<ListePlats categorie={noeud.id} plats={noeud.dishes} />
 					{noeud.categories.length > 0 && (
 						<p className="mt-2 text-xs text-amber-700">
 							Sous-catégories plus profondes ({noeud.categories.map(c => c.name).join(', ')}) : la carte publique ne les
@@ -390,7 +471,8 @@ function CarteSousSection({ noeud, index, total }: { noeud: NoeudCategorie; inde
 function CarteSection({ noeud, index, total }: { noeud: NoeudCategorie; index: number; total: number }) {
 	const ed = useEditeur()
 	const { setNodeRef, attributes, listeners, style, isDragging } = useTriable('section', noeud.id)
-	const [ajout, setAjout] = useState(false)
+	const sansSous = noeud.categories.length === 0
+	const finSous: Insertion = { genre: 'sous', parent: noeud.id, position: noeud.categories.length }
 	const replie = ed.replies.has(noeud.id) || ed.actif === 'section'
 	const nom = noeud.name ?? 'Sans nom'
 	const nbPlats = noeud.dishes.length + noeud.categories.reduce((n, c) => n + c.dishes.length, 0)
@@ -432,6 +514,10 @@ function CarteSection({ noeud, index, total }: { noeud: NoeudCategorie; index: n
 							onMonter={() => ed.monter('categorie', noeud.id, 'haut')}
 							onDescendre={() => ed.monter('categorie', noeud.id, 'bas')}
 						/>
+						<MenuAjout
+							libelle={`Ajouter une section à côté de ${nom}`}
+							choix={choixInsertion(ed, 'section', null, index, 'une section')}
+						/>
 						<BoutonIcone
 							icone="fi-rr-trash"
 							libelle={`Supprimer la section ${nom}`}
@@ -443,42 +529,45 @@ function CarteSection({ noeud, index, total }: { noeud: NoeudCategorie; index: n
 			</ZoneDepot>
 			{!replie && (
 				<div className="flex flex-col gap-3 px-3 pb-3 sm:pl-12">
-					{noeud.dishes.length > 0 && (
-						<div className="flex flex-col gap-1">
-							<p className="text-xs text-amber-700">
-								Plats rangés directement dans la section : sur la carte publique, les plats s&apos;affichent dans les
-								sous-sections. Glissez-les dans une sous-section.
-							</p>
-							<ListePlats categorie={noeud.id} plats={noeud.dishes} sousSection={false} />
-						</div>
-					)}
-					<SortableContext items={noeud.categories.map(c => cle.sous(c.id))} strategy={verticalListSortingStrategy}>
-						{noeud.categories.length > 0 ? (
-							<ul className="flex flex-col gap-2">
-								{noeud.categories.map((c, i) => (
-									<CarteSousSection key={c.id} noeud={c} index={i} total={noeud.categories.length} />
-								))}
-							</ul>
-						) : (
-							<p className="rounded-lg border border-dashed border-gray-300 px-3 py-3 text-center text-xs text-gray-500">
-								Pas encore de sous-section. Les plats se rangent dans des sous-sections (ex. « Entrées froides », « Vins
-								rouges »).
-							</p>
-						)}
-					</SortableContext>
-					{ajout ? (
-						<AjoutRapide
-							libelle="Nom de la nouvelle sous-section"
-							placeholder="Nom de la sous-section (ex. Entrées froides)"
-							onFermer={() => setAjout(false)}
-							onAjouter={async n => {
-								const ok = await ed.ajouterCategorie(n, noeud.id)
-								if (ok) setAjout(false)
-								return ok
-							}}
+					{sansSous ? (
+						// Section sans sous-section : la carte publique affiche ses plats directement.
+						<ListePlats
+							categorie={noeud.id}
+							plats={noeud.dishes}
+							vide="Aucun plat ici. Ajoutez vos plats directement dans cette section, ou créez des sous-sections (ex. « Entrées froides », « Vins rouges »)."
 						/>
 					) : (
-						<BoutonAjout onClick={() => setAjout(true)}>Ajouter une sous-section</BoutonAjout>
+						noeud.dishes.length > 0 && (
+							<div className="flex flex-col gap-1">
+								<p className="text-xs text-amber-700">
+									Plats rangés directement dans la section : comme elle a des sous-sections, la carte publique ne les
+									affiche pas. Glissez-les dans une sous-section.
+								</p>
+								<ListePlats categorie={noeud.id} plats={noeud.dishes} />
+							</div>
+						)
+					)}
+					{!sansSous && (
+						<SortableContext items={noeud.categories.map(c => cle.sous(c.id))} strategy={verticalListSortingStrategy}>
+							<ul className="flex flex-col gap-2">
+								{noeud.categories.map((c, i) => (
+									<Fragment key={c.id}>
+										<FormulaireInsertion
+											ou={{ genre: 'sous', parent: noeud.id, position: i }}
+											nombre={noeud.categories.length}
+										/>
+										<CarteSousSection noeud={c} index={i} total={noeud.categories.length} section={noeud.id} />
+									</Fragment>
+								))}
+							</ul>
+						</SortableContext>
+					)}
+					{memeInsertion(ed.insertion, finSous) ? (
+						<ul>
+							<FormulaireInsertion ou={finSous} nombre={noeud.categories.length} />
+						</ul>
+					) : (
+						<BoutonAjout onClick={() => ed.inserer(finSous)}>Ajouter une sous-section</BoutonAjout>
 					)}
 				</div>
 			)}
@@ -522,7 +611,7 @@ export default function ArbreCategoriesComponent({
 	const [statut, setStatut] = useState<'enregistre' | 'erreur' | null>(null)
 	const [replies, setReplies] = useState<Set<number>>(new Set())
 	const [aSupprimer, setASupprimer] = useState<Suppression | null>(null)
-	const [ajoutSection, setAjoutSection] = useState(false)
+	const [insertion, setInsertion] = useState<Insertion | null>(null)
 	const [voirNonRanges, setVoirNonRanges] = useState(false)
 	const avantGlisser = useRef<Etat | null>(null)
 	const etatRef = useRef(etat)
@@ -762,21 +851,20 @@ export default function ArbreCategoriesComponent({
 			if (!res.ok) return
 			await enregistrer(() => majCategorie(id, { icon: (data as MediaStrapi[])[0].id }), null, 'Icône modifiée')
 		},
-		ajouterCategorie: async (nom, parent) =>
+		ajouterCategorie: async (nom, parent, position) =>
 			enregistrer(
-				() => creerCategorie({ name: nom, menu: menuId, category: parent }),
+				() => creerCategorieA(menuId, parent, nom, position),
 				null,
 				parent ? 'Sous-section ajoutée' : 'Section ajoutée'
 			),
-		ajouterPlat: async (nom, prix, categorie) => {
-			const plats = platsDe(etatRef.current, categorie)
-			const ordre = plats.reduce((max, p) => Math.max(max, p.order ?? 0), 0) + 1
-			return enregistrer(
-				() => creerPlat({ name: nom, price: prix, category: categorie, order: ordre, activated: false }),
+		ajouterPlat: async (nom, prix, categorie, position) =>
+			enregistrer(
+				() => creerPlatA(menuId, categorie, { name: nom, price: prix }, position),
 				null,
 				'Plat ajouté, hors ligne : activez-le quand il est prêt'
-			)
-		},
+			),
+		insertion,
+		inserer: setInsertion,
 		monter: async (genre, id, sens) => {
 			await enregistrer(() => (genre === 'plat' ? deplacerPlat(id, sens) : deplacerCategorie(id, sens)), null)
 		},
@@ -798,6 +886,7 @@ export default function ArbreCategoriesComponent({
 		}Aucun plat n'est supprimé.`
 	})()
 
+	const finSections: Insertion = { genre: 'section', parent: null, position: etat.sections.length }
 	const toutesReplies = etat.sections.length > 0 && etat.sections.every(s => replies.has(s.id))
 
 	return (
@@ -895,7 +984,7 @@ export default function ArbreCategoriesComponent({
 										color="primary"
 										className="!no-underline"
 										isDisabled={enCours}
-										onPress={() => editeur.ajouterCategorie(s, null)}
+										onPress={() => editeur.ajouterCategorie(s, null, etat.sections.length)}
 									>
 										+ {s}
 									</Button>
@@ -906,30 +995,29 @@ export default function ArbreCategoriesComponent({
 						<SortableContext items={etat.sections.map(s => cle.section(s.id))} strategy={verticalListSortingStrategy}>
 							<ul className="flex flex-col gap-4">
 								{etat.sections.map((s, i) => (
-									<CarteSection key={s.id} noeud={s} index={i} total={etat.sections.length} />
+									<Fragment key={s.id}>
+										<FormulaireInsertion
+											ou={{ genre: 'section', parent: null, position: i }}
+											nombre={etat.sections.length}
+										/>
+										<CarteSection noeud={s} index={i} total={etat.sections.length} />
+									</Fragment>
 								))}
 							</ul>
 						</SortableContext>
 					)}
 
-					{ajoutSection ? (
-						<AjoutRapide
-							libelle="Nom de la nouvelle section"
-							placeholder="Nom de la section (ex. Desserts)"
-							onFermer={() => setAjoutSection(false)}
-							onAjouter={async n => {
-								const ok = await editeur.ajouterCategorie(n, null)
-								if (ok) setAjoutSection(false)
-								return ok
-							}}
-						/>
+					{memeInsertion(insertion, finSections) ? (
+						<ul>
+							<FormulaireInsertion ou={finSections} nombre={etat.sections.length} />
+						</ul>
 					) : (
 						<Button
 							color="primary"
 							variant="bordered"
 							className="w-full border-dashed !no-underline sm:w-fit"
 							startContent={<i aria-hidden="true" className="fi fi-rr-plus flex text-xs"></i>}
-							onPress={() => setAjoutSection(true)}
+							onPress={() => setInsertion(finSections)}
 						>
 							Ajouter une section
 						</Button>
@@ -953,7 +1041,7 @@ export default function ArbreCategoriesComponent({
 									{etat.nonRanges.length}
 								</Chip>
 								<span className="text-xs text-gray-500 sm:ml-auto">
-									Absents de la carte : glissez-les dans une sous-section
+									Absents de la carte : glissez-les dans une section ou une sous-section
 								</span>
 							</button>
 							{voirNonRanges && (

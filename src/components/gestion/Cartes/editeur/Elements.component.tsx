@@ -197,6 +197,17 @@ export function AjoutRapide({
 	const [prix, setPrix] = useState('')
 	const [envoi, setEnvoi] = useState(false)
 	const [erreur, setErreur] = useState<string | null>(null)
+	const champ = useRef<HTMLInputElement>(null)
+	// Ouvert depuis le menu « + » : le menu rend le focus à son bouton en se fermant, après le montage du champ.
+	// On le reprend une fois le menu fermé, pour taper le nom tout de suite.
+	useEffect(() => {
+		const t = setTimeout(() => {
+			const actif = document.activeElement
+			const rendu = actif === document.body || actif?.getAttribute('aria-haspopup') !== null
+			if (champ.current && rendu && !champ.current.value) champ.current.focus()
+		}, 350)
+		return () => clearTimeout(t)
+	}, [])
 	const envoyer = async (event: FormEvent) => {
 		event.preventDefault()
 		if (!nom.trim()) {
@@ -224,6 +235,7 @@ export function AjoutRapide({
 			className="flex w-full flex-wrap items-start gap-2 rounded-lg border border-dashed border-sky-900/30 bg-white p-2"
 		>
 			<Input
+				ref={champ}
 				aria-label={libelle}
 				autoFocus
 				size="sm"
@@ -276,5 +288,81 @@ export function BoutonAjout({ children, onClick }: { children: ReactNode; onClic
 			<i aria-hidden="true" className="fi fi-rr-plus flex text-xs"></i>
 			{children}
 		</button>
+	)
+}
+
+/** Bouton « + » d'une ligne : petit menu d'ajout au-dessus ou en dessous (souris, tactile et clavier). */
+export function MenuAjout({
+	libelle,
+	choix,
+}: {
+	libelle: string
+	choix: Array<{ cle: string; texte: string; action: () => void }>
+}) {
+	const [ouvert, setOuvert] = useState(false)
+	const racine = useRef<HTMLDivElement>(null)
+	const bouton = useRef<HTMLButtonElement>(null)
+	useEffect(() => {
+		if (!ouvert) return
+		const dehors = (e: PointerEvent) => {
+			if (!racine.current?.contains(e.target as Node)) setOuvert(false)
+		}
+		document.addEventListener('pointerdown', dehors)
+		return () => document.removeEventListener('pointerdown', dehors)
+	}, [ouvert])
+	return (
+		<div
+			ref={racine}
+			className="relative"
+			onKeyDown={e => {
+				if (e.key === 'Escape' && ouvert) {
+					e.stopPropagation()
+					setOuvert(false)
+					bouton.current?.focus()
+				}
+			}}
+			onBlur={e => {
+				if (!racine.current?.contains(e.relatedTarget as Node | null)) setOuvert(false)
+			}}
+		>
+			<button
+				ref={bouton}
+				type="button"
+				title={libelle}
+				aria-label={libelle}
+				aria-expanded={ouvert}
+				onClick={() => setOuvert(o => !o)}
+				className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-sky-900 no-underline transition hover:bg-sky-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700 ${
+					ouvert ? 'bg-sky-100' : ''
+				}`}
+			>
+				<i aria-hidden="true" className="fi fi-rr-plus flex text-base"></i>
+			</button>
+			{ouvert && (
+				<ul
+					aria-label={libelle}
+					className="absolute right-0 top-full z-40 mt-1 flex w-max flex-col rounded-lg border border-sky-900/10 bg-white p-1 shadow-lg"
+				>
+					{choix.map(c => (
+						<li key={c.cle}>
+							<button
+								type="button"
+								onClick={() => {
+									setOuvert(false)
+									c.action()
+								}}
+								className="flex items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-sky-950 no-underline transition hover:bg-sky-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700"
+							>
+								<i
+									aria-hidden="true"
+									className={`fi ${c.cle === 'avant' ? 'fi-rr-arrow-small-up' : 'fi-rr-arrow-small-down'} flex`}
+								></i>
+								{c.texte}
+							</button>
+						</li>
+					))}
+				</ul>
+			)}
+		</div>
 	)
 }
