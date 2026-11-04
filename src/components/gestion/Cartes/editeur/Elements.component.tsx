@@ -19,14 +19,18 @@ export function BoutonIcone({
 	danger?: boolean
 	className?: string
 }) {
+	// aria-disabled plutôt que disabled : un bouton désactivé perd le focus clavier (après « Monter », le premier
+	// élément voit son bouton « Monter » se désactiver ; le focus resterait sinon sur <body>).
 	return (
 		<button
 			type="button"
 			title={libelle}
 			aria-label={libelle}
-			disabled={desactive}
-			onClick={onClick}
-			className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md no-underline transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700 disabled:cursor-not-allowed disabled:opacity-25 ${
+			aria-disabled={desactive || undefined}
+			onClick={() => {
+				if (!desactive) onClick()
+			}}
+			className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md no-underline transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700 aria-disabled:cursor-not-allowed aria-disabled:opacity-25 ${
 				danger ? 'text-red-600 hover:bg-red-50' : 'text-sky-900 hover:bg-sky-100'
 			} ${className}`}
 		>
@@ -40,13 +44,13 @@ export function Poignee({
 	libelle,
 	attributes,
 	listeners,
-	desactive,
 }: {
 	libelle: string
 	attributes: DraggableAttributes
 	listeners: DraggableSyntheticListeners
-	desactive?: boolean
 }) {
+	// Pas d'attribut disabled pendant un enregistrement (le focus clavier serait perdu) : useSortable bloque le
+	// glisser et pose aria-disabled.
 	return (
 		<button
 			type="button"
@@ -54,8 +58,7 @@ export function Poignee({
 			{...listeners}
 			aria-label={`Déplacer ${libelle}`}
 			title="Glisser pour déplacer (ou Espace puis flèches au clavier)"
-			disabled={desactive}
-			className="flex h-9 w-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-sky-900/60 no-underline transition hover:bg-sky-100 hover:text-sky-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700 active:cursor-grabbing disabled:cursor-wait disabled:opacity-40"
+			className="flex h-9 w-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-sky-900/60 no-underline transition hover:bg-sky-100 hover:text-sky-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700 active:cursor-grabbing aria-disabled:cursor-wait aria-disabled:opacity-40"
 		>
 			<i aria-hidden="true" className="fi fi-rr-grip-dots-vertical flex text-lg"></i>
 		</button>

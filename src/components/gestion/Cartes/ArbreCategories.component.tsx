@@ -213,7 +213,7 @@ function LignePlat({
 				isDragging ? 'border-dashed border-sky-400 opacity-40' : 'border-gray-200 hover:border-sky-200'
 			}`}
 		>
-			<Poignee libelle={`le plat « ${nom} »`} attributes={attributes} listeners={listeners} desactive={ed.enCours} />
+			<Poignee libelle={`le plat « ${nom} »`} attributes={attributes} listeners={listeners} />
 			<div className="flex min-w-[9rem] flex-1 items-center gap-2">
 				<NomModifiable
 					nom={nom}
@@ -336,12 +336,7 @@ function CarteSousSection({ noeud, index, total }: { noeud: NoeudCategorie; inde
 		>
 			<ZoneDepot id={cle.zonePlats(noeud.id)} genre="plat" active={replie}>
 				<div className="flex flex-wrap items-center gap-2 p-2">
-					<Poignee
-						libelle={`la sous-section « ${nom} »`}
-						attributes={attributes}
-						listeners={listeners}
-						desactive={ed.enCours}
-					/>
+					<Poignee libelle={`la sous-section « ${nom} »`} attributes={attributes} listeners={listeners} />
 					<BoutonIcone
 						icone={replie ? 'fi-rr-angle-small-right' : 'fi-rr-angle-small-down'}
 						libelle={replie ? `Déplier ${nom}` : `Replier ${nom}`}
@@ -410,12 +405,7 @@ function CarteSection({ noeud, index, total }: { noeud: NoeudCategorie; index: n
 		>
 			<ZoneDepot id={cle.zoneSous(noeud.id)} genre="sous" active={replie || noeud.categories.length === 0}>
 				<div className="flex flex-wrap items-center gap-2 p-3">
-					<Poignee
-						libelle={`la section « ${nom} »`}
-						attributes={attributes}
-						listeners={listeners}
-						desactive={ed.enCours}
-					/>
+					<Poignee libelle={`la section « ${nom} »`} attributes={attributes} listeners={listeners} />
 					<BoutonIcone
 						icone={replie ? 'fi-rr-angle-small-right' : 'fi-rr-angle-small-down'}
 						libelle={replie ? `Déplier ${nom}` : `Replier ${nom}`}
@@ -546,7 +536,15 @@ export default function ArbreCategoriesComponent({
 	const actif = actifId ? (lireCle(actifId)?.genre as Genre) : null
 
 	/** Enregistre (un seul à la fois) ; en cas d'échec, l'écran revient à `retour`. */
+	const occupe = useRef(false)
 	const enregistrer = async (appel: () => Promise<ReponseAction<unknown>>, retour: Etat | null, succes?: string) => {
+		// Un seul enregistrement à la fois : le suivant attendrait une page déjà périmée.
+		if (occupe.current) {
+			if (retour) setEtat(retour)
+			toast('Un enregistrement est en cours, réessayez dans un instant.', { type: 'info', toastId: 'toast-alert' })
+			return false
+		}
+		occupe.current = true
 		setEnCours(true)
 		setStatut(null)
 		let reponse: ReponseAction<unknown> | undefined
@@ -555,6 +553,7 @@ export default function ArbreCategoriesComponent({
 		} catch {
 			reponse = undefined
 		}
+		occupe.current = false
 		setEnCours(false)
 		if (!notifier(reponse, succes)) {
 			if (retour) setEtat(retour)
