@@ -61,7 +61,7 @@
       "dishes": [
         {
           "id": 2,
-          "name": "12 Huîtres",
+          "name": "Douzaine d'huîtres",
           "description": "Fraîches et salées, nos huîtres sont servies sur un lit de glace pilée avec des quartiers de citron pour une touche d'acidité. Dégustez-les telles quelles ou accompagnez-les de notre vinaigrette maison pour une expérience gustative encore plus riche.",
           "activated": true,
           "is_allergen_gluten": null,
@@ -428,8 +428,8 @@
       "dishes": [
         {
           "id": 3,
-          "name": "Plateau du Matelot",
-          "description": "Notre Plateau du Matelot vous offre une délicieuse sélection de fruits de mer, avec des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses juteuses, des bulots savoureux et des langoustines fraîches. Un festin de la mer !",
+          "name": "Plateau du Mousse",
+          "description": "Notre Plateau du Mousse vous offre une délicieuse sélection de fruits de mer, avec des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses juteuses, des bulots savoureux et des langoustines fraîches. Un festin de la mer !",
           "activated": true,
           "is_allergen_gluten": true,
           "is_allergen_shellfishes": null,
@@ -572,8 +572,8 @@
         },
         {
           "id": 5,
-          "name": "Le Royal ( pour 2 )",
-          "description": "Le Royal est un plateau de fruits de mer exceptionnel qui comprend un tourteau entier, des langoustines généreuses, des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses abondantes, des crevettes grises savoureuses, des bulots délicieux et des amandes de mer fraîches. Ce plateau est la combinaison parfaite de fruits de mer frais et de qualité supérieure pour une expérience culinaire inoubliable.",
+          "name": "Le Grand Large (pour 2)",
+          "description": "Le Grand Large est un plateau de fruits de mer exceptionnel qui comprend un tourteau entier, des langoustines généreuses, des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses abondantes, des crevettes grises savoureuses, des bulots délicieux et des amandes de mer fraîches. Ce plateau est la combinaison parfaite de fruits de mer frais et de qualité supérieure pour une expérience culinaire inoubliable.",
           "activated": true,
           "is_allergen_gluten": true,
           "is_allergen_shellfishes": null,
@@ -801,8 +801,8 @@
       "dishes": [
         {
           "id": 7,
-          "name": "Escalopes de Foie Gras Poêlée",
-          "description": "Cette entrée savoureuse offre des escalopes de foie gras poêlées à la perfection, servies sur un lit de pommes-moires caramélisées à la renverse. Le foie gras fond dans la bouche et se marie parfaitement avec la douceur et la texture des pommes-moires pour une expérience gustative inoubliable.",
+          "name": "Foie gras poêlé aux pommes caramélisées",
+          "description": "Cette entrée savoureuse offre des escalopes de foie gras poêlées à la perfection, servies sur un lit de pommes caramélisées à la renverse. Le foie gras fond dans la bouche et se marie parfaitement avec la douceur et la texture des pommes pour une expérience gustative inoubliable.",
           "activated": true,
           "is_allergen_gluten": false,
           "is_allergen_shellfishes": false,
@@ -838,7 +838,7 @@
           "ingredients": [
             {
               "id": 23,
-              "name": "Sur pommes-moires à la renverse",
+              "name": "Sur pommes caramélisées à la renverse",
               "createdAt": "2023-09-19T11:07:20.419Z",
               "updatedAt": "2023-10-08T12:25:41.530Z",
               "locale": "fr",

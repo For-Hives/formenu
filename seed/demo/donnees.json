@@ -2,13 +2,13 @@
 	"source": "strapi",
 	"restaurant": {
 		"id": 1,
-		"name": "Les pieds dans l'eau",
-		"description": "Restaurant au bord du Lac Léman",
-		"street": "Plage De Corzent, 14 Rue de la Plage",
-		"postcode": "74200",
-		"city": "Anthy-sur-Léman",
+		"name": "Le Cormoran Bleu",
+		"description": "Restaurant fictif de fruits de mer, créé pour la démonstration de ForMenu",
+		"street": "1 quai de la Démonstration",
+		"postcode": "00000",
+		"city": "Ville-Exemple",
 		"country": "France",
-		"slug": "les-pieds-dans-l-eau",
+		"slug": "le-cormoran-bleu",
 		"color": "blue",
 		"fonts": "lato",
 		"fontsTitle": "fraunces",
@@ -16,9 +16,9 @@
 		"createdAt": "2023-09-10T15:24:49.616Z",
 		"updatedAt": "2025-12-12T16:58:47.121Z",
 		"content": {
-			"metadataTitle": "Les pieds dans l'eau",
+			"metadataTitle": "Le Cormoran Bleu",
 			"metadataDescription": "traditionnel et authentique",
-			"homeTitle": "Les pieds dans l'eau",
+			"homeTitle": "Le Cormoran Bleu",
 			"homeSubtitle": "traditionnel et authentique",
 			"homeImage": 1,
 			"homeBackgroundImages": [
@@ -335,7 +335,7 @@
 		},
 		{
 			"id": 23,
-			"name": "Sur pommes-moires à la renverse",
+			"name": "Sur pommes caramélisées à la renverse",
 			"activated": true,
 			"availableFrom": null,
 			"availableTo": null,
@@ -445,7 +445,7 @@
 	"dishes": [
 		{
 			"id": 1,
-			"name": "6 Huîtres",
+			"name": "Demi-douzaine d'huîtres",
 			"description": "Fraîches et salées, nos huîtres sont servies sur un lit de glace pilée avec des quartiers de citron pour une touche d'acidité. Dégustez-les telles quelles ou accompagnez-les de notre vinaigrette maison pour une expérience gustative encore plus riche.",
 			"price": 15,
 			"activated": true,
@@ -489,7 +489,7 @@
 		},
 		{
 			"id": 2,
-			"name": "12 Huîtres",
+			"name": "Douzaine d'huîtres",
 			"description": "Fraîches et salées, nos huîtres sont servies sur un lit de glace pilée avec des quartiers de citron pour une touche d'acidité. Dégustez-les telles quelles ou accompagnez-les de notre vinaigrette maison pour une expérience gustative encore plus riche.",
 			"price": 28,
 			"activated": true,
@@ -535,8 +535,8 @@
 		},
 		{
 			"id": 3,
-			"name": "Plateau du Matelot",
-			"description": "Notre Plateau du Matelot vous offre une délicieuse sélection de fruits de mer, avec des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses juteuses, des bulots savoureux et des langoustines fraîches. Un festin de la mer !",
+			"name": "Plateau du Mousse",
+			"description": "Notre Plateau du Mousse vous offre une délicieuse sélection de fruits de mer, avec des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses juteuses, des bulots savoureux et des langoustines fraîches. Un festin de la mer !",
 			"price": 38,
 			"activated": true,
 			"order": 3,
@@ -580,8 +580,8 @@
 		},
 		{
 			"id": 4,
-			"name": "Plateau de l’Ecailler",
-			"description": "Notre Plateau de l'Ecailler offre une expérience de dégustation de fruits de mer raffinée, avec un demi-tourteau, des langoustines succulentes, des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses juteuses, des crevettes grises savoureuses, des bulots et des amandes de mer. Savourez chaque bouchée de cette sélection exquise de fruits de mer frais et de qualité supérieure.",
+			"name": "Plateau du Cap-Hornier",
+			"description": "Notre Plateau du Cap-Hornier offre une expérience de dégustation de fruits de mer raffinée, avec un demi-tourteau, des langoustines succulentes, des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses juteuses, des crevettes grises savoureuses, des bulots et des amandes de mer. Savourez chaque bouchée de cette sélection exquise de fruits de mer frais et de qualité supérieure.",
 			"price": 58,
 			"activated": true,
 			"order": 4,
@@ -628,8 +628,8 @@
 		},
 		{
 			"id": 5,
-			"name": "Le Royal ( pour 2 )",
-			"description": "Le Royal est un plateau de fruits de mer exceptionnel qui comprend un tourteau entier, des langoustines généreuses, des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses abondantes, des crevettes grises savoureuses, des bulots délicieux et des amandes de mer fraîches. Ce plateau est la combinaison parfaite de fruits de mer frais et de qualité supérieure pour une expérience culinaire inoubliable.",
+			"name": "Le Grand Large (pour 2)",
+			"description": "Le Grand Large est un plateau de fruits de mer exceptionnel qui comprend un tourteau entier, des langoustines généreuses, des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses abondantes, des crevettes grises savoureuses, des bulots délicieux et des amandes de mer fraîches. Ce plateau est la combinaison parfaite de fruits de mer frais et de qualité supérieure pour une expérience culinaire inoubliable.",
 			"price": 115,
 			"activated": true,
 			"order": 5,
@@ -676,8 +676,8 @@
 		},
 		{
 			"id": 6,
-			"name": "L’Imperial ( pour 2 )",
-			"description": "L'Impérial est le plateau de fruits de mer le plus luxueux que nous proposons, avec un homard entier, un tourteau, des langoustines charnues, des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses juteuses, des crevettes grises savoureuses, des bulots délicieux et des amandes de mer fraîches. Ce plateau est parfait pour les occasions spéciales ou les soirées romantiques, offrant un mélange exceptionnel de fruits de mer frais et de qualité supérieure pour ravir les papilles des plus exigeants",
+			"name": "Le Cormoran (pour 2)",
+			"description": "Le Cormoran est le plateau de fruits de mer le plus luxueux que nous proposons, avec un homard entier, un tourteau, des langoustines charnues, des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses juteuses, des crevettes grises savoureuses, des bulots délicieux et des amandes de mer fraîches. Ce plateau est parfait pour les occasions spéciales ou les soirées romantiques, offrant un mélange exceptionnel de fruits de mer frais et de qualité supérieure pour ravir les papilles des plus exigeants",
 			"price": 160,
 			"activated": true,
 			"order": 6,
@@ -725,8 +725,8 @@
 		},
 		{
 			"id": 7,
-			"name": "Escalopes de Foie Gras Poêlée",
-			"description": "Cette entrée savoureuse offre des escalopes de foie gras poêlées à la perfection, servies sur un lit de pommes-moires caramélisées à la renverse. Le foie gras fond dans la bouche et se marie parfaitement avec la douceur et la texture des pommes-moires pour une expérience gustative inoubliable.",
+			"name": "Foie gras poêlé aux pommes caramélisées",
+			"description": "Cette entrée savoureuse offre des escalopes de foie gras poêlées à la perfection, servies sur un lit de pommes caramélisées à la renverse. Le foie gras fond dans la bouche et se marie parfaitement avec la douceur et la texture des pommes pour une expérience gustative inoubliable.",
 			"price": 22,
 			"activated": true,
 			"order": 7,
@@ -766,8 +766,8 @@
 		},
 		{
 			"id": 9,
-			"name": "L'œuf « Barras »",
-			"description": "Notre œuf mollet « Barras » est un véritable régal pour les papilles, accompagné d'une fricassée de pleurotes délicieusement savoureuse. Le tout est sublimé par une émulsion de pommes de terre truffée, qui ajoute une touche de luxe à ce plat déjà raffiné. Une entrée exquise pour une expérience culinaire mémorable",
+			"name": "Œuf parfait aux pleurotes",
+			"description": "Notre œuf parfait est un véritable régal pour les papilles, accompagné d'une fricassée de pleurotes délicieusement savoureuse. Le tout est sublimé par une émulsion de pommes de terre truffée, qui ajoute une touche de luxe à ce plat déjà raffiné. Une entrée exquise pour une expérience culinaire mémorable",
 			"price": 15.5,
 			"activated": true,
 			"order": 10,
@@ -805,7 +805,7 @@
 		},
 		{
 			"id": 10,
-			"name": "Burger spécial",
+			"name": "Burger du Cormoran",
 			"description": "Chaque bouchée de ce délice culinaire vous emporte dans un voyage où la qualité rencontre la perfection. Notre pain artisanal, légèrement toasté, accueille une généreuse galette de bœuf Angus, sélectionnée pour son goût riche et sa tendreté incomparable. Surmontée d'une tranche de fromage AOP affiné à la perfection, de feuilles de laitue croquantes, de tomates juteuses et de notre sauce maison secrète, ce burger transforme le traditionnel en extraordinaire. ",
 			"price": 24,
 			"activated": true,

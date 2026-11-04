@@ -45,14 +45,14 @@ describe('accueil de la carte', () => {
 
 	it('le restaurant de démo est listé sans accord', async () => {
 		expect((await etatA()).listePublique).toBe(false)
-		expect(await slugsListes()).toEqual(['les-pieds-dans-l-eau'])
+		expect(await slugsListes()).toEqual(['le-cormoran-bleu'])
 	})
 
 	it('en ligne sans accord : ouvert à son adresse, absent de la liste', async () => {
 		await payload.update({ collection: 'companies', id: m.B.company, data: { activated: true }, ...o })
 		expect(await idDuSlug(payload, 'restaurant-b')).toBe(m.B.company)
 		expect(await lireRestaurant(payload, m.B.company)).toHaveLength(1)
-		expect(await slugsListes()).toEqual(['les-pieds-dans-l-eau'])
+		expect(await slugsListes()).toEqual(['le-cormoran-bleu'])
 	})
 
 	it('en ligne avec accord : listé', async () => {
@@ -62,7 +62,7 @@ describe('accueil de la carte', () => {
 			data: { activated: true, listePublique: true },
 			...o,
 		})
-		expect(await slugsListes()).toEqual(['les-pieds-dans-l-eau', 'restaurant-b'])
+		expect(await slugsListes()).toEqual(['le-cormoran-bleu', 'restaurant-b'])
 	})
 
 	it('accord sans être en ligne : toujours absent', async () => {
@@ -72,7 +72,7 @@ describe('accueil de la carte', () => {
 			data: { activated: false, listePublique: true },
 			...o,
 		})
-		expect(await slugsListes()).toEqual(['les-pieds-dans-l-eau'])
+		expect(await slugsListes()).toEqual(['le-cormoran-bleu'])
 		expect(await idDuSlug(payload, 'restaurant-b')).toBeNull()
 	})
 })

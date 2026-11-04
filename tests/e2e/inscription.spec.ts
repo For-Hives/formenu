@@ -68,7 +68,7 @@ test.describe('parcours complet', () => {
 		await expect(page.getByRole('heading', { name: 'Vous êtes perdu ?' })).toBeVisible()
 		await expect(page.getByText('Menu de base')).toHaveCount(0)
 		await page.goto('/admin/plats')
-		await expect(page.getByText('Plateau du Matelot')).toHaveCount(0)
+		await expect(page.getByText('Plateau du Mousse')).toHaveCount(0)
 		await page.goto('/admin/categories')
 		await expect(page.getByText('Nos fruits de Mer')).toHaveCount(0)
 	})

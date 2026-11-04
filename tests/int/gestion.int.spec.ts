@@ -251,7 +251,7 @@ describe('corrections de l’ancien admin', () => {
 	it('modifier un plat sans renvoyer d’image garde son image (l’ancien admin l’effaçait)', async () => {
 		const avant = await payload.findByID({ collection: 'dishes', id: 1, ...o })
 		expect(avant.image).not.toBeNull()
-		await ops.majPlat(A, 1, { ...fixture('my-dish')[0], image: null, name: '6 Huîtres' })
+		await ops.majPlat(A, 1, { ...fixture('my-dish')[0], image: null, name: "Demi-douzaine d'huîtres" })
 		expect((await payload.findByID({ collection: 'dishes', id: 1, ...o })).image).toBe(avant.image)
 	})
 

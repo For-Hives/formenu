@@ -2,7 +2,7 @@
 /**
  * Captures de l'admin pour la page publique /demo (lot L9), prises sur une v2 LOCALE avec le compte de
  * test au nom fictif (scripts/e2e/compte-test.ts : Camille Martin, restaurant de démo). Aucun nom ni email
- * réel n'apparaît : le bandeau de profil affiche « MARTIN Camille » et « Les pieds dans l'eau ».
+ * réel n'apparaît : le bandeau de profil affiche « MARTIN Camille » et « Le Cormoran Bleu » (restaurant fictif).
  *
  *   node scripts/demo/captures-admin.mjs [http://127.0.0.1:3360]
  *
@@ -56,6 +56,8 @@ try {
 			await page.locator(e.clic).first().click()
 			await page.locator('[role="dialog"]').first().waitFor()
 		}
+		// Indicateur de Next en développement (bouton « N ») : jamais dans une capture.
+		await page.addStyleTag({ content: 'nextjs-portal { display: none !important; }' })
 		await page.evaluate(() => document.fonts.ready)
 		await page.waitForTimeout(1500)
 		const png = await page.screenshot({ animations: 'disabled' })

@@ -90,7 +90,7 @@ afterAll(async () => {
 
 describe('adresse de carte proposée', () => {
 	it.each([
-		["Les Pieds dans l'Eau !", 'les-pieds-dans-l-eau'],
+		['Le Cormoran Bleu !', 'le-cormoran-bleu'],
 		['  Café  Œuf & Cie ', 'cafe-oeuf-cie'],
 		['Admin', 'restaurant'],
 		['!!', 'restaurant'],
@@ -98,6 +98,12 @@ describe('adresse de carte proposée', () => {
 	])('%s → %s', (nom, slug) => expect(slugDepuisNom(nom)).toBe(slug))
 
 	it('ajoute -2, -3… à une adresse prise', async () => {
+		expect(await slugLibre(payload, 'le-cormoran-bleu')).toBe('le-cormoran-bleu-2')
+	})
+
+	it('ne redonne jamais un ancien slug redirigé (ancien nom du restaurant de démo)', async () => {
+		// Comme un nom réservé (« Admin ») : l'adresse proposée retombe sur « restaurant ».
+		expect(slugDepuisNom("Les Pieds dans l'Eau !")).toBe('restaurant')
 		expect(await slugLibre(payload, 'les-pieds-dans-l-eau')).toBe('les-pieds-dans-l-eau-2')
 	})
 })
@@ -141,7 +147,7 @@ describe('inscription', () => {
 			_verified: true,
 			isDemo: true,
 			activated: true,
-			slug: 'les-pieds-dans-l-eau',
+			slug: 'le-cormoran-bleu',
 		})
 		const u = await compte(adresse)
 		expect(u?.role).toBe('restaurateur')

@@ -103,12 +103,12 @@ describe('liste blanche', () => {
 
 describe('lecture publique (droits du public, aucun jeton)', () => {
 	it('restaurant de démo : mêmes catégories, ids, ordre des plats et des ingrédients que Strapi', async () => {
-		const id = await idDuSlug(payload, 'les-pieds-dans-l-eau')
+		const id = await idDuSlug(payload, 'le-cormoran-bleu')
 		expect(id).toBe(1)
 		const { companies, categories } = mapAllCompanyPayload(await lireRestaurant(payload, id!), id)
 		expect(companies[0]).toMatchObject({
-			name: "Les pieds dans l'eau",
-			slug: 'les-pieds-dans-l-eau',
+			name: 'Le Cormoran Bleu',
+			slug: 'le-cormoran-bleu',
 			color: 'blue',
 			fonts: 'lato',
 			fonts_title: 'fraunces',
@@ -132,7 +132,7 @@ describe('lecture publique (droits du public, aucun jeton)', () => {
 	it('restaurant désactivé : ni slug, ni carte', async () => {
 		expect(await idDuSlug(payload, 'restaurant-b')).toBeNull()
 		expect(await lireRestaurant(payload, monde.B.company)).toEqual([])
-		expect((await lireRestaurants(payload)).map((r: { slug: string }) => r.slug)).toEqual(['les-pieds-dans-l-eau'])
+		expect((await lireRestaurants(payload)).map((r: { slug: string }) => r.slug)).toEqual(['le-cormoran-bleu'])
 	})
 
 	it('restaurant activé : le plat désactivé n’est jamais lu, les comptes jamais', async () => {

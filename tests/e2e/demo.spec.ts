@@ -18,10 +18,10 @@ test('vitrine → « Je veux une demo » → /demo → carte de démonstration',
 	const inscription = page.getByRole('link', { name: 'Créer mon compte gratuitement' })
 	await expect(inscription).toHaveAttribute('href', '/admin/inscription')
 	const lien = page.getByRole('link', { name: 'Voir la carte de démonstration' })
-	await expect(lien).toHaveAttribute('href', `${CARTE}/les-pieds-dans-l-eau`)
+	await expect(lien).toHaveAttribute('href', `${CARTE}/le-cormoran-bleu`)
 	await lien.click()
-	await page.waitForURL(`${CARTE}/les-pieds-dans-l-eau`)
-	await expect(page.getByRole('heading', { name: "Les pieds dans l'eau" })).toBeVisible()
+	await page.waitForURL(`${CARTE}/le-cormoran-bleu`)
+	await expect(page.getByRole('heading', { name: 'Le Cormoran Bleu' })).toBeVisible()
 	await expect(page.getByRole('link', { name: 'Menu classique' })).toBeVisible()
 })
 

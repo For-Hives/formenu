@@ -1,5 +1,5 @@
 /**
- * Seed reproductible : recrée le restaurant de démonstration « Les pieds dans l'eau » à partir de
+ * Seed reproductible : recrée le restaurant de démonstration fictif « Le Cormoran Bleu » à partir de
  * seed/demo/donnees.json (extrait de Strapi par scripts/seed/extraire-strapi.mjs), plus les comptes
  * locaux définis dans l'environnement.
  *
@@ -201,7 +201,9 @@ async function vider(payload: Payload, d: Donnees) {
 		await payload.update({
 			collection: 'companies',
 			id: cid,
-			data: { content: { homeImage: null, homeBackgroundImages: [] } },
+			// Slug repris du jeu de démo : une base semée avant le renommage porte encore l'ancien slug
+			// (les-pieds-dans-l-eau), désormais réservé, que la validation refuserait à cette mise à jour.
+			data: { slug: d.restaurant.slug, content: { homeImage: null, homeBackgroundImages: [] } },
 			...rien,
 		})
 	}

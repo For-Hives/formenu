@@ -4,7 +4,7 @@ import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { SLUGS_RESERVES, validerSlug } from '../../src/lib/slugs'
-import { cheminCarte, estHoteCarte } from '../../src/proxy'
+import { cheminAncienSlug, cheminCarte, estHoteCarte } from '../../src/proxy'
 
 describe('slugs réservés', () => {
 	it('couvrent chaque entrée de public/ (sinon /icons/... deviendrait une carte)', () => {
@@ -23,7 +23,9 @@ describe('slugs réservés', () => {
 		for (const s of segments) expect(SLUGS_RESERVES.has(s), s).toBe(true)
 	})
 	it('acceptent le slug de la démo, refusent les formes invalides', () => {
-		expect(validerSlug('les-pieds-dans-l-eau')).toBe(true)
+		expect(validerSlug('le-cormoran-bleu')).toBe(true)
+		// Ancien slug du restaurant de démo : redirigé, donc réservé.
+		expect(validerSlug('les-pieds-dans-l-eau')).not.toBe(true)
 		for (const s of ['admin', 'logo.svg', 'Les-Pieds', 'a', '-x', 'x--y', 'é']) expect(validerSlug(s)).not.toBe(true)
 	})
 })
@@ -37,9 +39,10 @@ describe('réécriture app.formenu.fr', () => {
 	})
 	it.each([
 		['/', '/carte'],
-		['/les-pieds-dans-l-eau', '/carte/les-pieds-dans-l-eau'],
-		['/les-pieds-dans-l-eau/10', '/carte/les-pieds-dans-l-eau/10'],
-		['/les-pieds-dans-l-eau/cart', '/carte/les-pieds-dans-l-eau/cart'],
+		['/le-cormoran-bleu', '/carte/le-cormoran-bleu'],
+		['/le-cormoran-bleu/10', '/carte/le-cormoran-bleu/10'],
+		['/le-cormoran-bleu/cart', '/carte/le-cormoran-bleu/cart'],
+		['/les-pieds-dans-l-eau', null],
 		['/icons/magnifying-glass.svg', null],
 		['/images/allergens/gluten.svg', null],
 		['/logo.svg', null],
@@ -52,5 +55,28 @@ describe('réécriture app.formenu.fr', () => {
 		['/%E0%A4%A', null],
 	])('%s → %s', (entree, attendu) => {
 		expect(cheminCarte(entree)).toBe(attendu)
+	})
+})
+
+describe('ancien slug du restaurant de démo (redirection 308)', () => {
+	it.each([
+		// Hôte de la carte : forme publique et forme interne.
+		['/les-pieds-dans-l-eau', true, '/le-cormoran-bleu'],
+		['/les-pieds-dans-l-eau/10', true, '/le-cormoran-bleu/10'],
+		['/les-pieds-dans-l-eau/cart', true, '/le-cormoran-bleu/cart'],
+		['/Les-Pieds-Dans-L-Eau/1', true, '/le-cormoran-bleu/1'],
+		['/carte/les-pieds-dans-l-eau', true, '/carte/le-cormoran-bleu'],
+		// Autres hôtes : seule la forme /carte/<slug> est une carte.
+		['/carte/les-pieds-dans-l-eau/12', false, '/carte/le-cormoran-bleu/12'],
+		['/les-pieds-dans-l-eau', false, null],
+		// Segment exact seulement.
+		['/les-pieds-dans-l-eau-2', true, null],
+		['/carte/les-pieds-dans-l-eau-2/1', false, null],
+		['/le-cormoran-bleu/10', true, null],
+		['/carte', true, null],
+		['/', true, null],
+		['/%E0%A4%A', true, null],
+	])('%s (hôte carte : %s) → %s', (chemin, hoteCarte, attendu) => {
+		expect(cheminAncienSlug(chemin, hoteCarte)).toBe(attendu)
 	})
 })
