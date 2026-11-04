@@ -47,6 +47,7 @@ import {
 	platCourt,
 	reponseStrapi,
 	typesStrapi,
+	urlMemeOrigine,
 } from './strapi'
 
 type Doc = Record<string, unknown>
@@ -220,7 +221,7 @@ export async function moi(ctx: Ctx): Promise<Moi> {
 		lastname: texte(v.lastname),
 		phoneNumber: texte(v.phoneNumber),
 		profilePicture: photo,
-		profilePictureUrl: avatar && typeof avatar.url === 'string' ? avatar.url : null,
+		profilePictureUrl: avatar ? urlMemeOrigine(avatar.url) : null,
 		company,
 	}
 }
@@ -805,6 +806,62 @@ export async function majListePublique(
 	// Un champ refusé par le contrôle d'accès est ignoré sans erreur par Payload : on vérifie qu'il a bien changé.
 	if (apres.listePublique !== valeur) throw new ErreurAdmin('Modification refusée.', 403)
 	return apres
+}
+
+// ━━ Mon restaurant : logo ━━
+
+export type LogoDuRestaurant = { nom: string | null; url: string | null }
+
+/**
+ * Logo du restaurant (`content.homeImage`, le même que l'accueil de sa carte publique), pour la navigation de
+ * l'admin et l'onglet « Mon restaurant ». URL relative, servie par Payload avec le contrôle d'accès.
+ * Aucun restaurant (super-admin) : rien, la navigation garde le logo ForMenu.
+ */
+export async function logoDuRestaurant(ctx: Ctx): Promise<LogoDuRestaurant> {
+	const cid = restaurantDe(ctx)
+	if (cid === null) return { nom: null, url: null }
+	const r = (await ctx.payload
+		.findByID({ collection: 'companies', id: cid, depth: 0, ...comme(ctx) })
+		.catch(() => null)) as Doc | null
+	if (!r) return { nom: null, url: null }
+	const contenu = (r.content ?? {}) as Doc
+	const idLogo = idRel(contenu.homeImage)
+	const media =
+		idLogo === null
+			? null
+			: ((await ctx.payload
+					.findByID({ collection: 'media', id: idLogo, depth: 0, ...comme(ctx) })
+					.catch(() => null)) as Doc | null)
+	const image = mediaStrapi(media)
+	return { nom: texte(r.name), url: image?.formats?.small?.url ?? image?.url ?? null }
+}
+
+/**
+ * Change le logo du restaurant de l'utilisateur (id lu de la session, jamais du client) : l'image est créée
+ * chez lui (hook de Media : format, taille, restaurant imposé), puis seule `content.homeImage` change.
+ * `fichier` null retire le logo (l'image reste dans les médias du restaurant).
+ */
+export async function majLogoRestaurant(ctx: Ctx, fichier: Fichier | null): Promise<LogoDuRestaurant> {
+	const cid = exigerRestaurant(ctx)
+	let idLogo: number | null = null
+	if (fichier) {
+		const media = await ctx.payload.create({
+			collection: 'media',
+			data: { company: cid } as never,
+			file: fichier,
+			depth: 0,
+			...comme(ctx),
+		})
+		idLogo = media.id as number
+	}
+	await ctx.payload.update({
+		collection: 'companies',
+		id: cid,
+		data: { content: { homeImage: idLogo } } as never,
+		depth: 0,
+		...comme(ctx),
+	})
+	return logoDuRestaurant(ctx)
 }
 
 // ━━ Cartes (lot L7) ━━

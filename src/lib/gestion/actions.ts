@@ -8,6 +8,7 @@ import config from '@payload-config'
  * Réponse : { ok: true, data } ou { ok: false, statut, message } (jamais le détail d'une erreur interne).
  */
 import { login as connexionPayload, logout as deconnexionPayload } from '@payloadcms/next/auth'
+import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { payload } from '@/lib/payload'
 import { ipDe, limiteur } from './serveur/limites'
@@ -80,6 +81,18 @@ export async function seDeconnecter() {
 
 // ━━ Mon restaurant ━━
 export const majListePublique = async (valeur: unknown) => executer(ctx => ops.majListePublique(ctx, valeur))
+
+/** Logo du restaurant : champ fichier `logo` ; `retirer=1` sans fichier l'enlève. Navigation revalidée. */
+export async function majLogo(formData: FormData) {
+	const fichier = await fichierDe(formData, 'logo')
+	if (!fichier && formData?.get?.('retirer') !== '1') {
+		return { ok: false, statut: 400, message: 'Aucun fichier.' } as const
+	}
+	const reponse = await executer(ctx => ops.majLogoRestaurant(ctx, fichier))
+	// Toutes les pages de l'admin affichent le logo dans leur navigation.
+	if (reponse.ok) revalidatePath('/admin', 'layout')
+	return reponse
+}
 
 // ━━ Plats ━━
 export const creerPlat = async (plat: Donnees) => executer(ctx => ops.creerPlat(ctx, plat))
