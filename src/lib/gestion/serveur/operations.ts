@@ -1129,8 +1129,9 @@ export async function deplacer(
 // Numérotation, refaite après chaque changement de structure par `renumeroter` :
 // - `order` est continu PAR PROFONDEUR sur toute la carte, dans l'ordre de lecture : sections 1..n, puis toutes
 //   les sous-sections 1..m (celles de la 1re section, puis de la 2e…). La carte publique trie chaque niveau par
-//   `order` et ses boutons « précédent / suivant » cherchent `order ± 1` à la même profondeur : une numérotation
-//   par parent (1..n dans chaque section) les ferait sauter d'une section à l'autre ;
+//   `order` et ses boutons « précédent / suivant » prennent la voisine de même profondeur dans la même carte
+//   (src/lib/carte/services/voisines.ts) : avec cette numérotation, ils passent d'une section à la suivante, dans
+//   l'ordre de lecture ;
 // - `menuOrder` (rang dans la liste de l'admin, écran « voir la carte ») suit le même parcours ;
 // - les plats sont numérotés 1..n dans leur catégorie (la carte publique les trie puis les filtre par catégorie).
 // Une catégorie n'est jamais recréée pour être déplacée : son id est dans les URL publiques (QR codes imprimés).

@@ -1,66 +1,38 @@
 /*
- * Navigation d'un client dans la carte publique (04/11/2026) : il reste dans la carte et dans la section qu'il lit.
+ * Navigation d'un client dans la carte publique (04/11/2026) : il reste dans la carte qu'il lit.
  *
  * Un restaurant peut avoir plusieurs cartes (carte du midi, carte des boissons…), et chaque carte numérote ses
- * sections 1..n (`order`, par profondeur). L'ancienne lecture comparait `order ± 1` à la même profondeur sur TOUTES
- * les catégories du restaurant : précédent / suivant sautaient d'une carte à l'autre, l'accueil mélangeait les
- * sections des cartes et la barre des sous-sections listait celles de toutes les sections.
+ * catégories de façon continue par profondeur (`order`, voir `renumeroter` dans src/lib/gestion/serveur/operations.ts) :
+ * sections 1..n, puis toutes les sous-sections 1..m, celles de la 1re section puis de la 2e… L'ancienne lecture
+ * comparait `order ± 1` à la même profondeur sur TOUTES les catégories du restaurant : avec plusieurs cartes,
+ * précédent / suivant sautaient d'une carte à l'autre, l'accueil mélangeait les sections des cartes et la barre listait
+ * les catégories de toutes les cartes.
  *
- * Ici, les « voisines » d'une catégorie sont celles de la même carte, du même parent et de la même profondeur, triées
- * par `order` puis par id (l'ordre de la carte publique). Précédente et suivante sont ses voisines immédiates dans cette
- * liste, même si la numérotation a des trous. Pour un restaurant à une seule carte dont les sous-sections sont dans une
- * même section (le cas de la carte de démo et des cartes de la v1), le résultat est exactement celui d'avant.
+ * Ici, les « voisines » d'une catégorie sont celles de la même carte et de la même profondeur, triées par `order` puis
+ * par id (l'ordre de la carte publique). Précédente et suivante sont ses voisines immédiates dans cette liste, même si
+ * la numérotation a des trous ; comme avant, elles passent d'une section à la suivante (une sous-section mène à la
+ * première sous-section de la section d'après). Pour un restaurant à une seule carte numérotée par l'éditeur, le
+ * résultat est exactement celui d'avant, quelle que soit la répartition de ses sous-sections.
  *
  * Module pur (sans 'server-only' ni Payload) : testé dans tests/int/carte-navigation.int.spec.ts.
  */
 import type { CarteCategory, CarteMenu } from './menuMappers'
 
 /** Ce que la navigation lit d'une catégorie. */
-type Categorie = Pick<CarteCategory, 'id' | 'order' | 'depth'> & {
-	categories: ReadonlyArray<Pick<CarteCategory['categories'][number], 'id'>>
-}
+type Categorie = Pick<CarteCategory, 'id' | 'order' | 'depth'>
 type Carte<C extends Categorie> = Pick<CarteMenu, 'id' | 'title'> & { categories: readonly C[] }
-
-/** Position d'une catégorie : sa carte et son parent (null pour une section). */
-type Place = { carte: CarteMenu['id']; parent: Categorie['id'] | null }
 
 const parOrdre = (a: Categorie, b: Categorie) =>
 	(a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER) || Number(a.id) - Number(b.id)
 
-/** Carte et parent de chaque catégorie, lus dans la structure (les catégories n'ont pas de clé `menu` ni `parent`). */
-function places<C extends Categorie>(cartes: readonly Carte<C>[]): Map<string, Place> {
-	const resultat = new Map<string, Place>()
-	for (const carte of cartes) {
-		for (const categorie of carte.categories) {
-			const ici = resultat.get(String(categorie.id))
-			resultat.set(String(categorie.id), { carte: carte.id, parent: ici?.parent ?? null })
-		}
-		for (const categorie of carte.categories) {
-			for (const enfant of categorie.categories) {
-				const ici = resultat.get(String(enfant.id))
-				if (ici) ici.parent = categorie.id
-			}
-		}
-	}
-	return resultat
-}
-
-/** Les catégories de la même carte, du même parent et de la même profondeur que `courante` (elle comprise), dans l'ordre. */
+/** Les catégories de la même carte et de la même profondeur que `courante` (elle comprise), dans l'ordre. */
 export function voisines<C extends Categorie>(cartes: readonly Carte<C>[], courante: Categorie | undefined): C[] {
 	if (!courante) return []
-	const index = places(cartes)
-	const place = index.get(String(courante.id))
-	if (!place) return []
-	const carte = cartes.find(c => c.id === place.carte)
-	return (carte?.categories ?? [])
-		.filter(c => {
-			const p = index.get(String(c.id))
-			return p?.parent === place.parent && String(c.depth) === String(courante.depth)
-		})
-		.sort(parOrdre)
+	const carte = cartes.find(c => c.categories.some(x => String(x.id) === String(courante.id)))
+	return (carte?.categories ?? []).filter(c => String(c.depth) === String(courante.depth)).sort(parOrdre)
 }
 
-/** Catégorie précédente (-1) ou suivante (+1) dans la même carte et la même section, ou undefined. */
+/** Catégorie précédente (-1) ou suivante (+1) de même profondeur dans la même carte, ou undefined. */
 export function voisine<C extends Categorie>(
 	cartes: readonly Carte<C>[],
 	courante: Categorie | undefined,

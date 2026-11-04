@@ -1,7 +1,7 @@
 /**
  * Navigation de la carte publique (04/11/2026) : accueil, précédent / suivant et barre des sous-sections restent dans
- * la carte et la section en cours. Un restaurant à une seule carte (la démo, les cartes de la v1) garde exactement la
- * même navigation qu'avant.
+ * la carte en cours. Un restaurant à une seule carte (la démo, les cartes de la v1, ou des sous-sections réparties dans
+ * plusieurs sections) garde exactement la même navigation qu'avant : `order ± 1` à la même profondeur.
  */
 import { describe, expect, it } from 'vitest'
 
@@ -99,16 +99,51 @@ describe('restaurant à plusieurs cartes', () => {
 		expect(ids(voisines(c, cat(13)))).toEqual([13, 14])
 	})
 
-	it('sous-sections : barre et précédent / suivant limités à la section en cours', () => {
-		expect(ids(voisines(c, cat(2)))).toEqual([1, 2])
-		expect(voisine(c, cat(2), 1)).toBeUndefined()
-		expect(ids(voisines(c, cat(3)))).toEqual([3])
+	it('sous-sections : barre et précédent / suivant limités à la carte, d’une section à l’autre', () => {
+		expect(ids(voisines(c, cat(2)))).toEqual([1, 2, 3])
+		expect(voisine(c, cat(2), 1)?.id).toBe(3)
+		expect(voisine(c, cat(3), 1)).toBeUndefined()
+		expect(ids(voisines(c, cat(15)))).toEqual([15, 16])
 		expect(voisine(c, cat(15), 1)?.id).toBe(16)
 		expect(voisine(c, cat(16), -1)?.id).toBe(15)
+		expect(voisine(c, cat(15), -1)).toBeUndefined()
 	})
 
 	it('catégorie inconnue ou absente : aucune voisine', () => {
 		expect(voisines(c, undefined)).toEqual([])
-		expect(voisine(c, { id: 999, order: 1, depth: 0, categories: [] }, 1)).toBeUndefined()
+		expect(voisine(c, { id: 999, order: 1, depth: 0 }, 1)).toBeUndefined()
+	})
+})
+
+describe('une seule carte, sous-sections réparties dans deux sections (numérotation de l’éditeur)', () => {
+	// Desserts (4) déplacé sous Menu du jour (11) : `renumeroter` refait `order` en continu par profondeur, dans
+	// l'ordre de lecture (11 → 4 ; 10 → 1, 2, 3).
+	const brutes: Brute[] = [
+		{ id: 11, name: 'Menu du jour', order: 1, depth: 0, parent: null, menu: 5 },
+		{ id: 10, name: 'Menu classique', order: 2, depth: 0, parent: null, menu: 5 },
+		{ id: 12, name: 'Menu du soir', order: 3, depth: 0, parent: null, menu: 5 },
+		{ id: 4, name: 'Desserts', order: 1, depth: 1, parent: 11, menu: 5 },
+		{ id: 1, name: 'Nos fruits de Mer', order: 2, depth: 1, parent: 10, menu: 5 },
+		{ id: 2, name: 'Entrées', order: 3, depth: 1, parent: 10, menu: 5 },
+		{ id: 3, name: 'Plats', order: 4, depth: 1, parent: 10, menu: 5 },
+	]
+	const c = cartes([{ id: 5, title: 'Carte' }], brutes)
+	const cat = (id: number) => c[0].categories.find(x => x.id === id)
+	/** Ancienne règle : `order ± 1` à la même profondeur, sur toutes les catégories. */
+	const avant = (id: number, sens: -1 | 1) => {
+		const ici = brutes.find(b => b.id === id)!
+		return brutes.find(b => b.depth === ici.depth && b.order === (ici.order ?? 0) + sens)?.id
+	}
+
+	it('précédent / suivant passent d’une section à l’autre, comme avant', () => {
+		expect(voisine(c, cat(4), 1)?.id).toBe(1)
+		expect(voisine(c, cat(1), -1)?.id).toBe(4)
+		for (const b of brutes)
+			for (const sens of [-1, 1] as const) expect(voisine(c, cat(b.id), sens)?.id).toBe(avant(b.id, sens))
+	})
+
+	it('la barre liste toutes les sous-sections de la carte, comme avant', () => {
+		expect(ids(voisines(c, cat(4)))).toEqual([4, 1, 2, 3])
+		expect(ids(voisines(c, cat(2)))).toEqual([4, 1, 2, 3])
 	})
 })

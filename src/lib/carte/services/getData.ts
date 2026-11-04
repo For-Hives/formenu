@@ -233,8 +233,8 @@ async function get_fresh_menus(company_slug: string) {
 }
 
 /**
- * Categories listed in the bar of a category page: v2, those of the same menu and the same parent
- * (the sub-sections of the current section), not those of the whole company.
+ * Categories listed in the bar of a category page: v2, those of the same menu and the same depth,
+ * not those of the whole company (several menus).
  * @public
  * @param current_category_data
  * @param company_slug
@@ -246,7 +246,7 @@ export async function getCategoriesParent(current_category_data: CarteCategory |
 }
 
 /**
- * Previous category in the same menu and the same section (undefined for the first one)
+ * Previous category of the same depth in the same menu (undefined for the first one)
  * @public
  * @param current_category_data
  * @param company_slug
@@ -256,7 +256,7 @@ export async function getPreviousCategoryInfos(current_category_data: CarteCateg
 }
 
 /**
- * Next category in the same menu and the same section (undefined for the last one)
+ * Next category of the same depth in the same menu (undefined for the last one)
  * @public
  * @param current_category_data
  * @param company_slug
