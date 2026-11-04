@@ -657,7 +657,8 @@ export default function ArbreCategoriesComponent({
 			e = { ...e, sections: arrayMove(e.sections, de, vers) }
 			setEtat(e)
 			const ids = e.sections.map(s => s.id)
-			await enregistrer(() => ordonnerCategories(menuId, null, ids), avant)
+			const depart = avant.sections.map(s => s.id)
+			await enregistrer(() => ordonnerCategories(menuId, null, ids, depart), avant)
 			return
 		}
 
@@ -678,7 +679,7 @@ export default function ArbreCategoriesComponent({
 			if (sectionDe(avant, k.id) !== section) {
 				await enregistrer(() => deplacerSousCategorie(menuId, k.id, section, ids.indexOf(k.id)), avant)
 			} else if (ids.join() !== idsAvant.join()) {
-				await enregistrer(() => ordonnerCategories(menuId, section, ids), avant)
+				await enregistrer(() => ordonnerCategories(menuId, section, ids, idsAvant), avant)
 			}
 			return
 		}
@@ -696,15 +697,11 @@ export default function ArbreCategoriesComponent({
 				setEtat(e)
 			}
 			const ids = finale.map(p => p.id)
+			const depart = platsDe(avant, conteneur).map(p => p.id)
 			if (conteneurDuPlat(avant, k.id) !== conteneur) {
 				await enregistrer(() => rangerPlat(menuId, k.id, conteneur, ids.indexOf(k.id)), avant)
-			} else if (
-				ids.join() !==
-				platsDe(avant, conteneur)
-					.map(p => p.id)
-					.join()
-			) {
-				await enregistrer(() => ordonnerPlats(menuId, conteneur, ids), avant)
+			} else if (ids.join() !== depart.join()) {
+				await enregistrer(() => ordonnerPlats(menuId, conteneur, ids, depart), avant)
 			}
 		}
 	}

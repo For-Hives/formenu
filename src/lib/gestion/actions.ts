@@ -98,14 +98,19 @@ export const deplacerCategorie = async (id: Id, sens: 'haut' | 'bas') =>
 export const deplacerPlat = async (id: Id, sens: 'haut' | 'bas') =>
 	executer(ctx => ops.deplacer(ctx, 'dishes', id, sens))
 /** Glisser-déposer de l'écran de réglages : ordre des sections (parent null) ou des sous-sections d'une section. */
-export const ordonnerCategories = async (menu: Id, parent: Id | null, ids: Id[]) =>
-	executer(ctx => ops.ordonnerCategories(ctx, menu, parent, ids))
+export const ordonnerCategories = async (menu: Id, parent: Id | null, ids: Id[], depart: Id[]) =>
+	executer(ctx => ops.ordonnerCategories(ctx, menu, parent, ids, depart))
 export const deplacerSousCategorie = async (menu: Id, id: Id, parent: Id, position: number) =>
 	executer(ctx => ops.deplacerSousCategorie(ctx, menu, id, parent, position))
-export const ordonnerPlats = async (menu: Id, categorie: Id, ids: Id[]) =>
-	executer(ctx => ops.ordonnerPlats(ctx, menu, categorie, ids))
+export const ordonnerPlats = async (menu: Id, categorie: Id, ids: Id[], depart: Id[]) =>
+	executer(ctx => ops.ordonnerPlats(ctx, menu, categorie, ids, depart))
 export const rangerPlat = async (menu: Id, plat: Id, categorie: Id, position: number) =>
 	executer(ctx => ops.rangerPlat(ctx, menu, plat, categorie, position))
+/** Ajout à l'endroit voulu : section (parent null) ou sous-section, et plat, à la position donnée. */
+export const creerCategorieA = async (menu: Id, parent: Id | null, nom: string, position: number) =>
+	executer(ctx => ops.creerCategorieA(ctx, menu, parent, nom, position))
+export const creerPlatA = async (menu: Id, categorie: Id, plat: Donnees, position: number) =>
+	executer(ctx => ops.creerPlatA(ctx, menu, categorie, plat, position))
 
 // ━━ Catégories ━━
 export const creerCategorie = async (categorie: Donnees) => executer(ctx => ops.creerCategorie(ctx, categorie))

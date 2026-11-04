@@ -595,6 +595,18 @@ export async function supprimerCategorie(
 ): Promise<ReponseRest<Omit<CategorieCourteStrapi, 'id'>>> {
 	const actuelle = await sien(ctx, 'categories', idBrut)
 	const cid = exigerRestaurant(ctx)
+	// Ordre voulu après la suppression, lu avant toute écriture : les enfants remontés prennent la place de la
+	// catégorie supprimée parmi ses sœurs (sinon leur ancien `order` les intercalerait ailleurs).
+	let remontee: { parent: number | null; ids: number[] } | null = null
+	if (idRel(actuelle.menu) !== null) {
+		const s = await structureDeLaCarte(ctx, actuelle.menu)
+		const parent = s.parentDe(actuelle)
+		const enfantsIds = s.enfants(actuelle.id as number).map(c => c.id as number)
+		remontee = {
+			parent,
+			ids: s.enfants(parent).flatMap(c => (c.id === actuelle.id ? enfantsIds : [c.id as number])),
+		}
+	}
 	// Comme dans Strapi : les plats et sous-catégories restent, sans catégorie (ou remontés d'un niveau).
 	await ctx.payload.update({
 		collection: 'dishes',
@@ -619,7 +631,16 @@ export async function supprimerCategorie(
 		depth: 0,
 		...comme(ctx),
 	})) as unknown as Doc
-	await renumeroterLaCarteDe(ctx, actuelle.menu)
+	if (remontee) {
+		const s = await structureDeLaCarte(ctx, actuelle.menu)
+		const { parent, ids } = remontee
+		const presents = ids.filter(id => s.parId.has(id))
+		const ordre = [
+			...presents,
+			...s.enfants(parent).flatMap(c => (presents.includes(c.id as number) ? [] : [c.id as number])),
+		]
+		await renumeroter(ctx, s, { ordres: new Map([[parent, ordre]]) })
+	}
 	return reponseStrapi(categorieCourte(doc))
 }
 
@@ -1120,14 +1141,17 @@ export async function ordonnerCategories(
 	ctx: Ctx,
 	menuBrut: unknown,
 	parentBrut: unknown,
-	idsBruts: unknown
+	idsBruts: unknown,
+	departBrut: unknown
 ): Promise<{ ok: true }> {
 	const s = await structureDeLaCarte(ctx, menuBrut)
 	const parent = parentBrut === null || parentBrut === undefined ? null : exigerId(parentBrut)
 	if (parent !== null && !s.parId.has(parent)) throw new ErreurAdmin('Introuvable.', 404)
 	const ids = listeIds(idsBruts)
+	const depart = listeIds(departBrut)
 	const actuels = s.enfants(parent).map(c => c.id as number)
-	if (actuels.length !== ids.length || !ids.every(id => actuels.includes(id))) {
+	// L'ordre de départ vu par la page doit être l'ordre enregistré : sinon un autre onglet l'a changé entre-temps.
+	if (depart.join() !== actuels.join() || actuels.length !== ids.length || !ids.every(id => actuels.includes(id))) {
 		throw new ErreurAdmin(CARTE_CHANGEE, 409)
 	}
 	await renumeroter(ctx, s, { ordres: new Map([[parent, ids]]) })
@@ -1191,14 +1215,20 @@ export async function ordonnerPlats(
 	ctx: Ctx,
 	menuBrut: unknown,
 	categorieBrute: unknown,
-	idsBruts: unknown
+	idsBruts: unknown,
+	departBrut: unknown
 ): Promise<{ ok: true }> {
 	const s = await structureDeLaCarte(ctx, menuBrut)
 	const categorie = exigerId(categorieBrute)
 	if (!s.parId.has(categorie)) throw new ErreurAdmin('Introuvable.', 404)
 	const ids = listeIds(idsBruts)
+	const depart = listeIds(departBrut)
 	const actuels = await platsDe(ctx, s, categorie)
-	if (actuels.length !== ids.length || !ids.every(id => actuels.some(p => p.id === id))) {
+	if (
+		depart.join() !== actuels.map(p => p.id).join() ||
+		actuels.length !== ids.length ||
+		!ids.every(id => actuels.some(p => p.id === id))
+	) {
 		throw new ErreurAdmin(CARTE_CHANGEE, 409)
 	}
 	await numeroterPlats(
@@ -1231,6 +1261,64 @@ export async function rangerPlat(
 	await numeroterPlats(ctx, arrivee, categorie)
 	if (depart !== null && depart !== categorie) await numeroterPlats(ctx, await platsDe(ctx, s, depart), depart)
 	return { ok: true }
+}
+
+/**
+ * Crée une section (`parent` null) ou une sous-section d'une section de la carte, à la position `position` parmi ses
+ * sœurs (au-delà : en dernier).
+ */
+export async function creerCategorieA(
+	ctx: Ctx,
+	menuBrut: unknown,
+	parentBrut: unknown,
+	nomBrut: unknown,
+	positionBrute: unknown
+): Promise<{ ok: true; id: number }> {
+	const s = await structureDeLaCarte(ctx, menuBrut)
+	const parent = parentBrut === null || parentBrut === undefined ? null : exigerId(parentBrut)
+	if (parent !== null && !s.parId.has(parent)) throw new ErreurAdmin('Introuvable.', 404)
+	if (parent !== null && s.parentDe(s.parId.get(parent) as Doc) !== null) {
+		throw new ErreurAdmin('Une sous-section se range dans une section, pas dans une autre sous-section.', 400)
+	}
+	const name = chaine(nomBrut, 300)
+	if (!name) throw new ErreurAdmin('Le nom est requis.', 400)
+	const freres = s.enfants(parent).map(c => c.id as number)
+	const position = positionDe(positionBrute, freres.length)
+	const doc = (await ctx.payload.create({
+		collection: 'categories',
+		data: { name, menu: s.menu, parent, order: freres.length + 1 } as never,
+		depth: 0,
+		...comme(ctx),
+	})) as unknown as Doc
+	const id = doc.id as number
+	freres.splice(position, 0, id)
+	await renumeroter(ctx, await structureDeLaCarte(ctx, s.menu), { ordres: new Map([[parent, freres]]) })
+	return { ok: true, id }
+}
+
+/** Crée un plat (hors ligne) dans une catégorie de la carte, à la position `position` parmi ses plats. */
+export async function creerPlatA(
+	ctx: Ctx,
+	menuBrut: unknown,
+	categorieBrute: unknown,
+	p: Doc,
+	positionBrute: unknown
+): Promise<{ ok: true; id: number }> {
+	const s = await structureDeLaCarte(ctx, menuBrut)
+	const categorie = exigerId(categorieBrute)
+	if (!s.parId.has(categorie)) throw new ErreurAdmin('Introuvable.', 404)
+	const data = platVersPayload({ name: p?.name, price: p?.price ?? null }, { creation: true })
+	if (!data.name) throw new ErreurAdmin('Le nom est requis.', 400)
+	const plats = await platsDe(ctx, s, categorie)
+	const doc = (await ctx.payload.create({
+		collection: 'dishes',
+		data: { ...data, category: categorie, order: plats.length + 1 } as never,
+		depth: 0,
+		...comme(ctx),
+	})) as unknown as Doc
+	plats.splice(positionDe(positionBrute, plats.length), 0, doc)
+	await numeroterPlats(ctx, plats, categorie)
+	return { ok: true, id: doc.id as number }
 }
 
 /** Plats du restaurant rangés dans aucune catégorie (à glisser dans une sous-section de la carte). */
