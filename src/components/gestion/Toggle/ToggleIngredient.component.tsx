@@ -1,25 +1,30 @@
 'use client'
 import ToggleComponent from '@/components/gestion/Toggle/Toggle.component'
 import { toggleIngredientState } from '@/lib/gestion/services/switchElementsActivation'
-import { useMenusStore } from '@/lib/gestion/stores/menu.store'
 
+/**
+ * Interrupteur d'un ingrédient. Le même ingrédient affiché sous plusieurs plats partage son état (store des
+ * activations) : plus besoin de relire toute la carte après chaque bascule, comme le faisait l'ancien admin.
+ */
 export default function ToggleIngredientComponent({
 	id,
 	activated,
-	menuId,
 }: {
 	id: number | null | undefined
 	activated: boolean | null | undefined
-	menuId: number | string
+	/** Ancienne prop (relecture de la carte après bascule), plus utilisée. */
+	menuId?: number | string
 }) {
-	// Plus de session dans le navigateur : la Server Action relit l'utilisateur depuis le cookie HTTP-only.
-	const session = null
-	// set store to update other same ingredients accross the page, not only the one we are updating
-	const setStore = useMenusStore(state => state.setMenu)
-
 	const updateIngredient = async (id: number | null | undefined, checked: boolean) => {
-		await toggleIngredientState(id as number, checked, session, menuId, setStore)
+		await toggleIngredientState(id as number, checked)
 	}
-
-	return <ToggleComponent id={id} activated={activated} onUpdate={updateIngredient} />
+	return (
+		<ToggleComponent
+			collection="ingredients"
+			id={id}
+			activated={activated}
+			onUpdate={updateIngredient}
+			label="Ingrédient activé"
+		/>
+	)
 }

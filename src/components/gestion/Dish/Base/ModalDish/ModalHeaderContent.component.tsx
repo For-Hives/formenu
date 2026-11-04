@@ -1,4 +1,7 @@
+'use client'
+import { useStore } from 'zustand'
 import ToggleDishComponent from '@/components/gestion/Toggle/ToggleDish.component'
+import { cleActivation, storeActivations, valeurActivation } from '@/lib/gestion/stores/activations.store'
 import type { PlatEnEdition } from '@/lib/gestion/types'
 
 export function ModalHeaderContentComponent(props: {
@@ -7,6 +10,10 @@ export function ModalHeaderContentComponent(props: {
 	lastDishClicked: PlatEnEdition
 	isAddMode: boolean
 }) {
+	// Même état que l'interrupteur (et que celui de la rangée du plat) : basculé ailleurs, le texte suit.
+	const active = useStore(storeActivations, etat =>
+		valeurActivation(cleActivation('dishes', props.lastDishClicked.id), props.lastDishClicked.activated, etat)
+	)
 	return (
 		<>
 			<h2 className={'font-semibold'}>
@@ -22,7 +29,7 @@ export function ModalHeaderContentComponent(props: {
 				<div className={'flex gap-4'}>
 					<div>
 						<div className={'flex items-center gap-4'}>
-							{props.lastDishClicked.activated ? (
+							{active ? (
 								<span className={'text-sm font-light'}>Plat activé !</span>
 							) : (
 								<span className={'text-sm font-light'}>Plat désactivé !</span>

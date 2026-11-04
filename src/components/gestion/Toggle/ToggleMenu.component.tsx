@@ -9,10 +9,11 @@ export default function ToggleMenuComponent({
 	id: number | null | undefined
 	activated: boolean | null | undefined
 }) {
-	// Plus de session dans le navigateur : la Server Action relit l'utilisateur depuis le cookie HTTP-only.
-	const session = null
+	// La Server Action relit l'utilisateur depuis le cookie HTTP-only.
 	const updateMenu = async (id: number | null | undefined, checked: boolean) => {
-		await toggleMenuState(id as number, checked, session)
+		await toggleMenuState(id as number, checked)
 	}
-	return <ToggleComponent id={id} activated={activated} onUpdate={updateMenu} />
+	return (
+		<ToggleComponent collection="menus" id={id} activated={activated} onUpdate={updateMenu} label="Carte en ligne" />
+	)
 }

@@ -37,7 +37,7 @@ export const IngredientsModal = forwardRef<
 		openModalWithIngredient(ingredient: IngredientStrapi) {
 			setIngredientToEdit(ingredient)
 			setValue('name', ingredient.name as string)
-			setValue('activated', ingredient.activated as boolean)
+			setValue('activated', ingredient.activated === true)
 			setValue('available_date_start', ingredient.available_date_start || '')
 			setValue('available_date_end', ingredient.available_date_end || '')
 			onOpen()
@@ -54,7 +54,7 @@ export const IngredientsModal = forwardRef<
 		resolver: zodResolver(ingredientSchema),
 		defaultValues: {
 			name: '',
-			activated: false,
+			activated: true,
 			available_date_start: '',
 			available_date_end: '',
 		},
@@ -80,7 +80,7 @@ export const IngredientsModal = forwardRef<
 		reset(
 			{
 				name: '',
-				activated: false,
+				activated: true,
 				available_date_start: '',
 				available_date_end: '',
 			},
@@ -106,7 +106,7 @@ export const IngredientsModal = forwardRef<
 			reset(
 				{
 					name: '',
-					activated: false,
+					activated: true,
 					available_date_start: '',
 					available_date_end: '',
 				},
