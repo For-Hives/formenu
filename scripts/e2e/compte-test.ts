@@ -36,7 +36,11 @@ function assurerIdentifiants() {
 		ajouts.push(`FORMENU_E2E_PASSWORD=${process.env.FORMENU_E2E_PASSWORD}`)
 	}
 	if (ajouts.length) {
-		appendFileSync(ENV_LOCAL, `\n# Compte de test des tests de bout en bout (scripts/e2e/compte-test.ts)\n${ajouts.join('\n')}\n`, { mode: 0o600 })
+		appendFileSync(
+			ENV_LOCAL,
+			`\n# Compte de test des tests de bout en bout (scripts/e2e/compte-test.ts)\n${ajouts.join('\n')}\n`,
+			{ mode: 0o600 }
+		)
 		chmodSync(ENV_LOCAL, 0o600)
 	}
 	return { email: process.env.FORMENU_E2E_EMAIL as string, password: process.env.FORMENU_E2E_PASSWORD as string }
@@ -58,9 +62,15 @@ try {
 		loginAttempts: 0,
 		lockUntil: null,
 	}
-	const { docs } = await payload.find({ collection: 'users', where: { email: { equals: email } }, overrideAccess: true, depth: 0 })
+	const { docs } = await payload.find({
+		collection: 'users',
+		where: { email: { equals: email } },
+		overrideAccess: true,
+		depth: 0,
+	})
 	if (docs[0]) await payload.update({ collection: 'users', id: docs[0].id, data: donnees, overrideAccess: true })
-	else await payload.create({ collection: 'users', data: donnees, overrideAccess: true, disableVerificationEmail: true })
+	else
+		await payload.create({ collection: 'users', data: donnees, overrideAccess: true, disableVerificationEmail: true })
 	console.log(`compte de test prêt (restaurant 1, ${docs[0] ? 'mis à jour' : 'créé'})`)
 } finally {
 	await payload.destroy()

@@ -9,9 +9,7 @@ export function ModalHeaderContentComponent(props) {
 					: props.ingredientsUpdateOpen
 						? 'Modifier les ingrédients'
 						: `${
-								props.lastDishClicked.name
-									? 'Modifier le plat ' + props.lastDishClicked.name
-									: 'Créer un nouveau plat'
+								props.lastDishClicked.name ? 'Modifier le plat ' + props.lastDishClicked.name : 'Créer un nouveau plat'
 							} `}
 			</h2>
 			{!props.isAddMode && (
@@ -23,10 +21,7 @@ export function ModalHeaderContentComponent(props) {
 							) : (
 								<span className={'text-sm font-light'}>Plat désactivé !</span>
 							)}
-							<ToggleDishComponent
-								id={props.lastDishClicked.id}
-								activated={props.lastDishClicked.activated}
-							/>
+							<ToggleDishComponent id={props.lastDishClicked.id} activated={props.lastDishClicked.activated} />
 						</div>
 					</div>
 				</div>

@@ -20,14 +20,7 @@ import { IngredientsModal } from '@/components/gestion/Ingredients/IngredientsMo
 import { deleteIngredient } from '@/lib/gestion/services/ingredients/deleteIngredient'
 import ConfirmationModal from '@/components/gestion/ConfirmationModal.component'
 
-const INITIAL_VISIBLE_COLUMNS = [
-	'id',
-	'name',
-	'activated',
-	'available_date_start',
-	'available_date_end',
-	'actions',
-]
+const INITIAL_VISIBLE_COLUMNS = ['id', 'name', 'activated', 'available_date_start', 'available_date_end', 'actions']
 
 export function IngredientsTableComponent({ ingredientsBase, session }) {
 	const modalRef = useRef()
@@ -40,9 +33,7 @@ export function IngredientsTableComponent({ ingredientsBase, session }) {
 	const [filterValue, setFilterValue] = useState('')
 	const [selectedKeys, setSelectedKeys] = useState(new Set([]))
 
-	const [visibleColumns, setVisibleColumns] = useState(
-		new Set(INITIAL_VISIBLE_COLUMNS)
-	)
+	const [visibleColumns, setVisibleColumns] = useState(new Set(INITIAL_VISIBLE_COLUMNS))
 	const [rowsPerPage, setRowsPerPage] = useState(15)
 	const [sortDescriptor, setSortDescriptor] = useState({
 		column: 'name',
@@ -57,9 +48,7 @@ export function IngredientsTableComponent({ ingredientsBase, session }) {
 	const headerColumns = useMemo(() => {
 		if (visibleColumns === 'all') return columnsIngredients
 
-		return columnsIngredients.filter(column =>
-			Array.from(visibleColumns).includes(column.uid)
-		)
+		return columnsIngredients.filter(column => Array.from(visibleColumns).includes(column.uid))
 	}, [visibleColumns])
 
 	const filteredItems = useMemo(() => {
@@ -104,32 +93,18 @@ export function IngredientsTableComponent({ ingredientsBase, session }) {
 					return <div className="flex flex-col">{ingredient.name}</div>
 				case 'available_date_start':
 					return (
-						<div
-							className={`flex flex-col ${ingredient.available_date_start ? '' : 'italic opacity-75'}`}
-						>
-							{ingredient.available_date_start
-								? ingredient.available_date_start
-								: 'Non défini'}
+						<div className={`flex flex-col ${ingredient.available_date_start ? '' : 'italic opacity-75'}`}>
+							{ingredient.available_date_start ? ingredient.available_date_start : 'Non défini'}
 						</div>
 					)
 				case 'available_date_end':
 					return (
-						<div
-							className={`flex flex-col ${
-								ingredient.available_date_end ? '' : 'italic opacity-75'
-							}`}
-						>
-							{ingredient.available_date_end
-								? ingredient.available_date_end
-								: 'Non défini'}
+						<div className={`flex flex-col ${ingredient.available_date_end ? '' : 'italic opacity-75'}`}>
+							{ingredient.available_date_end ? ingredient.available_date_end : 'Non défini'}
 						</div>
 					)
 				case 'activated':
-					return (
-						<div className="flex flex-col">
-							{ingredient.activated ? 'Oui' : 'Non'}
-						</div>
-					)
+					return <div className="flex flex-col">{ingredient.activated ? 'Oui' : 'Non'}</div>
 				case 'actions':
 					return (
 						<div className="relative flex items-center justify-start gap-2">
@@ -187,22 +162,25 @@ export function IngredientsTableComponent({ ingredientsBase, session }) {
 		setPage(1)
 	}, [])
 
-	const onChangeIngredients = useCallback((newIngredient, isEdit) => {
-		if (isEdit) {
-			// edit ingredient
-			const newIngredientsList = ingredients.map(ingredient => {
-				if (ingredient.id === newIngredient.id) {
-					return newIngredient
-				}
-				return ingredient
-			})
-			setIngredients(newIngredientsList)
-		} else {
-			// add new ingredients to the list
-			const newIngredientsList = [...ingredients, newIngredient]
-			setIngredients(newIngredientsList)
-		}
-	}, [ingredients])
+	const onChangeIngredients = useCallback(
+		(newIngredient, isEdit) => {
+			if (isEdit) {
+				// edit ingredient
+				const newIngredientsList = ingredients.map(ingredient => {
+					if (ingredient.id === newIngredient.id) {
+						return newIngredient
+					}
+					return ingredient
+				})
+				setIngredients(newIngredientsList)
+			} else {
+				// add new ingredients to the list
+				const newIngredientsList = [...ingredients, newIngredient]
+				setIngredients(newIngredientsList)
+			}
+		},
+		[ingredients]
+	)
 
 	const topContent = useMemo(() => {
 		return (
@@ -218,23 +196,14 @@ export function IngredientsTableComponent({ ingredientsBase, session }) {
 						onValueChange={onSearchChange}
 					/>
 					<div className="flex gap-3">
-						<IngredientsModal
-							ref={modalRef}
-							session={session}
-							onChangeIngredients={onChangeIngredients}
-						/>
+						<IngredientsModal ref={modalRef} session={session} onChangeIngredients={onChangeIngredients} />
 					</div>
 				</div>
 				<div className="flex items-center justify-between">
-					<span className="text-small text-default-400">
-						Total {ingredients.length} ingredients
-					</span>
+					<span className="text-small text-default-400">Total {ingredients.length} ingredients</span>
 					<label className="flex items-center text-small text-default-400">
 						Éléments par page:
-						<select
-							className="bg-transparent text-small text-default-400 outline-none"
-							onChange={onRowsPerPageChange}
-						>
+						<select className="bg-transparent text-small text-default-400 outline-none" onChange={onRowsPerPageChange}>
 							<option value="15">15</option>
 							<option value="30">30</option>
 							<option value={ingredients.length}>{ingredients.length}</option>
@@ -258,30 +227,12 @@ export function IngredientsTableComponent({ ingredientsBase, session }) {
 		return (
 			<div className="flex items-center justify-between px-2 py-2">
 				<span className="w-[30%]">&nbsp;</span>
-				<Pagination
-					isCompact
-					showControls
-					showShadow
-					color="primary"
-					page={page}
-					total={pages}
-					onChange={setPage}
-				/>
+				<Pagination isCompact showControls showShadow color="primary" page={page} total={pages} onChange={setPage} />
 				<div className="hidden w-[30%] justify-end gap-2 sm:flex">
-					<Button
-						isDisabled={pages === 1}
-						size="sm"
-						variant="flat"
-						onPress={onPreviousPage}
-					>
+					<Button isDisabled={pages === 1} size="sm" variant="flat" onPress={onPreviousPage}>
 						Précédent
 					</Button>
-					<Button
-						isDisabled={pages === 1}
-						size="sm"
-						variant="flat"
-						onPress={onNextPage}
-					>
+					<Button isDisabled={pages === 1} size="sm" variant="flat" onPress={onNextPage}>
 						Suivant
 					</Button>
 				</div>
@@ -301,9 +252,7 @@ export function IngredientsTableComponent({ ingredientsBase, session }) {
 	const handleDeleteConfirmed = () => {
 		if (ingredientToDelete) {
 			deleteIngredient(ingredientToDelete.id, session).then(() => {
-				const newIngredientsList = ingredients.filter(
-					ingredient => ingredient.id !== ingredientToDelete.id
-				)
+				const newIngredientsList = ingredients.filter(ingredient => ingredient.id !== ingredientToDelete.id)
 				setIngredients(newIngredientsList)
 			})
 		}
@@ -336,16 +285,9 @@ export function IngredientsTableComponent({ ingredientsBase, session }) {
 						</TableColumn>
 					)}
 				</TableHeader>
-				<TableBody
-					emptyContent={'Aucun ingredients trouvé'}
-					items={sortedItems}
-				>
+				<TableBody emptyContent={'Aucun ingredients trouvé'} items={sortedItems}>
 					{item => (
-						<TableRow key={item.id}>
-							{columnKey => (
-								<TableCell>{renderCell(item, columnKey)}</TableCell>
-							)}
-						</TableRow>
+						<TableRow key={item.id}>{columnKey => <TableCell>{renderCell(item, columnKey)}</TableCell>}</TableRow>
 					)}
 				</TableBody>
 			</Table>

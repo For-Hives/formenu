@@ -207,7 +207,12 @@ export function typesStrapi(types: Doc[]): Doc {
 	return {
 		data: types.map(t => ({
 			id: idRel(t),
-			attributes: { color: texte(t.color), createdAt: texte(t.createdAt), updatedAt: texte(t.updatedAt), name: texte(t.name) },
+			attributes: {
+				color: texte(t.color),
+				createdAt: texte(t.createdAt),
+				updatedAt: texte(t.updatedAt),
+				name: texte(t.name),
+			},
 		})),
 		meta: { pagination: { page: 1, pageSize: 25, pageCount: 1, total: types.length } },
 	}

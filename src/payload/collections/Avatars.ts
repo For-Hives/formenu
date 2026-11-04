@@ -24,10 +24,15 @@ export const Avatars: CollectionConfig = {
 			({ data, operation, originalDoc, req }) => {
 				if (estSuperAdmin(req) || !req.user) return data
 				const fichier = req.file
-				if (fichier && (!FORMATS_RESTAURATEUR.includes(fichier.mimetype) || Math.max(fichier.size ?? 0, Number(data.filesize) || 0) > TAILLE_MAX_RESTAURATEUR)) {
+				if (
+					fichier &&
+					(!FORMATS_RESTAURATEUR.includes(fichier.mimetype) ||
+						Math.max(fichier.size ?? 0, Number(data.filesize) || 0) > TAILLE_MAX_RESTAURATEUR)
+				) {
 					throw new APIError('Image PNG, JPG ou WEBP de 1 Mo au maximum.', 400, undefined, true)
 				}
-				if (operation === 'update' && idDe(originalDoc?.owner) !== idDe(req.user.id)) throw new APIError('Interdit', 403)
+				if (operation === 'update' && idDe(originalDoc?.owner) !== idDe(req.user.id))
+					throw new APIError('Interdit', 403)
 				data.owner = req.user.id
 				return data
 			},

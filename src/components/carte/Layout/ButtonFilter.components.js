@@ -9,9 +9,7 @@ export function ButtonFilterComponents({ content_website_from_company }) {
 
 	return (
 		<button
-			className={`btn-nav border-${
-				content_website_from_company?.color ?? 'blue'
-			}-950`}
+			className={`btn-nav border-${content_website_from_company?.color ?? 'blue'}-950`}
 			onClick={() => {
 				toggleFilterModal()
 				// 	scroll to top
@@ -20,9 +18,7 @@ export function ButtonFilterComponents({ content_website_from_company }) {
 		>
 			<CustomSvgComponents
 				url={'/icons/magnifying-glass.svg'}
-				classNames={`!h-[15px] !w-[15px] bg-${
-					content_website_from_company?.color ?? 'blue'
-				}-950`}
+				classNames={`!h-[15px] !w-[15px] bg-${content_website_from_company?.color ?? 'blue'}-950`}
 			/>
 		</button>
 	)

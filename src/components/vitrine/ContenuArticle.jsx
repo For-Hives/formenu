@@ -6,33 +6,31 @@ import React from 'react'
 import Link from 'next/link'
 
 const options = {
-    replace: domNode => {
-        if (domNode?.type === 'tag') {
-            const { name, attribs } = domNode
+	replace: domNode => {
+		if (domNode?.type === 'tag') {
+			const { name, attribs } = domNode
 
-            if (name === 'img') {
-                const { src, alt } = attribs
-                return <Image src={src} alt={alt} width={500} height={500} />
-            }
+			if (name === 'img') {
+				const { src, alt } = attribs
+				return <Image src={src} alt={alt} width={500} height={500} />
+			}
 
-            if (name === 'a') {
-                const { href } = attribs
-                return (
-                    <Link href={href} className={'underline'}>
-                        {domToReact(domNode.children, options)}
-                    </Link>
-                )
-            }
-        }
+			if (name === 'a') {
+				const { href } = attribs
+				return (
+					<Link href={href} className={'underline'}>
+						{domToReact(domNode.children, options)}
+					</Link>
+				)
+			}
+		}
 
-        return domNode
-    },
+		return domNode
+	},
 }
 
 export function ContenuArticle({ className, value }) {
-    const parsedContent = parse(value, options)
+	const parsedContent = parse(value, options)
 
-    return (
-        <div className={`${className ?? ''} layout-custom`}>{parsedContent}</div>
-    )
+	return <div className={`${className ?? ''} layout-custom`}>{parsedContent}</div>
 }

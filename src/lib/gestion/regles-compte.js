@@ -12,7 +12,9 @@ export const champEmail = zod
 	.max(254, 'Email trop long')
 	.email('Email invalide')
 
-export const champMotDePasse = zod.string({ required_error: 'Mot de passe est requis' }).regex(REGLE_MOT_DE_PASSE, MESSAGE_MOT_DE_PASSE)
+export const champMotDePasse = zod
+	.string({ required_error: 'Mot de passe est requis' })
+	.regex(REGLE_MOT_DE_PASSE, MESSAGE_MOT_DE_PASSE)
 
 export const schemaInscription = zod.object({
 	email: champEmail,
@@ -28,4 +30,7 @@ export const schemaMotDePasseOublie = zod.object({ email: champEmail })
 
 export const schemaReinitialisation = zod
 	.object({ password: champMotDePasse, confirmation: zod.string() })
-	.refine(d => d.password === d.confirmation, { message: 'Les deux mots de passe sont différents', path: ['confirmation'] })
+	.refine(d => d.password === d.confirmation, {
+		message: 'Les deux mots de passe sont différents',
+		path: ['confirmation'],
+	})

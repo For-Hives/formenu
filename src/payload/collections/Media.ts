@@ -67,6 +67,9 @@ export const Media: CollectionConfig = {
 	},
 	fields: [
 		{ name: 'alt', label: 'Texte alternatif', type: 'text' },
-		{ ...champRestaurant(), admin: { position: 'sidebar', description: 'Vide : média commun à tous les restaurants.' } },
+		{
+			...champRestaurant(),
+			admin: { position: 'sidebar', description: 'Vide : média commun à tous les restaurants.' },
+		},
 	],
 }

@@ -18,9 +18,7 @@ export default function BackToPreviousComponents({
 				className ??
 				`flex items-center justify-center rounded-lg border border-${
 					content_website_from_company?.color ?? 'blue'
-				}-950 px-4 py-2 text-center text-${
-					content_website_from_company?.color ?? 'blue'
-				}-950`
+				}-950 px-4 py-2 text-center text-${content_website_from_company?.color ?? 'blue'}-950`
 			}
 		>
 			{children || content}

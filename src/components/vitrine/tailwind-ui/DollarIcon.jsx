@@ -2,11 +2,7 @@ import clsx from 'clsx'
 
 export function DollarIcon({ className }) {
 	return (
-		<svg
-			aria-hidden="true"
-			viewBox="0 0 486.404 486.404"
-			className={clsx('h-6 w-6 flex-none', className)}
-		>
+		<svg aria-hidden="true" viewBox="0 0 486.404 486.404" className={clsx('h-6 w-6 flex-none', className)}>
 			<path
 				className={'fill-[#E2A63B]'}
 				d="M486.404,317.919v55.38c0,18.808-50.155,34.482-111.804,34.482s-110.759-15.151-110.759-33.959

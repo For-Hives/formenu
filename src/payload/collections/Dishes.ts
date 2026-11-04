@@ -35,7 +35,12 @@ export const Dishes: CollectionConfig = {
 			name: 'allergens',
 			label: 'Allergènes',
 			type: 'group',
-			fields: ALLERGENES.map(nom => ({ name: nom, label: LIBELLES_ALLERGENES[nom], type: 'checkbox' as const, defaultValue: false })),
+			fields: ALLERGENES.map(nom => ({
+				name: nom,
+				label: LIBELLES_ALLERGENES[nom],
+				type: 'checkbox' as const,
+				defaultValue: false,
+			})),
 		},
 		{
 			name: 'diet',

@@ -27,7 +27,14 @@ beforeAll(async () => {
 	] as const) {
 		const doc = await payload.create({
 			collection: 'blog-articles',
-			data: { title: `Titre ${slug}`, slug, date: '2024-05-06', excerpt: 'Un **extrait**', content: '# Bonjour', _status: statut },
+			data: {
+				title: `Titre ${slug}`,
+				slug,
+				date: '2024-05-06',
+				excerpt: 'Un **extrait**',
+				content: '# Bonjour',
+				_status: statut,
+			},
 			draft: statut === 'draft',
 			...o,
 		})
@@ -60,7 +67,13 @@ describe('blog de la vitrine', () => {
 		expect(Object.keys(a!)).toEqual(['id', 'attributes'])
 		expect(Object.keys(a!.attributes).sort()).toEqual(['content', 'date', 'excerpt', 'slug', 'title'])
 		expect(a!.attributes.excerpt).toBe('Un **extrait**')
-		expect(articleStrapi({ id: 1, slug: 's' }).attributes).toEqual({ title: '', slug: 's', date: null, excerpt: '', content: '' })
+		expect(articleStrapi({ id: 1, slug: 's' }).attributes).toEqual({
+			title: '',
+			slug: 's',
+			date: null,
+			excerpt: '',
+			content: '',
+		})
 	})
 
 	it('dates affichées comme sur l’ancienne vitrine (fuseau Europe/Paris)', () => {

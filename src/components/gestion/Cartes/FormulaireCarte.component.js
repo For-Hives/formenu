@@ -76,7 +76,14 @@ function Apercu({ image, onRetirer }) {
 	return (
 		<div className="group relative h-24 w-24 overflow-hidden rounded-md border border-cyan-900/50 bg-gray-50">
 			{image?.url && (
-				<Image src={image.url} alt={image.alternativeText ?? 'image'} fill={true} sizes="96px" unoptimized className="object-cover" />
+				<Image
+					src={image.url}
+					alt={image.alternativeText ?? 'image'}
+					fill={true}
+					sizes="96px"
+					unoptimized
+					className="object-cover"
+				/>
 			)}
 			<button
 				type="button"
@@ -251,10 +258,29 @@ export default function FormulaireCarteComponent({ carte = null }) {
 						))}
 					</Select>
 				</Question>
-				<Question titre="Polices" aide="Lato pour le texte, Fraunces pour les titres (les seules proposées pour le moment).">
+				<Question
+					titre="Polices"
+					aide="Lato pour le texte, Fraunces pour les titres (les seules proposées pour le moment)."
+				>
 					<div className="flex gap-4">
-						<Input aria-label="Police du texte" size="sm" radius="sm" variant="bordered" value="Lato" isReadOnly classNames={customInput} />
-						<Input aria-label="Police des titres" size="sm" radius="sm" variant="bordered" value="Fraunces" isReadOnly classNames={customInput} />
+						<Input
+							aria-label="Police du texte"
+							size="sm"
+							radius="sm"
+							variant="bordered"
+							value="Lato"
+							isReadOnly
+							classNames={customInput}
+						/>
+						<Input
+							aria-label="Police des titres"
+							size="sm"
+							radius="sm"
+							variant="bordered"
+							value="Fraunces"
+							isReadOnly
+							classNames={customInput}
+						/>
 					</div>
 				</Question>
 				<div className="flex w-full justify-end">

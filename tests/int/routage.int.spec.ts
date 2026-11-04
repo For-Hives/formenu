@@ -14,8 +14,11 @@ describe('slugs réservés', () => {
 		const segments = new Set<string>()
 		for (const groupe of readdirSync('src/app', { withFileTypes: true })) {
 			if (!groupe.isDirectory()) continue
-			const dossiers = groupe.name.startsWith('(') ? readdirSync(`src/app/${groupe.name}`, { withFileTypes: true }) : [groupe]
-			for (const d of dossiers) if (d.isDirectory() && !d.name.startsWith('(') && !d.name.startsWith('[')) segments.add(d.name)
+			const dossiers = groupe.name.startsWith('(')
+				? readdirSync(`src/app/${groupe.name}`, { withFileTypes: true })
+				: [groupe]
+			for (const d of dossiers)
+				if (d.isDirectory() && !d.name.startsWith('(') && !d.name.startsWith('[')) segments.add(d.name)
 		}
 		for (const s of segments) expect(SLUGS_RESERVES.has(s), s).toBe(true)
 	})

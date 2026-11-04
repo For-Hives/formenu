@@ -2,13 +2,7 @@ import { Input } from '@nextui-org/react'
 import { customInput } from '@/lib/gestion/styles/customConfNextui'
 import { Controller } from 'react-hook-form'
 
-export function InputDateIngredientComponent({
-	control,
-	errors,
-	name,
-	value,
-	title,
-}) {
+export function InputDateIngredientComponent({ control, errors, name, value, title }) {
 	// Initialize directly with props, no need for separate state if just passing through
 	// Removed useState hooks for nameInput and valueInput
 

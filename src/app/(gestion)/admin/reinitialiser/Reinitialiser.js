@@ -23,7 +23,10 @@ export default function Reinitialiser({ jeton }) {
 
 	if (!jeton) {
 		return (
-			<CadreCompte titre="Lien invalide" intro="Ce lien est incomplet. Demandez un nouveau lien depuis la page « mot de passe oublié ».">
+			<CadreCompte
+				titre="Lien invalide"
+				intro="Ce lien est incomplet. Demandez un nouveau lien depuis la page « mot de passe oublié »."
+			>
 				<LienCompte href="/admin/mot-de-passe-oublie">{`J'ai oublié mon mot de passe`}</LienCompte>
 			</CadreCompte>
 		)
@@ -31,7 +34,10 @@ export default function Reinitialiser({ jeton }) {
 
 	if (fait) {
 		return (
-			<CadreCompte titre="Mot de passe changé" intro="Votre nouveau mot de passe est enregistré. Vous pouvez vous connecter.">
+			<CadreCompte
+				titre="Mot de passe changé"
+				intro="Votre nouveau mot de passe est enregistré. Vous pouvez vous connecter."
+			>
 				<LienCompte href="/admin/connexion">Me connecter</LienCompte>
 			</CadreCompte>
 		)
@@ -46,11 +52,18 @@ export default function Reinitialiser({ jeton }) {
 			for (const [champ, message] of Object.entries(r.erreurs)) setError(champ, { message })
 			return
 		}
-		toast(r.message || 'Une erreur est survenue, réessayez plus tard.', { icon: '⚠️', type: 'error', toastId: 'toast-alert' })
+		toast(r.message || 'Une erreur est survenue, réessayez plus tard.', {
+			icon: '⚠️',
+			type: 'error',
+			toastId: 'toast-alert',
+		})
 	}
 
 	return (
-		<CadreCompte titre="Nouveau mot de passe" intro="Choisissez votre nouveau mot de passe : au moins 8 caractères, une majuscule, une minuscule et un chiffre.">
+		<CadreCompte
+			titre="Nouveau mot de passe"
+			intro="Choisissez votre nouveau mot de passe : au moins 8 caractères, une majuscule, une minuscule et un chiffre."
+		>
 			<form onSubmit={handleSubmit(onSubmit)} method="POST" className="space-y-6" noValidate>
 				<div className="mt-2">
 					<Input

@@ -93,7 +93,15 @@ export const champSuperAdmin = ({ req }: { req: PayloadRequest }) => estSuperAdm
  * Accès à un champ d'un restaurant (collection `companies`) : le super-admin, ou le restaurateur de CE restaurant.
  * L'id vient du document enregistré (jamais des données envoyées) ; sans document connu, refus.
  */
-export const champRestaurateurDuRestaurant = ({ req, id, doc }: { req: PayloadRequest; id?: number | string; doc?: { id?: unknown } }) => {
+export const champRestaurateurDuRestaurant = ({
+	req,
+	id,
+	doc,
+}: {
+	req: PayloadRequest
+	id?: number | string
+	doc?: { id?: unknown }
+}) => {
 	if (estSuperAdmin(req)) return true
 	const cid = restaurantDe(req)
 	const cible = idDe(doc?.id ?? id)
@@ -143,7 +151,9 @@ export type RelationAVerifier = {
 }
 
 function lire(data: Record<string, unknown>, chemin: string): unknown {
-	return chemin.split('.').reduce<unknown>((o, cle) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[cle] : undefined), data)
+	return chemin
+		.split('.')
+		.reduce<unknown>((o, cle) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[cle] : undefined), data)
 }
 
 /**
@@ -172,7 +182,9 @@ export async function verifierRelations({
 		const ids = (Array.isArray(valeur) ? valeur : [valeur]).map(idDe).filter((v): v is number => v !== null)
 		if (ids.length === 0) continue
 		if (collection === collectionDocument && idDocument != null && ids.includes(idDocument)) {
-			throw new ValidationError({ errors: [{ message: 'Un document ne peut pas se référencer lui-même.', path: champ }] })
+			throw new ValidationError({
+				errors: [{ message: 'Un document ne peut pas se référencer lui-même.', path: champ }],
+			})
 		}
 		const { docs } = await req.payload.find({
 			collection,
@@ -192,7 +204,9 @@ export async function verifierRelations({
 			const proprietaire = trouves.get(id) ?? null
 			if (proprietaire === null && communAccepte) continue
 			if (proprietaire !== restaurantDuDocument) {
-				throw new ValidationError({ errors: [{ message: 'Ce document appartient à un autre restaurant.', path: champ }] })
+				throw new ValidationError({
+					errors: [{ message: 'Ce document appartient à un autre restaurant.', path: champ }],
+				})
 			}
 		}
 	}

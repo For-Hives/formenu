@@ -4,11 +4,7 @@ import { Plan } from '@/components/vitrine/tailwind-ui/Plan'
 
 export function Pricing() {
 	return (
-		<section
-			id="pricing"
-			aria-label="Tarifs"
-			className="bg-slate-900 py-20 sm:py-32"
-		>
+		<section id="pricing" aria-label="Tarifs" className="bg-slate-900 py-20 sm:py-32">
 			<Container>
 				<div className="md:text-center">
 					<h2 className="font-display text-3xl tracking-tight text-white sm:text-4xl">

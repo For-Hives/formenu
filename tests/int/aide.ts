@@ -74,16 +74,35 @@ export async function preparerMonde(payload: Payload): Promise<Monde> {
 	}
 
 	const motDePasse = 'Test-Formenu-2026!'
-	const B = await payload.create({ collection: 'companies', data: { name: 'Restaurant B', slug: 'restaurant-b', activated: false }, ...o })
+	const B = await payload.create({
+		collection: 'companies',
+		data: { name: 'Restaurant B', slug: 'restaurant-b', activated: false },
+		...o,
+	})
 	const userA = await payload.create({
 		collection: 'users',
-		data: { email: 'a@test.formenu.localhost', password: motDePasse, role: 'restaurateur', company: 1, _verified: true, firstname: 'Alice' },
+		data: {
+			email: 'a@test.formenu.localhost',
+			password: motDePasse,
+			role: 'restaurateur',
+			company: 1,
+			_verified: true,
+			firstname: 'Alice',
+		},
 		disableVerificationEmail: true,
 		...o,
 	})
 	const userB = await payload.create({
 		collection: 'users',
-		data: { email: 'b@test.formenu.localhost', password: motDePasse, role: 'restaurateur', company: B.id, _verified: true, firstname: 'Bob', phoneNumber: '0600000000' },
+		data: {
+			email: 'b@test.formenu.localhost',
+			password: motDePasse,
+			role: 'restaurateur',
+			company: B.id,
+			_verified: true,
+			firstname: 'Bob',
+			phoneNumber: '0600000000',
+		},
 		disableVerificationEmail: true,
 		...o,
 	})
@@ -106,12 +125,32 @@ export async function preparerMonde(payload: Payload): Promise<Monde> {
 		...o,
 	})
 	await payload.update({ collection: 'users', id: userB.id, data: { profilePicture: avatar.id }, ...o })
-	const menu = await payload.create({ collection: 'menus', data: { title: 'Carte [B]', activated: true, company: B.id }, ...o })
-	const categorie = await payload.create({ collection: 'categories', data: { name: 'Catégorie [B]', order: 1, menu: menu.id, company: B.id }, ...o })
-	const ingredient = await payload.create({ collection: 'ingredients', data: { name: 'Secret [B]', company: B.id }, ...o })
+	const menu = await payload.create({
+		collection: 'menus',
+		data: { title: 'Carte [B]', activated: true, company: B.id },
+		...o,
+	})
+	const categorie = await payload.create({
+		collection: 'categories',
+		data: { name: 'Catégorie [B]', order: 1, menu: menu.id, company: B.id },
+		...o,
+	})
+	const ingredient = await payload.create({
+		collection: 'ingredients',
+		data: { name: 'Secret [B]', company: B.id },
+		...o,
+	})
 	const platActif = await payload.create({
 		collection: 'dishes',
-		data: { name: 'Plat public [B]', price: 10, activated: true, category: categorie.id, ingredients: [ingredient.id], image: media.id, company: B.id },
+		data: {
+			name: 'Plat public [B]',
+			price: 10,
+			activated: true,
+			category: categorie.id,
+			ingredients: [ingredient.id],
+			image: media.id,
+			company: B.id,
+		},
 		...o,
 	})
 	const platInactif = await payload.create({

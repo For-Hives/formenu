@@ -48,12 +48,7 @@ export const ALLERGEN_KEYS = [
  */
 function scalar(value) {
 	const type = typeof value
-	if (
-		value === null ||
-		type === 'string' ||
-		type === 'number' ||
-		type === 'boolean'
-	) {
+	if (value === null || type === 'string' || type === 'number' || type === 'boolean') {
 		return value
 	}
 	return undefined
@@ -301,10 +296,7 @@ function mapRestMediaList(medias) {
 	return {
 		data: medias.data.map(media => ({
 			attributes: {
-				url:
-					typeof media?.attributes?.url === 'string'
-						? media.attributes.url
-						: undefined,
+				url: typeof media?.attributes?.url === 'string' ? media.attributes.url : undefined,
 			},
 		})),
 	}

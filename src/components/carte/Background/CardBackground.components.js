@@ -14,11 +14,7 @@ export function CardBackgroundComponents({ placementClassName, src, alt }) {
 					alt={alt ?? 'Background'}
 				/>
 			</div>
-			<div
-				className={
-					'absolute left-6 top-6 -z-10 h-full w-full rounded-xl border-2 border-gray-950/75'
-				}
-			/>
+			<div className={'absolute left-6 top-6 -z-10 h-full w-full rounded-xl border-2 border-gray-950/75'} />
 		</div>
 	)
 }

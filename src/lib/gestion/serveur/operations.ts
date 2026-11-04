@@ -32,7 +32,13 @@ import {
 
 type Doc = Record<string, unknown>
 
-export type Utilisateur = Doc & { id: number; collection?: string; role?: string | null; company?: unknown; email?: string }
+export type Utilisateur = Doc & {
+	id: number
+	collection?: string
+	role?: string | null
+	company?: unknown
+	email?: string
+}
 export type Ctx = { payload: Payload; user: Utilisateur }
 
 /** Erreur destinée au restaurateur (message affiché tel quel), avec le statut HTTP équivalent. */
@@ -80,8 +86,22 @@ const entierOuNull = (v: unknown): number | null => {
 	return Math.trunc(n)
 }
 
-async function tous(ctx: Ctx, collection: CollectionSlug, where: Where, sort: string | string[] = 'id', depth = 0): Promise<Doc[]> {
-	const { docs } = await ctx.payload.find({ collection, where, sort, depth, limit: 0, pagination: false, ...comme(ctx) })
+async function tous(
+	ctx: Ctx,
+	collection: CollectionSlug,
+	where: Where,
+	sort: string | string[] = 'id',
+	depth = 0
+): Promise<Doc[]> {
+	const { docs } = await ctx.payload.find({
+		collection,
+		where,
+		sort,
+		depth,
+		limit: 0,
+		pagination: false,
+		...comme(ctx),
+	})
 	return docs as unknown as Doc[]
 }
 
@@ -141,7 +161,9 @@ export async function moi(ctx: Ctx): Promise<Doc> {
 	const cid = restaurantDe(ctx)
 	let company: Doc | null = null
 	if (cid !== null) {
-		const r = (await ctx.payload.findByID({ collection: 'companies', id: cid, depth: 0, ...comme(ctx) }).catch(() => null)) as Doc | null
+		const r = (await ctx.payload
+			.findByID({ collection: 'companies', id: cid, depth: 0, ...comme(ctx) })
+			.catch(() => null)) as Doc | null
 		if (r) {
 			company = {
 				id: r.id,
@@ -166,7 +188,11 @@ export async function moi(ctx: Ctx): Promise<Doc> {
 	// Photo de profil : servie par Payload avec son contrôle d'accès (chacun ne lit que la sienne).
 	const photo = idRel(v.profilePicture)
 	const avatar =
-		photo !== null ? ((await ctx.payload.findByID({ collection: 'avatars', id: photo, depth: 0, ...comme(ctx) }).catch(() => null)) as Doc | null) : null
+		photo !== null
+			? ((await ctx.payload
+					.findByID({ collection: 'avatars', id: photo, depth: 0, ...comme(ctx) })
+					.catch(() => null)) as Doc | null)
+			: null
 	return {
 		id: v.id,
 		username: texte(v.username),
@@ -186,7 +212,12 @@ const texte = (v: unknown): string | null => (typeof v === 'string' ? v : null)
 export async function cartesDuRestaurant(ctx: Ctx): Promise<Doc[]> {
 	const cid = restaurantDe(ctx)
 	if (cid === null) return []
-	const r = (await ctx.payload.findByID({ collection: 'companies', id: cid, depth: 0, ...comme(ctx) })) as unknown as Doc
+	const r = (await ctx.payload.findByID({
+		collection: 'companies',
+		id: cid,
+		depth: 0,
+		...comme(ctx),
+	})) as unknown as Doc
 	const cartes = await tous(ctx, 'menus', duRestaurant(cid))
 	return cartes.map(m => ({ ...(menuCourt(m) as Doc), company: { id: cid, slug: texte(r.slug) } }))
 }
@@ -198,7 +229,9 @@ export async function carte(ctx: Ctx, idBrut: unknown): Promise<Doc> {
 	return {
 		...(menuCourt(m) as Doc),
 		image: mediaStrapi(media.get(idRel(m.image) ?? -1) ?? null),
-		background: (Array.isArray(m.background) ? m.background : []).map(b => mediaStrapi(media.get(idRel(b) ?? -1) ?? null)).filter(Boolean),
+		background: (Array.isArray(m.background) ? m.background : [])
+			.map(b => mediaStrapi(media.get(idRel(b) ?? -1) ?? null))
+			.filter(Boolean),
 	}
 }
 
@@ -213,9 +246,17 @@ export async function carteDetaillee(ctx: Ctx, idBrut: unknown): Promise<Doc> {
 	const rang = (v: unknown) => (typeof v === 'number' ? v : Number.POSITIVE_INFINITY)
 	const deLaCarte = categories
 		.filter(c => idRel(c.menu) === m.id)
-		.sort((a, b) => rang(a.menuOrder) - rang(b.menuOrder) || rang(a.order) - rang(b.order) || (a.id as number) - (b.id as number))
+		.sort(
+			(a, b) =>
+				rang(a.menuOrder) - rang(b.menuOrder) || rang(a.order) - rang(b.order) || (a.id as number) - (b.id as number)
+		)
 	const avecIcone = (c: Doc | undefined | null) =>
-		c ? { ...omettre(categorieCourte(c) as Doc, ['createdAt', 'updatedAt']), icon: mediaStrapi(index.medias.get(idRel(c.icon) ?? -1) ?? null) } : null
+		c
+			? {
+					...omettre(categorieCourte(c) as Doc, ['createdAt', 'updatedAt']),
+					icon: mediaStrapi(index.medias.get(idRel(c.icon) ?? -1) ?? null),
+				}
+			: null
 	return {
 		id: m.id,
 		title: texte(m.title),
@@ -260,7 +301,9 @@ export async function typesDePlat(ctx: Ctx): Promise<Doc> {
 export async function categoriesDeProfondeur(ctx: Ctx, profondeur: number): Promise<Doc> {
 	const cid = restaurantDe(ctx)
 	if (cid === null) return categoriesRestStrapi([])
-	return categoriesRestStrapi(await tous(ctx, 'categories', { and: [duRestaurant(cid), { depth: { equals: profondeur } }] }))
+	return categoriesRestStrapi(
+		await tous(ctx, 'categories', { and: [duRestaurant(cid), { depth: { equals: profondeur } }] })
+	)
 }
 
 /** Catégories du restaurant avec parent, enfants, icône, plats et carte (Strapi : /api/my-categories). */
@@ -333,27 +376,54 @@ export function platVersPayload(p: Doc, { creation }: { creation: boolean }): Do
 
 export async function creerPlat(ctx: Ctx, p: Doc): Promise<Doc> {
 	exigerRestaurant(ctx)
-	const doc = await ctx.payload.create({ collection: 'dishes', data: platVersPayload(p, { creation: true }) as never, depth: 0, ...comme(ctx) })
+	const doc = await ctx.payload.create({
+		collection: 'dishes',
+		data: platVersPayload(p, { creation: true }) as never,
+		depth: 0,
+		...comme(ctx),
+	})
 	return reponseStrapi(platCourt(doc))
 }
 
 export async function majPlat(ctx: Ctx, idBrut: unknown, p: Doc): Promise<Doc> {
 	const actuel = await sien(ctx, 'dishes', idBrut)
-	const doc = await ctx.payload.update({ collection: 'dishes', id: actuel.id as number, data: platVersPayload(p, { creation: false }) as never, depth: 0, ...comme(ctx) })
+	const doc = await ctx.payload.update({
+		collection: 'dishes',
+		id: actuel.id as number,
+		data: platVersPayload(p, { creation: false }) as never,
+		depth: 0,
+		...comme(ctx),
+	})
 	return reponseStrapi(platCourt(doc))
 }
 
 export async function supprimerPlat(ctx: Ctx, idBrut: unknown): Promise<Doc> {
 	const actuel = await sien(ctx, 'dishes', idBrut)
 	// Les options (sous-plats) de ce plat perdent leur parent, elles ne sont pas supprimées.
-	await ctx.payload.update({ collection: 'dishes', where: { and: [duRestaurant(exigerRestaurant(ctx)), { parentDish: { equals: actuel.id } }] }, data: { parentDish: null }, ...comme(ctx) })
+	await ctx.payload.update({
+		collection: 'dishes',
+		where: { and: [duRestaurant(exigerRestaurant(ctx)), { parentDish: { equals: actuel.id } }] },
+		data: { parentDish: null },
+		...comme(ctx),
+	})
 	const doc = await ctx.payload.delete({ collection: 'dishes', id: actuel.id as number, depth: 0, ...comme(ctx) })
 	return reponseStrapi(platCourt(doc))
 }
 
-export async function basculer(ctx: Ctx, collection: 'dishes' | 'menus' | 'ingredients', idBrut: unknown, active: unknown): Promise<Doc> {
+export async function basculer(
+	ctx: Ctx,
+	collection: 'dishes' | 'menus' | 'ingredients',
+	idBrut: unknown,
+	active: unknown
+): Promise<Doc> {
 	const actuel = await sien(ctx, collection, idBrut)
-	const doc = (await ctx.payload.update({ collection, id: actuel.id as number, data: { activated: active === true } as never, depth: 0, ...comme(ctx) })) as unknown as Doc
+	const doc = (await ctx.payload.update({
+		collection,
+		id: actuel.id as number,
+		data: { activated: active === true } as never,
+		depth: 0,
+		...comme(ctx),
+	})) as unknown as Doc
 	return reponseStrapi({ id: doc.id, activated: doc.activated })
 }
 
@@ -378,12 +448,25 @@ async function rattacherPlats(ctx: Ctx, categorie: number, platsBruts: unknown) 
 	const voulus = [...new Set(platsBruts.map(idRel).filter((i): i is number => i !== null))]
 	const actuels = await tous(ctx, 'dishes', { and: [duRestaurant(cid), { category: { equals: categorie } }] })
 	for (const p of actuels) {
-		if (!voulus.includes(p.id as number)) await ctx.payload.update({ collection: 'dishes', id: p.id as number, data: { category: null }, depth: 0, ...comme(ctx) })
+		if (!voulus.includes(p.id as number))
+			await ctx.payload.update({
+				collection: 'dishes',
+				id: p.id as number,
+				data: { category: null },
+				depth: 0,
+				...comme(ctx),
+			})
 	}
 	for (const id of voulus) {
 		if (actuels.some(p => p.id === id)) continue
 		const plat = await sien(ctx, 'dishes', id)
-		await ctx.payload.update({ collection: 'dishes', id: plat.id as number, data: { category: categorie }, depth: 0, ...comme(ctx) })
+		await ctx.payload.update({
+			collection: 'dishes',
+			id: plat.id as number,
+			data: { category: categorie },
+			depth: 0,
+			...comme(ctx),
+		})
 	}
 }
 
@@ -433,7 +516,12 @@ export async function creerCategorie(ctx: Ctx, c: Doc): Promise<Doc> {
 	exigerRestaurant(ctx)
 	const data = categorieVersPayload(c, { creation: true })
 	if (data.order === null || data.order === undefined) data.order = await ordreSuivant(ctx, data.menu, data.parent)
-	const doc = (await ctx.payload.create({ collection: 'categories', data: data as never, depth: 0, ...comme(ctx) })) as unknown as Doc
+	const doc = (await ctx.payload.create({
+		collection: 'categories',
+		data: data as never,
+		depth: 0,
+		...comme(ctx),
+	})) as unknown as Doc
 	await rattacherPlats(ctx, doc.id as number, c.dishes)
 	return reponseCategorie(ctx, doc)
 }
@@ -442,9 +530,19 @@ export async function majCategorie(ctx: Ctx, idBrut: unknown, c: Doc): Promise<D
 	const actuelle = await sien(ctx, 'categories', idBrut)
 	const data = categorieVersPayload(c, { creation: false })
 	if ('order' in data && data.order === null) {
-		data.order = await ordreSuivant(ctx, 'menu' in data ? data.menu : actuelle.menu, 'parent' in data ? data.parent : actuelle.parent)
+		data.order = await ordreSuivant(
+			ctx,
+			'menu' in data ? data.menu : actuelle.menu,
+			'parent' in data ? data.parent : actuelle.parent
+		)
 	}
-	const doc = (await ctx.payload.update({ collection: 'categories', id: actuelle.id as number, data: data as never, depth: 0, ...comme(ctx) })) as unknown as Doc
+	const doc = (await ctx.payload.update({
+		collection: 'categories',
+		id: actuelle.id as number,
+		data: data as never,
+		depth: 0,
+		...comme(ctx),
+	})) as unknown as Doc
 	await rattacherPlats(ctx, doc.id as number, c.dishes)
 	await recalculerProfondeurs(ctx, doc.id as number)
 	return reponseCategorie(ctx, doc)
@@ -456,7 +554,13 @@ async function recalculerProfondeurs(ctx: Ctx, parent: number, garde = 0) {
 	const cid = exigerRestaurant(ctx)
 	const enfants = await tous(ctx, 'categories', { and: [duRestaurant(cid), { parent: { equals: parent } }] })
 	for (const e of enfants) {
-		await ctx.payload.update({ collection: 'categories', id: e.id as number, data: { parent }, depth: 0, ...comme(ctx) })
+		await ctx.payload.update({
+			collection: 'categories',
+			id: e.id as number,
+			data: { parent },
+			depth: 0,
+			...comme(ctx),
+		})
 		await recalculerProfondeurs(ctx, e.id as number, garde + 1)
 	}
 }
@@ -465,13 +569,29 @@ export async function supprimerCategorie(ctx: Ctx, idBrut: unknown): Promise<Doc
 	const actuelle = await sien(ctx, 'categories', idBrut)
 	const cid = exigerRestaurant(ctx)
 	// Comme dans Strapi : les plats et sous-catégories restent, sans catégorie (ou remontés d'un niveau).
-	await ctx.payload.update({ collection: 'dishes', where: { and: [duRestaurant(cid), { category: { equals: actuelle.id } }] }, data: { category: null }, ...comme(ctx) })
+	await ctx.payload.update({
+		collection: 'dishes',
+		where: { and: [duRestaurant(cid), { category: { equals: actuelle.id } }] },
+		data: { category: null },
+		...comme(ctx),
+	})
 	const enfants = await tous(ctx, 'categories', { and: [duRestaurant(cid), { parent: { equals: actuelle.id } }] })
 	for (const e of enfants) {
-		await ctx.payload.update({ collection: 'categories', id: e.id as number, data: { parent: idRel(actuelle.parent) }, depth: 0, ...comme(ctx) })
+		await ctx.payload.update({
+			collection: 'categories',
+			id: e.id as number,
+			data: { parent: idRel(actuelle.parent) },
+			depth: 0,
+			...comme(ctx),
+		})
 		await recalculerProfondeurs(ctx, e.id as number)
 	}
-	const doc = (await ctx.payload.delete({ collection: 'categories', id: actuelle.id as number, depth: 0, ...comme(ctx) })) as unknown as Doc
+	const doc = (await ctx.payload.delete({
+		collection: 'categories',
+		id: actuelle.id as number,
+		depth: 0,
+		...comme(ctx),
+	})) as unknown as Doc
 	return reponseStrapi(categorieCourte(doc))
 }
 
@@ -510,7 +630,13 @@ export async function majIngredient(ctx: Ctx, idBrut: unknown, i: Doc): Promise<
 	const actuel = await sien(ctx, 'ingredients', idBrut)
 	const data = ingredientVersPayload(i, { creation: false })
 	if (data.name !== undefined) await nomIngredientLibre(ctx, data.name, actuel.id as number)
-	const doc = await ctx.payload.update({ collection: 'ingredients', id: actuel.id as number, data: data as never, depth: 0, ...comme(ctx) })
+	const doc = await ctx.payload.update({
+		collection: 'ingredients',
+		id: actuel.id as number,
+		data: data as never,
+		depth: 0,
+		...comme(ctx),
+	})
 	return reponseStrapi(ingredientStrapi(doc))
 }
 
@@ -520,8 +646,16 @@ export async function supprimerIngredient(ctx: Ctx, idBrut: unknown): Promise<Do
 	// Retiré des plats qui le citent (la relation est portée par le plat dans Payload).
 	const plats = await tous(ctx, 'dishes', { and: [duRestaurant(cid), { ingredients: { in: [actuel.id] } }] })
 	for (const p of plats) {
-		const reste = (Array.isArray(p.ingredients) ? p.ingredients : []).map(idRel).filter(i => i !== null && i !== actuel.id)
-		await ctx.payload.update({ collection: 'dishes', id: p.id as number, data: { ingredients: reste as number[] }, depth: 0, ...comme(ctx) })
+		const reste = (Array.isArray(p.ingredients) ? p.ingredients : [])
+			.map(idRel)
+			.filter(i => i !== null && i !== actuel.id)
+		await ctx.payload.update({
+			collection: 'dishes',
+			id: p.id as number,
+			data: { ingredients: reste as number[] },
+			depth: 0,
+			...comme(ctx),
+		})
 	}
 	const doc = await ctx.payload.delete({ collection: 'ingredients', id: actuel.id as number, depth: 0, ...comme(ctx) })
 	return reponseStrapi(ingredientStrapi(doc))
@@ -534,7 +668,13 @@ export type Fichier = { data: Buffer; mimetype: string; name: string; size: numb
 /** Image d'un plat ou d'une carte (Strapi : POST /api/upload → tableau de fichiers). 1 Mo, PNG/JPG/WEBP (hook de Media). */
 export async function envoyerImage(ctx: Ctx, fichier: Fichier): Promise<Doc[]> {
 	const cid = exigerRestaurant(ctx)
-	const doc = await ctx.payload.create({ collection: 'media', data: { company: cid } as never, file: fichier, depth: 0, ...comme(ctx) })
+	const doc = await ctx.payload.create({
+		collection: 'media',
+		data: { company: cid } as never,
+		file: fichier,
+		depth: 0,
+		...comme(ctx),
+	})
 	return [mediaStrapi(doc) as Doc]
 }
 
@@ -547,15 +687,30 @@ export async function changerMotDePasse(ctx: Ctx, d: Doc): Promise<Doc> {
 	const actuel = chaine(d.currentPassword, 200) ?? ''
 	const nouveau = chaine(d.password, 200) ?? ''
 	const confirmation = chaine(d.passwordConfirmation, 200) ?? ''
-	if (!REGLE_MOT_DE_PASSE.test(nouveau)) throw new ErreurAdmin('Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule et un chiffre.', 400)
+	if (!REGLE_MOT_DE_PASSE.test(nouveau))
+		throw new ErreurAdmin(
+			'Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule et un chiffre.',
+			400
+		)
 	if (nouveau !== confirmation) throw new ErreurAdmin('La confirmation ne correspond pas au nouveau mot de passe.', 400)
-	const u = (await ctx.payload.findByID({ collection: 'users', id: ctx.user.id, depth: 0, ...comme(ctx) })) as unknown as Doc
+	const u = (await ctx.payload.findByID({
+		collection: 'users',
+		id: ctx.user.id,
+		depth: 0,
+		...comme(ctx),
+	})) as unknown as Doc
 	try {
 		await ctx.payload.login({ collection: 'users', data: { email: String(u.email), password: actuel } })
 	} catch {
 		throw new ErreurAdmin('L’ancien mot de passe est incorrect.', 400)
 	}
-	await ctx.payload.update({ collection: 'users', id: ctx.user.id, data: { password: nouveau } as never, depth: 0, ...comme(ctx) })
+	await ctx.payload.update({
+		collection: 'users',
+		id: ctx.user.id,
+		data: { password: nouveau } as never,
+		depth: 0,
+		...comme(ctx),
+	})
 	return { ok: true }
 }
 
@@ -571,7 +726,13 @@ export async function majProfil(ctx: Ctx, d: Doc, photo?: Fichier | null): Promi
 		data.email = email
 	}
 	if (photo) {
-		const avatar = (await ctx.payload.create({ collection: 'avatars', data: {} as never, file: photo, depth: 0, ...comme(ctx) })) as unknown as Doc
+		const avatar = (await ctx.payload.create({
+			collection: 'avatars',
+			data: {} as never,
+			file: photo,
+			depth: 0,
+			...comme(ctx),
+		})) as unknown as Doc
 		data.profilePicture = avatar.id
 	}
 	await ctx.payload.update({ collection: 'users', id: ctx.user.id, data: data as never, depth: 0, ...comme(ctx) })
@@ -581,9 +742,16 @@ export async function majProfil(ctx: Ctx, d: Doc, photo?: Fichier | null): Promi
 // ━━ Mon restaurant : liste publique de app.formenu.fr ━━
 
 /** Ce que l'onglet « Mon restaurant » du profil affiche : le choix d'apparaître dans la liste publique. */
-export async function visibiliteDuRestaurant(ctx: Ctx): Promise<{ listePublique: boolean; enLigne: boolean; slug: string | null }> {
+export async function visibiliteDuRestaurant(
+	ctx: Ctx
+): Promise<{ listePublique: boolean; enLigne: boolean; slug: string | null }> {
 	const cid = exigerRestaurant(ctx)
-	const r = (await ctx.payload.findByID({ collection: 'companies', id: cid, depth: 0, ...comme(ctx) })) as unknown as Doc
+	const r = (await ctx.payload.findByID({
+		collection: 'companies',
+		id: cid,
+		depth: 0,
+		...comme(ctx),
+	})) as unknown as Doc
 	return { listePublique: r.listePublique === true, enLigne: r.activated === true, slug: texte(r.slug) }
 }
 
@@ -591,10 +759,19 @@ export async function visibiliteDuRestaurant(ctx: Ctx): Promise<{ listePublique:
  * Accepte ou retire l'apparition du restaurant dans la liste publique de app.formenu.fr. Seul le restaurant de
  * l'utilisateur est modifié (id lu de la session, jamais du client), et seul ce champ.
  */
-export async function majListePublique(ctx: Ctx, valeur: unknown): Promise<{ listePublique: boolean; enLigne: boolean; slug: string | null }> {
+export async function majListePublique(
+	ctx: Ctx,
+	valeur: unknown
+): Promise<{ listePublique: boolean; enLigne: boolean; slug: string | null }> {
 	const cid = exigerRestaurant(ctx)
 	if (typeof valeur !== 'boolean') throw new ErreurAdmin('Valeur invalide.', 400)
-	await ctx.payload.update({ collection: 'companies', id: cid, data: { listePublique: valeur } as never, depth: 0, ...comme(ctx) })
+	await ctx.payload.update({
+		collection: 'companies',
+		id: cid,
+		data: { listePublique: valeur } as never,
+		depth: 0,
+		...comme(ctx),
+	})
 	const apres = await visibiliteDuRestaurant(ctx)
 	// Un champ refusé par le contrôle d'accès est ignoré sans erreur par Payload : on vérifie qu'il a bien changé.
 	if (apres.listePublique !== valeur) throw new ErreurAdmin('Modification refusée.', 403)
@@ -627,19 +804,33 @@ function carteVersPayload(c: Doc, { creation }: { creation: boolean }): Doc {
 	if ('fonts' in c) data.fonts = c.fonts === 'lato' ? 'lato' : 'lato'
 	if ('fonts_title' in c) data.fontsTitle = c.fonts_title === 'fraunces' ? 'fraunces' : 'fraunces'
 	if ('image' in c) data.image = idRel(c.image)
-	if ('background' in c) data.background = (Array.isArray(c.background) ? c.background : []).map(idRel).filter((i): i is number => i !== null)
+	if ('background' in c)
+		data.background = (Array.isArray(c.background) ? c.background : [])
+			.map(idRel)
+			.filter((i): i is number => i !== null)
 	return data
 }
 
 export async function creerCarte(ctx: Ctx, c: Doc): Promise<Doc> {
 	exigerRestaurant(ctx)
-	const doc = await ctx.payload.create({ collection: 'menus', data: { activated: false, ...carteVersPayload(c, { creation: true }) } as never, depth: 0, ...comme(ctx) })
+	const doc = await ctx.payload.create({
+		collection: 'menus',
+		data: { activated: false, ...carteVersPayload(c, { creation: true }) } as never,
+		depth: 0,
+		...comme(ctx),
+	})
 	return reponseStrapi(menuCourt(doc))
 }
 
 export async function majCarte(ctx: Ctx, idBrut: unknown, c: Doc): Promise<Doc> {
 	const actuelle = await sien(ctx, 'menus', idBrut)
-	const doc = await ctx.payload.update({ collection: 'menus', id: actuelle.id as number, data: carteVersPayload(c, { creation: false }) as never, depth: 0, ...comme(ctx) })
+	const doc = await ctx.payload.update({
+		collection: 'menus',
+		id: actuelle.id as number,
+		data: carteVersPayload(c, { creation: false }) as never,
+		depth: 0,
+		...comme(ctx),
+	})
 	return reponseStrapi(menuCourt(doc))
 }
 
@@ -647,12 +838,25 @@ export async function majCarte(ctx: Ctx, idBrut: unknown, c: Doc): Promise<Doc> 
 export async function supprimerCarte(ctx: Ctx, idBrut: unknown): Promise<Doc> {
 	const actuelle = await sien(ctx, 'menus', idBrut)
 	const cid = exigerRestaurant(ctx)
-	await ctx.payload.update({ collection: 'categories', where: { and: [duRestaurant(cid), { menu: { equals: actuelle.id } }] }, data: { menu: null }, ...comme(ctx) })
+	await ctx.payload.update({
+		collection: 'categories',
+		where: { and: [duRestaurant(cid), { menu: { equals: actuelle.id } }] },
+		data: { menu: null },
+		...comme(ctx),
+	})
 	const doc = await ctx.payload.delete({ collection: 'menus', id: actuelle.id as number, depth: 0, ...comme(ctx) })
 	return reponseStrapi(menuCourt(doc))
 }
 
-export type NoeudCategorie = { id: number; name: string | null; order: number | null; depth: number | null; icon: Doc | null; dishes: Doc[]; categories: NoeudCategorie[] }
+export type NoeudCategorie = {
+	id: number
+	name: string | null
+	order: number | null
+	depth: number | null
+	icon: Doc | null
+	dishes: Doc[]
+	categories: NoeudCategorie[]
+}
 
 /** Arborescence des catégories d'une carte, chaque niveau dans l'ordre de la carte publique (`order`, puis id). */
 export async function arbreDeLaCarte(ctx: Ctx, idBrut: unknown): Promise<NoeudCategorie[]> {
@@ -672,8 +876,20 @@ export async function arbreDeLaCarte(ctx: Ctx, idBrut: unknown): Promise<NoeudCa
 		dishes: plats
 			.filter(p => idRel(p.category) === c.id)
 			.sort(tri)
-			.map(p => ({ id: p.id, name: texte(p.name), order: typeof p.order === 'number' ? p.order : null, activated: p.activated === true, price: typeof p.price === 'number' ? p.price : null })),
-		categories: garde > 10 ? [] : deLaCarte.filter(e => idRel(e.parent) === c.id).sort(tri).map(e => noeud(e, garde + 1)),
+			.map(p => ({
+				id: p.id,
+				name: texte(p.name),
+				order: typeof p.order === 'number' ? p.order : null,
+				activated: p.activated === true,
+				price: typeof p.price === 'number' ? p.price : null,
+			})),
+		categories:
+			garde > 10
+				? []
+				: deLaCarte
+						.filter(e => idRel(e.parent) === c.id)
+						.sort(tri)
+						.map(e => noeud(e, garde + 1)),
 	})
 	// Racines : sans parent, ou dont le parent n'est pas dans cette carte.
 	return deLaCarte
@@ -686,7 +902,12 @@ export async function arbreDeLaCarte(ctx: Ctx, idBrut: unknown): Promise<NoeudCa
  * Monte ou descend une catégorie (ou un plat) parmi ses voisins de même niveau : les rangs sont
  * renumérotés 1, 2, 3… dans l'ordre obtenu, ce qui règle aussi les ex aequo hérités de Strapi.
  */
-export async function deplacer(ctx: Ctx, collection: 'categories' | 'dishes', idBrut: unknown, sens: unknown): Promise<Doc> {
+export async function deplacer(
+	ctx: Ctx,
+	collection: 'categories' | 'dishes',
+	idBrut: unknown,
+	sens: unknown
+): Promise<Doc> {
 	if (sens !== 'haut' && sens !== 'bas') throw new ErreurAdmin('Sens invalide.', 400)
 	const cid = exigerRestaurant(ctx)
 	const actuel = await sien(ctx, collection, idBrut)
@@ -696,18 +917,36 @@ export async function deplacer(ctx: Ctx, collection: 'categories' | 'dishes', id
 					and: [
 						duRestaurant(cid),
 						idRel(actuel.menu) === null ? { menu: { exists: false } } : { menu: { equals: idRel(actuel.menu) } },
-						idRel(actuel.parent) === null ? { parent: { exists: false } } : { parent: { equals: idRel(actuel.parent) } },
+						idRel(actuel.parent) === null
+							? { parent: { exists: false } }
+							: { parent: { equals: idRel(actuel.parent) } },
 					],
 				}
-			: { and: [duRestaurant(cid), idRel(actuel.category) === null ? { category: { exists: false } } : { category: { equals: idRel(actuel.category) } }] }
+			: {
+					and: [
+						duRestaurant(cid),
+						idRel(actuel.category) === null
+							? { category: { exists: false } }
+							: { category: { equals: idRel(actuel.category) } },
+					],
+				}
 	const rang = (v: unknown) => (typeof v === 'number' ? v : Number.POSITIVE_INFINITY)
-	const voisins = (await tous(ctx, collection, voisinsWhere)).sort((a, b) => rang(a.order) - rang(b.order) || (a.id as number) - (b.id as number))
+	const voisins = (await tous(ctx, collection, voisinsWhere)).sort(
+		(a, b) => rang(a.order) - rang(b.order) || (a.id as number) - (b.id as number)
+	)
 	const i = voisins.findIndex(v => v.id === actuel.id)
 	const j = sens === 'haut' ? i - 1 : i + 1
 	if (i < 0 || j < 0 || j >= voisins.length) return { ok: true, change: false }
 	;[voisins[i], voisins[j]] = [voisins[j], voisins[i]]
 	for (const [k, v] of voisins.entries()) {
-		if (v.order !== k + 1) await ctx.payload.update({ collection, id: v.id as number, data: { order: k + 1 } as never, depth: 0, ...comme(ctx) })
+		if (v.order !== k + 1)
+			await ctx.payload.update({
+				collection,
+				id: v.id as number,
+				data: { order: k + 1 } as never,
+				depth: 0,
+				...comme(ctx),
+			})
 	}
 	return { ok: true, change: true }
 }

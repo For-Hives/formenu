@@ -47,7 +47,12 @@ export async function seConnecter(email, motDePasse) {
 	// Au plus 10 essais par minute depuis une même adresse IP (en plus du verrouillage de compte de Payload).
 	if (!limiteur.tenter('connexion', ipDe(await headers()))) return { ok: false }
 	try {
-		const res = await connexionPayload({ collection: 'users', config, email: email.trim().toLowerCase(), password: motDePasse })
+		const res = await connexionPayload({
+			collection: 'users',
+			config,
+			email: email.trim().toLowerCase(),
+			password: motDePasse,
+		})
 		return { ok: Boolean(res?.user) }
 	} catch {
 		// Même réponse pour un compte inconnu, un mauvais mot de passe, un email non vérifié ou un compte verrouillé.

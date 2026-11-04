@@ -34,7 +34,12 @@ test('mauvais mot de passe refusé, bon mot de passe accepté, déconnexion', as
 })
 
 test('routes REST de Payload pour les emails de compte fermées', async ({ request }) => {
-	for (const chemin of ['/api/users/forgot-password', '/api/users/reset-password', '/api/users/verify/abc', '/api/users/first-register']) {
+	for (const chemin of [
+		'/api/users/forgot-password',
+		'/api/users/reset-password',
+		'/api/users/verify/abc',
+		'/api/users/first-register',
+	]) {
 		const r = await request.post(chemin, { data: { email: COMPTE_TEST.email } })
 		expect(r.status(), chemin).toBe(404)
 	}

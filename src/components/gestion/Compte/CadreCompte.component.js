@@ -62,7 +62,11 @@ export function LienCompte({ href, children }) {
 export function BoutonCompte({ children, disabled }) {
 	return (
 		<div className="flex w-full justify-center">
-			<button type="submit" disabled={disabled} className="h-[40px] w-full rounded-md bg-sky-900 text-sm text-white no-underline">
+			<button
+				type="submit"
+				disabled={disabled}
+				className="h-[40px] w-full rounded-md bg-sky-900 text-sm text-white no-underline"
+			>
 				{children}
 			</button>
 		</div>

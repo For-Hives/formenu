@@ -3,14 +3,7 @@ import Link from 'next/link'
 import { CheckIcon } from '@/components/vitrine/tailwind-ui/CheckIcon'
 import { Button } from '@/components/vitrine/tailwind-ui/Button'
 
-export function Plan({
-	name,
-	price,
-	description,
-	href,
-	features,
-	featured = false,
-}) {
+export function Plan({ name, price, description, href, features, featured = false }) {
 	return (
 		<section
 			className={clsx(
@@ -21,23 +14,11 @@ export function Plan({
 			)}
 		>
 			<h3 className="mt-5 font-display text-lg text-white">{name}</h3>
-			<p
-				className={clsx(
-					'mt-2 text-base',
-					featured ? 'text-white' : 'text-slate-400'
-				)}
-			>
-				{description}
-			</p>
+			<p className={clsx('mt-2 text-base', featured ? 'text-white' : 'text-slate-400')}>{description}</p>
 			{/* ForMenu est gratuit : l'ancien prix reste lisible, barré, à côté de « 0 € » (même hauteur de ligne). */}
 			<p className="order-first font-display text-5xl font-light leading-tight tracking-tight text-white">
 				0&nbsp;€{' '}
-				<del
-					className={clsx(
-						'text-2xl',
-						featured ? 'opacity-[88%]' : 'opacity-50'
-					)}
-				>
+				<del className={clsx('text-2xl', featured ? 'opacity-[88%]' : 'opacity-50')}>
 					<span className="sr-only">au lieu de </span>
 					{price}/mois
 				</del>
@@ -54,10 +35,7 @@ export function Plan({
 			</p>
 			<ul
 				role="list"
-				className={clsx(
-					'order-last mt-10 flex flex-col gap-y-3 text-sm',
-					featured ? 'text-white' : 'text-slate-200'
-				)}
+				className={clsx('order-last mt-10 flex flex-col gap-y-3 text-sm', featured ? 'text-white' : 'text-slate-200')}
 			>
 				{features.map(feature => (
 					<li key={feature} className="flex">
@@ -72,9 +50,7 @@ export function Plan({
 				id={`pricing-${name}`}
 				variant={featured ? 'solid' : 'outline'}
 				color="white"
-				className={
-					'mt-8' + (featured ? '' : ' bg-formenu-indigo-600 lg:bg-transparent')
-				}
+				className={'mt-8' + (featured ? '' : ' bg-formenu-indigo-600 lg:bg-transparent')}
 				aria-label={`Créer un compte gratuit, formule ${name}`}
 			>
 				{"ça m'intéresse !"}

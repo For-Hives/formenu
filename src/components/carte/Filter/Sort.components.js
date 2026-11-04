@@ -6,22 +6,16 @@ import { useFilterStore } from '@/lib/carte/providers/useFilterStore'
 import { optionsSortData } from '@/lib/carte/enum/optionsSortData'
 
 export function SortComponents({ content_website_from_company }) {
-	const [selectedOptionSort, setSelectedOptionSort] = useState(
-		optionsSortData[0].key
-	)
+	const [selectedOptionSort, setSelectedOptionSort] = useState(optionsSortData[0].key)
 
-	const storeSetSelectedOptionSort = useFilterStore(
-		state => state.setSelectedOptionSort
-	)
+	const storeSetSelectedOptionSort = useFilterStore(state => state.setSelectedOptionSort)
 
 	useEffect(() => {
 		storeSetSelectedOptionSort(selectedOptionSort)
 	}, [selectedOptionSort])
 
 	return (
-		<div
-			className={'relative flex h-full w-full items-center justify-start gap-4'}
-		>
+		<div className={'relative flex h-full w-full items-center justify-start gap-4'}>
 			<div className="">
 				<Menu as="div" className="relative z-50 inline-block text-left">
 					<div>
@@ -33,24 +27,15 @@ export function SortComponents({ content_website_from_company }) {
 							<div className={'flex items-center gap-2 md:gap-4'}>
 								<CustomSvgComponents
 									url={'/icons/filter.svg'}
-									classNames={`!h-[14px] !w-[14px] bg-${
-										content_website_from_company?.color ?? 'blue'
-									}-950`}
+									classNames={`!h-[14px] !w-[14px] bg-${content_website_from_company?.color ?? 'blue'}-950`}
 								/>
 								<span className={'flex items-center text-xs italic'}>
 									Tri:&nbsp;
-									{
-										optionsSortData.find(
-											option => option.key === selectedOptionSort
-										).title
-									}
+									{optionsSortData.find(option => option.key === selectedOptionSort).title}
 								</span>
 							</div>
 							<div className={'flex h-full items-center'}>
-								<ChevronDownIcon
-									className="h-4 w-4 md:h-5 md:w-5"
-									aria-hidden="true"
-								/>
+								<ChevronDownIcon className="h-4 w-4 md:h-5 md:w-5" aria-hidden="true" />
 							</div>
 						</Menu.Button>
 					</div>

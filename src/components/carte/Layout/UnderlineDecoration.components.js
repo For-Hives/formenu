@@ -2,11 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-export function UnderlineDecorationComponents({
-	parent_categories,
-	selected_category,
-	content_website_from_company,
-}) {
+export function UnderlineDecorationComponents({ parent_categories, selected_category, content_website_from_company }) {
 	const [matches, setMatches] = useState(false)
 
 	useEffect(() => {
@@ -22,9 +18,7 @@ export function UnderlineDecorationComponents({
 	}, []) // The empty dependency array ensures this effect runs only once, similar to componentDidMount
 
 	// get index of the selected category
-	const index = parent_categories.findIndex(
-		record => record.id.toString() === selected_category.toString()
-	)
+	const index = parent_categories.findIndex(record => record.id.toString() === selected_category.toString())
 
 	let heightStyle
 	if (matches) {
@@ -39,18 +33,12 @@ export function UnderlineDecorationComponents({
 	// 100% - (40px * number of buttons in the nav bar) - (64px * (number of buttons in the nav bar - 1)) -> desktop
 	// 100% - (40px * number of buttons in the nav bar) - (32px * (number of buttons in the nav bar - 1)) -> mobile
 	return (
-		<div
-			className={
-				'absolute right-0 top-0 flex w-[40px] flex-col items-center justify-start'
-			}
-		>
+		<div className={'absolute right-0 top-0 flex w-[40px] flex-col items-center justify-start'}>
 			<div
 				style={{
 					height: heightStyle,
 				}}
-				className={`z-0 w-0.5 bg-${
-					content_website_from_company?.color ?? 'blue'
-				}-950`}
+				className={`z-0 w-0.5 bg-${content_website_from_company?.color ?? 'blue'}-950`}
 			></div>
 			<div className={'z-10 h-screen w-0.5 bg-gray-200'}></div>
 		</div>

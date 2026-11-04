@@ -100,7 +100,12 @@ test('carte créée, remplie, réordonnée, activée, visible en public, puis su
 
 	// Un plat créé depuis l'écran de la carte est désactivé : on les active un par un (interrupteur de chaque plat).
 	const interrupteur = (nom: string) =>
-		page.locator('div', { has: page.getByText(nom) }).filter({ has: page.locator('input[role="switch"]') }).last().locator('label:has(input[role="switch"])').first()
+		page
+			.locator('div', { has: page.getByText(nom) })
+			.filter({ has: page.locator('input[role="switch"]') })
+			.last()
+			.locator('label:has(input[role="switch"])')
+			.first()
 	// Clic par le DOM : la zone (invisible) des boutons « modifier / supprimer » de la fiche recouvre l'interrupteur.
 	const basculer = (nom: string) => interrupteur(nom).evaluate(e => (e as HTMLElement).click())
 	for (const nom of ['Salade E2E', 'Burger E2E', 'Risotto E2E']) {

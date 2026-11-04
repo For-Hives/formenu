@@ -115,7 +115,14 @@ type Donnees = {
 		createdAt: string
 		updatedAt: string
 	}>
-	typeDishes: Array<{ id: number; name: string; color: string | null; icon: number | null; createdAt: string; updatedAt: string }>
+	typeDishes: Array<{
+		id: number
+		name: string
+		color: string | null
+		icon: number | null
+		createdAt: string
+		updatedAt: string
+	}>
 	blogArticles: Array<{
 		id: number
 		title: string
@@ -179,18 +186,37 @@ async function vider(payload: Payload, d: Donnees) {
 	const rien = { overrideAccess: true, depth: 0 } as const
 	for (const collection of ['dishes', 'categories', 'ingredients', 'menus'] as const) {
 		// Les enfants d'abord : sous-plats et sous-catégories référencent leur parent.
-		if (collection === 'dishes') await payload.update({ collection, where: { company: { equals: cid } }, data: { parentDish: null }, ...rien })
-		if (collection === 'categories') await payload.update({ collection, where: { company: { equals: cid } }, data: { parent: null }, ...rien })
+		if (collection === 'dishes')
+			await payload.update({ collection, where: { company: { equals: cid } }, data: { parentDish: null }, ...rien })
+		if (collection === 'categories')
+			await payload.update({ collection, where: { company: { equals: cid } }, data: { parent: null }, ...rien })
 		await payload.delete({ collection, where: { company: { equals: cid } }, ...rien })
 	}
 	await payload.update({ collection: 'users', where: { company: { equals: cid } }, data: { company: null }, ...rien })
-	if (await payload.count({ collection: 'companies', where: { id: { equals: cid } }, overrideAccess: true }).then(r => r.totalDocs)) {
-		await payload.update({ collection: 'companies', id: cid, data: { content: { homeImage: null, homeBackgroundImages: [] } }, ...rien })
+	if (
+		await payload
+			.count({ collection: 'companies', where: { id: { equals: cid } }, overrideAccess: true })
+			.then(r => r.totalDocs)
+	) {
+		await payload.update({
+			collection: 'companies',
+			id: cid,
+			data: { content: { homeImage: null, homeBackgroundImages: [] } },
+			...rien,
+		})
 	}
 	// Médias propres au restaurant de démo seulement (le cloisonnement interdit aux autres restaurants de s'en servir).
-	await payload.delete({ collection: 'media', where: { id: { in: d.files.filter(f => !f.commun).map(f => f.id) } }, ...rien })
+	await payload.delete({
+		collection: 'media',
+		where: { id: { in: d.files.filter(f => !f.commun).map(f => f.id) } },
+		...rien,
+	})
 	await payload.delete({ collection: 'companies', where: { id: { equals: cid } }, ...rien })
-	await payload.delete({ collection: 'blog-articles', where: { slug: { in: d.blogArticles.map(a => a.slug) } }, ...rien })
+	await payload.delete({
+		collection: 'blog-articles',
+		where: { slug: { in: d.blogArticles.map(a => a.slug) } },
+		...rien,
+	})
 }
 
 async function existe(payload: Payload, collection: 'media' | 'type-dishes', id: number): Promise<boolean> {
@@ -214,7 +240,11 @@ export function problemesProduction(env: Record<string, string | undefined>): st
 }
 
 /** Recale createdAt / updatedAt sur Strapi (Payload les fixe à l'instant de création). */
-async function horodater(payload: Payload, table: string, lignes: Array<{ id: number; createdAt: string; updatedAt: string }>) {
+async function horodater(
+	payload: Payload,
+	table: string,
+	lignes: Array<{ id: number; createdAt: string; updatedAt: string }>
+) {
 	for (const l of lignes) {
 		await payload.db.drizzle.execute(
 			sql`update ${sql.identifier(table)} set created_at = ${l.createdAt}::timestamptz, updated_at = ${l.updatedAt}::timestamptz where id = ${l.id}`
@@ -225,19 +255,38 @@ async function horodater(payload: Payload, table: string, lignes: Array<{ id: nu
 /** Séquence d'id au-delà du plus grand id (sinon le prochain document créé reprendrait l'id 1). */
 async function recalerSequence(payload: Payload, table: string) {
 	await payload.db.drizzle.execute(
-		sql.raw(`select setval(pg_get_serial_sequence('"${table}"', 'id'), greatest((select coalesce(max(id), 0) from "${table}"), 1))`)
+		sql.raw(
+			`select setval(pg_get_serial_sequence('"${table}"', 'id'), greatest((select coalesce(max(id), 0) from "${table}"), 1))`
+		)
 	)
 }
 
-async function compte(payload: Payload, email: string | undefined, motDePasse: string | undefined, donnees: Record<string, unknown>) {
+async function compte(
+	payload: Payload,
+	email: string | undefined,
+	motDePasse: string | undefined,
+	donnees: Record<string, unknown>
+) {
 	if (!email || !motDePasse) return null
-	const existant = await payload.find({ collection: 'users', where: { email: { equals: email } }, overrideAccess: true, depth: 0, limit: 1 })
+	const existant = await payload.find({
+		collection: 'users',
+		where: { email: { equals: email } },
+		overrideAccess: true,
+		depth: 0,
+		limit: 1,
+	})
 	const data = { email, password: motDePasse, _verified: true, ...donnees }
 	if (existant.docs[0]) {
 		await payload.update({ collection: 'users', id: existant.docs[0].id, data, overrideAccess: true, depth: 0 })
 		return existant.docs[0].id
 	}
-	const cree = await payload.create({ collection: 'users', data: data as never, overrideAccess: true, depth: 0, disableVerificationEmail: true })
+	const cree = await payload.create({
+		collection: 'users',
+		data: data as never,
+		overrideAccess: true,
+		depth: 0,
+		disableVerificationEmail: true,
+	})
 	return cree.id
 }
 
@@ -248,7 +297,13 @@ export async function semer(payload: Payload, { journal = console.log }: { journ
 
 	// Comptes rattachés au restaurant de démo : détachés le temps de le recréer, puis rattachés de nouveau.
 	const rattaches = (
-		await payload.find({ collection: 'users', where: { company: { equals: d.restaurant.id } }, ...o, pagination: false, select: { email: true } })
+		await payload.find({
+			collection: 'users',
+			where: { company: { equals: d.restaurant.id } },
+			...o,
+			pagination: false,
+			select: { email: true },
+		})
 	).docs.map(u => u.id)
 
 	await vider(payload, d)
@@ -306,7 +361,8 @@ export async function semer(payload: Payload, { journal = console.log }: { journ
 
 	for (const t of d.typeDishes) {
 		const data = { name: t.name, color: t.color, icon: t.icon }
-		if (await existe(payload, 'type-dishes', t.id)) await payload.update({ collection: 'type-dishes', id: t.id, data, ...o })
+		if (await existe(payload, 'type-dishes', t.id))
+			await payload.update({ collection: 'type-dishes', id: t.id, data, ...o })
 		else await payload.create({ collection: 'type-dishes', data: { id: t.id, ...data }, ...o })
 	}
 	for (const m of d.menus) {
@@ -330,24 +386,45 @@ export async function semer(payload: Payload, { journal = console.log }: { journ
 		})
 	}
 	// Catégories : parents d'abord (la profondeur est calculée depuis le parent).
-	const categories = [...d.categories].sort((a, b) => (a.parent === null ? 0 : 1) - (b.parent === null ? 0 : 1) || a.id - b.id)
+	const categories = [...d.categories].sort(
+		(a, b) => (a.parent === null ? 0 : 1) - (b.parent === null ? 0 : 1) || a.id - b.id
+	)
 	for (const c of categories) {
 		const cree = await payload.create({
 			collection: 'categories',
-			data: { id: c.id, name: c.name, order: c.order, menuOrder: c.menuOrder ?? null, icon: c.icon, menu: c.menu, parent: c.parent, company: r.id },
+			data: {
+				id: c.id,
+				name: c.name,
+				order: c.order,
+				menuOrder: c.menuOrder ?? null,
+				icon: c.icon,
+				menu: c.menu,
+				parent: c.parent,
+				company: r.id,
+			},
 			...o,
 		})
-		if (c.depth !== null && cree.depth !== c.depth) throw new Error(`catégorie ${c.id} : profondeur ${cree.depth} au lieu de ${c.depth}`)
+		if (c.depth !== null && cree.depth !== c.depth)
+			throw new Error(`catégorie ${c.id} : profondeur ${cree.depth} au lieu de ${c.depth}`)
 	}
 	for (const i of d.ingredients) {
 		await payload.create({
 			collection: 'ingredients',
-			data: { id: i.id, name: i.name, activated: i.activated, availableFrom: i.availableFrom, availableTo: i.availableTo, company: r.id },
+			data: {
+				id: i.id,
+				name: i.name,
+				activated: i.activated,
+				availableFrom: i.availableFrom,
+				availableTo: i.availableTo,
+				company: r.id,
+			},
 			...o,
 		})
 	}
 	// Plats : parents d'abord (aucun sous-plat dans les données actuelles, l'ordre reste correct sinon).
-	const plats = [...d.dishes].sort((a, b) => (a.parentDish === null ? 0 : 1) - (b.parentDish === null ? 0 : 1) || a.id - b.id)
+	const plats = [...d.dishes].sort(
+		(a, b) => (a.parentDish === null ? 0 : 1) - (b.parentDish === null ? 0 : 1) || a.id - b.id
+	)
 	for (const p of plats) {
 		await payload.create({
 			collection: 'dishes',
@@ -376,10 +453,19 @@ export async function semer(payload: Payload, { journal = console.log }: { journ
 	for (const a of d.blogArticles) {
 		const cree = await payload.create({
 			collection: 'blog-articles',
-			data: { title: a.title, slug: a.slug, date: a.date, excerpt: a.excerpt, content: a.content, _status: 'published' },
+			data: {
+				title: a.title,
+				slug: a.slug,
+				date: a.date,
+				excerpt: a.excerpt,
+				content: a.content,
+				_status: 'published',
+			},
 			...o,
 		})
-		await horodater(payload, 'blog_articles', [{ id: cree.id as number, createdAt: a.createdAt, updatedAt: a.updatedAt }])
+		await horodater(payload, 'blog_articles', [
+			{ id: cree.id as number, createdAt: a.createdAt, updatedAt: a.updatedAt },
+		])
 	}
 
 	await horodater(payload, 'companies', [r])
@@ -395,11 +481,16 @@ export async function semer(payload: Payload, { journal = console.log }: { journ
 
 	for (const id of rattaches) await payload.update({ collection: 'users', id, data: { company: r.id }, ...o })
 
-	const superadmin = await compte(payload, process.env.FORMENU_SUPERADMIN_EMAIL, process.env.FORMENU_SUPERADMIN_PASSWORD, {
-		role: 'superadmin',
-		firstname: 'Super',
-		lastname: 'Admin',
-	})
+	const superadmin = await compte(
+		payload,
+		process.env.FORMENU_SUPERADMIN_EMAIL,
+		process.env.FORMENU_SUPERADMIN_PASSWORD,
+		{
+			role: 'superadmin',
+			firstname: 'Super',
+			lastname: 'Admin',
+		}
+	)
 	const demo = await compte(payload, process.env.FORMENU_DEMO_EMAIL, process.env.FORMENU_DEMO_PASSWORD, {
 		role: 'restaurateur',
 		company: r.id,
@@ -424,7 +515,9 @@ if (lanceDirectement) {
 			process.exit(2)
 		}
 	} else if (!process.env.S3_BUCKET) {
-		console.log(`seed : fichiers des médias écrits sur CETTE machine (${path.resolve(process.env.FORMENU_FICHIERS || process.cwd(), 'media')}). En production : --production et S3_*.`)
+		console.log(
+			`seed : fichiers des médias écrits sur CETTE machine (${path.resolve(process.env.FORMENU_FICHIERS || process.cwd(), 'media')}). En production : --production et S3_*.`
+		)
 	}
 	const { default: config } = await import('../../src/payload.config')
 	const payload = await getPayload({ config })

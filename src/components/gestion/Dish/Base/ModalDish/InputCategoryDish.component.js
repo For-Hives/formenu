@@ -2,23 +2,15 @@ import { Controller } from 'react-hook-form'
 import { Select, SelectItem } from '@nextui-org/react'
 import { customInput } from '@/lib/gestion/styles/customConfNextui'
 
-export function InputCategoryDishComponent({
-	control,
-	errors,
-	name,
-	value,
-	categories,
-}) {
+export function InputCategoryDishComponent({ control, errors, name, value, categories }) {
 	return (
 		<div className={'flex flex-col gap-3'}>
 			<div className={'flex flex-col gap-1'}>
 				<h2 className={'font-kanit text-lg font-medium'}>
-					Quel est la catégorie de votre plat ? (&nbsp;entrée / plat / dessert
-					... ?&nbsp;)
+					Quel est la catégorie de votre plat ? (&nbsp;entrée / plat / dessert ... ?&nbsp;)
 				</h2>
 				<p className={'text-sm italic'}>
-					Ici vous pouvez choisir la catégorie de votre plat. Vous la
-					retrouverez dans la carte directement ici !
+					Ici vous pouvez choisir la catégorie de votre plat. Vous la retrouverez dans la carte directement ici !
 				</p>
 			</div>
 			<div>

@@ -21,7 +21,12 @@ export const champRestaurant = (): RelationshipField => ({
 
 /** Période de disponibilité (Strapi : available_date_start / available_date_end). */
 export const champsDisponibilite = (): Field[] => [
-	{ name: 'availableFrom', label: 'Disponible à partir du', type: 'date', admin: { date: { pickerAppearance: 'dayOnly' } } },
+	{
+		name: 'availableFrom',
+		label: 'Disponible à partir du',
+		type: 'date',
+		admin: { date: { pickerAppearance: 'dayOnly' } },
+	},
 	{ name: 'availableTo', label: "Disponible jusqu'au", type: 'date', admin: { date: { pickerAppearance: 'dayOnly' } } },
 ]
 

@@ -2,20 +2,12 @@ import { Controller } from 'react-hook-form'
 import { Input, Select, SelectItem } from '@nextui-org/react'
 import { customInput } from '@/lib/gestion/styles/customConfNextui'
 
-export function InputCategoryCategoryComponent({
-	control,
-	errors,
-	name,
-	value,
-	categories,
-}) {
+export function InputCategoryCategoryComponent({ control, errors, name, value, categories }) {
 	return (
 		<div className={'flex flex-col gap-3'}>
 			<div className={'flex flex-col gap-1'}>
 				<h2 className={'font-kanit text-lg font-medium'}>Quel est le menu ?</h2>
-				<p className={'text-sm italic'}>
-					{`Cela permettra de savoir à quel menu appartient cette catégorie.`}
-				</p>
+				<p className={'text-sm italic'}>{`Cela permettra de savoir à quel menu appartient cette catégorie.`}</p>
 			</div>
 			<div>
 				<Controller

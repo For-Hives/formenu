@@ -54,7 +54,8 @@ export type ResultatInscription =
 	| { ok: false; erreurs: Record<string, string> }
 
 function estConflitUnicite(e: unknown): boolean {
-	const texte = String((e as { message?: string })?.message ?? '') + String((e as { cause?: { code?: string } })?.cause?.code ?? '')
+	const texte =
+		String((e as { message?: string })?.message ?? '') + String((e as { cause?: { code?: string } })?.cause?.code ?? '')
 	return /23505|unique|already|déjà|duplicate/i.test(texte)
 }
 
@@ -97,7 +98,12 @@ export async function inscrire(payload: Payload, brut: unknown): Promise<Resulta
 					activated: false,
 					isDemo: false,
 					// Textes de l'accueil de la carte : la carte affiche ces champs tels quels (« null » s'ils manquent).
-					content: { metadataTitle: restaurant, metadataDescription: `La carte de ${restaurant}`, homeTitle: restaurant, homeSubtitle: '' },
+					content: {
+						metadataTitle: restaurant,
+						metadataDescription: `La carte de ${restaurant}`,
+						homeTitle: restaurant,
+						homeSubtitle: '',
+					},
 				},
 				overrideAccess: true,
 				depth: 0,
@@ -116,7 +122,13 @@ export async function inscrire(payload: Payload, brut: unknown): Promise<Resulta
 			await killTransaction(req)
 			if (!estConflitUnicite(e)) throw e
 			// Même email inscrit au même instant : réponse identique. Même adresse de carte : on recommence.
-			const deja = await payload.find({ collection: 'users', where: { email: { equals: email } }, limit: 1, depth: 0, overrideAccess: true })
+			const deja = await payload.find({
+				collection: 'users',
+				where: { email: { equals: email } },
+				limit: 1,
+				depth: 0,
+				overrideAccess: true,
+			})
 			if (deja.docs.length > 0) return { ok: true, statut: 'deja-inscrit' }
 		}
 	}
@@ -144,7 +156,14 @@ export async function confirmerEmail(payload: Payload, jeton: unknown): Promise<
 		await payload.verifyEmail({ collection: 'users', token: jeton, req })
 		const cid = typeof user.company === 'object' && user.company ? user.company.id : user.company
 		if (user.role === 'restaurateur' && cid) {
-			await payload.update({ collection: 'companies', id: cid, data: { activated: true }, overrideAccess: true, depth: 0, req })
+			await payload.update({
+				collection: 'companies',
+				id: cid,
+				data: { activated: true },
+				overrideAccess: true,
+				depth: 0,
+				req,
+			})
 		}
 		await commitTransaction(req)
 		return true
@@ -173,18 +192,40 @@ export async function reinitialiserMotDePasse(payload: Payload, jeton: unknown, 
 	if (typeof jeton !== 'string' || !/^[a-f0-9]{20,128}$/i.test(jeton)) return false
 	let id: number | string | null = null
 	try {
-		const r = await payload.resetPassword({ collection: 'users', data: { token: jeton, password: motDePasse }, overrideAccess: true })
+		const r = await payload.resetPassword({
+			collection: 'users',
+			data: { token: jeton, password: motDePasse },
+			overrideAccess: true,
+		})
 		id = (r?.user as { id?: number | string } | undefined)?.id ?? null
 	} catch {
 		return false
 	}
 	if (id !== null) {
-		const complet = await payload.findByID({ collection: 'users', id, depth: 0, overrideAccess: true, showHiddenFields: true })
+		const complet = await payload.findByID({
+			collection: 'users',
+			id,
+			depth: 0,
+			overrideAccess: true,
+			showHiddenFields: true,
+		})
 		if (!(complet as { _verified?: boolean })._verified) {
-			await payload.update({ collection: 'users', id, data: { _verified: true, _verificationToken: null } as never, overrideAccess: true, depth: 0 })
+			await payload.update({
+				collection: 'users',
+				id,
+				data: { _verified: true, _verificationToken: null } as never,
+				overrideAccess: true,
+				depth: 0,
+			})
 			const cid = complet.company && typeof complet.company === 'object' ? complet.company.id : complet.company
 			if (complet.role === 'restaurateur' && cid) {
-				await payload.update({ collection: 'companies', id: cid, data: { activated: true }, overrideAccess: true, depth: 0 })
+				await payload.update({
+					collection: 'companies',
+					id: cid,
+					data: { activated: true },
+					overrideAccess: true,
+					depth: 0,
+				})
 			}
 		}
 	}

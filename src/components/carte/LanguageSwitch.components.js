@@ -8,22 +8,12 @@ export function LanguageSwitchComponents() {
 	const { locale } = useRouter()
 	return (
 		<Link
-			href={`${
-				locale === 'FR'
-					? process.env.NEXT_PUBLIC_URL_ALT
-					: process.env.NEXT_PUBLIC_URL
-			}`}
+			href={`${locale === 'FR' ? process.env.NEXT_PUBLIC_URL_ALT : process.env.NEXT_PUBLIC_URL}`}
 			className={`btn-nav border-blue-950`}
 		>
 			<Image
-				src={`${
-					locale === 'FR'
-						? '/icons/flag_united-kingdom.svg'
-						: '/icons/flag_france.svg'
-				}`}
-				alt={`${
-					locale === 'FR' ? 'switch to en button' : 'switch to fr button'
-				}`}
+				src={`${locale === 'FR' ? '/icons/flag_united-kingdom.svg' : '/icons/flag_france.svg'}`}
+				alt={`${locale === 'FR' ? 'switch to en button' : 'switch to fr button'}`}
 				width={30}
 				height={30}
 			/>

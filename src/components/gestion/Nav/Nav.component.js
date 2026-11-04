@@ -60,12 +60,7 @@ function NavComponent() {
 			<div className="h-full w-full flex-col">
 				<div className="flex w-full flex-col gap-16">
 					<Link href="/admin" className="flex flex-row items-center">
-						<Image
-							alt="Logo ForMenu"
-							width={50}
-							height={50}
-							src="/admin/menu_final.svg"
-						/>
+						<Image alt="Logo ForMenu" width={50} height={50} src="/admin/menu_final.svg" />
 					</Link>
 					<ul className="flex w-full flex-col items-start justify-center gap-8">
 						{menuItems.map(({ href, flaticon, text, enabled }) => (
@@ -78,12 +73,8 @@ function NavComponent() {
 									}`}
 								>
 									<div className="flex w-full items-center justify-start gap-3 rounded-lg px-4 py-2 transition-all group-hover:bg-sky-900">
-										<i
-											className={`${flaticon} icon group-hover:text-sky-50`}
-										></i>
-										<p className="text-white transition-all group-hover:text-sky-50">
-											{text}
-										</p>
+										<i className={`${flaticon} icon group-hover:text-sky-50`}></i>
+										<p className="text-white transition-all group-hover:text-sky-50">{text}</p>
 									</div>
 								</Link>
 							</li>

@@ -24,9 +24,7 @@ class ErrorBoundary extends React.Component {
 				<div className="rounded border border-red-400 bg-red-100 p-4">
 					<h2 className="font-bold text-red-800">Something went wrong</h2>
 					<details className="mt-2">
-						<summary className="cursor-pointer text-red-600">
-							Error Details
-						</summary>
+						<summary className="cursor-pointer text-red-600">Error Details</summary>
 						<pre className="mt-2 overflow-auto rounded bg-red-50 p-2 text-xs">
 							{this.state.error && this.state.error.toString()}
 						</pre>
@@ -36,9 +34,7 @@ class ErrorBoundary extends React.Component {
 					</details>
 					<button
 						className="mt-4 rounded bg-red-600 px-4 py-2 text-white"
-						onClick={() =>
-							this.setState({ hasError: false, error: null, errorInfo: null })
-						}
+						onClick={() => this.setState({ hasError: false, error: null, errorInfo: null })}
 					>
 						Réessayer
 					</button>

@@ -25,7 +25,11 @@ export default function MotDePasseOublie() {
 		setEnCours(false)
 		if (r.ok) return setEnvoye(true)
 		if (r.erreurs?.email) return setError('email', { message: r.erreurs.email })
-		toast(r.message || 'Une erreur est survenue, réessayez plus tard.', { icon: '⚠️', type: 'error', toastId: 'toast-alert' })
+		toast(r.message || 'Une erreur est survenue, réessayez plus tard.', {
+			icon: '⚠️',
+			type: 'error',
+			toastId: 'toast-alert',
+		})
 	}
 
 	if (envoye) {
@@ -40,7 +44,10 @@ export default function MotDePasseOublie() {
 	}
 
 	return (
-		<CadreCompte titre="Mot de passe oublié" intro="Indiquez l'email de votre compte : nous vous envoyons un lien pour choisir un nouveau mot de passe.">
+		<CadreCompte
+			titre="Mot de passe oublié"
+			intro="Indiquez l'email de votre compte : nous vous envoyons un lien pour choisir un nouveau mot de passe."
+		>
 			<form onSubmit={handleSubmit(onSubmit)} method="POST" className="space-y-6" noValidate>
 				<div className="mt-2">
 					<Input

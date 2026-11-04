@@ -14,11 +14,5 @@ export default function ToggleIngredientComponent({ id, activated, menuId }) {
 		await toggleIngredientState(id, checked, session, menuId, setStore)
 	}
 
-	return (
-		<ToggleComponent
-			id={id}
-			activated={activated}
-			onUpdate={updateIngredient}
-		/>
-	)
+	return <ToggleComponent id={id} activated={activated} onUpdate={updateIngredient} />
 }

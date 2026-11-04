@@ -131,7 +131,10 @@ const psql = process.env.FORMENU_PSQL || 'psql'
 const res = spawnSync(psql, ['-X', '-At', '-v', 'ON_ERROR_STOP=1', '-c', SQL], {
 	encoding: 'utf8',
 	maxBuffer: 64 * 1024 * 1024,
-	env: { ...process.env, PGOPTIONS: [process.env.PGOPTIONS, '-c default_transaction_read_only=on'].filter(Boolean).join(' ') },
+	env: {
+		...process.env,
+		PGOPTIONS: [process.env.PGOPTIONS, '-c default_transaction_read_only=on'].filter(Boolean).join(' '),
+	},
 })
 if (res.status !== 0) {
 	process.stderr.write(res.stderr)
@@ -148,7 +151,10 @@ ajouter(r.content?.homeImage ?? [])
 ajouter(r.content?.homeBackgroundImages ?? [])
 ajouter(donnees.site?.homeImage ?? [])
 ajouter(donnees.site?.homeBackgroundImages ?? [])
-for (const m of donnees.menus) { ajouter(m.image); ajouter(m.background) }
+for (const m of donnees.menus) {
+	ajouter(m.image)
+	ajouter(m.background)
+}
 for (const c of donnees.categories) ajouter(c.icon)
 for (const d of donnees.dishes) ajouter(d.image)
 for (const t of donnees.typeDishes) ajouter(t.icon)
@@ -166,7 +172,10 @@ r.content.homeImage = unique(r.content.homeImage)
 if (donnees.site) donnees.site.homeImage = unique(donnees.site.homeImage)
 for (const m of donnees.menus) m.image = unique(m.image)
 for (const c of donnees.categories) c.icon = unique(c.icon)
-for (const d of donnees.dishes) { d.image = unique(d.image); d.price = d.price === null ? null : Number(d.price) }
+for (const d of donnees.dishes) {
+	d.image = unique(d.image)
+	d.price = d.price === null ? null : Number(d.price)
+}
 for (const t of donnees.typeDishes) t.icon = unique(t.icon)
 
 mkdirSync(dirname(SORTIE), { recursive: true })

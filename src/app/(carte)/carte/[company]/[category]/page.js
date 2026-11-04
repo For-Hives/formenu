@@ -22,22 +22,11 @@ export default async function Page({ params }) {
 	// v2 : une catégorie inconnue est un vrai 404 (l'ancienne carte affichait error.js avec un statut 200).
 	if (!current_category_data) notFound()
 
-	const previous_category_data = await getPreviousCategoryInfos(
-		current_category_data,
-		company
-	)
-	const next_category_data = await getNextCategoryInfos(
-		current_category_data,
-		company
-	)
-	const parent_categories = await getCategoriesParent(
-		current_category_data,
-		company
-	)
+	const previous_category_data = await getPreviousCategoryInfos(current_category_data, company)
+	const next_category_data = await getNextCategoryInfos(current_category_data, company)
+	const parent_categories = await getCategoriesParent(current_category_data, company)
 
-	const content_website_from_company = await getAllData_FromCompany(
-		(await params).company
-	)
+	const content_website_from_company = await getAllData_FromCompany((await params).company)
 
 	return (
 		<Suspense fallback={<SkeletonContainerComponents />}>
@@ -49,36 +38,26 @@ export default async function Page({ params }) {
 				category={category}
 			/>
 			<div className={'container-menu'}>
-				<div
-					className={`${
-						data ? 'min-h-[calc(100vh-25rem)]' : ''
-					} container-sub-menus`}
-				>
+				<div className={`${data ? 'min-h-[calc(100vh-25rem)]' : ''} container-sub-menus`}>
 					{
 						// ✅ get the previous parent category, url
 						// from search params, get the previous parent category
-						current_category_data?.categories.length > 0 &&
-							previous_category_data && (
-								<div className={'flex w-full items-center justify-start'}>
-									<Link
-										className={`btn-primary border-${
-											content_website_from_company?.color ?? 'blue'
-										}-950 bg-${
-											content_website_from_company?.color ?? 'blue'
-										}-950`}
-										href={`/${company}/${previous_category_data?.id.toString()}`}
-									>
-										{/* Catégorie sans icône (créée depuis l'admin, lot L7) : pas d'icône plutôt qu'une erreur. */}
-										{previous_category_data.icon?.url && (
-											<CustomSvgComponents
-												url={previous_category_data.icon.url}
-												classNames={'bg-white'}
-											/>
-										)}
-										{previous_category_data?.name}
-									</Link>
-								</div>
-							)
+						current_category_data?.categories.length > 0 && previous_category_data && (
+							<div className={'flex w-full items-center justify-start'}>
+								<Link
+									className={`btn-primary border-${content_website_from_company?.color ?? 'blue'}-950 bg-${
+										content_website_from_company?.color ?? 'blue'
+									}-950`}
+									href={`/${company}/${previous_category_data?.id.toString()}`}
+								>
+									{/* Catégorie sans icône (créée depuis l'admin, lot L7) : pas d'icône plutôt qu'une erreur. */}
+									{previous_category_data.icon?.url && (
+										<CustomSvgComponents url={previous_category_data.icon.url} classNames={'bg-white'} />
+									)}
+									{previous_category_data?.name}
+								</Link>
+							</div>
+						)
 					}
 					{
 						// ✅ get the parent category, url
@@ -89,10 +68,7 @@ export default async function Page({ params }) {
 								}-950 bg-${content_website_from_company?.color ?? 'blue'}-950`}
 								href={`/${company}/${current_category_data?.id.toString()}`}
 							>
-								<CustomSvgComponents
-									url={current_category_data?.icon?.url}
-									classNames={'bg-white'}
-								/>
+								<CustomSvgComponents url={current_category_data?.icon?.url} classNames={'bg-white'} />
 								{current_category_data?.name}
 							</Link>
 						</div>
@@ -102,14 +78,9 @@ export default async function Page({ params }) {
 							{/* ❌ loop on category if it's the first children category */}
 							{data.categories.map((record, index) => {
 								return (
-									<div
-										key={record.id}
-										className={'flex w-full items-center justify-end'}
-									>
+									<div key={record.id} className={'flex w-full items-center justify-end'}>
 										<Link
-											className={`btn-alt-primary border-${
-												content_website_from_company?.color ?? 'blue'
-											}-950 text-${
+											className={`btn-alt-primary border-${content_website_from_company?.color ?? 'blue'}-950 text-${
 												content_website_from_company?.color ?? 'blue'
 											}-950`}
 											href={`/${company}/${record.id.toString()}`}
@@ -117,9 +88,7 @@ export default async function Page({ params }) {
 											{record.icon?.url && (
 												<CustomSvgComponents
 													url={record.icon.url}
-													classNames={`bg-${
-														content_website_from_company?.color ?? 'blue'
-													}-950`}
+													classNames={`bg-${content_website_from_company?.color ?? 'blue'}-950`}
 												/>
 											)}
 											{record.name}
@@ -148,9 +117,7 @@ export default async function Page({ params }) {
 							{next_category_data && (
 								<div className={'flex w-full items-center justify-start'}>
 									<Link
-										className={`btn-primary border-${
-											content_website_from_company?.color ?? 'blue'
-										}-950 bg-${
+										className={`btn-primary border-${content_website_from_company?.color ?? 'blue'}-950 bg-${
 											content_website_from_company?.color ?? 'blue'
 										}-950`}
 										href={`/${company}/${next_category_data?.id.toString()}`}
@@ -164,28 +131,22 @@ export default async function Page({ params }) {
 					{
 						// ✅ get the next parent category
 						// from search params, get the next parent category
-						current_category_data?.categories.length > 0 &&
-							next_category_data && (
-								<div className={'flex w-full items-center justify-start'}>
-									<Link
-										className={`btn-primary border-${
-											content_website_from_company?.color ?? 'blue'
-										}-950 bg-${
-											content_website_from_company?.color ?? 'blue'
-										}-950`}
-										href={`/${company}/${next_category_data?.id.toString()}`}
-									>
-										{/* Catégorie sans icône (créée depuis l'admin, lot L7) : pas d'icône plutôt qu'une erreur. */}
-										{next_category_data.icon?.url && (
-											<CustomSvgComponents
-												url={next_category_data.icon.url}
-												classNames={'bg-white'}
-											/>
-										)}
-										{next_category_data?.name}
-									</Link>
-								</div>
-							)
+						current_category_data?.categories.length > 0 && next_category_data && (
+							<div className={'flex w-full items-center justify-start'}>
+								<Link
+									className={`btn-primary border-${content_website_from_company?.color ?? 'blue'}-950 bg-${
+										content_website_from_company?.color ?? 'blue'
+									}-950`}
+									href={`/${company}/${next_category_data?.id.toString()}`}
+								>
+									{/* Catégorie sans icône (créée depuis l'admin, lot L7) : pas d'icône plutôt qu'une erreur. */}
+									{next_category_data.icon?.url && (
+										<CustomSvgComponents url={next_category_data.icon.url} classNames={'bg-white'} />
+									)}
+									{next_category_data?.name}
+								</Link>
+							</div>
+						)
 					}
 				</div>
 			</div>

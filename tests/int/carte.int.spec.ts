@@ -13,8 +13,21 @@ import { restaurantStrapi } from '../../src/lib/carte/services/payloadVersStrapi
 import { ALLERGENES } from '../../src/payload/champs'
 import { type Monde, payloadDeTest, preparerMonde } from './aide'
 
-type Plat = { id: number; name: string; allergens: Record<string, boolean | null>; ingredients: { name: string }[]; dishes: { id: number }[] }
-type Categorie = { id: number; name: string; order: number; depth: number; categories: { id: number }[]; dishes: Plat[] }
+type Plat = {
+	id: number
+	name: string
+	allergens: Record<string, boolean | null>
+	ingredients: { name: string }[]
+	dishes: { id: number }[]
+}
+type Categorie = {
+	id: number
+	name: string
+	order: number
+	depth: number
+	categories: { id: number }[]
+	dishes: Plat[]
+}
 
 let payload: Payload
 let monde: Monde
@@ -45,13 +58,22 @@ describe('allergènes', () => {
 			dishes: [{ id: 3, name: 'P', activated: true, category: 2, allergens: { ...tous, shellfishes: true }, diet: {} }],
 		})
 		const { dishes } = mapAllCompanyPayload([brut], 9)
-		expect(dishes[0].allergens).toEqual({ ...Object.fromEntries(ALLERGEN_KEYS.map(k => [k, false])), is_allergen_shellfishes: true })
+		expect(dishes[0].allergens).toEqual({
+			...Object.fromEntries(ALLERGEN_KEYS.map(k => [k, false])),
+			is_allergen_shellfishes: true,
+		})
 	})
 })
 
 describe('liste blanche', () => {
 	it('un champ inattendu ou une donnée de compte ne traverse jamais les mappers', () => {
-		const poison = { email: 'fuite@exemple.fr', password: 'motdepasse', hash: 'h4sh', salt: 's4lt', users: [{ email: 'fuite@exemple.fr' }] }
+		const poison = {
+			email: 'fuite@exemple.fr',
+			password: 'motdepasse',
+			hash: 'h4sh',
+			salt: 's4lt',
+			users: [{ email: 'fuite@exemple.fr' }],
+		}
 		const brut = restaurantStrapi({
 			company: { id: 9, name: 'R', slug: 'r', activated: true, ...poison, content: { homeTitle: 'T', ...poison } },
 			menus: [{ id: 1, title: 'M', activated: true, ...poison }],
@@ -61,7 +83,8 @@ describe('liste blanche', () => {
 			medias: [{ id: 4, filename: 'x.png', url: 'http://localhost:3360/api/media/file/x.png', ...poison }],
 		})
 		const json = JSON.stringify(mapAllCompanyPayload([{ ...brut, ...poison }], 9))
-		for (const v of ['fuite@exemple.fr', 'motdepasse', 'h4sh', 's4lt', '"email"', '"password"', '"users"']) expect(json).not.toContain(v)
+		for (const v of ['fuite@exemple.fr', 'motdepasse', 'h4sh', 's4lt', '"email"', '"password"', '"users"'])
+			expect(json).not.toContain(v)
 	})
 })
 
@@ -70,7 +93,13 @@ describe('lecture publique (droits du public, aucun jeton)', () => {
 		const id = await idDuSlug(payload, 'les-pieds-dans-l-eau')
 		expect(id).toBe(1)
 		const { companies, categories } = mapAllCompanyPayload(await lireRestaurant(payload, id), id)
-		expect(companies[0]).toMatchObject({ name: "Les pieds dans l'eau", slug: 'les-pieds-dans-l-eau', color: 'blue', fonts: 'lato', fonts_title: 'fraunces' })
+		expect(companies[0]).toMatchObject({
+			name: "Les pieds dans l'eau",
+			slug: 'les-pieds-dans-l-eau',
+			color: 'blue',
+			fonts: 'lato',
+			fonts_title: 'fraunces',
+		})
 		// Médias servis par la même origine (mask-image sans CORS), extension conservée.
 		expect(companies[0].home_image.url).toBe('/api/media/file/logo_restaurant_32f5dbe359.svg')
 		const cats = categories as Categorie[]
@@ -80,7 +109,9 @@ describe('lecture publique (droits du public, aucun jeton)', () => {
 		const c10 = cats.find(c => c.id === 10) as Categorie
 		expect(c10.categories.map(c => c.id)).toEqual([1, 2, 3, 4])
 		const huitres = (cats.find(c => c.id === 2) as Categorie).dishes[0]
-		const attendu = (d.dishes.find(p => p.id === 2) as { ingredients: number[] }).ingredients.map(i => d.ingredients.find(x => x.id === i)?.name)
+		const attendu = (d.dishes.find(p => p.id === 2) as { ingredients: number[] }).ingredients.map(
+			i => d.ingredients.find(x => x.id === i)?.name
+		)
 		expect(huitres.ingredients.map(i => i.name)).toEqual(attendu)
 		expect(JSON.stringify(categories)).not.toMatch(/@|password|hash|salt|localhost:3360/)
 	})

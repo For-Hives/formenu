@@ -1,11 +1,6 @@
 export function SwirlyDoodle({ className }) {
 	return (
-		<svg
-			aria-hidden="true"
-			viewBox="0 0 281 40"
-			className={className}
-			preserveAspectRatio="none"
-		>
+		<svg aria-hidden="true" viewBox="0 0 281 40" className={className} preserveAspectRatio="none">
 			<path
 				fillRule="evenodd"
 				clipRule="evenodd"

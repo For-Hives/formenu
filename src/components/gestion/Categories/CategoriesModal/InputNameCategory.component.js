@@ -6,9 +6,7 @@ export function InputNameCategoryComponent({ control, errors, name, value }) {
 	return (
 		<div className={'flex flex-col gap-3'}>
 			<div className={'flex flex-col gap-1'}>
-				<h2 className={'font-kanit text-lg font-medium'}>
-					Quel est le nom de votre categorie ?
-				</h2>
+				<h2 className={'font-kanit text-lg font-medium'}>Quel est le nom de votre categorie ?</h2>
 			</div>
 			<div>
 				<Controller

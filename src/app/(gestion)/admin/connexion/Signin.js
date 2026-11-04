@@ -15,9 +15,7 @@ import { toast } from 'react-toastify'
 
 const schema = zod
 	.object({
-		email: zod
-			.string({ required_error: 'Email est requis' })
-			.email('Email invalide'),
+		email: zod.string({ required_error: 'Email est requis' }).email('Email invalide'),
 		password: zod
 			.string({ required_error: 'Mot de passe est requis' })
 			.regex(
@@ -88,21 +86,12 @@ function Signin(props) {
 				<div className="flex flex-1 flex-col justify-center px-4 sm:px-6 md:py-12 md:pt-12 lg:flex-none lg:px-20 xl:px-24">
 					<div className="mx-auto w-full max-w-sm xl:w-96">
 						<div>
-							<Link
-								className="flex flex-row items-center no-underline"
-								href={'/admin'}
-							>
-								<Image
-									alt="Logo ForMenu"
-									width={50}
-									height={50}
-									src="/admin/menu_final.svg"
-								/>
+							<Link className="flex flex-row items-center no-underline" href={'/admin'}>
+								<Image alt="Logo ForMenu" width={50} height={50} src="/admin/menu_final.svg" />
 							</Link>
 							<h2 className="mt-6 text-3xl font-bold tracking-tight text-gray-900">
 								{session && session.user && !_.isEmpty(session.user)
-									? 'Bonjour ' +
-										(session.user.name ? session.user.name : session.user.email)
+									? 'Bonjour ' + (session.user.name ? session.user.name : session.user.email)
 									: 'Connexion'}
 							</h2>
 						</div>
@@ -117,11 +106,7 @@ function Signin(props) {
 								</div>
 
 								<div className="mt-6">
-									<form
-										onSubmit={handleSubmit(onSubmit)}
-										method="POST"
-										className="space-y-6"
-									>
+									<form onSubmit={handleSubmit(onSubmit)} method="POST" className="space-y-6">
 										<div>
 											<div className="mt-2">
 												<Input
@@ -187,10 +172,7 @@ function Signin(props) {
 												</Link>
 											</div>
 											<div className="text-sm">
-												<Link
-													href="/admin/inscription"
-													className="font-medium text-sky-900 hover:text-blue-500"
-												>
+												<Link href="/admin/inscription" className="font-medium text-sky-900 hover:text-blue-500">
 													Créer un compte
 												</Link>
 											</div>
@@ -201,16 +183,10 @@ function Signin(props) {
 						)}
 						{!!(session && session.user && !_.isEmpty(session.user)) && (
 							<div className={'mt-8'}>
-								<h2 className={'my-8 text-2xl font-semibold text-gray-900'}>
-									Vous êtes déjà connecté
-								</h2>
+								<h2 className={'my-8 text-2xl font-semibold text-gray-900'}>Vous êtes déjà connecté</h2>
 
 								<div className={'flex gap-3'}>
-									<Link
-										type="submit"
-										className="btn-alt-primary mt-8"
-										href={'/admin/profil'}
-									>
+									<Link type="submit" className="btn-alt-primary mt-8" href={'/admin/profil'}>
 										Retourner sur mon profil
 									</Link>
 									<button

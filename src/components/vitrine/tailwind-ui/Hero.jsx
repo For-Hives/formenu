@@ -26,8 +26,7 @@ export function Hero() {
 					</h1>
 					<div>
 						<p className="sm:text-md mx-auto mt-6 max-w-2xl text-left text-sm tracking-tight text-slate-700">
-							Vous voulez apporter quelque chose de nouveau à votre
-							restaurant&nbsp;? Vous voulez gagner du temps&nbsp;?
+							Vous voulez apporter quelque chose de nouveau à votre restaurant&nbsp;? Vous voulez gagner du temps&nbsp;?
 						</p>
 						<p className="sm:text-md mx-auto max-w-2xl text-left text-sm tracking-tight text-slate-700">
 							Cette application est faite pour vous&nbsp;!
@@ -46,10 +45,7 @@ export function Hero() {
 				</div>
 			</div>
 			<div className="mt-16 sm:mt-24 xl:mt-0 min-[1850px]:pl-32">
-				<Image
-					src={illustration}
-					alt={'Exemple application ForMenu carte de restaurant sur mesure'}
-				></Image>
+				<Image src={illustration} alt={'Exemple application ForMenu carte de restaurant sur mesure'}></Image>
 			</div>
 		</Container>
 	)

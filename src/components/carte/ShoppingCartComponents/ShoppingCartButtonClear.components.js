@@ -2,16 +2,12 @@
 import { CustomSvgComponents } from '@/components/carte/CustomSvg.components'
 import { useCartStore } from '@/lib/carte/providers/useCartStore'
 
-export function ShoppingCartButtonClearComponents({
-	content_website_from_company,
-}) {
+export function ShoppingCartButtonClearComponents({ content_website_from_company }) {
 	const resetCart = useCartStore(state => state.resetCart)
 
 	return (
 		<button
-			className={`btn-nav relative z-30 border-${
-				content_website_from_company?.color ?? 'blue'
-			}-950`}
+			className={`btn-nav relative z-30 border-${content_website_from_company?.color ?? 'blue'}-950`}
 			onClick={() => resetCart()}
 		>
 			<CustomSvgComponents

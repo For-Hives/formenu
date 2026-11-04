@@ -15,10 +15,7 @@ function LogoutButtonComponent() {
 			onClick={signOut}
 			className="flex h-[40px] w-full items-center justify-start gap-2 rounded-lg border-2 border-sky-700 no-underline transition hover:bg-sky-700"
 		>
-			<CustomSvgComponent
-				url="/assets/navbar/logout_icon.svg"
-				classNames="bg-white ml-2 w-[20px] h-[20px]"
-			/>
+			<CustomSvgComponent url="/assets/navbar/logout_icon.svg" classNames="bg-white ml-2 w-[20px] h-[20px]" />
 			<span className="text-white">Déconnexion</span>
 		</button>
 	)

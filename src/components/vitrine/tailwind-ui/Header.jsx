@@ -27,20 +27,8 @@ function MobileNavIcon({ open }) {
 			strokeWidth={2}
 			strokeLinecap="round"
 		>
-			<path
-				d="M0 1H14M0 7H14M0 13H14"
-				className={clsx(
-					'origin-center transition',
-					open && 'scale-90 opacity-0'
-				)}
-			/>
-			<path
-				d="M2 2L12 12M12 2L2 12"
-				className={clsx(
-					'origin-center transition',
-					!open && 'scale-90 opacity-0'
-				)}
-			/>
+			<path d="M0 1H14M0 7H14M0 13H14" className={clsx('origin-center transition', open && 'scale-90 opacity-0')} />
+			<path d="M2 2L12 12M12 2L2 12" className={clsx('origin-center transition', !open && 'scale-90 opacity-0')} />
 		</svg>
 	)
 }

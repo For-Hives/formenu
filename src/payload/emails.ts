@@ -11,7 +11,19 @@ const echapper = (t: string) =>
 /** Jeton de Payload : hexadécimal. Tout autre caractère est retiré avant d'entrer dans une URL. */
 const jetonSur = (jeton: unknown) => String(jeton ?? '').replace(/[^a-zA-Z0-9]/g, '')
 
-function gabarit({ titre, texte, lien, bouton, apres }: { titre: string; texte: string; lien: string; bouton: string; apres: string }) {
+function gabarit({
+	titre,
+	texte,
+	lien,
+	bouton,
+	apres,
+}: {
+	titre: string
+	texte: string
+	lien: string
+	bouton: string
+	apres: string
+}) {
 	const l = echapper(lien)
 	return `<!doctype html>
 <html lang="fr"><body style="margin:0;background:#f8fafc;font-family:Arial,Helvetica,sans-serif;color:#0f172a">

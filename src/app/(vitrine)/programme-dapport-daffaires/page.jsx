@@ -6,8 +6,7 @@ import { Header } from '@/components/vitrine/tailwind-ui/Header'
 // d'abonnement sur lequel verser une commission. Elle n'est plus indexée.
 export const metadata = {
 	title: { absolute: "Recevez de l'argent simplement grâce au programme d'apport d'affaire !" },
-	description:
-		"Un programme simple et efficace pour vous permettre de gagner de l'argent en faisant découvrir ForMenu",
+	description: "Un programme simple et efficace pour vous permettre de gagner de l'argent en faisant découvrir ForMenu",
 	alternates: { canonical: 'https://formenu.fr/programme-dapport-daffaires' },
 	robots: { index: false, follow: true },
 }

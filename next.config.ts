@@ -12,7 +12,14 @@ const nextConfig: NextConfig = {
 	images: {
 		// Médias de l'ancienne API (R2), tant que les cartes y pointent, et médias servis par Payload.
 		remotePatterns: [{ protocol: 'https', hostname: '**.andy-cinquin.fr' }],
-		localPatterns: [{ pathname: '/_next/static/media/**' }, { pathname: '/api/media/file/**' }, { pathname: '/icons/**' }, { pathname: '/images/**' }, { pathname: '/assets/**' }, { pathname: '/*' }],
+		localPatterns: [
+			{ pathname: '/_next/static/media/**' },
+			{ pathname: '/api/media/file/**' },
+			{ pathname: '/icons/**' },
+			{ pathname: '/images/**' },
+			{ pathname: '/assets/**' },
+			{ pathname: '/*' },
+		],
 	},
 	experimental: {
 		// Plusieurs layouts racines (vitrine, carte, gestion, payload) : la 404 globale a son propre document.

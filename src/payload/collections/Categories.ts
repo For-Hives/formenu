@@ -37,7 +37,13 @@ export const Categories: CollectionConfig = {
 					data.depth = 0
 					return data
 				}
-				const doc = await req.payload.findByID({ collection: 'categories', id: idParent, depth: 0, overrideAccess: true, req })
+				const doc = await req.payload.findByID({
+					collection: 'categories',
+					id: idParent,
+					depth: 0,
+					overrideAccess: true,
+					req,
+				})
 				data.depth = (typeof doc.depth === 'number' ? doc.depth : 0) + 1
 				return data
 			},

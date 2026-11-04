@@ -10,10 +10,7 @@ import { useCartStore } from '@/lib/carte/providers/useCartStore'
  * `dishes` are all the dishes of the company. They are loaded on the server
  * (see app/[company]/cart/page.js): this component must not call the API itself.
  */
-export function ShoppingCartItemsListComponents({
-	dishes,
-	content_website_from_company,
-}) {
+export function ShoppingCartItemsListComponents({ dishes, content_website_from_company }) {
 	const countItemsInCart = useCartStore(state => state.countItemsInCart)
 	const count = useCartStore(state => state.count)
 	const increaseQuantity = useCartStore(state => state.increaseQuantity)
@@ -39,21 +36,12 @@ export function ShoppingCartItemsListComponents({
 					{itemsInCart?.length ? (
 						itemsInCart.map((item, index) => {
 							return (
-								<div
-									key={index}
-									className={`${itemInfo(item?.id) ? 'block' : 'hidden'}`}
-								>
-									<div
-										className={
-											'relative flex w-full items-center justify-start'
-										}
-									>
+								<div key={index} className={`${itemInfo(item?.id) ? 'block' : 'hidden'}`}>
+									<div className={'relative flex w-full items-center justify-start'}>
 										<DishesComponents
 											dish={itemInfo(item?.id)}
 											cartView={true}
-											content_website_from_company={
-												content_website_from_company
-											}
+											content_website_from_company={content_website_from_company}
 										/>
 										{/* third possibility */}
 										<div
@@ -69,34 +57,22 @@ export function ShoppingCartItemsListComponents({
 													decreaseQuantity(item)
 												}}
 											>
-												<div
-													className={
-														'flex h-full w-full items-center justify-center'
-													}
-												>
+												<div className={'flex h-full w-full items-center justify-center'}>
 													{item?.quantity === 1 ? (
 														<CustomSvgComponents
 															url={'/icons/bin.svg'}
-															classNames={`bg-${
-																content_website_from_company?.color ?? 'blue'
-															}-950 !h-[14px] !w-[14px]`}
+															classNames={`bg-${content_website_from_company?.color ?? 'blue'}-950 !h-[14px] !w-[14px]`}
 														/>
 													) : (
 														<CustomSvgComponents
 															url={'/icons/minus.svg'}
-															classNames={`bg-${
-																content_website_from_company?.color ?? 'blue'
-															}-950 !h-[14px] !w-[14px]`}
+															classNames={`bg-${content_website_from_company?.color ?? 'blue'}-950 !h-[14px] !w-[14px]`}
 														/>
 													)}
 												</div>
 											</button>
 											<div className={'flex items-center justify-center'}>
-												<p
-													className={`text-xs font-bold text-${
-														content_website_from_company?.color ?? 'blue'
-													}-950`}
-												>
+												<p className={`text-xs font-bold text-${content_website_from_company?.color ?? 'blue'}-950`}>
 													{item?.quantity}
 												</p>
 											</div>
@@ -108,16 +84,10 @@ export function ShoppingCartItemsListComponents({
 													increaseQuantity(item)
 												}}
 											>
-												<div
-													className={
-														'flex h-full w-full items-center justify-center'
-													}
-												>
+												<div className={'flex h-full w-full items-center justify-center'}>
 													<CustomSvgComponents
 														url={'/icons/plus.svg'}
-														classNames={`bg-${
-															content_website_from_company?.color ?? 'blue'
-														}-950 !h-[14px] !w-[14px]`}
+														classNames={`bg-${content_website_from_company?.color ?? 'blue'}-950 !h-[14px] !w-[14px]`}
 													/>
 												</div>
 											</button>
@@ -128,9 +98,7 @@ export function ShoppingCartItemsListComponents({
 						})
 					) : (
 						<div className={'flex w-full items-center justify-start'}>
-							<p className={'text-xs italic'}>
-								{`Il n'y a rien dans votre panier !`}
-							</p>
+							<p className={'text-xs italic'}>{`Il n'y a rien dans votre panier !`}</p>
 						</div>
 					)}
 				</>

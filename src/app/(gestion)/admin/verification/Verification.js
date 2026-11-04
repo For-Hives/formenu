@@ -39,7 +39,10 @@ export default function Verification({ jeton }) {
 		)
 	}
 	return (
-		<CadreCompte titre="Confirmer mon adresse" intro="Un dernier clic pour activer votre compte ForMenu et mettre votre carte en ligne.">
+		<CadreCompte
+			titre="Confirmer mon adresse"
+			intro="Un dernier clic pour activer votre compte ForMenu et mettre votre carte en ligne."
+		>
 			<form onSubmit={confirmer} method="POST" className="space-y-6">
 				<BoutonCompte disabled={etat === 'envoi'}>Confirmer mon adresse</BoutonCompte>
 			</form>

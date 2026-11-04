@@ -43,7 +43,10 @@ async function slugDeLaDemo() {
 
 /** Adresse de la carte publique : FORMENU_URL_CARTE (lu à l'exécution), sinon NEXT_PUBLIC_URL, sinon app.formenu.fr. */
 function urlCarte(slug) {
-	const base = (process.env.FORMENU_URL_CARTE || process.env.NEXT_PUBLIC_URL || 'https://app.formenu.fr').replace(/\/+$/, '')
+	const base = (process.env.FORMENU_URL_CARTE || process.env.NEXT_PUBLIC_URL || 'https://app.formenu.fr').replace(
+		/\/+$/,
+		''
+	)
 	return `${base}/${slug}`
 }
 
@@ -63,7 +66,8 @@ const ECRANS = [
 	{
 		image: plat,
 		titre: 'La fiche d’un plat',
-		texte: 'Nom, description, photo, ingrédients, prix, catégorie, allergènes et régimes : tout ce que vos clients voient.',
+		texte:
+			'Nom, description, photo, ingrédients, prix, catégorie, allergènes et régimes : tout ce que vos clients voient.',
 		alt: "Fiche d'un plat dans l'administration ForMenu",
 	},
 	{
@@ -105,14 +109,12 @@ export default async function Demo() {
 				<section aria-labelledby="administration" className="py-20 sm:py-32">
 					<Container>
 						<div className="mx-auto max-w-2xl md:text-center">
-							<h2
-								id="administration"
-								className="font-display text-3xl tracking-tight text-slate-900 sm:text-4xl"
-							>
+							<h2 id="administration" className="font-display text-3xl tracking-tight text-slate-900 sm:text-4xl">
 								L&apos;administration en images
 							</h2>
 							<p className="mt-4 text-lg tracking-tight text-slate-700">
-								Ces captures viennent de l&apos;administration de la démonstration. Vos cartes se gèrent de la même façon.
+								Ces captures viennent de l&apos;administration de la démonstration. Vos cartes se gèrent de la même
+								façon.
 							</p>
 						</div>
 						<ul role="list" className="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-8 lg:max-w-none lg:grid-cols-2">

@@ -3,13 +3,7 @@
 import ErrorBoundary from '@/components/gestion/ErrorBoundary'
 import { CategoriesTableComponent } from '@/components/gestion/Categories/CategoriesTable.component'
 
-export default function CategoriesWrapper({
-	categoriesBase,
-	session,
-	dishes,
-	menus,
-	categoriesFromParent,
-}) {
+export default function CategoriesWrapper({ categoriesBase, session, dishes, menus, categoriesFromParent }) {
 	console.log('🟡 CategoriesWrapper rendering with props:', {
 		categoriesBaseLength: categoriesBase?.length,
 		sessionExists: !!session,

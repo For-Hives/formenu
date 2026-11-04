@@ -9,17 +9,10 @@ export async function CompaniesLinksComponents() {
 		<>
 			{data?.map(record => {
 				return (
-					<Link
-						className={`btn-alt-primary border-blue-950 text-blue-950`}
-						key={record.id}
-						href={`/${record.slug}`}
-					>
+					<Link className={`btn-alt-primary border-blue-950 text-blue-950`} key={record.id} href={`/${record.slug}`}>
 						{/* Restaurant sans logo (liste publique) : même place, sans masque vers « /undefined ». */}
 						{record?.home_image?.url ? (
-							<CustomSvgComponents
-								url={record.home_image.url}
-								classNames={'bg-blue-950'}
-							/>
+							<CustomSvgComponents url={record.home_image.url} classNames={'bg-blue-950'} />
 						) : (
 							<div className={'h-[20px] w-[20px]'} />
 						)}

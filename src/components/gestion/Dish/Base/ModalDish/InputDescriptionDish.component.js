@@ -2,22 +2,14 @@ import { Textarea } from '@nextui-org/react'
 import { customInput } from '@/lib/gestion/styles/customConfNextui'
 import { Controller } from 'react-hook-form'
 
-export function InputDescriptionDishComponent({
-	control,
-	errors,
-	name,
-	value,
-}) {
+export function InputDescriptionDishComponent({ control, errors, name, value }) {
 	return (
 		<div className={'flex flex-col gap-3'}>
 			<div className={'flex flex-col gap-1'}>
-				<h2 className={'font-kanit text-lg font-medium'}>
-					Quelle est la description de votre plat ?
-				</h2>
+				<h2 className={'font-kanit text-lg font-medium'}>Quelle est la description de votre plat ?</h2>
 				<p className={'text-sm italic'}>
-					Elle vous permettra de savoir à quoi correspond votre plat, donner des
-					explications complémentaires, ou bien même l’histoire du plat ! Vous
-					pourrez afficher toutes les informations complémentaires ici.
+					Elle vous permettra de savoir à quoi correspond votre plat, donner des explications complémentaires, ou bien
+					même l’histoire du plat ! Vous pourrez afficher toutes les informations complémentaires ici.
 				</p>
 			</div>
 			<Controller

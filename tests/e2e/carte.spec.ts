@@ -19,7 +19,10 @@ test('carte du restaurant, catégorie imprimée en QR code, plat déplié, panie
 	await page.locator('button:has-text("Plateau du Matelot")').first().click()
 	await expect(page.getByText(/langoustines/i).first()).toBeVisible()
 	// Bouton « ajouter au panier » du plat déplié (sous un calque, -z-10 : clic par le DOM, comme les captures).
-	await page.locator('button:has(div[style*="shopping_add.svg"])').first().evaluate(e => (e as HTMLButtonElement).click())
+	await page
+		.locator('button:has(div[style*="shopping_add.svg"])')
+		.first()
+		.evaluate(e => (e as HTMLButtonElement).click())
 	await expect(page.locator('a[href="/les-pieds-dans-l-eau/cart"]')).toContainText('1')
 	// Le panier vit dans la page (store) : on y va par le lien de la barre, sans recharger.
 	await page.locator('a[href="/les-pieds-dans-l-eau/cart"]').first().click()

@@ -1,12 +1,4 @@
-import {
-	Modal,
-	Button,
-	ModalHeader,
-	ModalBody,
-	ModalFooter,
-	useDisclosure,
-	ModalContent,
-} from '@nextui-org/react'
+import { Modal, Button, ModalHeader, ModalBody, ModalFooter, useDisclosure, ModalContent } from '@nextui-org/react'
 import { forwardRef, useImperativeHandle } from 'react'
 
 const ConfirmationModal = forwardRef(({ message, onConfirm }, ref) => {
@@ -22,12 +14,7 @@ const ConfirmationModal = forwardRef(({ message, onConfirm }, ref) => {
 	}))
 
 	return (
-		<Modal
-			isOpen={isOpen}
-			onClose={onClose}
-			onOpenChange={onOpenChange}
-			closeButton
-		>
+		<Modal isOpen={isOpen} onClose={onClose} onOpenChange={onOpenChange} closeButton>
 			<ModalContent>
 				<ModalHeader>Confirmation</ModalHeader>
 				<ModalBody>

@@ -44,7 +44,10 @@ export async function lireRestaurants(p) {
 		sort: 'id',
 		...PUBLIC,
 	})
-	const medias = await lireMedias(p, docs.flatMap(company => idsMedias({ company })))
+	const medias = await lireMedias(
+		p,
+		docs.flatMap(company => idsMedias({ company }))
+	)
 	return docs.map(company => restaurantStrapi({ company, medias }))
 }
 
@@ -72,7 +75,12 @@ export async function lireRestaurant(p, company_id) {
 	const duRestaurant = { company: { equals: company.id } }
 	const [menus, categories, dishes, ingredients, typeDishes] = await Promise.all([
 		// Une carte désactivée dans l'admin n'est plus affichée (l'ancienne API l'envoyait quand même).
-		p.find({ collection: 'menus', where: { and: [duRestaurant, { activated: { equals: true } }] }, sort: 'id', ...PUBLIC }),
+		p.find({
+			collection: 'menus',
+			where: { and: [duRestaurant, { activated: { equals: true } }] },
+			sort: 'id',
+			...PUBLIC,
+		}),
 		p.find({ collection: 'categories', where: duRestaurant, sort: ['order', 'id'], ...PUBLIC }),
 		p.find({ collection: 'dishes', where: duRestaurant, sort: ['order', 'id'], ...PUBLIC }),
 		p.find({ collection: 'ingredients', where: duRestaurant, sort: 'id', ...PUBLIC }),

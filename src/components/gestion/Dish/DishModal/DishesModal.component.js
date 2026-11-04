@@ -1,23 +1,10 @@
 'use client'
 
-import React, {
-	forwardRef,
-	useEffect,
-	useImperativeHandle,
-	useState,
-} from 'react'
+import React, { forwardRef, useEffect, useImperativeHandle, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import {
-	Button,
-	Modal,
-	ModalBody,
-	ModalContent,
-	ModalFooter,
-	ModalHeader,
-	useDisclosure,
-} from '@nextui-org/react'
+import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure } from '@nextui-org/react'
 import { PlusIcon } from '@/components/gestion/IconsJSX/PlusIcon'
 import { postDishes } from '@/lib/gestion/services/dish/postDish'
 import { putDishes } from '@/lib/gestion/services/dish/putDish'
@@ -30,9 +17,7 @@ import { ModalFooterMainContentComponent } from '@/components/gestion/Dish/Base/
 import { ModalFooterBackComponent } from '@/components/gestion/ModalFooterBack.component'
 
 const dishschema = z.object({
-	name_dish: z
-		.string({ required_error: 'Le nom du plat est requis.' })
-		.min(1, 'Le nom du plat est requis.'),
+	name_dish: z.string({ required_error: 'Le nom du plat est requis.' }).min(1, 'Le nom du plat est requis.'),
 	description_dish: z
 		.string({ required_error: 'La description du plat est requise.' })
 		.min(1, 'La description du plat est requise.'),
@@ -46,18 +31,7 @@ const dishschema = z.object({
 })
 
 export const DishesModal = forwardRef(
-	(
-		{
-			session,
-			onChangeDishes,
-			ingredients,
-			typeDishes,
-			diets,
-			allergens,
-			categories,
-		},
-		ref
-	) => {
+	({ session, onChangeDishes, ingredients, typeDishes, diets, allergens, categories }, ref) => {
 		const lastDishClicked = useMenusStore(state => state.lastDishClicked)
 		const sessionFromStore = useMenusStore(state => state.session)
 		const setSession = useMenusStore(state => state.setSession)
@@ -127,8 +101,7 @@ export const DishesModal = forwardRef(
 		const [selectedIngredients, setSelectedIngredients] = useState([])
 		const [inputValue, setInputValue] = useState('')
 
-		const [isIngredientsUpdateOpen, setIsIngredientsUpdateOpen] =
-			useState(false)
+		const [isIngredientsUpdateOpen, setIsIngredientsUpdateOpen] = useState(false)
 		const [isAllergensUpdateOpen, setIsAllergensUpdateOpen] = useState(false)
 		const [uploadedImage, setUploadedImage] = useState(null)
 
@@ -166,16 +139,12 @@ export const DishesModal = forwardRef(
 		const onSelectionChangeIngredients = ingredientId => {
 			if (ingredientId == null) return
 
-			const ingredientToAdd = ingredients.find(
-				item => item.id.toString() === ingredientId.toString()
-			)
+			const ingredientToAdd = ingredients.find(item => item.id.toString() === ingredientId.toString())
 
 			// Ensure lastDishClicked.ingredients is initialized as an array if it's undefined
 			const ingredientsList = lastDishClicked.ingredients || []
 
-			const isIngredientInDish = ingredientsList.some(
-				item => item.id.toString() === ingredientId.toString()
-			)
+			const isIngredientInDish = ingredientsList.some(item => item.id.toString() === ingredientId.toString())
 
 			if (!isIngredientInDish) {
 				// Create a new array with the added ingredient
@@ -191,9 +160,7 @@ export const DishesModal = forwardRef(
 				setLastDishClicked(newLastDishClicked)
 			} else {
 				// Create a new array without the selected ingredient
-				const newIngredients = ingredientsList.filter(
-					item => item.id.toString() !== ingredientId.toString()
-				)
+				const newIngredients = ingredientsList.filter(item => item.id.toString() !== ingredientId.toString())
 
 				// Deeply clone lastDishClicked and update its ingredients
 				const newLastDishClicked = {
@@ -219,12 +186,8 @@ export const DishesModal = forwardRef(
 				name: data.name_dish,
 				description: data.description_dish,
 				price: parseFloat(data.price_dish),
-				category: categoriesFromStore.find(
-					category => category.id.toString() === data.category_dish.toString()
-				),
-				type_dish: typeDishesFromStore.find(
-					typeDish => typeDish.id.toString() === data.type_dish.toString()
-				),
+				category: categoriesFromStore.find(category => category.id.toString() === data.category_dish.toString()),
+				type_dish: typeDishesFromStore.find(typeDish => typeDish.id.toString() === data.type_dish.toString()),
 				image: uploadedImage, // Assuming uploadedImage is already in the desired format
 			}
 
@@ -247,11 +210,7 @@ export const DishesModal = forwardRef(
 				})
 			} else {
 				// Update the dish in the database and the store
-				putDishes(
-					updatedLastDishClicked.id,
-					updatedLastDishClicked,
-					sessionFromStore
-				).then(() => {
+				putDishes(updatedLastDishClicked.id, updatedLastDishClicked, sessionFromStore).then(() => {
 					setLastDishClicked(updatedLastDishClicked)
 					onChangeDishes(updatedLastDishClicked, true)
 					onClose()
@@ -305,28 +264,20 @@ export const DishesModal = forwardRef(
 		}, [dietsFromStore, diets, setDiets])
 
 		useEffect(() => {
-			if (
-				Object.keys(categoriesFromStore).length === 0 &&
-				categories !== undefined
-			) {
+			if (Object.keys(categoriesFromStore).length === 0 && categories !== undefined) {
 				setCategories(categories)
 			}
 		}, [categoriesFromStore, categories, setCategories])
 
 		useEffect(() => {
-			if (
-				Object.keys(typeDishesFromStore).length === 0 &&
-				typeDishes !== undefined
-			) {
+			if (Object.keys(typeDishesFromStore).length === 0 && typeDishes !== undefined) {
 				setTypeDishes(typeDishes)
 			}
 		}, [typeDishesFromStore, typeDishes, setTypeDishes])
 
 		useEffect(() => {
 			if (Object.keys(lastDishClicked).length === 0) return
-			setSelectedIngredients(
-				lastDishClicked?.ingredients?.map(item => item.id.toString()) || []
-			)
+			setSelectedIngredients(lastDishClicked?.ingredients?.map(item => item.id.toString()) || [])
 		}, [lastDishClicked])
 
 		useEffect(() => {
@@ -428,9 +379,7 @@ export const DishesModal = forwardRef(
 							</div>
 						</ModalBody>
 						<ModalFooter>
-							<div
-								className={'flex h-full w-full items-center justify-between'}
-							>
+							<div className={'flex h-full w-full items-center justify-between'}>
 								{
 									// ************** FOOTER **************
 									!isAllergensUpdateOpen ? (
@@ -446,9 +395,7 @@ export const DishesModal = forwardRef(
 												openAllergensUpdate={openAllergensUpdate}
 											/>
 										) : (
-											<ModalFooterBackComponent
-												onPress={closeIngredientsUpdate}
-											/>
+											<ModalFooterBackComponent onPress={closeIngredientsUpdate} />
 										)
 									) : (
 										<ModalFooterBackComponent onPress={closeAllergensUpdate} />

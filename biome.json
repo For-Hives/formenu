@@ -27,6 +27,7 @@
 			"!next-env.d.ts",
 			"!seed/demo/donnees.json",
 			"!tests/visual",
+			"!tests/int/fixtures",
 			"!**/*.svg",
 			"!**/*.md",
 			"!**/*.sh",

@@ -13,7 +13,5 @@ export default function ToggleDishComponent({ id, activated }) {
 	const updateDish = async (id, checked) => {
 		await toggleDishState(id, checked, session)
 	}
-	return (
-		<ToggleComponent id={id} activated={!!activated} onUpdate={updateDish} />
-	)
+	return <ToggleComponent id={id} activated={!!activated} onUpdate={updateDish} />
 }

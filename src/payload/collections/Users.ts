@@ -84,7 +84,9 @@ export const Users: CollectionConfig = {
 					.catch(() => null)
 				const compte = idDe(originalDoc?.id ?? data.id)
 				if (!avatar || idDe(avatar.owner) !== compte || compte === null) {
-					throw new ValidationError({ errors: [{ message: "Cette photo n'est pas la vôtre.", path: 'profilePicture' }] })
+					throw new ValidationError({
+						errors: [{ message: "Cette photo n'est pas la vôtre.", path: 'profilePicture' }],
+					})
 				}
 				return data
 			},

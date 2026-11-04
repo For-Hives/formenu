@@ -50,8 +50,8 @@ export default function MentionsLegales() {
 				</Link>
 			</p>
 			<p>
-				Les images (photos des plats, logos, icônes) sont stockées chez Cloudflare, Inc. (Cloudflare R2), 101
-				Townsend St, San Francisco, CA 94107, États-Unis,{' '}
+				Les images (photos des plats, logos, icônes) sont stockées chez Cloudflare, Inc. (Cloudflare R2), 101 Townsend
+				St, San Francisco, CA 94107, États-Unis,{' '}
 				<Link href="https://www.cloudflare.com" className={'underline'}>
 					www.cloudflare.com
 				</Link>
@@ -64,8 +64,8 @@ export default function MentionsLegales() {
 			</p>
 			<p>
 				Un compte restaurateur contient l&apos;adresse email, le nom et les informations du restaurant saisies par le
-				restaurateur. Ces données servent seulement à faire fonctionner le service et ne sont ni vendues ni
-				partagées. Pour les consulter, les corriger ou les supprimer, écrivez à contact@formenu.fr.
+				restaurateur. Ces données servent seulement à faire fonctionner le service et ne sont ni vendues ni partagées.
+				Pour les consulter, les corriger ou les supprimer, écrivez à contact@formenu.fr.
 			</p>
 			<p>La mesure d&apos;audience de ce site utilise Google Tag Manager et Umami.</p>
 			<h2>Propriété intellectuelle et licence</h2>

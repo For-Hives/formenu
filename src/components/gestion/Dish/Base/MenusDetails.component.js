@@ -27,9 +27,7 @@ import { deleteDish } from '@/lib/gestion/services/dish/deleteDish'
 import Image from 'next/image'
 
 const formSchema = z.object({
-	name_dish: z
-		.string({ required_error: 'Le nom du plat est requis.' })
-		.min(1, 'Le nom du plat est requis.'),
+	name_dish: z.string({ required_error: 'Le nom du plat est requis.' }).min(1, 'Le nom du plat est requis.'),
 	description_dish: z
 		.string({ required_error: 'La description du plat est requise.' })
 		.min(1, 'La description du plat est requise.'),
@@ -153,16 +151,12 @@ export default function MenusDetails({
 	const onSelectionChangeIngredients = ingredientId => {
 		if (ingredientId == null) return
 
-		const ingredientToAdd = ingredients.find(
-			item => item.id.toString() === ingredientId.toString()
-		)
+		const ingredientToAdd = ingredients.find(item => item.id.toString() === ingredientId.toString())
 
 		// Ensure lastDishClicked.ingredients is initialized as an array if it's undefined
 		const ingredientsList = lastDishClicked.ingredients || []
 
-		const isIngredientInDish = ingredientsList.some(
-			item => item.id.toString() === ingredientId.toString()
-		)
+		const isIngredientInDish = ingredientsList.some(item => item.id.toString() === ingredientId.toString())
 
 		if (!isIngredientInDish) {
 			// Create a new array with the added ingredient
@@ -178,9 +172,7 @@ export default function MenusDetails({
 			setLastDishClicked(newLastDishClicked)
 		} else {
 			// Create a new array without the selected ingredient
-			const newIngredients = ingredientsList.filter(
-				item => item.id.toString() !== ingredientId.toString()
-			)
+			const newIngredients = ingredientsList.filter(item => item.id.toString() !== ingredientId.toString())
 
 			// Deeply clone lastDishClicked and update its ingredients
 			const newLastDishClicked = {
@@ -206,12 +198,8 @@ export default function MenusDetails({
 			name: data.name_dish,
 			description: data.description_dish,
 			price: parseFloat(data.price_dish),
-			category: categoriesFromStore.find(
-				category => category.id.toString() === data.category_dish.toString()
-			),
-			type_dish: typeDishesFromStore.find(
-				typeDish => typeDish.id.toString() === data.type_dish.toString()
-			),
+			category: categoriesFromStore.find(category => category.id.toString() === data.category_dish.toString()),
+			type_dish: typeDishesFromStore.find(typeDish => typeDish.id.toString() === data.type_dish.toString()),
 			image: uploadedImage, // Assuming uploadedImage is already in the desired format
 		}
 
@@ -230,44 +218,36 @@ export default function MenusDetails({
 
 				// Efficiently update menuFromStore without deep cloning
 				const updatedMenuFromStore = { ...menuFromStore }
-				updatedMenuFromStore.categories = updatedMenuFromStore.categories.map(
-					category => {
-						if (category.id === updatedLastDishClicked.category.id) {
-							return {
-								...category,
-								dishes: [...category.dishes, updatedLastDishClicked],
-							}
-						} else {
-							return category
+				updatedMenuFromStore.categories = updatedMenuFromStore.categories.map(category => {
+					if (category.id === updatedLastDishClicked.category.id) {
+						return {
+							...category,
+							dishes: [...category.dishes, updatedLastDishClicked],
 						}
+					} else {
+						return category
 					}
-				)
+				})
 
 				setStore(updatedMenuFromStore)
 				onClose()
 			})
 		} else {
 			// Update the dish in the database and the store
-			putDishes(
-				updatedLastDishClicked.id,
-				updatedLastDishClicked,
-				sessionFromStore
-			).then(() => {
+			putDishes(updatedLastDishClicked.id, updatedLastDishClicked, sessionFromStore).then(() => {
 				setLastDishClicked(updatedLastDishClicked)
 
 				// Efficiently update menuFromStore without deep cloning
 				const updatedMenuFromStore = { ...menuFromStore }
-				updatedMenuFromStore.categories = updatedMenuFromStore.categories.map(
-					category => ({
-						...category,
-						dishes: category.dishes.map(dish => {
-							if (dish.id === updatedLastDishClicked.id) {
-								return updatedLastDishClicked
-							}
-							return dish
-						}),
-					})
-				)
+				updatedMenuFromStore.categories = updatedMenuFromStore.categories.map(category => ({
+					...category,
+					dishes: category.dishes.map(dish => {
+						if (dish.id === updatedLastDishClicked.id) {
+							return updatedLastDishClicked
+						}
+						return dish
+					}),
+				}))
 
 				// deep copy of the updatedMenuFromStore
 				const copy = JSON.parse(JSON.stringify(updatedMenuFromStore))
@@ -314,12 +294,10 @@ export default function MenusDetails({
 	const onOpendelete = id => {
 		deleteDish(id, sessionFromStore).then(() => {
 			const updatedMenuFromStore = { ...menuFromStore }
-			updatedMenuFromStore.categories = updatedMenuFromStore.categories.map(
-				category => ({
-					...category,
-					dishes: category.dishes.filter(dish => dish.id !== id),
-				})
-			)
+			updatedMenuFromStore.categories = updatedMenuFromStore.categories.map(category => ({
+				...category,
+				dishes: category.dishes.filter(dish => dish.id !== id),
+			}))
 
 			// deep copy of the updatedMenuFromStore
 			const copy = JSON.parse(JSON.stringify(updatedMenuFromStore))
@@ -352,28 +330,20 @@ export default function MenusDetails({
 	}, [dietsFromStore, diets, setDiets])
 
 	useEffect(() => {
-		if (
-			Object.keys(categoriesFromStore).length === 0 &&
-			categories !== undefined
-		) {
+		if (Object.keys(categoriesFromStore).length === 0 && categories !== undefined) {
 			setCategories(categories)
 		}
 	}, [categoriesFromStore, categories, setCategories])
 
 	useEffect(() => {
-		if (
-			Object.keys(typeDishesFromStore).length === 0 &&
-			typeDishes !== undefined
-		) {
+		if (Object.keys(typeDishesFromStore).length === 0 && typeDishes !== undefined) {
 			setTypeDishes(typeDishes)
 		}
 	}, [typeDishesFromStore, typeDishes, setTypeDishes])
 
 	useEffect(() => {
 		if (Object.keys(lastDishClicked).length === 0) return
-		setSelectedIngredients(
-			lastDishClicked?.ingredients?.map(item => item.id.toString()) || []
-		)
+		setSelectedIngredients(lastDishClicked?.ingredients?.map(item => item.id.toString()) || [])
 	}, [lastDishClicked])
 
 	useEffect(() => {
@@ -421,9 +391,7 @@ export default function MenusDetails({
 										/>
 									</ModalHeader>
 									<ModalBody>
-										<div
-											className={'grid h-full w-full grid-cols-12 gap-16 p-8'}
-										>
+										<div className={'grid h-full w-full grid-cols-12 gap-16 p-8'}>
 											{!isAllergensUpdateOpen ? (
 												<>
 													{!isIngredientsUpdateOpen ? (
@@ -466,11 +434,7 @@ export default function MenusDetails({
 										</div>
 									</ModalBody>
 									<ModalFooter>
-										<div
-											className={
-												'flex h-full w-full items-center justify-between'
-											}
-										>
+										<div className={'flex h-full w-full items-center justify-between'}>
 											{
 												// ************** FOOTER **************
 												!isAllergensUpdateOpen ? (
@@ -486,14 +450,10 @@ export default function MenusDetails({
 															openAllergensUpdate={openAllergensUpdate}
 														/>
 													) : (
-														<ModalFooterBackComponent
-															onPress={closeIngredientsUpdate}
-														/>
+														<ModalFooterBackComponent onPress={closeIngredientsUpdate} />
 													)
 												) : (
-													<ModalFooterBackComponent
-														onPress={closeAllergensUpdate}
-													/>
+													<ModalFooterBackComponent onPress={closeAllergensUpdate} />
 												)
 											}
 										</div>
@@ -509,9 +469,7 @@ export default function MenusDetails({
 							onClick={() => {
 								onClickAddDish()
 							}}
-							className={
-								'relative flex h-[60px] w-[60px] cursor-pointer items-center justify-center overflow-hidden'
-							}
+							className={'relative flex h-[60px] w-[60px] cursor-pointer items-center justify-center overflow-hidden'}
 						>
 							<Image
 								src="/icons/add.svg"
@@ -527,10 +485,7 @@ export default function MenusDetails({
 					</div>
 					{/* Title for the classic page */}
 					<h2>
-						→{' '}
-						<span className={'font-playpen_sans font-black italic'}>
-							&quot;{menu.title}&quot;
-						</span>
+						→ <span className={'font-playpen_sans font-black italic'}>&quot;{menu.title}&quot;</span>
 					</h2>
 
 					{/* Description of dishes */}
@@ -539,10 +494,7 @@ export default function MenusDetails({
 							category =>
 								category?.dishes &&
 								category?.dishes.map(dish => (
-									<div
-										key={`category${category.id}dish${dish.id}`}
-										className={'h-full w-full'}
-									>
+									<div key={`category${category.id}dish${dish.id}`} className={'h-full w-full'}>
 										<DishDetailsComponent
 											dish={dish}
 											menuId={menuFromStore?.id}

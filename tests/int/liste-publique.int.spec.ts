@@ -15,8 +15,13 @@ let payload: Payload
 const o = { overrideAccess: true, depth: 0 } as const
 const comme = (user: Record<string, unknown> | null) => ({ user: user as never, overrideAccess: false as const })
 const slugsListes = async () => (await lireRestaurants(payload)).map((r: { slug: string }) => r.slug)
-const etatB = async () => (await payload.findByID({ collection: 'companies', id: m.B.company, ...o })) as unknown as { listePublique?: boolean; activated?: boolean }
-const etatA = async () => (await payload.findByID({ collection: 'companies', id: m.A.company, ...o })) as unknown as { listePublique?: boolean }
+const etatB = async () =>
+	(await payload.findByID({ collection: 'companies', id: m.B.company, ...o })) as unknown as {
+		listePublique?: boolean
+		activated?: boolean
+	}
+const etatA = async () =>
+	(await payload.findByID({ collection: 'companies', id: m.A.company, ...o })) as unknown as { listePublique?: boolean }
 
 beforeAll(async () => {
 	payload = await payloadDeTest()
@@ -24,7 +29,12 @@ beforeAll(async () => {
 })
 
 afterEach(async () => {
-	await payload.update({ collection: 'companies', id: m.B.company, data: { activated: false, listePublique: false }, ...o })
+	await payload.update({
+		collection: 'companies',
+		id: m.B.company,
+		data: { activated: false, listePublique: false },
+		...o,
+	})
 	await payload.update({ collection: 'companies', id: m.A.company, data: { listePublique: false }, ...o })
 })
 
@@ -46,12 +56,22 @@ describe('accueil de la carte', () => {
 	})
 
 	it('en ligne avec accord : listé', async () => {
-		await payload.update({ collection: 'companies', id: m.B.company, data: { activated: true, listePublique: true }, ...o })
+		await payload.update({
+			collection: 'companies',
+			id: m.B.company,
+			data: { activated: true, listePublique: true },
+			...o,
+		})
 		expect(await slugsListes()).toEqual(['les-pieds-dans-l-eau', 'restaurant-b'])
 	})
 
 	it('accord sans être en ligne : toujours absent', async () => {
-		await payload.update({ collection: 'companies', id: m.B.company, data: { activated: false, listePublique: true }, ...o })
+		await payload.update({
+			collection: 'companies',
+			id: m.B.company,
+			data: { activated: false, listePublique: true },
+			...o,
+		})
 		expect(await slugsListes()).toEqual(['les-pieds-dans-l-eau'])
 		expect(await idDuSlug(payload, 'restaurant-b')).toBeNull()
 	})
@@ -60,8 +80,16 @@ describe('accueil de la carte', () => {
 describe('qui peut changer le choix', () => {
 	it('le restaurateur de B, par l’admin (opération), et seulement chez lui', async () => {
 		const ctxB = { payload, user: m.B.user as ops.Utilisateur }
-		expect(await ops.visibiliteDuRestaurant(ctxB)).toEqual({ listePublique: false, enLigne: false, slug: 'restaurant-b' })
-		expect(await ops.majListePublique(ctxB, true)).toEqual({ listePublique: true, enLigne: false, slug: 'restaurant-b' })
+		expect(await ops.visibiliteDuRestaurant(ctxB)).toEqual({
+			listePublique: false,
+			enLigne: false,
+			slug: 'restaurant-b',
+		})
+		expect(await ops.majListePublique(ctxB, true)).toEqual({
+			listePublique: true,
+			enLigne: false,
+			slug: 'restaurant-b',
+		})
 		expect((await etatB()).listePublique).toBe(true)
 		expect((await etatA()).listePublique).toBe(false)
 		await ops.majListePublique(ctxB, false)
@@ -77,21 +105,32 @@ describe('qui peut changer le choix', () => {
 	})
 
 	it('le super-admin sans restaurant n’a pas d’onglet (aucun restaurant)', async () => {
-		await expect(ops.visibiliteDuRestaurant({ payload, user: m.superadmin as ops.Utilisateur })).rejects.toBeInstanceOf(ops.ErreurAdmin)
+		await expect(ops.visibiliteDuRestaurant({ payload, user: m.superadmin as ops.Utilisateur })).rejects.toBeInstanceOf(
+			ops.ErreurAdmin
+		)
 	})
 
 	it('A ne change pas le choix de B (API locale avec ses droits)', async () => {
 		await payload.update({ collection: 'companies', id: m.B.company, data: { activated: true }, ...o })
-		await expect(payload.update({ collection: 'companies', id: m.B.company, data: { listePublique: true }, ...comme(m.A.user) })).rejects.toBeTruthy()
+		await expect(
+			payload.update({ collection: 'companies', id: m.B.company, data: { listePublique: true }, ...comme(m.A.user) })
+		).rejects.toBeTruthy()
 		// Mise à jour en masse filtrée sur B : aucun document modifiable.
-		const masse = await payload.update({ collection: 'companies', where: { id: { equals: m.B.company } }, data: { listePublique: true }, ...comme(m.A.user) })
+		const masse = await payload.update({
+			collection: 'companies',
+			where: { id: { equals: m.B.company } },
+			data: { listePublique: true },
+			...comme(m.A.user),
+		})
 		expect(masse.docs).toHaveLength(0)
 		expect((await etatB()).listePublique).toBe(false)
 	})
 
 	it('le public ne change rien', async () => {
 		await payload.update({ collection: 'companies', id: m.B.company, data: { activated: true }, ...o })
-		await expect(payload.update({ collection: 'companies', id: m.B.company, data: { listePublique: true }, ...comme(null) })).rejects.toBeTruthy()
+		await expect(
+			payload.update({ collection: 'companies', id: m.B.company, data: { listePublique: true }, ...comme(null) })
+		).rejects.toBeTruthy()
 		expect((await etatB()).listePublique).toBe(false)
 	})
 
@@ -110,7 +149,12 @@ describe('qui peut changer le choix', () => {
 	})
 
 	it('le super-admin peut changer le choix (API locale avec ses droits)', async () => {
-		await payload.update({ collection: 'companies', id: m.B.company, data: { listePublique: true }, ...comme(m.superadmin) })
+		await payload.update({
+			collection: 'companies',
+			id: m.B.company,
+			data: { listePublique: true },
+			...comme(m.superadmin),
+		})
 		expect((await etatB()).listePublique).toBe(true)
 	})
 })

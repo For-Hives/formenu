@@ -4,11 +4,7 @@ import { checkIfActivated } from '@/lib/carte/services/checkIfActivated'
 import { Suspense } from 'react'
 import SkeletonDishComponents from '@/components/carte/Skeletons/SkeletonComponent/SkeletonDish.components'
 
-const DishesListStaticComponents = async ({
-	category,
-	company,
-	content_website_from_company,
-}) => {
+const DishesListStaticComponents = async ({ category, company, content_website_from_company }) => {
 	const data = await getAllData_DishesFromCategory(category, company)
 
 	return (

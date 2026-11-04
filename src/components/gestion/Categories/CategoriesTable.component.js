@@ -20,22 +20,9 @@ import { CategoriesModal } from '@/components/gestion/Categories/CategoriesModal
 import { deleteCategory } from '@/lib/gestion/services/categories/deleteCategory'
 import ConfirmationModal from '@/components/gestion/ConfirmationModal.component'
 
-const INITIAL_VISIBLE_COLUMNS = [
-	'id',
-	'name',
-	'order',
-	'depth',
-	'dishes',
-	'actions',
-]
+const INITIAL_VISIBLE_COLUMNS = ['id', 'name', 'order', 'depth', 'dishes', 'actions']
 
-export function CategoriesTableComponent({
-	categoriesBase,
-	session,
-	dishes,
-	menus,
-	categoriesFromParent,
-}) {
+export function CategoriesTableComponent({ categoriesBase, session, dishes, menus, categoriesFromParent }) {
 	const modalRef = useRef()
 
 	// Fix for NextUI ResizeObserver SSR hydration issue
@@ -52,9 +39,7 @@ export function CategoriesTableComponent({
 	const [filterValue, setFilterValue] = useState('')
 	const [selectedKeys, setSelectedKeys] = useState(new Set([]))
 
-	const [visibleColumns, setVisibleColumns] = useState(
-		new Set(INITIAL_VISIBLE_COLUMNS)
-	)
+	const [visibleColumns, setVisibleColumns] = useState(new Set(INITIAL_VISIBLE_COLUMNS))
 	const [rowsPerPage, setRowsPerPage] = useState(15)
 	const [sortDescriptor, setSortDescriptor] = useState({
 		column: 'depth',
@@ -69,9 +54,7 @@ export function CategoriesTableComponent({
 	const headerColumns = useMemo(() => {
 		if (visibleColumns === 'all') return columnsCategories
 
-		return columnsCategories.filter(column =>
-			Array.from(visibleColumns).includes(column.uid)
-		)
+		return columnsCategories.filter(column => Array.from(visibleColumns).includes(column.uid))
 	}, [visibleColumns])
 
 	const filteredItems = useMemo(() => {
@@ -119,9 +102,7 @@ export function CategoriesTableComponent({
 				case 'depth':
 					return <div className="flex flex-col">{category.depth}</div>
 				case 'dishes':
-					return (
-						<div className="flex flex-col">{category.dishes?.length || 0}</div>
-					)
+					return <div className="flex flex-col">{category.dishes?.length || 0}</div>
 				case 'actions':
 					return (
 						<div className="relative flex items-center justify-start gap-2">
@@ -183,22 +164,25 @@ export function CategoriesTableComponent({
 		setPage(1)
 	}, [])
 
-	const onChangeCategories = useCallback((newCategory, isEdit) => {
-		if (isEdit) {
-			// edit category
-			const newCategoriesList = categories.map(category => {
-				if (category.id === newCategory.id) {
-					return newCategory
-				}
-				return category
-			})
-			setCategories(newCategoriesList)
-		} else {
-			// add new categories to the list
-			const newCategoriesList = [...categories, newCategory]
-			setCategories(newCategoriesList)
-		}
-	}, [categories])
+	const onChangeCategories = useCallback(
+		(newCategory, isEdit) => {
+			if (isEdit) {
+				// edit category
+				const newCategoriesList = categories.map(category => {
+					if (category.id === newCategory.id) {
+						return newCategory
+					}
+					return category
+				})
+				setCategories(newCategoriesList)
+			} else {
+				// add new categories to the list
+				const newCategoriesList = [...categories, newCategory]
+				setCategories(newCategoriesList)
+			}
+		},
+		[categories]
+	)
 
 	const topContent = useMemo(() => {
 		return (
@@ -225,15 +209,10 @@ export function CategoriesTableComponent({
 					</div>
 				</div>
 				<div className="flex items-center justify-between">
-					<span className="text-small text-default-400">
-						Total {categories.length} categories
-					</span>
+					<span className="text-small text-default-400">Total {categories.length} categories</span>
 					<label className="flex items-center text-small text-default-400">
 						Éléments par page:
-						<select
-							className="bg-transparent text-small text-default-400 outline-none"
-							onChange={onRowsPerPageChange}
-						>
+						<select className="bg-transparent text-small text-default-400 outline-none" onChange={onRowsPerPageChange}>
 							<option value="15">15</option>
 							<option value="30">30</option>
 							<option value={categories.length}>{categories.length}</option>
@@ -260,30 +239,12 @@ export function CategoriesTableComponent({
 		return (
 			<div className="flex items-center justify-between px-2 py-2">
 				<span className="w-[30%]">&nbsp;</span>
-				<Pagination
-					isCompact
-					showControls
-					showShadow
-					color="primary"
-					page={page}
-					total={pages}
-					onChange={setPage}
-				/>
+				<Pagination isCompact showControls showShadow color="primary" page={page} total={pages} onChange={setPage} />
 				<div className="hidden w-[30%] justify-end gap-2 sm:flex">
-					<Button
-						isDisabled={pages === 1}
-						size="sm"
-						variant="flat"
-						onPress={onPreviousPage}
-					>
+					<Button isDisabled={pages === 1} size="sm" variant="flat" onPress={onPreviousPage}>
 						Précédent
 					</Button>
-					<Button
-						isDisabled={pages === 1}
-						size="sm"
-						variant="flat"
-						onPress={onNextPage}
-					>
+					<Button isDisabled={pages === 1} size="sm" variant="flat" onPress={onNextPage}>
 						Suivant
 					</Button>
 				</div>
@@ -303,9 +264,7 @@ export function CategoriesTableComponent({
 	const handleDeleteConfirmed = () => {
 		if (categoryToDelete) {
 			deleteCategory(categoryToDelete.id, session).then(() => {
-				const newCategoriesList = categories.filter(
-					category => category.id !== categoryToDelete.id
-				)
+				const newCategoriesList = categories.filter(category => category.id !== categoryToDelete.id)
 				setCategories(newCategoriesList)
 			})
 		}
@@ -313,11 +272,7 @@ export function CategoriesTableComponent({
 
 	// Prevent ResizeObserver errors during SSR/hydration
 	if (!mounted) {
-		return (
-			<div className="flex min-h-[400px] items-center justify-center">
-				Chargement...
-			</div>
-		)
+		return <div className="flex min-h-[400px] items-center justify-center">Chargement...</div>
 	}
 
 	return (
@@ -349,11 +304,7 @@ export function CategoriesTableComponent({
 				</TableHeader>
 				<TableBody emptyContent={'Aucun categories trouvé'} items={sortedItems}>
 					{item => (
-						<TableRow key={item.id}>
-							{columnKey => (
-								<TableCell>{renderCell(item, columnKey)}</TableCell>
-							)}
-						</TableRow>
+						<TableRow key={item.id}>{columnKey => <TableCell>{renderCell(item, columnKey)}</TableCell>}</TableRow>
 					)}
 				</TableBody>
 			</Table>

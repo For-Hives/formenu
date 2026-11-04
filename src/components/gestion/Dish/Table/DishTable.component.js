@@ -20,24 +20,9 @@ import { deleteDish } from '@/lib/gestion/services/dish/deleteDish'
 import { DishesModal } from '@/components/gestion/Dish/DishModal/DishesModal.component'
 import ConfirmationModal from '@/components/gestion/ConfirmationModal.component'
 
-const INITIAL_VISIBLE_COLUMNS = [
-	'id',
-	'name',
-	'description',
-	'ingredients',
-	'price',
-	'actions',
-]
+const INITIAL_VISIBLE_COLUMNS = ['id', 'name', 'description', 'ingredients', 'price', 'actions']
 
-export function DishTableComponent({
-	dishBase,
-	session,
-	ingredients,
-	typeDishes,
-	diets,
-	allergens,
-	categories,
-}) {
+export function DishTableComponent({ dishBase, session, ingredients, typeDishes, diets, allergens, categories }) {
 	const modalRef = useRef()
 
 	const handleEditDish = useCallback(dish => {
@@ -48,9 +33,7 @@ export function DishTableComponent({
 	const [filterValue, setFilterValue] = useState('')
 	const [selectedKeys, setSelectedKeys] = useState(new Set([]))
 
-	const [visibleColumns, setVisibleColumns] = useState(
-		new Set(INITIAL_VISIBLE_COLUMNS)
-	)
+	const [visibleColumns, setVisibleColumns] = useState(new Set(INITIAL_VISIBLE_COLUMNS))
 	const [rowsPerPage, setRowsPerPage] = useState(15)
 	const [sortDescriptor, setSortDescriptor] = useState({
 		column: 'name',
@@ -65,18 +48,14 @@ export function DishTableComponent({
 	const headerColumns = useMemo(() => {
 		if (visibleColumns === 'all') return columnsDish
 
-		return columnsDish.filter(column =>
-			Array.from(visibleColumns).includes(column.uid)
-		)
+		return columnsDish.filter(column => Array.from(visibleColumns).includes(column.uid))
 	}, [visibleColumns])
 
 	const filteredItems = useMemo(() => {
 		let filteredDish = [...(dish || [])]
 
 		if (hasSearchFilter) {
-			filteredDish = filteredDish.filter(dish =>
-				dish.name.toLowerCase().includes(filterValue.toLowerCase())
-			)
+			filteredDish = filteredDish.filter(dish => dish.name.toLowerCase().includes(filterValue.toLowerCase()))
 		}
 
 		return filteredDish
@@ -113,17 +92,11 @@ export function DishTableComponent({
 				case 'description':
 					return (
 						<div className="flex flex-col">
-							{dish.description.length > 100
-								? dish.description.substring(0, 100) + '...'
-								: dish.description}
+							{dish.description.length > 100 ? dish.description.substring(0, 100) + '...' : dish.description}
 						</div>
 					)
 				case 'ingredients':
-					return (
-						<div className="flex flex-col">
-							{dish.ingredients?.length ?? 'Aucun ingrédient'}
-						</div>
-					)
+					return <div className="flex flex-col">{dish.ingredients?.length ?? 'Aucun ingrédient'}</div>
 				case 'price':
 					return (
 						<div className="">
@@ -189,22 +162,25 @@ export function DishTableComponent({
 		setPage(1)
 	}, [])
 
-	const onChangeDish = useCallback((newDish, isEdit) => {
-		if (isEdit) {
-			// edit Dish
-			const newDishList = dish.map(dishItem => {
-				if (dishItem.id === newDish.id) {
-					return newDish
-				}
-				return dishItem
-			})
-			setDish(newDishList)
-		} else {
-			// add new Dishs to the list
-			const newDishList = [...dish, newDish]
-			setDish(newDishList)
-		}
-	}, [dish])
+	const onChangeDish = useCallback(
+		(newDish, isEdit) => {
+			if (isEdit) {
+				// edit Dish
+				const newDishList = dish.map(dishItem => {
+					if (dishItem.id === newDish.id) {
+						return newDish
+					}
+					return dishItem
+				})
+				setDish(newDishList)
+			} else {
+				// add new Dishs to the list
+				const newDishList = [...dish, newDish]
+				setDish(newDishList)
+			}
+		},
+		[dish]
+	)
 
 	const topContent = useMemo(() => {
 		return (
@@ -233,15 +209,10 @@ export function DishTableComponent({
 					</div>
 				</div>
 				<div className="flex items-center justify-between">
-					<span className="text-small text-default-400">
-						Total {dish?.length ?? 0} Dish
-					</span>
+					<span className="text-small text-default-400">Total {dish?.length ?? 0} Dish</span>
 					<label className="flex items-center text-small text-default-400">
 						Éléments par page:
-						<select
-							className="bg-transparent text-small text-default-400 outline-none"
-							onChange={onRowsPerPageChange}
-						>
+						<select className="bg-transparent text-small text-default-400 outline-none" onChange={onRowsPerPageChange}>
 							<option value="15">15</option>
 							<option value="30">30</option>
 							<option value={dish?.length ?? 50}>{dish?.length ?? 50}</option>
@@ -250,36 +221,32 @@ export function DishTableComponent({
 				</div>
 			</div>
 		)
-	}, [filterValue, onRowsPerPageChange, dish, onSearchChange, hasSearchFilter, allergens, categories, diets, ingredients, onChangeDish, onClear, session, typeDishes])
+	}, [
+		filterValue,
+		onRowsPerPageChange,
+		dish,
+		onSearchChange,
+		hasSearchFilter,
+		allergens,
+		categories,
+		diets,
+		ingredients,
+		onChangeDish,
+		onClear,
+		session,
+		typeDishes,
+	])
 
 	const bottomContent = useMemo(() => {
 		return (
 			<div className="flex items-center justify-between px-2 py-2">
 				<span className="w-[30%]">&nbsp;</span>
-				<Pagination
-					isCompact
-					showControls
-					showShadow
-					color="primary"
-					page={page}
-					total={pages}
-					onChange={setPage}
-				/>
+				<Pagination isCompact showControls showShadow color="primary" page={page} total={pages} onChange={setPage} />
 				<div className="hidden w-[30%] justify-end gap-2 sm:flex">
-					<Button
-						isDisabled={pages === 1}
-						size="sm"
-						variant="flat"
-						onPress={onPreviousPage}
-					>
+					<Button isDisabled={pages === 1} size="sm" variant="flat" onPress={onPreviousPage}>
 						Précédent
 					</Button>
-					<Button
-						isDisabled={pages === 1}
-						size="sm"
-						variant="flat"
-						onPress={onNextPage}
-					>
+					<Button isDisabled={pages === 1} size="sm" variant="flat" onPress={onNextPage}>
 						Suivant
 					</Button>
 				</div>
@@ -334,11 +301,7 @@ export function DishTableComponent({
 				</TableHeader>
 				<TableBody emptyContent={'Aucun Plat trouvé'} items={sortedItems}>
 					{item => (
-						<TableRow key={item.id}>
-							{columnKey => (
-								<TableCell>{renderCell(item, columnKey)}</TableCell>
-							)}
-						</TableRow>
+						<TableRow key={item.id}>{columnKey => <TableCell>{renderCell(item, columnKey)}</TableCell>}</TableRow>
 					)}
 				</TableBody>
 			</Table>

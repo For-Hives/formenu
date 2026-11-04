@@ -5,10 +5,7 @@ import Link from 'next/link'
 import { useCartStore } from '@/lib/carte/providers/useCartStore'
 import { useEffect, useState } from 'react'
 
-export function ShoppingCartButtonResumeComponents({
-	company_slug,
-	content_website_from_company,
-}) {
+export function ShoppingCartButtonResumeComponents({ company_slug, content_website_from_company }) {
 	const itemsInCart = useCartStore(state => state.itemsInCart)
 	const countItemsInCart = useCartStore(state => state.countItemsInCart)
 	const count = useCartStore(state => state.count)
@@ -21,9 +18,7 @@ export function ShoppingCartButtonResumeComponents({
 
 	return (
 		<Link
-			className={`btn-nav relative border-${
-				content_website_from_company?.color ?? 'blue'
-			}-950`}
+			className={`btn-nav relative border-${content_website_from_company?.color ?? 'blue'}-950`}
 			href={`/${company_slug}/cart`}
 		>
 			{
@@ -32,18 +27,14 @@ export function ShoppingCartButtonResumeComponents({
 						className={`absolute -right-2 -top-2 z-30 flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold ${
 							isLoading
 								? 'scale-[0.85] transform'
-								: `border border-${
-										content_website_from_company?.color ?? 'blue'
-									}-950 bg-white`
+								: `border border-${content_website_from_company?.color ?? 'blue'}-950 bg-white`
 						}`}
 					>
 						{isLoading ? <Spinner size={'sm'} /> : <>{count}</>}
 					</h4>
 					<CustomSvgComponents
 						url={'/icons/shopping.svg'}
-						classNames={`bg-${
-							content_website_from_company?.color ?? 'blue'
-						}-950`}
+						classNames={`bg-${content_website_from_company?.color ?? 'blue'}-950`}
 					/>
 				</>
 			}

@@ -6,12 +6,7 @@ import { useFilterStore } from '@/lib/carte/providers/useFilterStore'
 import { checkIfActivated } from '@/lib/carte/services/checkIfActivated'
 import SkeletonDishComponents from '@/components/carte/Skeletons/SkeletonComponent/SkeletonDish.components'
 
-const DishesListComponents = ({
-	category,
-	company,
-	data,
-	content_website_from_company,
-}) => {
+const DishesListComponents = ({ category, company, data, content_website_from_company }) => {
 	const [filteredDishes, setFilteredDishes] = useState(null)
 
 	const checkDiet = useFilterStore(state => state.checkDiet)
@@ -33,9 +28,7 @@ const DishesListComponents = ({
 		if (!dataStore) return
 
 		let dishes = dataStore.filter(dish => {
-			return (
-				checkDiet(dish, selectedDiet) && checkAllergens(dish, selectedAllergens)
-			)
+			return checkDiet(dish, selectedDiet) && checkAllergens(dish, selectedAllergens)
 		})
 
 		switch (selectedOptionSort.key) {
@@ -62,14 +55,7 @@ const DishesListComponents = ({
 		}
 
 		setFilteredDishes(dishes)
-	}, [
-		category,
-		company,
-		selectedDiet,
-		selectedAllergens,
-		selectedOptionSort,
-		dataStore,
-	])
+	}, [category, company, selectedDiet, selectedAllergens, selectedOptionSort, dataStore])
 
 	return (
 		<>

@@ -1,4 +1,4 @@
-@import '~@flaticon/flaticon-uicons/css/all/all';
+@import "~@flaticon/flaticon-uicons/css/all/all";
 @config "../../tailwind.gestion.config.cjs";
 
 @tailwind base;
@@ -92,27 +92,27 @@ button {
 	}
 }
 
-li[data-hover='true'][data-selected='true'] .custom-icon {
+li[data-hover="true"][data-selected="true"] .custom-icon {
 	inset: 0 !important;
 }
 
-li[data-hover='true'][data-selected='true'] .custom-icon::before {
+li[data-hover="true"][data-selected="true"] .custom-icon::before {
 	display: none;
 }
 
-li[data-hover='true'][data-selected='true'] .custom-icon::after {
+li[data-hover="true"][data-selected="true"] .custom-icon::after {
 	display: none;
 }
 
-li[data-hover='true'] .custom-box[data-selected='true'] .custom-icon {
+li[data-hover="true"] .custom-box[data-selected="true"] .custom-icon {
 	inset: 0 !important;
 }
 
-li[data-hover='true'] .custom-box[data-selected='true'] .custom-icon::before {
+li[data-hover="true"] .custom-box[data-selected="true"] .custom-icon::before {
 	display: none;
 }
 
-li[data-hover='true'] .custom-box[data-selected='true'] .custom-icon::after {
+li[data-hover="true"] .custom-box[data-selected="true"] .custom-icon::after {
 	display: none;
 }
 

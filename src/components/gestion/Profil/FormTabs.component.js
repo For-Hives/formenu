@@ -81,17 +81,8 @@ export function FormTabsComponent({ user, restaurant = null }) {
 	}
 
 	return (
-		<Tabs
-			aria-label="Options"
-			selectedKey={activeTab}
-			onSelectionChange={setActiveTab}
-			className={'flex w-full'}
-		>
-			<Tab
-				key="general-configuration"
-				title="Configuration générale"
-				className={'text-base no-underline'}
-			>
+		<Tabs aria-label="Options" selectedKey={activeTab} onSelectionChange={setActiveTab} className={'flex w-full'}>
+			<Tab key="general-configuration" title="Configuration générale" className={'text-base no-underline'}>
 				<form className="flex flex-col gap-6" onSubmit={onSubmitGeneral}>
 					<div className="flex flex-col gap-2">
 						<span>Comment vous appelez vous ?</span>
@@ -156,12 +147,9 @@ export function FormTabsComponent({ user, restaurant = null }) {
 										/>
 									</svg>
 									<p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
-										<span className="font-semibold">Click to upload</span> or
-										drag and drop
+										<span className="font-semibold">Click to upload</span> or drag and drop
 									</p>
-									<p className="text-xs text-gray-500 dark:text-gray-400">
-										SVG, PNG or JPG
-									</p>
+									<p className="text-xs text-gray-500 dark:text-gray-400">SVG, PNG or JPG</p>
 								</div>
 								<input
 									id="dropzone-file"
@@ -183,16 +171,8 @@ export function FormTabsComponent({ user, restaurant = null }) {
 					</div>
 				</form>
 			</Tab>
-			<Tab
-				key="password"
-				title="Mot de passe"
-				className={'text-base no-underline'}
-			>
-				<form
-					onSubmit={handleSubmit(onSubmit)}
-					method="POST"
-					className="flex flex-col gap-6"
-				>
+			<Tab key="password" title="Mot de passe" className={'text-base no-underline'}>
+				<form onSubmit={handleSubmit(onSubmit)} method="POST" className="flex flex-col gap-6">
 					<div className="flex flex-col gap-2">
 						<span>Quel est votre ancien mot de passe ?</span>
 						<input
@@ -203,9 +183,7 @@ export function FormTabsComponent({ user, restaurant = null }) {
 							className="rounded-md border-sky-900 shadow-sm"
 						/>
 						{errors.currentPassword && (
-							<p className={'mt-2 text-xs text-red-500/80'}>
-								{errors.currentPassword.message}
-							</p>
+							<p className={'mt-2 text-xs text-red-500/80'}>{errors.currentPassword.message}</p>
 						)}
 					</div>
 					<div className="flex flex-col gap-2">
@@ -217,11 +195,7 @@ export function FormTabsComponent({ user, restaurant = null }) {
 							placeholder="************"
 							className="rounded-md border-sky-900 shadow-sm"
 						/>
-						{errors.password && (
-							<p className={'mt-2 text-xs text-red-500/80'}>
-								{errors.password.message}
-							</p>
-						)}
+						{errors.password && <p className={'mt-2 text-xs text-red-500/80'}>{errors.password.message}</p>}
 					</div>
 					<div className="flex flex-col gap-2">
 						<span>Confirmation de votre nouveau mot de passe</span>
@@ -233,9 +207,7 @@ export function FormTabsComponent({ user, restaurant = null }) {
 							className="rounded-md border-sky-900 shadow-sm"
 						/>
 						{errors.passwordConfirmation && (
-							<p className={'mt-2 text-xs text-red-500/80'}>
-								{errors.passwordConfirmation.message}
-							</p>
+							<p className={'mt-2 text-xs text-red-500/80'}>{errors.passwordConfirmation.message}</p>
 						)}
 					</div>
 					<div className="flex w-full justify-end">
@@ -249,11 +221,7 @@ export function FormTabsComponent({ user, restaurant = null }) {
 				</form>
 			</Tab>
 			{restaurant && (
-				<Tab
-					key="restaurant"
-					title="Mon restaurant"
-					className={'text-base no-underline'}
-				>
+				<Tab key="restaurant" title="Mon restaurant" className={'text-base no-underline'}>
 					<form className="flex flex-col gap-6" onSubmit={onSubmitRestaurant}>
 						<div className="flex flex-col gap-2">
 							<span>Votre restaurant dans la liste publique</span>

@@ -67,7 +67,10 @@ export const limiteur: Limiteur = (globale.__formenuLimiteur ??= new Limiteur())
  * Une entête envoyée par le client lui-même n'est fiable que si le proxy l'écrase : ne pas exposer
  * l'application sans proxy devant.
  */
-export function ipDe(entetes: { get(nom: string): string | null }, env: Record<string, string | undefined> = process.env): string {
+export function ipDe(
+	entetes: { get(nom: string): string | null },
+	env: Record<string, string | undefined> = process.env
+): string {
 	const nom = (env.FORMENU_ENTETE_IP || 'x-real-ip').toLowerCase()
 	const brut = entetes.get(nom) ?? entetes.get('x-forwarded-for')?.split(',')[0] ?? null
 	const ip = brut?.trim().slice(0, 64)

@@ -14,7 +14,7 @@ import { defineConfig, devices } from '@playwright/test'
 const PORT = Number(process.env.FORMENU_E2E_PORT || 3361)
 const BASE = `http://127.0.0.1:${PORT}`
 export const BOITE_EMAILS = path.resolve('tests/e2e/.sortie/boite-emails.jsonl')
-const BASE_E2E = (process.env.DATABASE_URL_E2E || 'postgres://formenu:formenu_local@127.0.0.1:5563/formenu_e2e')
+const BASE_E2E = process.env.DATABASE_URL_E2E || 'postgres://formenu:formenu_local@127.0.0.1:5563/formenu_e2e'
 
 export default defineConfig({
 	testDir: 'tests/e2e',

@@ -1,7 +1,15 @@
 import type { CollectionConfig, Where } from 'payload'
 
 import { validerSlug } from '../../lib/slugs'
-import { champRestaurateurDuRestaurant, champSuperAdmin, estSuperAdmin, idDe, restaurantDe, superAdminSeulement, verifierRelations } from '../acces'
+import {
+	champRestaurateurDuRestaurant,
+	champSuperAdmin,
+	estSuperAdmin,
+	idDe,
+	restaurantDe,
+	superAdminSeulement,
+	verifierRelations,
+} from '../acces'
 import { champsPolices } from '../champs'
 
 /**
@@ -90,7 +98,7 @@ export const Companies: CollectionConfig = {
 			// (QR codes). Seul le restaurateur du restaurant (admin, onglet « Mon restaurant ») ou le super-admin le
 			// change ; un restaurant naît toujours non listé (création réservée au super-admin).
 			name: 'listePublique',
-			label: "Apparaître dans la liste publique de app.formenu.fr",
+			label: 'Apparaître dans la liste publique de app.formenu.fr',
 			type: 'checkbox',
 			defaultValue: false,
 			index: true,

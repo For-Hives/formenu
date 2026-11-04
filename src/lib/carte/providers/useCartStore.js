@@ -44,9 +44,7 @@ export const useCartStore = create(set => ({
 
 	addItem: item => {
 		set(state => {
-			const itemInCart = state.itemsInCart.find(
-				itemInCart => itemInCart.id === item.id
-			)
+			const itemInCart = state.itemsInCart.find(itemInCart => itemInCart.id === item.id)
 			if (itemInCart) {
 				return {
 					itemsInCart: state.itemsInCart.map(itemInCart => {
@@ -73,12 +71,7 @@ export const useCartStore = create(set => ({
 	countItemsInCart: () => {
 		set(state => ({
 			count:
-				state.itemsInCart.length > 0
-					? state.itemsInCart.reduce(
-							(count, item) => count + (item?.quantity || 0),
-							0
-						)
-					: 0,
+				state.itemsInCart.length > 0 ? state.itemsInCart.reduce((count, item) => count + (item?.quantity || 0), 0) : 0,
 		}))
 	},
 }))

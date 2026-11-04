@@ -31,13 +31,8 @@ function ToggleComponent({ id, activated, onUpdate }) {
 			size="sm"
 			color="primary"
 			classNames={{
-				wrapper: cn(
-					'w-[95px] relative inline-flex cursor-pointer items-center p-2 h-[30px] rounded'
-				),
-				thumb: cn(
-					'rounded h-[20px] w-[20px] bg-white',
-					'group-data-[selected=true]:ml-[59px]'
-				),
+				wrapper: cn('w-[95px] relative inline-flex cursor-pointer items-center p-2 h-[30px] rounded'),
+				thumb: cn('rounded h-[20px] w-[20px] bg-white', 'group-data-[selected=true]:ml-[59px]'),
 			}}
 			startContent={<span>&nbsp;&nbsp;&nbsp;activé</span>}
 			endContent={<span>désactivé&nbsp;</span>}

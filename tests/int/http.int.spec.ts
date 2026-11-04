@@ -94,7 +94,7 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 		expect((await api(`/api/avatars/file/${avatar.filename}`, { cookie: cookieA })).status).toBeGreaterThanOrEqual(400)
 	})
 
-	it("A connecté : PATCH de son compte avec rôle et restaurant ignorés ; PATCH chez B refusé", async () => {
+	it('A connecté : PATCH de son compte avec rôle et restaurant ignorés ; PATCH chez B refusé', async () => {
 		const rep = await api(`/api/users/${m.A.user.id}`, {
 			method: 'PATCH',
 			cookie: cookieA,
@@ -103,41 +103,81 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 		expect(rep.status).toBe(200)
 		const moi = await payload.findByID({ collection: 'users', id: m.A.user.id, depth: 0, overrideAccess: true })
 		expect([moi.role, moi.company]).toEqual(['restaurateur', m.A.company])
-		const chezB = await api(`/api/dishes/${m.B.platActif}`, { method: 'PATCH', cookie: cookieA, body: JSON.stringify({ name: 'piraté' }) })
+		const chezB = await api(`/api/dishes/${m.B.platActif}`, {
+			method: 'PATCH',
+			cookie: cookieA,
+			body: JSON.stringify({ name: 'piraté' }),
+		})
 		expect(chezB.status).toBeGreaterThanOrEqual(400)
 		const suppr = await api(`/api/dishes/${m.B.platActif}`, { method: 'DELETE', cookie: cookieA })
 		expect(suppr.status).toBeGreaterThanOrEqual(400)
-		expect((await payload.findByID({ collection: 'dishes', id: m.B.platActif, overrideAccess: true })).name).toBe('Plat public [B]')
+		expect((await payload.findByID({ collection: 'dishes', id: m.B.platActif, overrideAccess: true })).name).toBe(
+			'Plat public [B]'
+		)
 	})
 
 	it('liste publique : A ne la change que chez lui ; ni B ni le public par REST', async () => {
-		const lire = async (id: number) => (await payload.findByID({ collection: 'companies', id, depth: 0, overrideAccess: true })).listePublique
+		const lire = async (id: number) =>
+			(await payload.findByID({ collection: 'companies', id, depth: 0, overrideAccess: true })).listePublique
 		await payload.update({ collection: 'companies', id: m.B.company, data: { activated: true }, overrideAccess: true })
 		try {
-			const chezB = await api(`/api/companies/${m.B.company}`, { method: 'PATCH', cookie: cookieA, body: JSON.stringify({ listePublique: true }) })
+			const chezB = await api(`/api/companies/${m.B.company}`, {
+				method: 'PATCH',
+				cookie: cookieA,
+				body: JSON.stringify({ listePublique: true }),
+			})
 			expect(chezB.status).toBeGreaterThanOrEqual(400)
-			const masse = await api(`/api/companies?where[id][equals]=${m.B.company}`, { method: 'PATCH', cookie: cookieA, body: JSON.stringify({ listePublique: true }) })
+			const masse = await api(`/api/companies?where[id][equals]=${m.B.company}`, {
+				method: 'PATCH',
+				cookie: cookieA,
+				body: JSON.stringify({ listePublique: true }),
+			})
 			expect((await masse.json()).docs ?? []).toHaveLength(0)
-			const anonyme = await api(`/api/companies/${m.B.company}`, { method: 'PATCH', body: JSON.stringify({ listePublique: true }) })
+			const anonyme = await api(`/api/companies/${m.B.company}`, {
+				method: 'PATCH',
+				body: JSON.stringify({ listePublique: true }),
+			})
 			expect(anonyme.status).toBeGreaterThanOrEqual(400)
 			expect(await lire(m.B.company)).toBe(false)
-			const chezA = await api(`/api/companies/${m.A.company}`, { method: 'PATCH', cookie: cookieA, body: JSON.stringify({ listePublique: true }) })
+			const chezA = await api(`/api/companies/${m.A.company}`, {
+				method: 'PATCH',
+				cookie: cookieA,
+				body: JSON.stringify({ listePublique: true }),
+			})
 			expect(chezA.status).toBe(200)
 			expect(await lire(m.A.company)).toBe(true)
 		} finally {
-			await payload.update({ collection: 'companies', id: m.B.company, data: { activated: false }, overrideAccess: true })
-			await payload.update({ collection: 'companies', id: m.A.company, data: { listePublique: false }, overrideAccess: true })
+			await payload.update({
+				collection: 'companies',
+				id: m.B.company,
+				data: { activated: false },
+				overrideAccess: true,
+			})
+			await payload.update({
+				collection: 'companies',
+				id: m.A.company,
+				data: { listePublique: false },
+				overrideAccess: true,
+			})
 		}
 	})
 
 	it('A connecté : POST avec le restaurant de B → créé chez A ; relation vers B refusée', async () => {
-		const rep = await api('/api/ingredients', { method: 'POST', cookie: cookieA, body: JSON.stringify({ name: 'Ciboulette http', company: m.B.company }) })
+		const rep = await api('/api/ingredients', {
+			method: 'POST',
+			cookie: cookieA,
+			body: JSON.stringify({ name: 'Ciboulette http', company: m.B.company }),
+		})
 		expect(rep.status).toBe(201)
 		const { doc } = await rep.json()
 		const cree = await payload.findByID({ collection: 'ingredients', id: doc.id, depth: 0, overrideAccess: true })
 		expect(cree.company).toBe(m.A.company)
 		await payload.delete({ collection: 'ingredients', id: doc.id, overrideAccess: true })
-		const relie = await api('/api/dishes', { method: 'POST', cookie: cookieA, body: JSON.stringify({ name: 'x', ingredients: [m.B.ingredient] }) })
+		const relie = await api('/api/dishes', {
+			method: 'POST',
+			cookie: cookieA,
+			body: JSON.stringify({ name: 'x', ingredients: [m.B.ingredient] }),
+		})
 		expect(relie.status).toBe(400)
 	})
 
@@ -156,14 +196,30 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 	})
 
 	it("A connecté : impossible de choisir l'id d'un document (création ou modification)", async () => {
-		const rep = await api('/api/ingredients', { method: 'POST', cookie: cookieA, body: JSON.stringify({ name: 'id forcé', id: 999999 }) })
+		const rep = await api('/api/ingredients', {
+			method: 'POST',
+			cookie: cookieA,
+			body: JSON.stringify({ name: 'id forcé', id: 999999 }),
+		})
 		expect(rep.status).toBe(201)
 		const { doc } = await rep.json()
 		expect(doc.id).toBeLessThan(999999)
-		const patch = await api(`/api/ingredients/${doc.id}`, { method: 'PATCH', cookie: cookieA, body: JSON.stringify({ id: 888888, name: 'id forcé 2' }) })
+		const patch = await api(`/api/ingredients/${doc.id}`, {
+			method: 'PATCH',
+			cookie: cookieA,
+			body: JSON.stringify({ id: 888888, name: 'id forcé 2' }),
+		})
 		expect(patch.status).toBe(200)
-		expect(await payload.count({ collection: 'ingredients', where: { id: { greater_than_equal: 888888 } }, overrideAccess: true })).toEqual({ totalDocs: 0 })
-		expect((await payload.findByID({ collection: 'ingredients', id: doc.id, overrideAccess: true })).name).toBe('id forcé 2')
+		expect(
+			await payload.count({
+				collection: 'ingredients',
+				where: { id: { greater_than_equal: 888888 } },
+				overrideAccess: true,
+			})
+		).toEqual({ totalDocs: 0 })
+		expect((await payload.findByID({ collection: 'ingredients', id: doc.id, overrideAccess: true })).name).toBe(
+			'id forcé 2'
+		)
 		await payload.delete({ collection: 'ingredients', id: doc.id, overrideAccess: true })
 	})
 
@@ -171,7 +227,9 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 		const mediaB = await payload.findByID({ collection: 'media', id: m.B.media, overrideAccess: true })
 		const cheminB = path.resolve(process.env.FORMENU_FICHIERS as string, 'media', mediaB.filename as string)
 		const avant = createHash('sha256').update(readFileSync(cheminB)).digest('hex')
-		const autre = await sharp({ create: { width: 2, height: 2, channels: 3, background: '#ff0000' } }).png().toBuffer()
+		const autre = await sharp({ create: { width: 2, height: 2, channels: 3, background: '#ff0000' } })
+			.png()
+			.toBuffer()
 		const form = new FormData()
 		form.append('file', new Blob([autre], { type: 'image/png' }), mediaB.filename as string)
 		const rep = await api('/api/media', { method: 'POST', cookie: cookieA, body: form })
@@ -180,7 +238,11 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 		expect(doc.filename).not.toBe(mediaB.filename)
 		expect(createHash('sha256').update(readFileSync(cheminB)).digest('hex')).toBe(avant)
 		// Renommer son média vers le fichier de B ne doit ni réussir à le pointer, ni l'exposer.
-		await api(`/api/media/${doc.id}`, { method: 'PATCH', cookie: cookieA, body: JSON.stringify({ filename: mediaB.filename, url: `/api/media/file/${mediaB.filename}` }) })
+		await api(`/api/media/${doc.id}`, {
+			method: 'PATCH',
+			cookie: cookieA,
+			body: JSON.stringify({ filename: mediaB.filename, url: `/api/media/file/${mediaB.filename}` }),
+		})
 		const apres = await payload.findByID({ collection: 'media', id: doc.id, depth: 0, overrideAccess: true })
 		expect(apres.filename).not.toBe(mediaB.filename)
 		expect((await api(`/api/media/file/${mediaB.filename}`, { cookie: cookieA })).status).toBeGreaterThanOrEqual(400)
@@ -212,28 +274,53 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 		const intrus = 'intrus-encode@test.formenu.localhost'
 		// 404 (route remplacée) et non 403 (route de Payload, qui refuse parce qu'un compte existe) : la fermeture tient
 		// aussi sur une base sans compte.
-		for (const chemin of ['first-register', '%66irst-register', '%46irst-register', 'first%2Dregister', '%66irst%2Dregister']) {
+		for (const chemin of [
+			'first-register',
+			'%66irst-register',
+			'%46irst-register',
+			'first%2Dregister',
+			'%66irst%2Dregister',
+		]) {
 			const rep = await api(`/api/users/${chemin}`, {
 				method: 'POST',
 				body: JSON.stringify({ email: intrus, password: 'Intrus-12345678', role: 'superadmin' }),
 			})
 			expect(rep.status, chemin).toBe(404)
 		}
-		expect((await payload.find({ collection: 'users', where: { email: { equals: intrus } }, overrideAccess: true })).totalDocs).toBe(0)
-		const avant = await payload.findByID({ collection: 'users', id: m.A.user.id, overrideAccess: true, showHiddenFields: true })
+		expect(
+			(await payload.find({ collection: 'users', where: { email: { equals: intrus } }, overrideAccess: true }))
+				.totalDocs
+		).toBe(0)
+		const avant = await payload.findByID({
+			collection: 'users',
+			id: m.A.user.id,
+			overrideAccess: true,
+			showHiddenFields: true,
+		})
 		for (const chemin of ['forgot-password', '%66orgot-password', '%46orgot-password', 'forgot%2Dpassword']) {
 			const rep = await api(`/api/users/${chemin}`, { method: 'POST', body: JSON.stringify({ email: m.A.user.email }) })
 			expect(rep.status, chemin).toBe(404)
 		}
-		const apres = await payload.findByID({ collection: 'users', id: m.A.user.id, overrideAccess: true, showHiddenFields: true })
+		const apres = await payload.findByID({
+			collection: 'users',
+			id: m.A.user.id,
+			overrideAccess: true,
+			showHiddenFields: true,
+		})
 		expect(apres.resetPasswordToken ?? null).toBe(avant.resetPasswordToken ?? null)
 		for (const chemin of ['reset-password', '%72eset-password', 'reset%2Dpassword', 'verify/abc', '%76erify/abc']) {
-			const rep = await api(`/api/users/${chemin}`, { method: 'POST', body: JSON.stringify({ token: 'abc', password: 'Intrus-12345678' }) })
+			const rep = await api(`/api/users/${chemin}`, {
+				method: 'POST',
+				body: JSON.stringify({ token: 'abc', password: 'Intrus-12345678' }),
+			})
 			expect(rep.status, chemin).toBe(404)
 		}
-		for (const chemin of ['/cms/create-first-user', '/cms/%63reate-first-user']) expect((await api(chemin)).status, chemin).toBe(404)
+		for (const chemin of ['/cms/create-first-user', '/cms/%63reate-first-user'])
+			expect((await api(chemin)).status, chemin).toBe(404)
 		// Pas de GraphQL : ses mutations de compte contourneraient ces fermetures.
-		expect((await api('/api/graphql', { method: 'POST', body: JSON.stringify({ query: '{ __typename }' }) })).status).toBeGreaterThanOrEqual(400)
+		expect(
+			(await api('/api/graphql', { method: 'POST', body: JSON.stringify({ query: '{ __typename }' }) })).status
+		).toBeGreaterThanOrEqual(400)
 	})
 
 	it('aucune collection de verrous de document exposée', async () => {
@@ -276,8 +363,19 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 		expect(corpsFaux).not.toMatch(/Menu de base|Les pieds dans l/)
 
 		const logoConnecte = await api('/admin/menu_final.svg', { cookie: cookieA })
-		expect(new URL(logoConnecte.headers.get('location') ?? '', URL_TEST).pathname).toMatch(/^\/_next\/static\/media\/menu_final\.[0-9a-f]+\.svg$/)
-		for (const chemin of ['/admin', '/admin/cartes', '/admin/cartes/5', '/admin/cartes/5/modifier', '/admin/plats', '/admin/categories', '/admin/ingredients', '/admin/profil']) {
+		expect(new URL(logoConnecte.headers.get('location') ?? '', URL_TEST).pathname).toMatch(
+			/^\/_next\/static\/media\/menu_final\.[0-9a-f]+\.svg$/
+		)
+		for (const chemin of [
+			'/admin',
+			'/admin/cartes',
+			'/admin/cartes/5',
+			'/admin/cartes/5/modifier',
+			'/admin/plats',
+			'/admin/categories',
+			'/admin/ingredients',
+			'/admin/profil',
+		]) {
 			const rep = await api(chemin, { cookie: cookieA })
 			expect([chemin, rep.status]).toEqual([chemin, 200])
 			const corps = await rep.text()
@@ -287,7 +385,11 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 		// La carte de B, vue par A : 404, comme une carte qui n'existe pas.
 		await payload.update({ collection: 'companies', id: m.B.company, data: { activated: true }, overrideAccess: true })
 		try {
-			for (const chemin of [`/admin/cartes/${m.B.menu}`, `/admin/cartes/${m.B.menu}/modifier`, '/admin/cartes/999999']) {
+			for (const chemin of [
+				`/admin/cartes/${m.B.menu}`,
+				`/admin/cartes/${m.B.menu}/modifier`,
+				'/admin/cartes/999999',
+			]) {
 				const rep = await api(chemin, { cookie: cookieA })
 				const corps = await rep.text()
 				// La page 404 de l'admin est un composant client : le flux porte l'erreur 404, pas son texte.
@@ -295,7 +397,12 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 				expect(corps).not.toContain('[B]')
 			}
 		} finally {
-			await payload.update({ collection: 'companies', id: m.B.company, data: { activated: false }, overrideAccess: true })
+			await payload.update({
+				collection: 'companies',
+				id: m.B.company,
+				data: { activated: false },
+				overrideAccess: true,
+			})
 		}
 	})
 })

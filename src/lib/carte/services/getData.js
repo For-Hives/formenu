@@ -2,16 +2,8 @@ import 'server-only'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 import { payload } from '@/lib/payload'
-import {
-	mapAllCompanyPayload,
-	mapContentWebsitePayload,
-} from '@/lib/carte/services/menuMappers'
-import {
-	idDuSlug,
-	lireContenuSite,
-	lireRestaurant,
-	lireRestaurants,
-} from '@/lib/carte/services/lecture'
+import { mapAllCompanyPayload, mapContentWebsitePayload } from '@/lib/carte/services/menuMappers'
+import { idDuSlug, lireContenuSite, lireRestaurant, lireRestaurants } from '@/lib/carte/services/lecture'
 
 /*
  * SERVER-ONLY MODULE (v2 : Payload). Les fonctions publiques gardent les noms, les arguments et
@@ -103,9 +95,7 @@ const getIdFromSlug = cache(async slug => {
  * @param company_slug
  * @returns {Promise<*[]>}
  */
-export async function getAllData_CategoriesWith0DepthAndSortByOrder(
-	company_slug
-) {
+export async function getAllData_CategoriesWith0DepthAndSortByOrder(company_slug) {
 	const company_id = await getIdFromSlug(company_slug)
 	const data = await get_data_all(company_id)
 	// check if data exist if not throw error
@@ -113,9 +103,7 @@ export async function getAllData_CategoriesWith0DepthAndSortByOrder(
 		throw new Error('Categories not found')
 	}
 	// 	filter data.categories, to get all categories with depth = 0 & sort by order
-	return data.categories
-		.filter(category => category.depth === 0)
-		.sort((a, b) => a.order - b.order)
+	return data.categories.filter(category => category.depth === 0).sort((a, b) => a.order - b.order)
 }
 
 /**
@@ -207,9 +195,7 @@ export async function get_data_companies() {
 export async function getAllData_DishesFromCategory(category, company_slug) {
 	const company_id = await getIdFromSlug(company_slug)
 	const data = await get_fresh_data_all(company_id)
-	const data_dishes = data.categories.filter(
-		record => record.id.toString() === category.toString()
-	)
+	const data_dishes = data.categories.filter(record => record.id.toString() === category.toString())
 	// check if data exist if not throw error
 	if (!data_dishes) {
 		throw new Error('DishesComponents not found')
@@ -225,9 +211,7 @@ export async function getAllData_DishesFromCategory(category, company_slug) {
  */
 export async function getCurrentCategoryInfos(categoryId, company_slug) {
 	const data = await get_data_categories(company_slug)
-	const data_category = data.filter(
-		record => record.id.toString() === categoryId.toString()
-	)
+	const data_category = data.filter(record => record.id.toString() === categoryId.toString())
 	// check if data exist if not throw error
 	if (!data_category) {
 		throw new Error('Category not found')
@@ -250,9 +234,7 @@ export async function getCategoriesParent(current_category_data, company_slug) {
 		throw new Error('Categories not found')
 	}
 	// get the parent category (depth - 1) of current_category_data
-	return data.filter(
-		record => record.depth.toString() === current_category_data.depth.toString()
-	)
+	return data.filter(record => record.depth.toString() === current_category_data.depth.toString())
 }
 
 /**
@@ -262,18 +244,14 @@ export async function getCategoriesParent(current_category_data, company_slug) {
  * @param company_slug
  * @returns {Promise<*>}
  */
-export async function getPreviousCategoryInfos(
-	current_category_data,
-	company_slug
-) {
+export async function getPreviousCategoryInfos(current_category_data, company_slug) {
 	const data = await get_data_categories(company_slug)
 	const previous_category = (() => {
 		if (current_category_data?.order.toString() === '0') return []
 
 		return data.filter(
 			record =>
-				record.order.toString() ===
-					(current_category_data?.order - 1).toString() &&
+				record.order.toString() === (current_category_data?.order - 1).toString() &&
 				record.depth.toString() === current_category_data?.depth.toString()
 		)
 	})()
@@ -291,20 +269,13 @@ export async function getPreviousCategoryInfos(
  * @param company_slug
  * @returns {Promise<*>}
  */
-export async function getNextCategoryInfos(
-	current_category_data,
-	company_slug
-) {
+export async function getNextCategoryInfos(current_category_data, company_slug) {
 	const data = await get_data_categories(company_slug)
 	const next_category = (() => {
-		if (
-			current_category_data?.order.toString() === (data.length - 1).toString()
-		)
-			return []
+		if (current_category_data?.order.toString() === (data.length - 1).toString()) return []
 		return data.filter(
 			record =>
-				record.order.toString() ===
-					(current_category_data?.order + 1).toString() &&
+				record.order.toString() === (current_category_data?.order + 1).toString() &&
 				record.depth.toString() === current_category_data?.depth.toString()
 		)
 	})()

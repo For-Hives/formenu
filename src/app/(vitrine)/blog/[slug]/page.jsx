@@ -37,7 +37,9 @@ export default async function Slug({ params }) {
 			<Container className="mt-9">
 				<div className="mx-auto max-w-2xl">
 					<div className="text-sm text-slate-500">{convertToStringDate(articleData.attributes.date)}</div>
-					<h1 className="text-4xl font-bold tracking-tight text-slate-800 sm:text-5xl">{articleData.attributes.title}</h1>
+					<h1 className="text-4xl font-bold tracking-tight text-slate-800 sm:text-5xl">
+						{articleData.attributes.title}
+					</h1>
 					<div className={'flex flex-col'}>
 						<div className={'prose my-8 xl:prose-lg'}>
 							<ContenuArticle value={contenu} />

@@ -34,9 +34,7 @@ export function DishDetailsComponent({
 				<ModalContent>
 					{onClose => (
 						<>
-							<ModalHeader className="flex flex-col gap-1">
-								Suppression du plat
-							</ModalHeader>
+							<ModalHeader className="flex flex-col gap-1">Suppression du plat</ModalHeader>
 							<ModalBody>
 								<p>
 									Voulez vous vraiment supprimer le plat ?
@@ -45,9 +43,7 @@ export function DishDetailsComponent({
 										{dish.name} - {dish.id}
 									</span>
 								</p>
-								<p className={'italic text-gray-600'}>
-									⚠️ Attention ! Cette action est irreversible ! ⚠️
-								</p>
+								<p className={'italic text-gray-600'}>⚠️ Attention ! Cette action est irreversible ! ⚠️</p>
 							</ModalBody>
 							<ModalFooter>
 								<Button color="primary" variant="light" onPress={onClose}>
@@ -65,13 +61,7 @@ export function DishDetailsComponent({
 				key={dish.id}
 				className="group relative grid w-full grid-cols-12 items-center gap-8 rounded-lg bg-white p-8 px-16 shadow-md hover:shadow-xl"
 			>
-				<Image
-					src="/icons/food-tray.svg"
-					alt={dish.name}
-					width={80}
-					height={80}
-					className="col-span-1"
-				/>
+				<Image src="/icons/food-tray.svg" alt={dish.name} width={80} height={80} className="col-span-1" />
 				<div className="col-span-7 flex h-full flex-col">
 					<h2 className={'font-bold'}>
 						{' '}
@@ -81,12 +71,7 @@ export function DishDetailsComponent({
 				</div>
 				<div className="col-span-2 flex h-full flex-col items-center justify-center">
 					<div className={'flex gap-3'}>
-						<Image
-							src="/icons/calendar_menu.svg"
-							alt="icone calendrier"
-							width={25}
-							height={25}
-						/>
+						<Image src="/icons/calendar_menu.svg" alt="icone calendrier" width={25} height={25} />
 						<span className={'text-sm'}>01 Février - 24 Avril</span>
 					</div>
 				</div>
@@ -103,9 +88,7 @@ export function DishDetailsComponent({
 							setLastDishClicked(dish)
 							setIsAddMode(false)
 						}}
-						className={
-							'relative flex h-[60px] w-[60px] items-center justify-center overflow-hidden'
-						}
+						className={'relative flex h-[60px] w-[60px] items-center justify-center overflow-hidden'}
 					>
 						<Image
 							src="/icons/change.svg"
@@ -123,9 +106,7 @@ export function DishDetailsComponent({
 						onClick={() => {
 							onOpen()
 						}}
-						className={
-							'relative flex h-[60px] w-[60px] items-center justify-center overflow-hidden'
-						}
+						className={'relative flex h-[60px] w-[60px] items-center justify-center overflow-hidden'}
 					>
 						<Image
 							src="/icons/delete.svg"

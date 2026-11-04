@@ -34,7 +34,11 @@ export default function Inscription() {
 			for (const [champ, message] of Object.entries(r.erreurs)) setError(champ, { message })
 			return
 		}
-		toast(r.message || 'Une erreur est survenue, réessayez plus tard.', { icon: '⚠️', type: 'error', toastId: 'toast-alert' })
+		toast(r.message || 'Une erreur est survenue, réessayez plus tard.', {
+			icon: '⚠️',
+			type: 'error',
+			toastId: 'toast-alert',
+		})
 	}
 
 	if (envoye) {
@@ -94,7 +98,15 @@ export default function Inscription() {
 					/>
 				</div>
 				{/* Champ piège pour les robots : invisible et hors du parcours au clavier. */}
-				<input id="site" name="site" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+				<input
+					id="site"
+					name="site"
+					type="text"
+					tabIndex={-1}
+					autoComplete="off"
+					aria-hidden="true"
+					className="hidden"
+				/>
 				<BoutonCompte disabled={enCours}>Créer mon compte</BoutonCompte>
 				<LienCompte href="/admin/connexion">{`J'ai déjà un compte`}</LienCompte>
 			</form>

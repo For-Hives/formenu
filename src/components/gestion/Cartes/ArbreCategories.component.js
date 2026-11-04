@@ -14,7 +14,13 @@ import { toast } from 'react-toastify'
 import ConfirmationModal from '@/components/gestion/ConfirmationModal.component'
 import { PlusIcon } from '@/components/gestion/IconsJSX/PlusIcon'
 import { customInput } from '@/lib/gestion/styles/customConfNextui'
-import { creerCategorie, deplacerCategorie, deplacerPlat, majCategorie, supprimerCategorie } from '@/lib/gestion/actions'
+import {
+	creerCategorie,
+	deplacerCategorie,
+	deplacerPlat,
+	majCategorie,
+	supprimerCategorie,
+} from '@/lib/gestion/actions'
 import { uploadFile } from '@/lib/gestion/services/uploadFile'
 
 function notifier(reponse, succes) {
@@ -139,7 +145,8 @@ function Noeud({ noeud, menuId, rang, total, onChange, onSupprimer }) {
 						<span className="font-playpen_sans font-bold">{noeud.name}</span>
 						<span className="text-xs text-gray-500">
 							{noeud.dishes.length} plat{noeud.dishes.length > 1 ? 's' : ''}
-							{noeud.categories.length > 0 && ` · ${noeud.categories.length} sous-catégorie${noeud.categories.length > 1 ? 's' : ''}`}
+							{noeud.categories.length > 0 &&
+								` · ${noeud.categories.length} sous-catégorie${noeud.categories.length > 1 ? 's' : ''}`}
 						</span>
 					</div>
 				</div>

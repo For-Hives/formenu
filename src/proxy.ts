@@ -21,7 +21,13 @@ const HOTES_CARTE = (process.env.CARTE_HOSTS || 'app.formenu.fr,app-beta.formenu
 	.filter(Boolean)
 
 /** Pages de l'admin accessibles sans être connecté. */
-const ADMIN_PUBLIC = ['/admin/connexion', '/admin/inscription', '/admin/mot-de-passe-oublie', '/admin/reinitialiser', '/admin/verification']
+const ADMIN_PUBLIC = [
+	'/admin/connexion',
+	'/admin/inscription',
+	'/admin/mot-de-passe-oublie',
+	'/admin/reinitialiser',
+	'/admin/verification',
+]
 
 const ANCIENNES_URL: Record<string, string> = {
 	'/auth/signin': '/admin/connexion',
@@ -62,7 +68,10 @@ export function estRouteCompteFermee(chemin: string): boolean {
 		return true
 	}
 	c = c.replace(/\/{2,}/g, '/').toLowerCase()
-	return /^\/api\/users\/(forgot-password|reset-password|verify|first-register)(\/|$)/.test(c) || /^\/cms\/create-first-user\/?$/.test(c)
+	return (
+		/^\/api\/users\/(forgot-password|reset-password|verify|first-register)(\/|$)/.test(c) ||
+		/^\/cms\/create-first-user\/?$/.test(c)
+	)
 }
 
 export function proxy(req: NextRequest) {

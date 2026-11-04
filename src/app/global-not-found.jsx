@@ -9,8 +9,7 @@ export const metadata = { title: '404: This page could not be found' }
 
 const styles = {
 	error: {
-		fontFamily:
-			'system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji"',
+		fontFamily: 'system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji"',
 		height: '100vh',
 		textAlign: 'center',
 		display: 'flex',

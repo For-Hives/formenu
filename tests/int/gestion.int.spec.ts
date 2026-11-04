@@ -17,7 +17,8 @@ import * as ops from '../../src/lib/gestion/serveur/operations'
 import { type Monde, payloadDeTest, PNG, preparerMonde } from './aide'
 
 type Doc = Record<string, unknown>
-const fixture = (nom: string) => JSON.parse(readFileSync(path.join(__dirname, 'fixtures', 'strapi-admin', `${nom}.json`), 'utf8'))
+const fixture = (nom: string) =>
+	JSON.parse(readFileSync(path.join(__dirname, 'fixtures', 'strapi-admin', `${nom}.json`), 'utf8'))
 
 let payload: Payload
 let m: Monde
@@ -70,7 +71,9 @@ const vuePlat = (d: Doc) => ({
 	...('category' in d ? { category: (d.category as Doc | null)?.id ?? null } : {}),
 	...('ingredients' in d ? { ingredients: (d.ingredients as Doc[]).map(i => [i.id, i.name, !!i.activated]) } : {}),
 	...('image' in d ? { image: d.image ? true : null } : {}),
-	...('type_dish' in d ? { type: d.type_dish ? [(d.type_dish as Doc).id, (d.type_dish as Doc).name, (d.type_dish as Doc).color] : null } : {}),
+	...('type_dish' in d
+		? { type: d.type_dish ? [(d.type_dish as Doc).id, (d.type_dish as Doc).name, (d.type_dish as Doc).color] : null }
+		: {}),
 })
 
 const vueCategorie = (c: Doc) => ({
@@ -89,10 +92,17 @@ describe('données au format de l’ancienne API (compte de test, restaurant de 
 	it('écran de la carte (menu-deep) : catégories dans le même ordre, mêmes plats, ingrédients dans le même ordre', async () => {
 		const ancien = fixture('menu-deep-5')
 		const v2 = await ops.carteDetaillee(A, 5)
-		expect([v2.id, v2.title, v2.description, v2.activated]).toEqual([ancien.id, ancien.title, ancien.description, ancien.activated])
+		expect([v2.id, v2.title, v2.description, v2.activated]).toEqual([
+			ancien.id,
+			ancien.title,
+			ancien.description,
+			ancien.activated,
+		])
 		// Sous-catégories (jamais affichées ici) : ordre des liens Strapi d'un côté, `order` de l'autre.
 		const tri = (c: ReturnType<typeof vueCategorie>) => ({ ...c, enfants: [...c.enfants].sort() })
-		expect((v2.categories as Doc[]).map(vueCategorie).map(tri)).toEqual((ancien.categories as Doc[]).map(vueCategorie).map(tri))
+		expect((v2.categories as Doc[]).map(vueCategorie).map(tri)).toEqual(
+			(ancien.categories as Doc[]).map(vueCategorie).map(tri)
+		)
 		expect((v2.categories as Doc[]).flatMap(c => (c.dishes as Doc[]).map(vuePlat))).toEqual(
 			(ancien.categories as Doc[]).flatMap(c => (c.dishes as Doc[]).map(vuePlat))
 		)
@@ -102,10 +112,19 @@ describe('données au format de l’ancienne API (compte de test, restaurant de 
 		expect((await ops.platsDuRestaurant(A)).map(vuePlat)).toEqual(fixture('my-dish').map(vuePlat))
 		// Sous-catégories : Strapi les rendait dans l'ordre de ses liens (4, 1, 2, 3), jamais affiché ; la v2 suit `order`.
 		const enfantsTries = (c: ReturnType<typeof vueCategorie>) => ({ ...c, enfants: [...c.enfants].sort() })
-		expect((await ops.categoriesDuRestaurant(A)).map(vueCategorie).map(enfantsTries)).toEqual(fixture('my-categories').map(vueCategorie).map(enfantsTries))
+		expect((await ops.categoriesDuRestaurant(A)).map(vueCategorie).map(enfantsTries)).toEqual(
+			fixture('my-categories').map(vueCategorie).map(enfantsTries)
+		)
 		const ing = (i: Doc) => [i.id, i.name, i.activated, i.available_date_start, i.available_date_end]
 		expect((await ops.ingredientsDuRestaurant(A)).map(ing)).toEqual(fixture('my-ingredients').map(ing))
-		const rest = (r: Doc) => (r.data as Doc[]).map(x => [x.id, (x.attributes as Doc).name, (x.attributes as Doc).color ?? null, (x.attributes as Doc).order ?? null, (x.attributes as Doc).depth ?? null])
+		const rest = (r: Doc) =>
+			(r.data as Doc[]).map(x => [
+				x.id,
+				(x.attributes as Doc).name,
+				(x.attributes as Doc).color ?? null,
+				(x.attributes as Doc).order ?? null,
+				(x.attributes as Doc).depth ?? null,
+			])
 		// Strapi rendait les types dans l'ordre physique de la table (3, 5, 2…) ; la v2 les trie par id (liste déroulante).
 		const parId = (l: unknown[][]) => [...l].sort((a, b) => (a[0] as number) - (b[0] as number))
 		expect(rest(await ops.typesDePlat(A))).toEqual(parId(rest(fixture('type-dishes'))))
@@ -122,11 +141,30 @@ describe('données au format de l’ancienne API (compte de test, restaurant de 
 			await ops.ingredientsDuRestaurant(A),
 			await ops.carteDetaillee(A, 5),
 		])
-		for (const interdit of ['"hash":"', '"salt"', '"sessions"', 'loginAttempts', '_verified', 'resetPassword', 'b@test', '[B]']) {
+		for (const interdit of [
+			'"hash":"',
+			'"salt"',
+			'"sessions"',
+			'loginAttempts',
+			'_verified',
+			'resetPassword',
+			'b@test',
+			'[B]',
+		]) {
 			expect(tout).not.toContain(interdit)
 		}
 		const moi = await ops.moi(A)
-		expect(Object.keys(moi).sort()).toEqual(['company', 'email', 'firstname', 'id', 'lastname', 'phoneNumber', 'profilePicture', 'profilePictureUrl', 'username'])
+		expect(Object.keys(moi).sort()).toEqual([
+			'company',
+			'email',
+			'firstname',
+			'id',
+			'lastname',
+			'phoneNumber',
+			'profilePicture',
+			'profilePictureUrl',
+			'username',
+		])
 	})
 })
 
@@ -225,7 +263,12 @@ describe('corrections de l’ancien admin', () => {
 	})
 
 	it('les dates d’un ingrédient sont enregistrées (l’ancien admin envoyait l’objet entier)', async () => {
-		const res = await ops.creerIngredient(A, { name: 'Ingrédient daté', activated: true, available_date_start: '2026-11-03', available_date_end: '2026-12-31' })
+		const res = await ops.creerIngredient(A, {
+			name: 'Ingrédient daté',
+			activated: true,
+			available_date_start: '2026-11-03',
+			available_date_end: '2026-12-31',
+		})
 		const attrs = (res.data as Doc).attributes as Doc
 		expect([attrs.available_date_start, attrs.available_date_end]).toEqual(['2026-11-03', '2026-12-31'])
 		await expect(ops.creerIngredient(A, { name: 'Ingrédient daté' })).rejects.toMatchObject({ statut: 400 })
@@ -233,7 +276,14 @@ describe('corrections de l’ancien admin', () => {
 	})
 
 	it('les plats cochés dans une catégorie y passent, les décochés la quittent ; la profondeur suit le parent', async () => {
-		const res = await ops.creerCategorie(A, { name: 'Catégorie test', order: '9', depth: '5', menu: '5', category: '10', dishes: ['9'] })
+		const res = await ops.creerCategorie(A, {
+			name: 'Catégorie test',
+			order: '9',
+			depth: '5',
+			menu: '5',
+			category: '10',
+			dishes: ['9'],
+		})
 		const id = (res.data as Doc).id as number
 		const attrs = (res.data as Doc).attributes as Doc
 		expect([attrs.depth, ((attrs.dishes as Doc).data as Doc[]).map(d => d.id)]).toEqual([1, [9]])
@@ -255,17 +305,40 @@ describe('corrections de l’ancien admin', () => {
 	it('supprimer un ingrédient le retire des plats qui le citent', async () => {
 		const res = await ops.creerIngredient(A, { name: 'Ingrédient éphémère', activated: true })
 		const ing = (res.data as Doc).id as number
-		await ops.majPlat(A, 10, { ingredients: [...((await payload.findByID({ collection: 'dishes', id: 10, ...o })).ingredients as number[]), ing] })
+		await ops.majPlat(A, 10, {
+			ingredients: [...((await payload.findByID({ collection: 'dishes', id: 10, ...o })).ingredients as number[]), ing],
+		})
 		await ops.supprimerIngredient(A, ing)
 		expect((await payload.findByID({ collection: 'dishes', id: 10, ...o })).ingredients).not.toContain(ing)
 	})
 
 	it('mot de passe : ancien vérifié, confirmation identique, règle de complexité', async () => {
-		await expect(ops.changerMotDePasse(B, { currentPassword: 'faux', password: 'Nouveau-2026', passwordConfirmation: 'Nouveau-2026' })).rejects.toMatchObject({ statut: 400 })
-		await expect(ops.changerMotDePasse(B, { currentPassword: m.B.motDePasse, password: 'Nouveau-2026', passwordConfirmation: 'Autre-2026' })).rejects.toThrow(/confirmation/)
-		await expect(ops.changerMotDePasse(B, { currentPassword: m.B.motDePasse, password: 'court', passwordConfirmation: 'court' })).rejects.toMatchObject({ statut: 400 })
-		await ops.changerMotDePasse(B, { currentPassword: m.B.motDePasse, password: 'Nouveau-2026', passwordConfirmation: 'Nouveau-2026' })
-		const ok = await payload.login({ collection: 'users', data: { email: 'b@test.formenu.localhost', password: 'Nouveau-2026' } })
+		await expect(
+			ops.changerMotDePasse(B, {
+				currentPassword: 'faux',
+				password: 'Nouveau-2026',
+				passwordConfirmation: 'Nouveau-2026',
+			})
+		).rejects.toMatchObject({ statut: 400 })
+		await expect(
+			ops.changerMotDePasse(B, {
+				currentPassword: m.B.motDePasse,
+				password: 'Nouveau-2026',
+				passwordConfirmation: 'Autre-2026',
+			})
+		).rejects.toThrow(/confirmation/)
+		await expect(
+			ops.changerMotDePasse(B, { currentPassword: m.B.motDePasse, password: 'court', passwordConfirmation: 'court' })
+		).rejects.toMatchObject({ statut: 400 })
+		await ops.changerMotDePasse(B, {
+			currentPassword: m.B.motDePasse,
+			password: 'Nouveau-2026',
+			passwordConfirmation: 'Nouveau-2026',
+		})
+		const ok = await payload.login({
+			collection: 'users',
+			data: { email: 'b@test.formenu.localhost', password: 'Nouveau-2026' },
+		})
 		expect(ok.user?.id).toBe(m.B.user.id)
 	})
 
@@ -273,24 +346,41 @@ describe('corrections de l’ancien admin', () => {
 		const [img] = await ops.envoyerImage(A, { data: PNG, mimetype: 'image/png', name: 'plat.png', size: PNG.length })
 		const doc = await payload.findByID({ collection: 'media', id: img.id as number, ...o })
 		expect(doc.company).toBe(1)
-		await expect(ops.envoyerImage(A, { data: Buffer.from('<svg/>'), mimetype: 'image/svg+xml', name: 'x.svg', size: 6 })).rejects.toBeTruthy()
+		await expect(
+			ops.envoyerImage(A, { data: Buffer.from('<svg/>'), mimetype: 'image/svg+xml', name: 'x.svg', size: 6 })
+		).rejects.toBeTruthy()
 		await payload.delete({ collection: 'media', id: img.id as number, ...o })
 	})
 })
 
 describe('gestion des cartes (L7)', () => {
 	it('créer, régler, ordonner, supprimer une carte', async () => {
-		const creee = await ops.creerCarte(A, { title: 'Carte du midi', description: 'Le midi', available_date_start: '2026-11-01', available_date_end: '2026-12-01', color: 'cyan-500' })
+		const creee = await ops.creerCarte(A, {
+			title: 'Carte du midi',
+			description: 'Le midi',
+			available_date_start: '2026-11-01',
+			available_date_end: '2026-12-01',
+			color: 'cyan-500',
+		})
 		const id = (creee.data as Doc).id as number
 		const lue = await ops.carte(A, id)
-		expect([lue.title, lue.activated, lue.available_date_start, lue.available_date_end, lue.color]).toEqual(['Carte du midi', false, '2026-11-01', '2026-12-01', 'cyan-500'])
-		await expect(ops.majCarte(A, id, { available_date_start: '2026-12-02', available_date_end: '2026-12-01' })).rejects.toMatchObject({ statut: 400 })
+		expect([lue.title, lue.activated, lue.available_date_start, lue.available_date_end, lue.color]).toEqual([
+			'Carte du midi',
+			false,
+			'2026-11-01',
+			'2026-12-01',
+			'cyan-500',
+		])
+		await expect(
+			ops.majCarte(A, id, { available_date_start: '2026-12-02', available_date_end: '2026-12-01' })
+		).rejects.toMatchObject({ statut: 400 })
 		await expect(ops.majCarte(A, id, { color: 'red;background:url(x)' })).rejects.toMatchObject({ statut: 400 })
 		await ops.majCarte(A, id, { title: 'Carte du soir', activated: true })
 
 		const entrees = ((await ops.creerCategorie(A, { name: 'Entrées', order: 1, menu: id })).data as Doc).id as number
 		const plats = ((await ops.creerCategorie(A, { name: 'Plats', order: 2, menu: id })).data as Doc).id as number
-		const chaud = ((await ops.creerCategorie(A, { name: 'Chaud', order: 1, menu: id, category: plats })).data as Doc).id as number
+		const chaud = ((await ops.creerCategorie(A, { name: 'Chaud', order: 1, menu: id, category: plats })).data as Doc)
+			.id as number
 		const p1 = ((await ops.creerPlat(A, { name: 'Soupe', order: 1, category: entrees })).data as Doc).id as number
 		const p2 = ((await ops.creerPlat(A, { name: 'Salade', order: 2, category: entrees })).data as Doc).id as number
 
@@ -322,14 +412,24 @@ describe('feuille de l’admin', () => {
 	// n'existaient pas dans sa feuille. Les écrire dans un composant ou une page les ferait naître et changerait le
 	// rendu de tous les champs (constaté : bordure des champs plus foncée avec border-cyan-900/25).
 	it('aucune classe de customConfNextui absente de l’ancienne feuille n’est écrite dans un fichier lu par Tailwind', () => {
-		const interdites = ['text-gray-700', 'text-gray-700/90', 'placeholder:text-gray-700/25', 'border-cyan-900/25', 'group-data-[focused=true]:bg-gray-200', '!cursor-text']
+		const interdites = [
+			'text-gray-700',
+			'text-gray-700/90',
+			'placeholder:text-gray-700/25',
+			'border-cyan-900/25',
+			'group-data-[focused=true]:bg-gray-200',
+			'!cursor-text',
+		]
 		const fichiers = (dossier: string): string[] =>
 			readdirSync(dossier).flatMap(n => {
 				const c = path.join(dossier, n)
 				return statSync(c).isDirectory() ? fichiers(c) : /\.(jsx?|tsx?|mdx)$/.test(n) ? [c] : []
 			})
 		const racine = path.join(__dirname, '..', '..', 'src')
-		const trouvees = [...fichiers(path.join(racine, 'components', 'gestion')), ...fichiers(path.join(racine, 'app', '(gestion)'))].flatMap(f => {
+		const trouvees = [
+			...fichiers(path.join(racine, 'components', 'gestion')),
+			...fichiers(path.join(racine, 'app', '(gestion)')),
+		].flatMap(f => {
 			const jetons = readFileSync(f, 'utf8').split(/[\s"'`{}]+/)
 			return interdites.filter(c => jetons.includes(c)).map(c => `${path.relative(racine, f)} : ${c}`)
 		})

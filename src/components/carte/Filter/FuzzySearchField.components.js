@@ -9,18 +9,12 @@ import { useFilterStore } from '@/lib/carte/providers/useFilterStore'
  * `dishes` are the dishes of the current category. They are loaded on the
  * server (see Nav.components.js): this component must not call the API itself.
  */
-export function FuzzySearchFieldComponents({
-	dishes,
-	content_website_from_company,
-}) {
+export function FuzzySearchFieldComponents({ dishes, content_website_from_company }) {
 	const searchRef = useRef(null)
 	const [query, setQuery] = useState('')
 	const [active, setActive] = useState(false)
 	const [results, setResults] = useState([])
-	const fuse = useMemo(
-		() => (dishes ? new Fuse(dishes, fuze_config) : null),
-		[dishes]
-	)
+	const fuse = useMemo(() => (dishes ? new Fuse(dishes, fuze_config) : null), [dishes])
 	const setDataStore = useFilterStore(state => state.setData)
 	const setSearchTerms = useFilterStore(state => state.setSearchTerms)
 	const searchTerms = useFilterStore(state => state.searchTerms)
@@ -74,11 +68,7 @@ export function FuzzySearchFieldComponents({
 	}, [searchTerms])
 
 	return (
-		<div
-			className={
-				'relative flex w-full max-w-lg items-center justify-end shadow-xl'
-			}
-		>
+		<div className={'relative flex w-full max-w-lg items-center justify-end shadow-xl'}>
 			<input
 				className={`flex w-full items-center rounded-l-lg border border-${
 					content_website_from_company?.color ?? 'blue'

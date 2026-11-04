@@ -3,14 +3,7 @@ import Image from 'next/image'
 import { useState } from 'react'
 import { uploadFile } from '@/lib/gestion/services/uploadFile'
 
-export function InputDropzoneImageDishComponent({
-	control,
-	errors,
-	name,
-	uploadedImage,
-	setUploadedImage,
-	session,
-}) {
+export function InputDropzoneImageDishComponent({ control, errors, name, uploadedImage, setUploadedImage, session }) {
 	const [uploading, setUploading] = useState(false)
 
 	const handleFileChange = async event => {
@@ -34,13 +27,10 @@ export function InputDropzoneImageDishComponent({
 	return (
 		<div className={'flex flex-col gap-4'}>
 			<div className={'flex flex-col gap-2'}>
-				<h2 className={'font-kanit text-lg font-medium'}>
-					Image de présentation du plat
-				</h2>
+				<h2 className={'font-kanit text-lg font-medium'}>Image de présentation du plat</h2>
 				<p className={'text-sm italic'}>
-					Vous pouvez présenter une image de votre plat, elle permettra à vos
-					clients de se trouver plus simplement dans les choix qui lui sont
-					proposés
+					Vous pouvez présenter une image de votre plat, elle permettra à vos clients de se trouver plus simplement dans
+					les choix qui lui sont proposés
 				</p>
 			</div>
 			<div className="group relative flex w-full items-center justify-center rounded-md border border-cyan-900/50 bg-cyan-900/10 p-4">
@@ -49,9 +39,7 @@ export function InputDropzoneImageDishComponent({
 						src={uploadedImage.url}
 						fill={true}
 						alt={uploadedImage.alternativeText ?? 'présentation'}
-						className={
-							'pointer-events-none z-10 object-cover opacity-100 transition group-hover:opacity-0'
-						}
+						className={'pointer-events-none z-10 object-cover opacity-100 transition group-hover:opacity-0'}
 					/>
 				)}
 				<label
@@ -75,19 +63,11 @@ export function InputDropzoneImageDishComponent({
 							/>
 						</svg>
 						<p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
-							<span className="font-semibold">Cliquez</span> ou glissez-déposez
-							une image ici.
+							<span className="font-semibold">Cliquez</span> ou glissez-déposez une image ici.
 						</p>
-						<p className="text-xs text-gray-500 dark:text-gray-400">
-							PNG, JPG, WEBP jusqu&apos;à 1MB
-						</p>
+						<p className="text-xs text-gray-500 dark:text-gray-400">PNG, JPG, WEBP jusqu&apos;à 1MB</p>
 					</div>
-					<input
-						id="dropzone-file"
-						type="file"
-						className="hidden"
-						onChange={handleFileChange}
-					/>
+					<input id="dropzone-file" type="file" className="hidden" onChange={handleFileChange} />
 				</label>
 			</div>
 		</div>

@@ -9,8 +9,7 @@ export const useMenusStore = create(set => ({
 
 	// for the modal on the update section (cartes/[id]/page.js)
 	lastDishClicked: {},
-	setLastDishClicked: lastDishClicked =>
-		set({ lastDishClicked: lastDishClicked }),
+	setLastDishClicked: lastDishClicked => set({ lastDishClicked: lastDishClicked }),
 
 	// ingredients list
 	ingredients: {},

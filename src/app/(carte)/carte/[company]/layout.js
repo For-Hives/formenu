@@ -4,43 +4,30 @@ import Image from 'next/image'
 
 export async function generateMetadata({ params }) {
 	// fetch data
-	const content_website_from_company = await getAllData_FromCompany(
-		(await params).company
-	)
+	const content_website_from_company = await getAllData_FromCompany((await params).company)
 
 	return {
-		title:
-			content_website_from_company?.metadata_title ||
-			'ForMenu la carte digitale pour les restaurateurs',
+		title: content_website_from_company?.metadata_title || 'ForMenu la carte digitale pour les restaurateurs',
 		description:
-			content_website_from_company?.metadata_description ||
-			"La carte qui s'adapte réellement à votre restaurant",
+			content_website_from_company?.metadata_description || "La carte qui s'adapte réellement à votre restaurant",
 	}
 }
 
 export default async function Layout({ params, children }) {
-	const content_website_from_company = await getAllData_FromCompany(
-		(await params).company
-	)
+	const content_website_from_company = await getAllData_FromCompany((await params).company)
 
 	return (
-		<section
-			className={`px-2 py-24 sm:px-4 sm:py-20 font-${content_website_from_company?.fonts} text-gray-950`}
-		>
+		<section className={`px-2 py-24 sm:px-4 sm:py-20 font-${content_website_from_company?.fonts} text-gray-950`}>
 			<div className={'flex w-full items-center justify-center gap-4 sm:gap-8'}>
 				<Image
-					src={`${
-						content_website_from_company?.home_image?.url ?? '/logo.svg'
-					}`}
+					src={`${content_website_from_company?.home_image?.url ?? '/logo.svg'}`}
 					width={50}
 					height={50}
 					alt={'logo_restaurant'}
 					className={'h-8 w-8 sm:h-12 sm:w-12'}
 				/>
 				<div className={'flex flex-col gap-1 sm:gap-2'}>
-					<h1
-						className={`formenu-h1 font-${content_website_from_company?.fonts_title}`}
-					>
+					<h1 className={`formenu-h1 font-${content_website_from_company?.fonts_title}`}>
 						{`${content_website_from_company?.home_title}`}
 					</h1>
 					<h2
@@ -58,9 +45,7 @@ export default async function Layout({ params, children }) {
 								alt={'Background restaurant'}
 							/>
 							<CardBackgroundComponents
-								placementClassName={
-									'-z-10 -left-40 top-1/2 rotate-30 translate-y-[-50%]'
-								}
+								placementClassName={'-z-10 -left-40 top-1/2 rotate-30 translate-y-[-50%]'}
 								src={`${content_website_from_company?.home_background_images[1]?.url}`}
 								alt={'Background restaurant 2'}
 							/>

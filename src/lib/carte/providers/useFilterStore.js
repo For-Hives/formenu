@@ -23,18 +23,14 @@ const checkDietRecursive = (dish, diet) => {
 
 const checkAllergensRecursive = (dish, selectedAllergens) => {
 	// Check allergens for the current dish
-	const hasAllergen = selectedAllergens.some(
-		allergen => dish?.allergens[allergen]
-	)
+	const hasAllergen = selectedAllergens.some(allergen => dish?.allergens[allergen])
 
 	// If the dish has an allergen, return false
 	if (hasAllergen) return false
 
 	// If the dish has subdishes, check allergens recursively for each subdish
 	if (dish.dishes) {
-		return dish.dishes.every(subdish =>
-			checkAllergensRecursive(subdish, selectedAllergens)
-		)
+		return dish.dishes.every(subdish => checkAllergensRecursive(subdish, selectedAllergens))
 	}
 
 	// If there are no subdishes or if no subdishes have the allergens, return true
@@ -63,8 +59,7 @@ export const useFilterStore = create(set => ({
 
 	setSelectedOptionSort: option => {
 		set(state => ({
-			selectedOptionSort:
-				optionsSortData.find(o => o.key === option) || state.selectedOptionSort,
+			selectedOptionSort: optionsSortData.find(o => o.key === option) || state.selectedOptionSort,
 		}))
 	},
 

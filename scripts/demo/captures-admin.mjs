@@ -24,7 +24,8 @@ const env = Object.fromEntries(
 		.map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)])
 )
 const base = process.argv[2] || 'http://127.0.0.1:3360'
-if (!['127.0.0.1', 'localhost'].includes(new URL(base).hostname)) throw new Error('captures refusées hors de la machine')
+if (!['127.0.0.1', 'localhost'].includes(new URL(base).hostname))
+	throw new Error('captures refusées hors de la machine')
 
 const ECRANS = [
 	{ nom: 'tableau-de-bord', chemin: '/admin' },
@@ -34,8 +35,14 @@ const ECRANS = [
 ]
 
 const navigateur = await chromium.launch()
-const contexte = await navigateur.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR', timezoneId: 'Europe/Paris' })
-await contexte.route('**/*', r => (['127.0.0.1', 'localhost'].includes(new URL(r.request().url()).hostname) ? r.continue() : r.abort()))
+const contexte = await navigateur.newContext({
+	viewport: { width: 1440, height: 900 },
+	locale: 'fr-FR',
+	timezoneId: 'Europe/Paris',
+})
+await contexte.route('**/*', r =>
+	['127.0.0.1', 'localhost'].includes(new URL(r.request().url()).hostname) ? r.continue() : r.abort()
+)
 const page = await contexte.newPage()
 try {
 	await page.goto(`${base}/admin/connexion`, { waitUntil: 'networkidle' })
@@ -53,8 +60,11 @@ try {
 		await page.waitForTimeout(1500)
 		const png = await page.screenshot({ animations: 'disabled' })
 		const texte = await page.locator('body').innerText()
-		if (!texte.includes('Camille') && e.nom !== 'plat') throw new Error(`${e.nom} : compte de test attendu dans le bandeau`)
-		await sharp(png).webp({ quality: 82 }).toFile(path.join(SORTIE, `${e.nom}.webp`))
+		if (!texte.includes('Camille') && e.nom !== 'plat')
+			throw new Error(`${e.nom} : compte de test attendu dans le bandeau`)
+		await sharp(png)
+			.webp({ quality: 82 })
+			.toFile(path.join(SORTIE, `${e.nom}.webp`))
 		console.log(`ok ${e.nom}`)
 	}
 } finally {

@@ -77,7 +77,15 @@ function allergenesStrapi(dish) {
  * @param {object[]} [p.medias] médias référencés
  * @returns {object} un élément de la réponse de /api/all-company
  */
-export function restaurantStrapi({ company, menus = [], categories = [], dishes = [], ingredients = [], typeDishes = [], medias = [] }) {
+export function restaurantStrapi({
+	company,
+	menus = [],
+	categories = [],
+	dishes = [],
+	ingredients = [],
+	typeDishes = [],
+	medias = [],
+}) {
 	const parMedia = new Map(medias.map(m => [m.id, m]))
 	const parIngredient = new Map(ingredients.map(i => [i.id, i]))
 	const parType = new Map(typeDishes.map(t => [t.id, t]))
@@ -142,7 +150,13 @@ export function restaurantStrapi({ company, menus = [], categories = [], dishes 
 	const categoriesTriees = [...categories].sort(parOrdre)
 	const platsTries = [...dishes].sort(parOrdre)
 
-	const enfantStrapi = c => ({ id: c.id, name: c.name, depth: c.depth ?? null, order: c.order ?? null, icon: media(parMedia, c.icon) })
+	const enfantStrapi = c => ({
+		id: c.id,
+		name: c.name,
+		depth: c.depth ?? null,
+		order: c.order ?? null,
+		icon: media(parMedia, c.icon),
+	})
 
 	const categorieStrapi = c => ({
 		id: c.id,
