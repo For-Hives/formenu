@@ -54,6 +54,11 @@ npm run dev                     # http://localhost:3360 (même port que SERVER_U
   (`actions.ts`) ; les opérations (`serveur/operations.ts`) appellent l'API locale avec `{ user, overrideAccess: false }`
   et rendent le format de l'ancienne API (`serveur/strapi.ts`, liste blanche). Variable du seed : `FORMENU_DEMO_USERNAME`
   (« Bonjour … » de la page de connexion).
+- Cadre de l'admin (04/11/2026) : `src/components/gestion/Cadre/CadreAdmin.component.tsx` sur chaque page connectée
+  (barre latérale à partir de `lg`, barre du haut et menu en dessous ; liens dans `src/lib/gestion/navigation.ts`).
+  Tutoriel : `/admin/tutoriel`, visite guidée (`src/components/gestion/Tutoriel/`) dont les chapitres et les étapes
+  sont dans `src/lib/gestion/tutoriel/chapitres.ts` ; les éléments expliqués portent un attribut `data-tuto`
+  (vérifié par `tests/int/tutoriel.int.spec.ts`). Progression gardée par compte dans le navigateur (localStorage).
 - Comptes (lot L8) : `src/lib/gestion/serveur/compte.ts` (inscription en une transaction : restaurant hors ligne +
   compte restaurateur non vérifié ; confirmation de l'email, qui met le restaurant en ligne ; mot de passe oublié),
   `src/lib/gestion/actions-compte.ts` (Server Actions), `src/lib/gestion/serveur/limites.ts` (limites de tentatives
