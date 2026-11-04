@@ -27,7 +27,6 @@ type CategorieOrdonnee = CarteCategory & { order: number; depth: number }
 /**
  * Get all content-website (global `site` de Payload)
  * @private
- * @returns {Promise<any>}
  */
 const getContentWebsite = cache(async () => lireContenuSite(await payload()))
 
