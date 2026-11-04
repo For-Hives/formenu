@@ -24,8 +24,9 @@ const nextConfig: NextConfig = {
 	experimental: {
 		// Plusieurs layouts racines (vitrine, carte, gestion, payload) : la 404 globale a son propre document.
 		globalNotFound: true,
-		// Images de l'admin envoyées par Server Action : 1 Mo par image (vérifié par Payload) plus l'enveloppe multipart.
-		serverActions: { bodySizeLimit: '2mb' },
+		// Images de l'admin envoyées par Server Action : 5 Mo par image (src/lib/regles-images.ts, vérifié par
+		// Payload) plus l'enveloppe multipart. Au-delà, Next refuse le corps avant l'action (message côté client).
+		serverActions: { bodySizeLimit: '6mb' },
 	},
 	webpack: webpackConfig => {
 		webpackConfig.resolve.extensionAlias = {

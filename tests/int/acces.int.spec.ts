@@ -267,7 +267,7 @@ describe('écriture', () => {
 		).rejects.toThrow()
 	})
 
-	it('un restaurateur n’envoie ni SVG ni fichier de plus de 1 Mo ; le média reçu est rangé chez lui', async () => {
+	it('un restaurateur n’envoie ni SVG ni fichier de plus de 5 Mo ; le média reçu est rangé chez lui', async () => {
 		const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>')
 		await expect(
 			payload.create({
@@ -277,11 +277,11 @@ describe('écriture', () => {
 				...comme(m.A.user),
 			})
 		).rejects.toThrow()
-		// Bruit aléatoire : un PNG qui reste au-dessus de 1 Mo même réencodé.
-		const gros = await sharp(randomBytes(800 * 800 * 3), { raw: { width: 800, height: 800, channels: 3 } })
+		// Bruit aléatoire : un PNG qui reste au-dessus de 5 Mo même réencodé.
+		const gros = await sharp(randomBytes(1400 * 1400 * 3), { raw: { width: 1400, height: 1400, channels: 3 } })
 			.png()
 			.toBuffer()
-		expect(gros.length).toBeGreaterThan(1024 * 1024)
+		expect(gros.length).toBeGreaterThan(5 * 1024 * 1024)
 		await expect(
 			payload.create({
 				collection: 'media',

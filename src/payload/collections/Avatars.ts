@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { APIError } from 'payload'
-
+import { MESSAGE_FORMAT, MESSAGE_TAILLE } from '../../lib/regles-images'
 import { estSuperAdmin, idDe } from '../acces'
 import { dossierFichiers } from '../fichiers'
 import { FORMATS_RESTAURATEUR, TAILLE_MAX_RESTAURATEUR } from './Media'
@@ -24,13 +24,10 @@ export const Avatars: CollectionConfig = {
 			({ data, operation, originalDoc, req }) => {
 				if (estSuperAdmin(req) || !req.user) return data
 				const fichier = req.file
-				if (
-					fichier &&
-					(!FORMATS_RESTAURATEUR.includes(fichier.mimetype) ||
-						Math.max(fichier.size ?? 0, Number(data.filesize) || 0) > TAILLE_MAX_RESTAURATEUR)
-				) {
-					throw new APIError('Image PNG, JPG ou WEBP de 1 Mo au maximum.', 400, undefined, true)
-				}
+				if (fichier && !FORMATS_RESTAURATEUR.includes(fichier.mimetype))
+					throw new APIError(MESSAGE_FORMAT, 400, undefined, true)
+				if (fichier && Math.max(fichier.size ?? 0, Number(data.filesize) || 0) > TAILLE_MAX_RESTAURATEUR)
+					throw new APIError(MESSAGE_TAILLE, 400, undefined, true)
 				if (operation === 'update' && idDe(originalDoc?.owner) !== idDe(req.user.id))
 					throw new APIError('Interdit', 403)
 				data.owner = req.user.id

@@ -53,6 +53,19 @@ export function jourPayload(v: unknown): string | null {
 	return Number.isNaN(d.getTime()) ? null : d.toISOString()
 }
 
+/**
+ * URL d'un fichier servi par Payload, rendue relative à la racine du site (chemin et paramètres gardés).
+ * Payload la rend absolue (SERVER_URL) : sur un autre hôte (beta.formenu.fr, app.formenu.fr, localhost) elle
+ * pointait ailleurs, et next/image la refusait (hôte absent de `images.remotePatterns`), ce qui cassait
+ * l'aperçu de chaque image envoyée. Avec S3, Payload ajoute `?prefix=media` : il est gardé. Une URL externe
+ * (anciens médias R2) reste telle quelle.
+ */
+export function urlMemeOrigine(url: unknown): string | null {
+	if (typeof url !== 'string' || !url) return null
+	const m = /^https?:\/\/[^/?#]+(\/api\/(?:media|avatars)\/file\/[^#]*)$/i.exec(url)
+	return m ? m[1] : url
+}
+
 /** Média (upload Strapi). */
 export function mediaStrapi(v: unknown): MediaStrapi | null {
 	const m = objet(v)
@@ -64,7 +77,7 @@ export function mediaStrapi(v: unknown): MediaStrapi | null {
 		if (!taille || typeof taille.url !== 'string') continue
 		formats[nom] = {
 			ext: extension(texte(taille.filename)),
-			url: taille.url,
+			url: urlMemeOrigine(taille.url) as string,
 			mime: texte(taille.mimeType),
 			name: texte(taille.filename),
 			path: null,
@@ -84,7 +97,7 @@ export function mediaStrapi(v: unknown): MediaStrapi | null {
 		ext: extension(texte(m.filename)),
 		mime: texte(m.mimeType),
 		size: nombre(m.filesize) !== null ? Math.round((m.filesize as number) / 10) / 100 : null,
-		url: texte(m.url),
+		url: urlMemeOrigine(m.url),
 		previewUrl: null,
 		provider: 'payload',
 		provider_metadata: null,

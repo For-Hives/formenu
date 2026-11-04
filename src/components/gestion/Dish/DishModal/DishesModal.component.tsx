@@ -222,7 +222,8 @@ export const DishesModal = forwardRef<
 			type_dish: (typeDishesFromStore as EntreeRest<AttributsTypePlat>[]).find(
 				typeDish => typeDish.id.toString() === data.type_dish.toString()
 			),
-			image: uploadedImage, // Assuming uploadedImage is already in the desired format
+			// Sans nouvelle image, le plat garde la sienne (et le tableau aussi).
+			image: uploadedImage ?? lastDishClicked.image ?? null,
 		}
 
 		// if isAddMode is true, then we are adding a new dish
