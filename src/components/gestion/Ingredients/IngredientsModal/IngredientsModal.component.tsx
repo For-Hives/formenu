@@ -135,7 +135,7 @@ export const IngredientsModal = forwardRef<
 				onOpenChange={onOpenChange}
 				scrollBehavior="inside"
 				classNames={{
-					base: '!w-[70vw] max-w-[70vw]',
+					base: '!w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] lg:!w-[70vw] lg:max-w-[70vw]',
 					header: 'border-b-[1px] border-[#f0f9ff]',
 					footer: 'border-t-[1px] border-[#f0f9ff]',
 				}}
@@ -145,8 +145,8 @@ export const IngredientsModal = forwardRef<
 						{isAddMode ? 'Ajouter un nouvel ingrédient' : `Modifier l’ingrédient ${ingredientToEdit?.id}`}
 					</ModalHeader>
 					<ModalBody>
-						<div className={'grid h-full w-full grid-cols-12 gap-16 p-8'}>
-							<div className={'col-span-7 flex flex-col gap-6'}>
+						<div className={'grid h-full w-full grid-cols-12 gap-6 p-0 sm:p-4 lg:gap-16 lg:p-8'}>
+							<div className={'col-span-12 flex min-w-0 flex-col gap-6 lg:col-span-7'}>
 								<InputNameIngredientComponent
 									control={control}
 									errors={errors}
@@ -161,7 +161,7 @@ export const IngredientsModal = forwardRef<
 									isAddMode={isAddMode}
 								/>
 							</div>
-							<div className={'col-span-5 flex flex-col gap-6'}>
+							<div className={'col-span-12 flex min-w-0 flex-col gap-6 lg:col-span-5'}>
 								<InputDateIngredientComponent
 									control={control}
 									errors={errors}

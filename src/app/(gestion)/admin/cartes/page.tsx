@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import CadreCartesComponent from '@/components/gestion/Cartes/CadreCartes.component'
+import CadreAdminComponent from '@/components/gestion/Cadre/CadreAdmin.component'
 import ToggleMenuComponent from '@/components/gestion/Toggle/ToggleMenu.component'
 import { lienCartePublique } from '@/lib/gestion/lienCarte'
 import { periode } from '@/lib/gestion/periode'
@@ -19,12 +19,12 @@ export default async function Cartes() {
 
 	if (!companySlug) {
 		return (
-			<CadreCartesComponent>
+			<CadreAdminComponent>
 				<div className="rounded border border-yellow-400 bg-yellow-100 p-4">
 					<h2 className="font-bold text-yellow-800">Aucune entreprise associée</h2>
 					<p>Votre compte n&apos;est pas associé à une entreprise. Contactez un administrateur.</p>
 				</div>
-			</CadreCartesComponent>
+			</CadreAdminComponent>
 		)
 	}
 
@@ -33,9 +33,9 @@ export default async function Cartes() {
 	const lienPublic = lienCartePublique(companySlug)
 
 	return (
-		<CadreCartesComponent>
+		<CadreAdminComponent>
 			<div className="flex flex-wrap items-end justify-between gap-4">
-				<div className={'flex min-w-0 flex-col gap-2'}>
+				<div className={'flex min-w-0 flex-col gap-2'} data-tuto="cartes-entete">
 					<h1>Mes cartes</h1>
 					<span>Créez vos cartes, mettez-les en ligne ou hors ligne, et organisez leurs sections et leurs plats.</span>
 				</div>
@@ -45,20 +45,28 @@ export default async function Cartes() {
 							href={lienPublic}
 							target="_blank"
 							rel="noopener"
+							data-tuto="cartes-publique"
 							className={`${bouton} border border-sky-900/30 bg-white text-sky-900 hover:bg-sky-50`}
 						>
 							<i aria-hidden="true" className="fi fi-rr-eye flex"></i>
 							Voir la carte publique
 						</a>
 					)}
-					<Link href="/admin/cartes/nouvelle" className={`${bouton} bg-sky-900 text-white hover:bg-sky-700`}>
+					<Link
+						href="/admin/cartes/nouvelle"
+						data-tuto="cartes-nouvelle"
+						className={`${bouton} bg-sky-900 text-white hover:bg-sky-700`}
+					>
 						<i aria-hidden="true" className="fi fi-rr-plus flex text-xs"></i>
 						Nouvelle carte
 					</Link>
 				</div>
 			</div>
 			{companie_menus.length === 0 && (
-				<div className="flex flex-col items-center gap-4 rounded-xl border-2 border-dashed border-sky-900/20 bg-white px-6 py-12 text-center">
+				<div
+					data-tuto="cartes-vide"
+					className="flex flex-col items-center gap-4 rounded-xl border-2 border-dashed border-sky-900/20 bg-white px-6 py-12 text-center"
+				>
 					<Image src="/icons/menu_icon_carte.svg" alt="" width={64} height={64} />
 					<div className="flex flex-col gap-1">
 						<h2 className="font-bold">Pas encore de carte</h2>
@@ -75,6 +83,7 @@ export default async function Cartes() {
 				{companie_menus.map(menu => (
 					<li
 						key={menu.id}
+						data-tuto="cartes-element"
 						className="flex w-full flex-wrap items-center gap-6 rounded-lg bg-white p-6 shadow-md transition-shadow hover:shadow-xl lg:px-10"
 					>
 						<Image src="/icons/menu_icon_carte.svg" alt="" width={64} height={64} className="shrink-0" />
@@ -91,10 +100,13 @@ export default async function Cartes() {
 							</span>
 						</div>
 						<div className="flex flex-wrap items-center gap-3">
-							<ToggleMenuComponent id={menu.id} activated={menu.activated} titre={menu.title} />
+							<span data-tuto="cartes-interrupteur" className="flex">
+								<ToggleMenuComponent id={menu.id} activated={menu.activated} titre={menu.title} />
+							</span>
 							<Link
 								href={`/admin/cartes/${menu.id}/modifier`}
 								title="Réglages de la carte"
+								data-tuto="cartes-sections"
 								className={`${bouton} bg-sky-900 text-white hover:bg-sky-700`}
 							>
 								<i aria-hidden="true" className="fi fi-rr-settings-sliders flex"></i>
@@ -102,6 +114,7 @@ export default async function Cartes() {
 							</Link>
 							<Link
 								href={`/admin/cartes/${menu.id}`}
+								data-tuto="cartes-fiches"
 								className={`${bouton} border border-sky-900/30 bg-white text-sky-900 hover:bg-sky-50`}
 							>
 								<i aria-hidden="true" className="fi fi-rr-utensils flex"></i>
@@ -111,6 +124,6 @@ export default async function Cartes() {
 					</li>
 				))}
 			</ul>
-		</CadreCartesComponent>
+		</CadreAdminComponent>
 	)
 }

@@ -11,6 +11,7 @@ export function BoutonIcone({
 	desactive,
 	danger,
 	className = '',
+	tuto,
 }: {
 	icone: string
 	libelle: string
@@ -18,6 +19,8 @@ export function BoutonIcone({
 	desactive?: boolean
 	danger?: boolean
 	className?: string
+	/** Repère du tutoriel (data-tuto). */
+	tuto?: string
 }) {
 	// aria-disabled plutôt que disabled : un bouton désactivé perd le focus clavier (après « Monter », le premier
 	// élément voit son bouton « Monter » se désactiver ; le focus resterait sinon sur <body>).
@@ -26,6 +29,7 @@ export function BoutonIcone({
 			type="button"
 			title={libelle}
 			aria-label={libelle}
+			data-tuto={tuto}
 			aria-disabled={desactive || undefined}
 			onClick={() => {
 				if (!desactive) onClick()
@@ -44,10 +48,12 @@ export function Poignee({
 	libelle,
 	attributes,
 	listeners,
+	tuto,
 }: {
 	libelle: string
 	attributes: DraggableAttributes
 	listeners: DraggableSyntheticListeners
+	tuto?: string
 }) {
 	// Pas d'attribut disabled pendant un enregistrement (le focus clavier serait perdu) : useSortable bloque le
 	// glisser et pose aria-disabled.
@@ -56,6 +62,7 @@ export function Poignee({
 			type="button"
 			{...attributes}
 			{...listeners}
+			data-tuto={tuto}
 			aria-label={`Déplacer ${libelle}`}
 			title="Glisser pour déplacer (ou Espace puis flèches au clavier)"
 			className="flex h-9 w-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-sky-900/60 no-underline transition hover:bg-sky-100 hover:text-sky-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700 active:cursor-grabbing aria-disabled:cursor-wait aria-disabled:opacity-40"
@@ -73,6 +80,7 @@ export function Fleches({
 	desactive,
 	onMonter,
 	onDescendre,
+	tuto,
 }: {
 	libelle: string
 	premier: boolean
@@ -80,9 +88,10 @@ export function Fleches({
 	desactive?: boolean
 	onMonter: () => void
 	onDescendre: () => void
+	tuto?: string
 }) {
 	return (
-		<div className="flex">
+		<div className="flex" data-tuto={tuto}>
 			<BoutonIcone
 				icone="fi-rr-angle-small-up"
 				libelle={`Monter ${libelle}`}
@@ -105,11 +114,13 @@ export function NomModifiable({
 	quoi,
 	className = '',
 	onRenommer,
+	tuto,
 }: {
 	nom: string
 	quoi: string
 	className?: string
 	onRenommer: (nom: string) => Promise<boolean>
+	tuto?: string
 }) {
 	const [edition, setEdition] = useState(false)
 	const [valeur, setValeur] = useState(nom)
@@ -140,6 +151,7 @@ export function NomModifiable({
 			<button
 				type="button"
 				onClick={() => setEdition(true)}
+				data-tuto={tuto}
 				title={`Renommer ${quoi}`}
 				aria-label={`Renommer ${quoi} « ${nom} »`}
 				className={`group/nom flex min-w-0 items-center gap-2 rounded-md px-1 text-left no-underline hover:bg-sky-50 ${className}`}
@@ -278,11 +290,12 @@ export function AjoutRapide({
 }
 
 /** Bouton texte discret « + Ajouter … ». */
-export function BoutonAjout({ children, onClick }: { children: ReactNode; onClick: () => void }) {
+export function BoutonAjout({ children, onClick, tuto }: { children: ReactNode; onClick: () => void; tuto?: string }) {
 	return (
 		<button
 			type="button"
 			onClick={onClick}
+			data-tuto={tuto}
 			className="flex w-fit items-center gap-2 rounded-md px-2 py-1 text-sm font-medium text-sky-900 no-underline transition hover:bg-sky-100"
 		>
 			<i aria-hidden="true" className="fi fi-rr-plus flex text-xs"></i>
@@ -295,9 +308,11 @@ export function BoutonAjout({ children, onClick }: { children: ReactNode; onClic
 export function MenuAjout({
 	libelle,
 	choix,
+	tuto,
 }: {
 	libelle: string
 	choix: Array<{ cle: string; texte: string; action: () => void }>
+	tuto?: string
 }) {
 	const [ouvert, setOuvert] = useState(false)
 	const racine = useRef<HTMLDivElement>(null)
@@ -313,6 +328,7 @@ export function MenuAjout({
 	return (
 		<div
 			ref={racine}
+			data-tuto={tuto}
 			className="relative"
 			onKeyDown={e => {
 				if (e.key === 'Escape' && ouvert) {

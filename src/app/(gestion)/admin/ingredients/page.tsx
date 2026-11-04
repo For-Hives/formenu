@@ -1,5 +1,5 @@
+import CadreAdminComponent from '@/components/gestion/Cadre/CadreAdmin.component'
 import { IngredientsTableComponent } from '@/components/gestion/Ingredients/IngredientsTable.component'
-import Nav from '@/components/gestion/Nav/Nav.component'
 import { ingredientsDuRestaurant } from '@/lib/gestion/serveur/operations'
 import { exigerSession } from '@/lib/gestion/serveur/session'
 
@@ -10,12 +10,15 @@ export default async function Home() {
 	const ingredients = await ingredientsDuRestaurant(ctx)
 
 	return (
-		<>
-			<Nav />
-			{/* +4rem -> equivalent of pr-16 / pl-16, space to don't be under the nav bar  */}
-			<main className="flex min-h-screen w-full items-center justify-center overflow-hidden py-8 pl-[calc(250px+4rem)] pr-16">
-				<IngredientsTableComponent ingredientsBase={ingredients} session={session} />
-			</main>
-		</>
+		<CadreAdminComponent>
+			<div className="flex flex-col gap-2" data-tuto="ingredients-entete">
+				<h1>Mes ingrédients</h1>
+				<span className="text-sm sm:text-base">
+					Les ingrédients de vos plats. Un ingrédient désactivé (rupture, saison terminée) masque sur la carte les plats
+					qui le contiennent.
+				</span>
+			</div>
+			<IngredientsTableComponent ingredientsBase={ingredients} session={session} />
+		</CadreAdminComponent>
 	)
 }

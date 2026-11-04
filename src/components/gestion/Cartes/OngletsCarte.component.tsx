@@ -58,6 +58,7 @@ export default function OngletsCarteComponent({
 						type="button"
 						role="tab"
 						id={`onglet-${o.cle}`}
+						data-tuto={`onglet-${o.cle}`}
 						aria-selected={actif === o.cle}
 						aria-controls={`panneau-${o.cle}`}
 						tabIndex={actif === o.cle ? 0 : -1}

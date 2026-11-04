@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import CadreCartesComponent from '@/components/gestion/Cartes/CadreCartes.component'
+import CadreAdminComponent from '@/components/gestion/Cadre/CadreAdmin.component'
 import MenusDetails from '@/components/gestion/Dish/Base/MenusDetails.component'
 import { lienCartePublique } from '@/lib/gestion/lienCarte'
 import { periode } from '@/lib/gestion/periode'
@@ -38,7 +38,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
 		'flex items-center gap-2 rounded-md px-3 py-2 text-sm no-underline transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700'
 
 	return (
-		<CadreCartesComponent>
+		<CadreAdminComponent>
 			<nav aria-label="Fil d'Ariane" className="text-sm">
 				<Link href="/admin/cartes" className="text-sky-900">
 					Mes cartes
@@ -61,7 +61,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
 							{nbPlats} plat{nbPlats > 1 ? 's' : ''}
 						</span>
 					</span>
-					<span className="text-sm">
+					<span className="text-sm" data-tuto="fiches-entete">
 						Fiches complètes des plats : description, prix, ingrédients, allergènes et photo.
 					</span>
 				</div>
@@ -98,6 +98,6 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
 					typeDishes={typeDishes?.data}
 				/>
 			</div>
-		</CadreCartesComponent>
+		</CadreAdminComponent>
 	)
 }

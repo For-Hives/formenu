@@ -1,5 +1,5 @@
+import CadreAdminComponent from '@/components/gestion/Cadre/CadreAdmin.component'
 import CategoriesWrapper from '@/components/gestion/Categories/CategoriesWrapper'
-import Nav from '@/components/gestion/Nav/Nav.component'
 import { cartesDuRestaurant, categoriesDuRestaurant, platsDuRestaurant } from '@/lib/gestion/serveur/operations'
 import { exigerSession } from '@/lib/gestion/serveur/session'
 
@@ -18,18 +18,21 @@ export default async function Home() {
 	const menus = (await cartesDuRestaurant(ctx)).map(({ company, ...menu }) => menu)
 
 	return (
-		<>
-			<Nav />
-			{/* +4rem -> equivalent of pr-16 / pl-16, space to don't be under the nav bar  */}
-			<main className="flex min-h-screen w-full items-center justify-center overflow-hidden py-8 pl-[calc(250px+4rem)] pr-16">
-				<CategoriesWrapper
-					categoriesBase={categoriesBase}
-					session={session}
-					dishes={dishes}
-					menus={menus}
-					categoriesFromParent={categories}
-				/>
-			</main>
-		</>
+		<CadreAdminComponent>
+			<div className="flex flex-col gap-2" data-tuto="categories-entete">
+				<h1>Mes catégories</h1>
+				<span className="text-sm sm:text-base">
+					Les sections et sous-sections de toutes vos cartes, réunies dans un tableau. Pour les ranger dans une carte,
+					l&apos;éditeur de la carte (Mes menus, « Sections et réglages ») est plus simple.
+				</span>
+			</div>
+			<CategoriesWrapper
+				categoriesBase={categoriesBase}
+				session={session}
+				dishes={dishes}
+				menus={menus}
+				categoriesFromParent={categories}
+			/>
+		</CadreAdminComponent>
 	)
 }

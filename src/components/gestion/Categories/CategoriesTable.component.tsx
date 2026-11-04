@@ -205,17 +205,18 @@ export function CategoriesTableComponent({
 	const topContent = useMemo(() => {
 		return (
 			<div className="flex flex-col gap-4">
-				<div className="flex items-end justify-between gap-3">
+				<div className="flex flex-wrap items-end justify-between gap-3">
 					<Input
+						data-tuto="categories-recherche"
 						isClearable
 						className="w-full sm:max-w-[44%]"
-						placeholder="Rechercher un ingrédient..."
+						placeholder="Rechercher une catégorie..."
 						startContent={<SearchIcon />}
 						value={filterValue}
 						onClear={() => onClear()}
 						onValueChange={onSearchChange}
 					/>
-					<div className="flex gap-3">
+					<div className="flex gap-3" data-tuto="categories-ajout">
 						<CategoriesModal
 							ref={modalRef}
 							session={session}
@@ -227,7 +228,7 @@ export function CategoriesTableComponent({
 					</div>
 				</div>
 				<div className="flex items-center justify-between">
-					<span className="text-small text-default-400">Total {categories.length} categories</span>
+					<span className="text-small text-default-400">Total : {categories.length} catégories</span>
 					<label className="flex items-center text-small text-default-400">
 						Éléments par page:
 						<select className="bg-transparent text-small text-default-400 outline-none" onChange={onRowsPerPageChange}>
@@ -300,32 +301,34 @@ export function CategoriesTableComponent({
 				message={`Êtes-vous sûr de vouloir supprimer cette catégorie ?`}
 				onConfirm={handleDeleteConfirmed}
 			/>
-			<Table
-				aria-label="Table des categories"
-				isHeaderSticky
-				bottomContent={bottomContent}
-				bottomContentPlacement="outside"
-				classNames={{
-					wrapper: 'max-h-[75vh]',
-				}}
-				sortDescriptor={sortDescriptor}
-				topContent={topContent}
-				topContentPlacement="outside"
-				onSortChange={setSortDescriptor}
-			>
-				<TableHeader columns={headerColumns}>
-					{column => (
-						<TableColumn key={column.uid} allowsSorting={column.sortable}>
-							{column.name}
-						</TableColumn>
-					)}
-				</TableHeader>
-				<TableBody emptyContent={'Aucun categories trouvé'} items={sortedItems}>
-					{item => (
-						<TableRow key={item.id}>{columnKey => <TableCell>{renderCell(item, columnKey)}</TableCell>}</TableRow>
-					)}
-				</TableBody>
-			</Table>
+			<div className="w-full min-w-0" data-tuto="categories-tableau">
+				<Table
+					aria-label="Table des categories"
+					isHeaderSticky
+					bottomContent={bottomContent}
+					bottomContentPlacement="outside"
+					classNames={{
+						wrapper: 'max-h-[75vh]',
+					}}
+					sortDescriptor={sortDescriptor}
+					topContent={topContent}
+					topContentPlacement="outside"
+					onSortChange={setSortDescriptor}
+				>
+					<TableHeader columns={headerColumns}>
+						{column => (
+							<TableColumn key={column.uid} allowsSorting={column.sortable}>
+								{column.name}
+							</TableColumn>
+						)}
+					</TableHeader>
+					<TableBody emptyContent={'Aucun categories trouvé'} items={sortedItems}>
+						{item => (
+							<TableRow key={item.id}>{columnKey => <TableCell>{renderCell(item, columnKey)}</TableCell>}</TableRow>
+						)}
+					</TableBody>
+				</Table>
+			</div>
 		</>
 	)
 }

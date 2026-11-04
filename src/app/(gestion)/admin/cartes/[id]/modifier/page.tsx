@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import CadreAdminComponent from '@/components/gestion/Cadre/CadreAdmin.component'
 import ArbreCategoriesComponent from '@/components/gestion/Cartes/ArbreCategories.component'
-import CadreCartesComponent from '@/components/gestion/Cartes/CadreCartes.component'
 import FormulaireCarteComponent from '@/components/gestion/Cartes/FormulaireCarte.component'
 import OngletsCarteComponent from '@/components/gestion/Cartes/OngletsCarte.component'
 import SuppressionCarteComponent from '@/components/gestion/Cartes/SuppressionCarte.component'
@@ -25,7 +25,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
 	const lienPublic = lienCartePublique(utilisateur?.company?.slug)
 
 	return (
-		<CadreCartesComponent>
+		<CadreAdminComponent>
 			<nav aria-label="Fil d'Ariane" className="text-sm">
 				<Link href="/admin/cartes" className="text-sky-900">
 					Mes cartes
@@ -45,7 +45,9 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
 					</span>
 				</div>
 				<div className="flex flex-wrap items-center gap-3">
-					<ToggleMenuComponent id={carte.id} activated={carte.activated} titre={carte.title} />
+					<span data-tuto="carte-interrupteur" className="flex">
+						<ToggleMenuComponent id={carte.id} activated={carte.activated} titre={carte.title} />
+					</span>
 					{lienPublic && (
 						<a
 							href={lienPublic}
@@ -59,12 +61,15 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
 					)}
 					<Link
 						href={`/admin/cartes/${carte.id}`}
+						data-tuto="carte-fiches"
 						className="flex items-center gap-2 rounded-md bg-sky-900 px-3 py-2 text-sm text-white no-underline transition hover:bg-sky-700"
 					>
 						<i aria-hidden="true" className="fi fi-rr-utensils flex"></i>
 						Fiches des plats
 					</Link>
-					<SuppressionCarteComponent id={carte.id} titre={carte.title} />
+					<span data-tuto="carte-supprimer" className="flex">
+						<SuppressionCarteComponent id={carte.id} titre={carte.title} />
+					</span>
 				</div>
 			</header>
 			<OngletsCarteComponent
@@ -72,6 +77,6 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
 				structure={<ArbreCategoriesComponent menuId={carte.id as number} arbre={arbre} nonRanges={nonRanges} />}
 				informations={<FormulaireCarteComponent key={carte.updatedAt} carte={carte} />}
 			/>
-		</CadreCartesComponent>
+		</CadreAdminComponent>
 	)
 }
