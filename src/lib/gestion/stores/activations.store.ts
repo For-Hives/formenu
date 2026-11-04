@@ -71,3 +71,10 @@ export async function basculerActivation(
 		return avant
 	}
 }
+
+/** Oublie les valeurs connues (changement de page), sauf celles d'un envoi en cours. Le chemin ne sert qu'au déclenchement. */
+export function oublierActivations(_chemin?: string) {
+	const { valeurs, enCours } = storeActivations.getState()
+	const gardees = Object.fromEntries(Object.entries(valeurs).filter(([cle]) => enCours[cle]))
+	storeActivations.setState({ valeurs: gardees })
+}

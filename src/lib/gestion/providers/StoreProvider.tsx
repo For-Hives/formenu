@@ -1,5 +1,15 @@
 'use client'
-import { createContext, type Dispatch, type ReactNode, type SetStateAction, useContext, useState } from 'react'
+import { usePathname } from 'next/navigation'
+import {
+	createContext,
+	type Dispatch,
+	type ReactNode,
+	type SetStateAction,
+	useContext,
+	useEffect,
+	useState,
+} from 'react'
+import { oublierActivations } from '@/lib/gestion/stores/activations.store'
 
 type Utilisateur = { firstname: string | null; lastname: string | null }
 
@@ -11,6 +21,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 		lastname: null,
 	})
 	const [_company, _setCompany] = useState()
+
+	// Nouvelle page : les interrupteurs repartent des valeurs rendues par le serveur (une carte a pu être
+	// modifiée ailleurs entre-temps). Sur une même page, le store garde la dernière bascule.
+	const chemin = usePathname()
+	useEffect(() => {
+		oublierActivations(chemin)
+	}, [chemin])
 
 	return (
 		<StoreContext.Provider

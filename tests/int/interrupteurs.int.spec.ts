@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import {
 	basculerActivation,
 	cleActivation,
+	oublierActivations,
 	reprendreDuServeur,
 	storeActivations,
 	valeurActivation,
@@ -89,5 +90,17 @@ describe('interrupteurs de l’admin', () => {
 		await bascule
 		reprendreDuServeur(PLAT, null)
 		expect(valeurActivation(PLAT, false)).toBe(true)
+	})
+
+	it('changement de page : les valeurs connues sont oubliées, sauf pendant un envoi', async () => {
+		await basculerActivation(PLAT, false, async () => {}, true)
+		const autre = cleActivation('menus', 5)
+		const envoi = envoiEnAttente()
+		const bascule = basculerActivation(autre, false, () => envoi.promesse, true)
+		oublierActivations('/admin/cartes')
+		expect(valeurActivation(PLAT, true)).toBe(true)
+		expect(valeurActivation(autre, true)).toBe(false)
+		envoi.regler()
+		await bascule
 	})
 })

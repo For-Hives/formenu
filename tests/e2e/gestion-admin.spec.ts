@@ -89,7 +89,7 @@ test('un plat basculé dans sa rangée l’est aussi dans sa modale, et inversem
 	await expect(modale.getByText('Plat activé !')).toBeVisible()
 	await expect(interrupteur).toBeChecked()
 	await fermerNotifications(page)
-	await modale.getByRole('button', { name: 'Close' }).click()
+	await modale.getByRole('button', { name: 'Close', exact: true }).click()
 
 	await page.reload()
 	await expect(page.locator('div.group.relative.grid').first().locator('input[role="switch"]')).toBeChecked()
