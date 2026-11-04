@@ -1,7 +1,6 @@
 'use client'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure } from '@nextui-org/react'
-import Image from 'next/image'
+import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure } from '@nextui-org/react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -378,7 +377,7 @@ export default function MenusDetails({
 	return (
 		<>
 			{!menuFromStore ? (
-				<div>loading</div>
+				<p className="text-sm text-gray-600">Chargement des plats…</p>
 			) : (
 				<>
 					<Modal
@@ -475,47 +474,52 @@ export default function MenusDetails({
 						</ModalContent>
 					</Modal>
 
-					<div className={'absolute right-0 top-0 m-8'}>
-						<Link
-							type={'button'}
-							onClick={() => {
-								onClickAddDish()
-							}}
-							className={'relative flex h-[60px] w-[60px] cursor-pointer items-center justify-center overflow-hidden'}
+					<div className="flex flex-wrap items-center justify-between gap-3">
+						<h2 className="font-bold">Plats de la carte</h2>
+						<Button
+							color="primary"
+							className="!no-underline"
+							startContent={<i aria-hidden="true" className="fi fi-rr-plus flex text-xs"></i>}
+							onPress={() => onClickAddDish()}
 						>
-							<Image
-								src="/icons/add.svg"
-								alt="icon add"
-								width={40}
-								height={40}
-								className={
-									'absolute top-1/2 h-[40px] w-[40px] -translate-x-1/2 ' +
-									'left-1/2 -translate-y-1/2 transform transition-all hover:brightness-110 hover:saturate-150'
-								}
-							/>
-						</Link>
+							Ajouter un plat
+						</Button>
 					</div>
-					{/* Title for the classic page */}
-					<h2>
-						→ <span className={'font-playpen_sans font-black italic'}>&quot;{menu.title}&quot;</span>
-					</h2>
 
-					{/* Description of dishes */}
-					<div className={'flex w-full flex-col gap-8'}>
-						{menuFromStore?.categories?.map(category =>
-							category?.dishes?.map(dish => (
-								<div key={`category${category.id}dish${dish!.id}`} className={'h-full w-full'}>
-									<DishDetailsComponent
-										dish={dish!}
-										menuId={menuFromStore?.id}
-										onOpenModalEdit={onOpen}
-										setLastDishClicked={setLastDishClicked}
-										setIsAddMode={setIsAddMode}
-										onOpendelete={onOpendelete}
-									/>
-								</div>
-							))
+					{/* Plats regroupés par catégorie, dans l'ordre de la carte */}
+					<div className={'flex w-full flex-col gap-6'}>
+						{(menuFromStore?.categories ?? []).every(c => !c?.dishes?.length) && (
+							<p className="rounded-lg border border-dashed border-gray-300 bg-white px-4 py-6 text-center text-sm text-gray-600">
+								Aucun plat dans cette carte pour l&apos;instant. Ajoutez-en un, ou rangez des plats dans ses sections
+								depuis « Sections, ordre et réglages ».
+							</p>
 						)}
+						{menuFromStore?.categories
+							?.filter(category => category?.dishes?.length)
+							.map(category => (
+								<section key={`category${category.id}`} className="flex flex-col gap-3">
+									<h3 className="font-playpen_sans text-lg font-bold">
+										{category.category?.name ? (
+											<span className="font-normal text-gray-500">{category.category.name} · </span>
+										) : null}
+										{category.name}
+									</h3>
+									<ul className="flex flex-col gap-3">
+										{category.dishes.map(dish => (
+											<li key={`category${category.id}dish${dish!.id}`} className={'w-full'}>
+												<DishDetailsComponent
+													dish={dish!}
+													menuId={menuFromStore?.id}
+													onOpenModalEdit={onOpen}
+													setLastDishClicked={setLastDishClicked}
+													setIsAddMode={setIsAddMode}
+													onOpendelete={onOpendelete}
+												/>
+											</li>
+										))}
+									</ul>
+								</section>
+							))}
 					</div>
 				</>
 			)}

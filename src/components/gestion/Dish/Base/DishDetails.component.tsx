@@ -1,13 +1,4 @@
-import {
-	Button,
-	Link,
-	Modal,
-	ModalBody,
-	ModalContent,
-	ModalFooter,
-	ModalHeader,
-	useDisclosure,
-} from '@nextui-org/react'
+import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure } from '@nextui-org/react'
 import Image from 'next/image'
 import ToggleDishComponent from '@/components/gestion/Toggle/ToggleDish.component'
 import type { PlatEnEdition } from '@/lib/gestion/types'
@@ -40,9 +31,7 @@ export function DishDetailsComponent({
 								<p>
 									Voulez vous vraiment supprimer le plat ?
 									<br />
-									<span className={'font-bold italic'}>
-										{dish.name} - {dish.id}
-									</span>
+									<span className={'font-bold italic'}>{dish.name}</span>
 								</p>
 								<p className={'italic text-gray-600'}>⚠️ Attention ! Cette action est irreversible ! ⚠️</p>
 							</ModalBody>
@@ -60,66 +49,42 @@ export function DishDetailsComponent({
 			</Modal>
 			<div
 				key={dish.id}
-				className="group relative grid w-full grid-cols-12 items-center gap-8 rounded-lg bg-white p-8 px-16 shadow-md hover:shadow-xl"
+				className="flex w-full flex-wrap items-center gap-x-4 gap-y-3 rounded-lg bg-white p-4 shadow-md transition hover:shadow-lg sm:flex-nowrap sm:px-6"
 			>
-				<Image src="/icons/food-tray.svg" alt={dish.name as string} width={80} height={80} className="col-span-1" />
-				<div className="col-span-7 flex h-full flex-col">
-					<h2 className={'font-bold'}>
-						{' '}
-						{dish.name} - {dish.id}
-					</h2>
-					<p className={'font-light'}>{dish.description}</p>
+				<Image src="/icons/food-tray.svg" alt="" width={48} height={48} className="hidden shrink-0 sm:block" />
+				<div className="flex min-w-0 flex-1 basis-48 flex-col">
+					<h4 className="break-words font-bold">{dish.name}</h4>
+					{dish.description && <p className="line-clamp-2 text-sm font-light">{dish.description}</p>}
 				</div>
-				<div className="col-span-2 flex h-full flex-col items-center justify-center">
-					<div className={'flex gap-3'}>
-						<Image src="/icons/calendar_menu.svg" alt="icone calendrier" width={25} height={25} />
-						<span className={'text-sm'}>01 Février - 24 Avril</span>
-					</div>
-				</div>
-
-				<div className="col-span-2 flex h-full items-center justify-end">
+				{typeof dish.price === 'number' && (
+					<span className="whitespace-nowrap font-medium tabular-nums">
+						{dish.price.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} €
+					</span>
+				)}
+				<div className="ml-auto flex shrink-0 items-center gap-1">
 					<ToggleDishComponent id={dish.id} activated={dish.activated} nom={dish.name} />
-				</div>
-
-				<div className="absolute -top-4 right-0 z-10 flex items-center justify-start gap-0 p-[10px]">
-					<Link
-						type={'button'}
-						onClick={() => {
+					<Button
+						isIconOnly
+						variant="light"
+						aria-label={`Modifier le plat ${dish.name ?? ''}`}
+						className="!no-underline"
+						onPress={() => {
 							onOpenModalEdit()
 							setLastDishClicked(dish)
 							setIsAddMode(false)
 						}}
-						className={'relative flex h-[60px] w-[60px] items-center justify-center overflow-hidden'}
 					>
-						<Image
-							src="/icons/change.svg"
-							alt="icone crayon"
-							width={40}
-							height={40}
-							className={
-								'absolute left-[100px] top-1/2 h-[40px] w-[40px] -translate-x-1/2 ' +
-								'-translate-y-1/2 transform transition-all hover:brightness-110 hover:saturate-150 group-hover:left-1/2'
-							}
-						/>
-					</Link>
-					<Link
-						type={'button'}
-						onClick={() => {
-							onOpen()
-						}}
-						className={'relative flex h-[60px] w-[60px] items-center justify-center overflow-hidden'}
+						<i aria-hidden="true" className="fi fi-rr-pencil flex text-sky-900"></i>
+					</Button>
+					<Button
+						isIconOnly
+						variant="light"
+						aria-label={`Supprimer le plat ${dish.name ?? ''}`}
+						className="!no-underline"
+						onPress={onOpen}
 					>
-						<Image
-							src="/icons/delete.svg"
-							alt="icone delete"
-							width={40}
-							height={40}
-							className={
-								'absolute left-[100px] top-1/2 h-[40px] w-[40px] -translate-x-1/2 ' +
-								'-translate-y-1/2 transform transition-all hover:brightness-110 hover:saturate-150 group-hover:left-1/2'
-							}
-						/>
-					</Link>
+						<i aria-hidden="true" className="fi fi-rr-trash flex text-red-600"></i>
+					</Button>
 				</div>
 			</div>
 		</>
