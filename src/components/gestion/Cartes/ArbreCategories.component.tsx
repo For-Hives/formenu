@@ -382,8 +382,13 @@ function ListePlats({ categorie, plats, vide }: { categorie: number; plats: Plat
 	return (
 		<div className="flex flex-col gap-2">
 			<SortableContext items={plats.map(p => cle.plat(p.id))} strategy={verticalListSortingStrategy}>
-				{/* Toujours une zone pendant le glisser d'un plat : déposé entre deux plats ou sous le dernier, il va à la fin. */}
-				<ZoneDepot id={cle.zonePlats(categorie)} genre="plat" active={plats.length === 0 || ed.actif === 'plat'}>
+				{/* Zone pendant le glisser d'un plat venu d'ailleurs : déposé entre deux plats ou sous le dernier, il va à la
+				    fin. Pas sur sa propre liste : là, la place la plus proche l'emporte. */}
+				<ZoneDepot
+					id={cle.zonePlats(categorie)}
+					genre="plat"
+					active={plats.length === 0 || (ed.actif === 'plat' && ed.origine !== categorie)}
+				>
 					{plats.length > 0 ? (
 						<ul className="flex flex-col gap-1">
 							{plats.map((p, i) => (
@@ -523,7 +528,9 @@ function CarteSection({ noeud, index, total }: { noeud: NoeudCategorie; index: n
 			<ZoneDepot
 				id={cle.zoneSous(noeud.id)}
 				genre="sous"
-				active={replie || noeud.categories.length === 0 || ed.actif === 'sous'}
+				// Pas sur sa propre section : un dépôt un peu trop haut sur l'en-tête la remettrait à la fin, au lieu de
+				// la place la plus proche (première) que donne la détection par défaut.
+				active={replie || noeud.categories.length === 0 || (ed.actif === 'sous' && ed.origine !== noeud.id)}
 			>
 				<div className="flex flex-wrap items-center gap-2 p-3">
 					<Poignee

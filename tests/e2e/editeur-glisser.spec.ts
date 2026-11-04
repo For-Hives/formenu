@@ -186,6 +186,16 @@ test('glisser-déposer au pointeur entre sections, « Mes plats » et photo d’
 	expect(erreursMobile).toEqual([])
 	await telephone.close()
 
+	// 3 bis. Dans son propre conteneur : « Froides » remonte en tête, même lâchée un peu trop haut (sur l'en-tête de
+	//        sa section) ; « Soupe » passe devant « Tartare ».
+	await page.reload()
+	await glisserSouris(page, 'la sous-section « Froides »', 'Renommer la section « Desserts »')
+	await glisserSouris(page, 'le plat « Soupe »', 'Déplacer le plat « Tartare »')
+	await page.reload()
+	await expect
+		.poll(() => structure(page))
+		.toEqual({ Entrées: {}, Desserts: { Froides: [], Chaudes: ['Soupe', 'Tartare'] } })
+
 	// 4. « Mes plats » : les plats de l'ajout rapide (sans description) s'affichent.
 	await page.goto('/admin/plats')
 	await expect(page.getByRole('gridcell', { name: 'Tartare', exact: true })).toBeVisible()
