@@ -77,19 +77,20 @@ export function BusinessReferralProgram() {
 									</span>
 								</div>
 								<div className={'text-sm text-slate-700'}>
+									{/* biome-ignore format: le {' '} garde le découpage du texte de la v1, sans lui le rendu change de quelques pixels */}
 									<span className={'italic'}>
-										Ainsi, si vous ramenez <b>15 clients</b>, qu&apos;ils signent tous un contrat de 100€ par mois, nous
-										vous donnons <b>1500€</b>
+										Ainsi, si vous ramenez <b>15 clients</b>, qu&apos;ils signent tous un contrat de 100€ par mois, nous vous donnons{' '}
+										<b>1500€</b>
 									</span>
 								</div>
 							</div>
 						</li>
 					</ul>
 					<h2 className="mt-16 text-2xl font-bold tracking-tight text-slate-900">Par où commencer ?</h2>
+					{/* biome-ignore format: le {' '} garde le découpage du texte de la v1, sans lui le rendu change de quelques pixels */}
 					<p className="mt-6">
-						C&apos;est très simple, il vous suffit de lire la suite, de récupérer les informations ci-dessous, de nous
-						poser vos questions, et de nous contacter pour passer un entretien, afin de vous expliquer plus en détail
-						notre programme d&apos;apport d&apos;affaires.
+						C&apos;est très simple, il vous suffit de lire la suite, de récupérer les informations ci-dessous, de nous poser vos questions,{' '}
+						et de nous contacter pour passer un entretien, afin de vous expliquer plus en détail notre programme d&apos;apport d&apos;affaires.
 					</p>
 					<p className="mt-6">
 						Une fois les entretiens terminés, nous vous recontacterons pour vous donner accès aux différentes ressources
