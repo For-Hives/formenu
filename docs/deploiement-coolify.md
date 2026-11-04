@@ -160,13 +160,20 @@ with-secret formenu -- bash -c '
 `openssl rand -hex 32 | jq -Rc '{data:[{key:"PAYLOAD_SECRET",value:.,is_preview:false}]}' | coolify-envs-bulk <uuid>`.
 Les autres variables du §3 ne sont pas secrètes.
 
-### Ce qui reste à Andy
+### Application créée le 04/11/2026
 
-1. Débloquer Resend (offre ou domaine libéré), puis laisser l'agent finir les étapes 1 à 5 ci-dessus.
-2. Créer l'application v2 dans Coolify (§1). Aucune n'existe encore.
-3. Poser les variables du §3 avec les commandes ci-dessus.
-4. Déployer, puis lancer le seed de production (§5) avec `with-secret formenu` et un tunnel vers la base.
-5. Brancher les domaines (§2), et basculer `formenu.fr` et `app.formenu.fr` depuis les anciennes applications.
+- Ressource « formenu-v2 » (uuid `0gxphvoi0cvef1owcnao7nmd`), projet ForHives, environnement production, serveur nexus,
+  Docker Compose sur la branche `v2`.
+- Domaines de préproduction : `beta.formenu.fr` et `app-beta.formenu.fr` (joker `*.formenu.fr` non proxifié, aucun
+  enregistrement DNS ajouté). `SERVER_URL`, `CARTE_HOSTS`, `FORMENU_URL_CARTE`, `FORMENU_ORIGINES` et
+  `NEXT_PUBLIC_URL(_ALT)` pointent sur ces deux noms.
+- Secrets générés sans passer par l'écran ; ceux qu'il faut relire sont dans le trousseau : `app formenu key
+  v2-postgres-password`, `v2-superadmin-password` (compte `andyquatorze@gmail.com`), `v2-demo-password` (compte
+  `demo@formenu.fr`).
+
+Reste : basculer `formenu.fr`, `www.formenu.fr` et `app.formenu.fr` depuis les anciennes applications (§2, §6), après
+les essais sur la préproduction. Au moment de la bascule, remettre les variables du §3 sur les domaines définitifs et
+redéployer (`NEXT_PUBLIC_URL` est figée au build).
 
 ## 5. Premier lancement
 
@@ -176,9 +183,12 @@ et `/cms/create-first-user`) sont fermées dans la collection `Users` elle-même
 super-admin ne vient donc que du seed. Lancer le seed **avant** de brancher les domaines publics.
 
 1. Déployer : les migrations créent le schéma.
-2. Créer le super-admin et le restaurant de démonstration : depuis une machine qui atteint la base (tunnel), avec
-   dans l'environnement `DATABASE_URL`, les **mêmes `S3_*` que l'application**, `FORMENU_SUPERADMIN_*` et
-   `FORMENU_DEMO_*`, lancer `FORMENU_DB_PUSH=0 npm run seed -- --production`. `--production` refuse de tourner sans
+2. Créer le super-admin et le restaurant de démonstration. Avec le compose, le service `seed` s'en charge sans ouvrir
+   la base : poser `FORMENU_SUPERADMIN_*`, `FORMENU_DEMO_*` et `FORMENU_SEED=1`, déployer ; il attend que l'app soit en
+   bonne santé, lance `npm run seed -- --production` dans le réseau du compose, puis s'arrête. Repasser `FORMENU_SEED`
+   à `0` ensuite pour ne pas recharger la démo à chaque déploiement. Sans le compose : depuis une machine qui atteint
+   la base (tunnel), avec dans l'environnement `DATABASE_URL`, les **mêmes `S3_*` que l'application**,
+   `FORMENU_SUPERADMIN_*` et `FORMENU_DEMO_*`, lancer `FORMENU_DB_PUSH=0 npm run seed -- --production`. `--production` refuse de tourner sans
    S3, sans super-admin ou sans `FORMENU_DB_PUSH=0`. Le seed garde les numéros de catégorie des QR codes imprimés.
    Le relancer plus tard (pour rafraîchir la démo) ne touche qu'au restaurant de démo : les types de plat et les
    médias communs sont mis à jour sans être supprimés, et les comptes rattachés à la démo le restent.
