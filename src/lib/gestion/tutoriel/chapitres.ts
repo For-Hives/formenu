@@ -569,7 +569,7 @@ export const chapitres: Chapitre[] = [
 				cible: 'categories-ajout',
 				titre: 'Ajouter une catégorie',
 				texte:
-					'Le formulaire demande le nom, l’ordre, la profondeur, la carte (ou la section parente pour une sous-section) et ses plats.',
+					'Le formulaire demande le nom, l’ordre, la profondeur (0 : section, 1 : sous-section), la carte (ou la section parente pour une sous-section) et ses plats.',
 			},
 			{
 				page: '/admin/categories',
@@ -645,7 +645,7 @@ export const chapitres: Chapitre[] = [
 				cible: 'cartes-qr',
 				titre: 'Le QR code',
 				texte:
-					'Il ouvre votre carte d’un coup de téléphone. Téléchargez-le en PNG pour l’imprimer (chevalets, vitrine, addition), ou en SVG pour un graphiste. Il ne change jamais : vos cartes se mettent à jour derrière.',
+					'Il ouvre votre carte d’un coup de téléphone. Téléchargez-le en PNG pour l’imprimer (chevalets, vitrine, addition), ou en SVG pour un graphiste. Il reste valable quand vos cartes changent : elles se mettent à jour derrière.',
 				sansCible: 'Le bouton « QR code » apparaît ici dès que votre restaurant a son adresse.',
 			},
 			{
