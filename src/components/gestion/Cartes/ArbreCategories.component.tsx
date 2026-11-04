@@ -16,7 +16,6 @@ import {
 	closestCenter,
 	DndContext,
 	type DragEndEvent,
-	type DragOverEvent,
 	DragOverlay,
 	type DragStartEvent,
 	KeyboardSensor,
@@ -129,6 +128,8 @@ type Editeur = {
 	menuId: number
 	/** genre de l'élément en cours de glisser */
 	actif: Genre | null
+	/** conteneur d'origine de l'élément glissé (section d'une sous-section, catégorie d'un plat) */
+	origine: number | null
 	/** un enregistrement est en cours : glisser et flèches attendent */
 	enCours: boolean
 	replies: Set<number>
@@ -148,9 +149,13 @@ type Editeur = {
 const ContexteEditeur = createContext<Editeur | null>(null)
 const useEditeur = () => useContext(ContexteEditeur) as Editeur
 
-/** Élément triable : poignée, styles pendant le glisser, droppable seulement pour le même genre. */
-function useTriable(genre: Genre, id: number, desactiveDepot = false) {
-	const { actif, enCours } = useEditeur()
+/**
+ * Élément triable : poignée, styles pendant le glisser, droppable seulement pour le même genre.
+ * `conteneur` : section (sous-section) ou catégorie (plat) qui le contient. Survolé par un élément venu d'un
+ * autre conteneur, il porte un trait : l'élément sera déposé à sa place (lui et les suivants descendent).
+ */
+function useTriable(genre: Genre, id: number, conteneur: number | null, desactiveDepot = false) {
+	const { actif, enCours, origine } = useEditeur()
 	const triable = useSortable({
 		id: cle[genre](id),
 		data: { genre },
@@ -160,8 +165,11 @@ function useTriable(genre: Genre, id: number, desactiveDepot = false) {
 		transform: CSS.Translate.toString(triable.transform),
 		transition: triable.transition,
 	}
-	return { ...triable, style }
+	const depotIci = triable.isOver && !triable.isDragging && actif === genre && origine !== conteneur
+	return { ...triable, style, depotIci }
 }
+
+const TRAIT_DEPOT = 'shadow-[0_-4px_0_0_#0369a1]'
 
 /** Zone de dépôt d'un conteneur vide ou replié. */
 function ZoneDepot({
@@ -278,7 +286,12 @@ function LignePlat({
 	categorie?: number | null
 }) {
 	const ed = useEditeur()
-	const { setNodeRef, attributes, listeners, style, isDragging } = useTriable('plat', plat.id, horsCarte)
+	const { setNodeRef, attributes, listeners, style, isDragging, depotIci } = useTriable(
+		'plat',
+		plat.id,
+		horsCarte ? NON_RANGES : categorie,
+		horsCarte
+	)
 	const nom = plat.name ?? 'Sans nom'
 	return (
 		<li
@@ -287,7 +300,7 @@ function LignePlat({
 			data-tuto={horsCarte ? 'editeur-plat-non-range' : 'editeur-plat'}
 			className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border bg-white py-1 pl-1 pr-2 transition ${
 				isDragging ? 'border-dashed border-sky-400 opacity-40' : 'border-gray-200 hover:border-sky-200'
-			}`}
+			} ${depotIci ? TRAIT_DEPOT : ''}`}
 		>
 			<Poignee
 				libelle={`le plat « ${nom} »`}
@@ -369,7 +382,8 @@ function ListePlats({ categorie, plats, vide }: { categorie: number; plats: Plat
 	return (
 		<div className="flex flex-col gap-2">
 			<SortableContext items={plats.map(p => cle.plat(p.id))} strategy={verticalListSortingStrategy}>
-				<ZoneDepot id={cle.zonePlats(categorie)} genre="plat" active={plats.length === 0}>
+				{/* Toujours une zone pendant le glisser d'un plat : déposé entre deux plats ou sous le dernier, il va à la fin. */}
+				<ZoneDepot id={cle.zonePlats(categorie)} genre="plat" active={plats.length === 0 || ed.actif === 'plat'}>
 					{plats.length > 0 ? (
 						<ul className="flex flex-col gap-1">
 							{plats.map((p, i) => (
@@ -413,7 +427,7 @@ function CarteSousSection({
 	section: number
 }) {
 	const ed = useEditeur()
-	const { setNodeRef, attributes, listeners, style, isDragging } = useTriable('sous', noeud.id)
+	const { setNodeRef, attributes, listeners, style, isDragging, depotIci } = useTriable('sous', noeud.id, section)
 	const replie = ed.replies.has(noeud.id) || ed.actif === 'sous'
 	const nom = noeud.name ?? 'Sans nom'
 	return (
@@ -423,7 +437,7 @@ function CarteSousSection({
 			data-tuto="editeur-sous-section"
 			className={`rounded-lg border transition ${
 				isDragging ? 'border-dashed border-sky-400 bg-sky-50 opacity-40' : 'border-sky-900/10 bg-sky-50/60'
-			}`}
+			} ${depotIci ? TRAIT_DEPOT : ''}`}
 		>
 			<ZoneDepot id={cle.zonePlats(noeud.id)} genre="plat" active={replie}>
 				<div className="flex flex-wrap items-center gap-2 p-2">
@@ -489,7 +503,7 @@ function CarteSousSection({
 
 function CarteSection({ noeud, index, total }: { noeud: NoeudCategorie; index: number; total: number }) {
 	const ed = useEditeur()
-	const { setNodeRef, attributes, listeners, style, isDragging } = useTriable('section', noeud.id)
+	const { setNodeRef, attributes, listeners, style, isDragging } = useTriable('section', noeud.id, null)
 	const sansSous = noeud.categories.length === 0
 	const finSous: Insertion = { genre: 'sous', parent: noeud.id, position: noeud.categories.length }
 	const replie = ed.replies.has(noeud.id) || ed.actif === 'section'
@@ -505,7 +519,12 @@ function CarteSection({ noeud, index, total }: { noeud: NoeudCategorie; index: n
 				isDragging ? 'border-dashed border-sky-400 opacity-40' : 'border-sky-900'
 			}`}
 		>
-			<ZoneDepot id={cle.zoneSous(noeud.id)} genre="sous" active={replie || noeud.categories.length === 0}>
+			{/* En-tête : zone de dépôt d'une sous-section glissée (elle va à la fin de cette section). */}
+			<ZoneDepot
+				id={cle.zoneSous(noeud.id)}
+				genre="sous"
+				active={replie || noeud.categories.length === 0 || ed.actif === 'sous'}
+			>
 				<div className="flex flex-wrap items-center gap-2 p-3">
 					<Poignee
 						libelle={`la section « ${nom} »`}
@@ -705,11 +724,10 @@ export default function ArbreCategoriesComponent({
 		return closestCenter(a)
 	}
 
-	/** Conteneur visé par `over` pour un plat (catégorie) ou une sous-section (section). */
-	const conteneurVise = (genre: Genre, overId: string | number): number | null => {
+	/** Conteneur visé par `over` pour un plat (catégorie) ou une sous-section (section), lu dans l'état `e`. */
+	const conteneurVise = (e: Etat, genre: Genre, overId: string | number): number | null => {
 		const k = lireCle(overId)
 		if (!k) return null
-		const e = etatRef.current
 		if (genre === 'plat') {
 			if (k.genre === 'plat') return conteneurDuPlat(e, k.id)
 			if (k.genre === 'zonePlats') return k.id
@@ -721,35 +739,23 @@ export default function ArbreCategoriesComponent({
 		return null
 	}
 
+	const [origine, setOrigine] = useState<number | null>(null)
+
 	const onDragStart = ({ active }: DragStartEvent) => {
-		avantGlisser.current = etatRef.current
+		const e = etatRef.current
+		avantGlisser.current = e
+		const k = lireCle(active.id)
+		setOrigine(k?.genre === 'sous' ? sectionDe(e, k.id) : k?.genre === 'plat' ? conteneurDuPlat(e, k.id) : null)
 		setActifId(String(active.id))
 		setStatut(null)
 	}
 
-	// Passage d'un conteneur à un autre pendant le glisser (sous-section → autre section, plat → autre catégorie).
-	const onDragOver = ({ active, over }: DragOverEvent) => {
-		const k = lireCle(active.id)
-		if (!k || !over || k.genre === 'section') return
-		const e = etatRef.current
-		const vers = conteneurVise(k.genre as Genre, over.id)
-		if (vers === null || vers === NON_RANGES) return
-		const ko = lireCle(over.id)
-		if (k.genre === 'plat') {
-			if (conteneurDuPlat(e, k.id) === vers) return
-			const liste = platsDe(e, vers)
-			const index = ko?.genre === 'plat' ? liste.findIndex(p => p.id === ko.id) : liste.length
-			setEtat(deplacerPlatVers(e, k.id, vers, index < 0 ? liste.length : index))
-		} else if (k.genre === 'sous') {
-			if (sectionDe(e, k.id) === vers) return
-			const liste = e.sections.find(s => s.id === vers)?.categories ?? []
-			const index = ko?.genre === 'sous' ? liste.findIndex(c => c.id === ko.id) : liste.length
-			setEtat(deplacerSousVers(e, k.id, vers, index < 0 ? liste.length : index))
-		}
-	}
-
+	// Pas de changement de conteneur pendant le glisser : déplacer la sous-section (ou le plat) à chaque survol
+	// change la mise en page, la collision bascule et la boucle repart (« Maximum update depth exceeded »). Le
+	// conteneur visé est marqué (trait, zone surlignée) et tout se décide au dépôt, d'après l'état d'avant.
 	const terminer = () => {
 		setActifId(null)
+		setOrigine(null)
 		avantGlisser.current = null
 	}
 
@@ -762,19 +768,14 @@ export default function ArbreCategoriesComponent({
 		const avant = avantGlisser.current
 		const k = lireCle(active.id)
 		terminer()
-		if (!avant || !k) return
-		if (!over) {
-			setEtat(avant)
-			return
-		}
-		let e = etatRef.current
+		if (!avant || !k || !over) return
 		const ko = lireCle(over.id)
 
 		if (k.genre === 'section') {
-			const de = e.sections.findIndex(s => s.id === k.id)
-			const vers = ko?.genre === 'section' ? e.sections.findIndex(s => s.id === ko.id) : -1
+			const de = avant.sections.findIndex(s => s.id === k.id)
+			const vers = ko?.genre === 'section' ? avant.sections.findIndex(s => s.id === ko.id) : -1
 			if (de < 0 || vers < 0 || de === vers) return
-			e = { ...e, sections: arrayMove(e.sections, de, vers) }
+			const e = { ...avant, sections: arrayMove(avant.sections, de, vers) }
 			setEtat(e)
 			const ids = e.sections.map(s => s.id)
 			const depart = avant.sections.map(s => s.id)
@@ -783,46 +784,78 @@ export default function ArbreCategoriesComponent({
 		}
 
 		if (k.genre === 'sous') {
-			const section = sectionDe(e, k.id)
-			if (section === null) return setEtat(avant)
-			const liste = e.sections.find(s => s.id === section)?.categories ?? []
-			const de = liste.findIndex(c => c.id === k.id)
-			const vers = ko?.genre === 'sous' ? liste.findIndex(c => c.id === ko.id) : -1
-			let finale = liste
-			if (vers >= 0 && de !== vers) {
-				finale = arrayMove(liste, de, vers)
-				e = { ...e, sections: e.sections.map(s => (s.id === section ? { ...s, categories: finale } : s)) }
-				setEtat(e)
+			const source = sectionDe(avant, k.id)
+			const dest = conteneurVise(avant, 'sous', over.id)
+			if (source === null || dest === null) return
+			const cible = avant.sections.find(s => s.id === dest)
+			const liste = cible?.categories ?? []
+			if (dest === source) {
+				const de = liste.findIndex(c => c.id === k.id)
+				// Sur l'en-tête de sa propre section : à la fin.
+				const vers = ko?.genre === 'sous' ? liste.findIndex(c => c.id === ko.id) : liste.length - 1
+				if (de < 0 || vers < 0 || de === vers) return
+				const finale = arrayMove(liste, de, vers)
+				setEtat({ ...avant, sections: avant.sections.map(s => (s.id === dest ? { ...s, categories: finale } : s)) })
+				const ids = finale.map(c => c.id)
+				await enregistrer(
+					() =>
+						ordonnerCategories(
+							menuId,
+							dest,
+							ids,
+							liste.map(c => c.id)
+						),
+					avant
+				)
+				return
 			}
-			const idsAvant = avant.sections.find(s => s.id === section)?.categories.map(c => c.id) ?? []
-			const ids = finale.map(c => c.id)
-			if (sectionDe(avant, k.id) !== section) {
-				await enregistrer(() => deplacerSousCategorie(menuId, k.id, section, ids.indexOf(k.id)), avant)
-			} else if (ids.join() !== idsAvant.join()) {
-				await enregistrer(() => ordonnerCategories(menuId, section, ids, idsAvant), avant)
+			// Autre section : à la place de la sous-section survolée, sinon à la fin.
+			const trouve = ko?.genre === 'sous' ? liste.findIndex(c => c.id === ko.id) : -1
+			const index = trouve < 0 ? liste.length : trouve
+			setEtat(deplacerSousVers(avant, k.id, dest, index))
+			const ok = await enregistrer(() => deplacerSousCategorie(menuId, k.id, dest, index), avant)
+			if (ok && cible && liste.length === 0 && cible.dishes.length > 0) {
+				toast(
+					`« ${cible.name ?? 'La section'} » a maintenant une sous-section : ${
+						cible.dishes.length === 1
+							? 'son plat rangé directement n’apparaît plus sur la carte publique. Glissez-le'
+							: `ses ${cible.dishes.length} plats rangés directement n’apparaissent plus sur la carte publique. Glissez-les`
+					} dans une sous-section.`,
+					{ type: 'warning', toastId: 'plats-directs-masques', autoClose: 10_000 }
+				)
 			}
 			return
 		}
 
 		if (k.genre === 'plat') {
-			const conteneur = conteneurDuPlat(e, k.id)
-			if (conteneur === null || conteneur === NON_RANGES) return setEtat(avant)
-			const liste = platsDe(e, conteneur)
-			const de = liste.findIndex(p => p.id === k.id)
-			const vers = ko?.genre === 'plat' ? liste.findIndex(p => p.id === ko.id) : -1
-			let finale = liste
-			if (vers >= 0 && de !== vers) {
-				finale = arrayMove(liste, de, vers)
-				e = avecPlats(e, conteneur, finale)
-				setEtat(e)
+			const source = conteneurDuPlat(avant, k.id)
+			const dest = conteneurVise(avant, 'plat', over.id)
+			if (source === null || dest === null || dest === NON_RANGES) return
+			const liste = platsDe(avant, dest)
+			if (dest === source) {
+				const de = liste.findIndex(p => p.id === k.id)
+				// Sur la zone de sa propre liste (sous le dernier plat) : à la fin.
+				const vers = ko?.genre === 'plat' ? liste.findIndex(p => p.id === ko.id) : liste.length - 1
+				if (de < 0 || vers < 0 || de === vers) return
+				const finale = arrayMove(liste, de, vers)
+				setEtat(avecPlats(avant, dest, finale))
+				await enregistrer(
+					() =>
+						ordonnerPlats(
+							menuId,
+							dest,
+							finale.map(p => p.id),
+							liste.map(p => p.id)
+						),
+					avant
+				)
+				return
 			}
-			const ids = finale.map(p => p.id)
-			const depart = platsDe(avant, conteneur).map(p => p.id)
-			if (conteneurDuPlat(avant, k.id) !== conteneur) {
-				await enregistrer(() => rangerPlat(menuId, k.id, conteneur, ids.indexOf(k.id)), avant)
-			} else if (ids.join() !== depart.join()) {
-				await enregistrer(() => ordonnerPlats(menuId, conteneur, ids, depart), avant)
-			}
+			// Autre catégorie : à la place du plat survolé, sinon à la fin.
+			const trouve = ko?.genre === 'plat' ? liste.findIndex(p => p.id === ko.id) : -1
+			const index = trouve < 0 ? liste.length : trouve
+			setEtat(deplacerPlatVers(avant, k.id, dest, index))
+			await enregistrer(() => rangerPlat(menuId, k.id, dest, index), avant)
 		}
 	}
 
@@ -844,6 +877,7 @@ export default function ArbreCategoriesComponent({
 		etat,
 		menuId,
 		actif,
+		origine,
 		enCours,
 		replies,
 		basculerRepli: id =>
@@ -986,7 +1020,6 @@ export default function ArbreCategoriesComponent({
 					collisionDetection={collisions}
 					measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
 					onDragStart={onDragStart}
-					onDragOver={onDragOver}
 					onDragEnd={onDragEnd}
 					onDragCancel={onDragCancel}
 					accessibility={{
