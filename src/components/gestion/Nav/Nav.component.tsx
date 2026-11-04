@@ -16,7 +16,8 @@ const menuItems = [
 		href: '/admin/cartes',
 		flaticon: 'fi fi-rr-folder-open',
 		text: 'Mes menus',
-		enabled: false,
+		// Les cartes se gèrent dans /admin/cartes (lot L7) : le lien n'était resté grisé que par l'ancien admin.
+		enabled: true,
 	},
 	{
 		href: '/admin/categories',
