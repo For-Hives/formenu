@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 import Link from 'next/link'
+import type { ComponentProps } from 'react'
 
 const baseStyles = {
 	solid:
@@ -24,8 +25,21 @@ const variantStyles = {
 	},
 }
 
-export function Button({ variant = 'solid', color = 'slate', className, href, ...props }) {
-	className = clsx(baseStyles[variant], variantStyles[variant][color], className)
+type Variante = keyof typeof variantStyles
+type Couleur = keyof typeof variantStyles.solid | keyof typeof variantStyles.outline
 
-	return href ? <Link href={href} className={className} {...props} /> : <button className={className} {...props} />
+/** Lien (href) ou bouton : les autres propriétés vont à l'élément rendu. */
+type ProprietesBouton = { variant?: Variante; color?: Couleur; className?: string } & (
+	| ({ href: string } & Omit<ComponentProps<typeof Link>, 'href' | 'className' | 'color'>)
+	| ({ href?: undefined } & Omit<ComponentProps<'button'>, 'className' | 'color'>)
+)
+
+export function Button({ variant = 'solid', color = 'slate', className, href, ...props }: ProprietesBouton) {
+	className = clsx(baseStyles[variant], (variantStyles[variant] as Record<Couleur, string>)[color], className)
+
+	return href ? (
+		<Link href={href} className={className} {...(props as Omit<ComponentProps<typeof Link>, 'href'>)} />
+	) : (
+		<button className={className} {...(props as ComponentProps<'button'>)} />
+	)
 }

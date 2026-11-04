@@ -1,13 +1,14 @@
 // 404 de toute URL inconnue (option experimental.globalNotFound : il n'y a pas de layout racine commun).
 // Rendu identique à la 404 de l'ancienne vitrine (page _error par défaut de Next en Pages Router,
 // dans le _document de la vitrine) : même DOM, mêmes styles en ligne, même feuille.
+import type { CSSProperties } from 'react'
 import Document, { viewport } from '@/components/vitrine/Document'
 
 export { viewport }
 
 export const metadata = { title: '404: This page could not be found' }
 
-const styles = {
+const styles: Record<string, CSSProperties> = {
 	error: {
 		fontFamily: 'system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji"',
 		height: '100vh',

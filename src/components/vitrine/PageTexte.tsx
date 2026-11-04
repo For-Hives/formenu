@@ -1,10 +1,20 @@
 // Page de texte de la vitrine (open source, mentions légales) : même mise en page qu'un article du blog
 // (en-tête, colonne max-w-2xl, typographie prose, pied de page transparent).
+
+import type { ReactNode } from 'react'
 import { Container } from '@/components/vitrine/tailwind-ui/Container'
 import { Footer } from '@/components/vitrine/tailwind-ui/Footer'
 import { Header } from '@/components/vitrine/tailwind-ui/Header'
 
-export function PageTexte({ surtitre, titre, children }) {
+export function PageTexte({
+	surtitre,
+	titre,
+	children,
+}: {
+	surtitre?: ReactNode
+	titre: ReactNode
+	children: ReactNode
+}) {
 	return (
 		<>
 			<Header />

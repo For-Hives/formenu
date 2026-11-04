@@ -12,7 +12,7 @@ import andypp from '@/images/vitrine/ppAndy.jpg'
 export function BusinessReferralProgram() {
 	const [enabled, setEnabled] = useState(true)
 
-	const handleToggle = value => {
+	const handleToggle = (value: boolean) => {
 		setEnabled(value)
 	}
 

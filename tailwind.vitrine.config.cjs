@@ -3,9 +3,9 @@ const defaultTheme = require('tailwindcss/defaultTheme')
 /** @type {import('tailwindcss').Config} */
 module.exports = {
 	content: [
-		'./src/app/(vitrine)/**/*.{js,jsx}',
-		'./src/app/global-not-found.jsx',
-		'./src/components/vitrine/**/*.{js,jsx}',
+		'./src/app/(vitrine)/**/*.{js,jsx,ts,tsx}',
+		'./src/app/global-not-found.tsx',
+		'./src/components/vitrine/**/*.{js,jsx,ts,tsx}',
 	],
 	theme: {
 		fontSize: {

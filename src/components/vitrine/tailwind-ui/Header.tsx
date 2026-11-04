@@ -3,13 +3,13 @@
 import { Popover, Transition } from '@headlessui/react'
 import clsx from 'clsx'
 import Link from 'next/link'
-import { Fragment } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { Logo } from '@/components/vitrine/Logo'
 import { Button } from '@/components/vitrine/tailwind-ui/Button'
 import { Container } from '@/components/vitrine/tailwind-ui/Container'
 import { NavLink } from '@/components/vitrine/tailwind-ui/NavLink'
 
-function MobileNavLink({ href, children }) {
+function MobileNavLink({ href, children }: { href: string; children: ReactNode }) {
 	return (
 		<Popover.Button as={Link} href={href} className="block w-full p-2">
 			{children}
@@ -17,7 +17,7 @@ function MobileNavLink({ href, children }) {
 	)
 }
 
-function MobileNavIcon({ open }) {
+function MobileNavIcon({ open }: { open: boolean }) {
 	return (
 		<svg
 			aria-hidden="true"

@@ -1,4 +1,4 @@
-export function SwirlyDoodle({ className }) {
+export function SwirlyDoodle({ className }: { className?: string }) {
 	return (
 		<svg aria-hidden="true" viewBox="0 0 281 40" className={className} preserveAspectRatio="none">
 			<path

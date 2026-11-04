@@ -4,10 +4,10 @@ import { Switch } from '@headlessui/react'
 import clsx from 'clsx'
 import { useState } from 'react'
 
-export function ToggleButton({ onToggle }) {
+export function ToggleButton({ onToggle }: { onToggle?: (value: boolean) => void }) {
 	const [enabled, setEnabled] = useState(true)
 
-	const handleToggle = value => {
+	const handleToggle = (value: boolean) => {
 		setEnabled(value)
 		if (onToggle) {
 			onToggle(value)

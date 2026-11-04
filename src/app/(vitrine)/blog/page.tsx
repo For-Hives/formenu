@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import React from 'react'
 import Photos from '@/components/vitrine/tailwind-ui/blog/Photos'
 import Resume from '@/components/vitrine/tailwind-ui/blog/Resume'
 import SocialLink from '@/components/vitrine/tailwind-ui/blog/SocialLink'

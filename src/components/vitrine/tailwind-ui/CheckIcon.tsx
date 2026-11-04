@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 
-export function CheckIcon({ className }) {
+export function CheckIcon({ className }: { className?: string }) {
 	return (
 		<svg aria-hidden="true" className={clsx('h-6 w-6 flex-none fill-current stroke-current', className)}>
 			<path

@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 
-export function DollarIcon({ className }) {
+export function DollarIcon({ className }: { className?: string }) {
 	return (
 		<svg aria-hidden="true" viewBox="0 0 486.404 486.404" className={clsx('h-6 w-6 flex-none', className)}>
 			<path

@@ -11,9 +11,11 @@ import { convertToStringDate, processMarkdown } from '@/lib/vitrine/utils'
 
 export const dynamic = 'force-dynamic'
 
-const article = cache(async slug => lireArticle(await payload(), slug))
+const article = cache(async (slug: string) => lireArticle(await payload(), slug))
 
-export async function generateMetadata({ params }) {
+type ParamsArticle = Promise<{ slug: string }>
+
+export async function generateMetadata({ params }: { params: ParamsArticle }) {
 	const { slug } = await params
 	const data = await article(slug)
 	if (!data) return {}
@@ -24,7 +26,7 @@ export async function generateMetadata({ params }) {
 	}
 }
 
-export default async function Slug({ params }) {
+export default async function Slug({ params }: { params: ParamsArticle }) {
 	const { slug } = await params
 	const articleData = await article(slug)
 	// Ancienne vitrine : getStaticPaths avec fallback false, un slug inconnu répondait 404.

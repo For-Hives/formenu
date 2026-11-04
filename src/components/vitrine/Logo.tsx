@@ -1,11 +1,15 @@
-export function Logo(props) {
+import type { ComponentProps, CSSProperties } from 'react'
+
+export function Logo(props: ComponentProps<'svg'>) {
 	return (
 		<svg
 			xmlns="http://www.w3.org/2000/svg"
 			viewBox="0 0 1000 1000"
-			style={{
-				enableBackground: 'new 0 0 1000 1000',
-			}}
+			style={
+				{
+					enableBackground: 'new 0 0 1000 1000',
+				} as CSSProperties
+			}
 			xmlSpace="preserve"
 			{...props}
 		>

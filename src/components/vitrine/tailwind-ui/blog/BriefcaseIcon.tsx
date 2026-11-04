@@ -1,6 +1,6 @@
-import React from 'react'
+import type { ComponentProps } from 'react'
 
-export default function BriefcaseIcon(props) {
+export default function BriefcaseIcon(props: ComponentProps<'svg'>) {
 	return (
 		<svg
 			viewBox="0 0 24 24"

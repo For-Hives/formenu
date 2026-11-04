@@ -1,6 +1,5 @@
 import clsx from 'clsx'
 import Image from 'next/image'
-import React from 'react'
 import image1 from '@/images/vitrine/blog/food.png'
 import image2 from '@/images/vitrine/blog/food_2.png'
 import image3 from '@/images/vitrine/blog/food_3.png'

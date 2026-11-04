@@ -88,7 +88,7 @@ describe('blog de la vitrine', () => {
 			stage: 'fe1c4105db2993e60f57e856dedb7cd92d4a4ded7c3974c67684d7bab3bba8d9',
 		}
 		for (const a of lireDonnees().blogArticles) {
-			const html = await processMarkdown(a.content)
+			const html = await processMarkdown(a.content as string)
 			expect(createHash('sha256').update(html).digest('hex'), a.slug).toBe(attendu[a.slug])
 		}
 	})

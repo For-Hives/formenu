@@ -7,12 +7,12 @@ import 'material-icons/iconfont/material-icons.css'
 import '@/styles/vitrine.css'
 
 import Script from 'next/script'
-
+import type { ReactNode } from 'react'
 import PolyfillFocusVisible from './PolyfillFocusVisible'
 
 export const viewport = { width: 'device-width', initialScale: 1 }
 
-export default function Document({ children }) {
+export default function Document({ children }: { children: ReactNode }) {
 	return (
 		<html className="h-full scroll-smooth bg-white antialiased [font-feature-settings:'ss01']" lang="fr">
 			<body className="flex flex-col">

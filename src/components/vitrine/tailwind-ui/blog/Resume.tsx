@@ -1,6 +1,16 @@
-import React from 'react'
 import { Logo } from '@/components/vitrine/Logo'
 import BriefcaseIcon from '@/components/vitrine/tailwind-ui/blog/BriefcaseIcon'
+
+/** Date d'une étape : un texte, ou un libellé et sa date machine (forme prévue par le gabarit, inutilisée). */
+type Moment = string & { label?: string; dateTime?: string }
+
+interface Etape {
+	company: string
+	title: string
+	logo: null
+	start: Moment
+	end?: Moment
+}
 
 export default function Resume() {
 	const resume = [
@@ -30,7 +40,7 @@ export default function Resume() {
 			start: 'novembre 2023',
 			end: 'décembre 2023',
 		},
-	]
+	] as Etape[]
 
 	return (
 		<div className="rounded-2xl border border-slate-100 p-6">

@@ -42,7 +42,7 @@ async function slugDeLaDemo() {
 }
 
 /** Adresse de la carte publique : FORMENU_URL_CARTE (lu à l'exécution), sinon NEXT_PUBLIC_URL, sinon app.formenu.fr. */
-function urlCarte(slug) {
+function urlCarte(slug: string) {
 	const base = (process.env.FORMENU_URL_CARTE || process.env.NEXT_PUBLIC_URL || 'https://app.formenu.fr').replace(
 		/\/+$/,
 		''

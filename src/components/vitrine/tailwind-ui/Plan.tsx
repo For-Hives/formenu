@@ -3,7 +3,21 @@ import Link from 'next/link'
 import { Button } from '@/components/vitrine/tailwind-ui/Button'
 import { CheckIcon } from '@/components/vitrine/tailwind-ui/CheckIcon'
 
-export function Plan({ name, price, description, href, features, featured = false }) {
+export function Plan({
+	name,
+	price,
+	description,
+	href,
+	features,
+	featured = false,
+}: {
+	name: string
+	price: string
+	description: string
+	href: string
+	features: string[]
+	featured?: boolean
+}) {
 	return (
 		<section
 			className={clsx(
@@ -50,7 +64,7 @@ export function Plan({ name, price, description, href, features, featured = fals
 				id={`pricing-${name}`}
 				variant={featured ? 'solid' : 'outline'}
 				color="white"
-				className={'mt-8' + (featured ? '' : ' bg-formenu-indigo-600 lg:bg-transparent')}
+				className={`mt-8${featured ? '' : ' bg-formenu-indigo-600 lg:bg-transparent'}`}
 				aria-label={`Créer un compte gratuit, formule ${name}`}
 			>
 				{"ça m'intéresse !"}
