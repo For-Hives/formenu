@@ -1,14 +1,14 @@
-import Nav from '@/components/gestion/Nav/Nav.component'
 import { DishTableComponent } from '@/components/gestion/Dish/Table/DishTable.component'
-import { allergensList } from '@/lib/gestion/services/allergens/getAllergens'
-import { dietsList } from '@/lib/gestion/services/diets/getDiets'
-import { exigerSession } from '@/lib/gestion/serveur/session'
+import Nav from '@/components/gestion/Nav/Nav.component'
 import {
 	categoriesDeProfondeur,
 	ingredientsDuRestaurant,
 	platsDuRestaurant,
 	typesDePlat,
 } from '@/lib/gestion/serveur/operations'
+import { exigerSession } from '@/lib/gestion/serveur/session'
+import { allergensList } from '@/lib/gestion/services/allergens/getAllergens'
+import { dietsList } from '@/lib/gestion/services/diets/getDiets'
 
 export default async function Page() {
 	const ctx = await exigerSession()

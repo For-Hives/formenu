@@ -1,9 +1,9 @@
 import { Menu, Transition } from '@headlessui/react'
-import { Fragment, useEffect, useState } from 'react'
 import { ChevronDownIcon } from '@heroicons/react/20/solid'
+import { Fragment, useEffect, useState } from 'react'
 import { CustomSvgComponents } from '@/components/carte/CustomSvg.components'
-import { useFilterStore } from '@/lib/carte/providers/useFilterStore'
 import { optionsSortData } from '@/lib/carte/enum/optionsSortData'
+import { useFilterStore } from '@/lib/carte/providers/useFilterStore'
 
 export function SortComponents({ content_website_from_company }) {
 	const [selectedOptionSort, setSelectedOptionSort] = useState(optionsSortData[0].key)

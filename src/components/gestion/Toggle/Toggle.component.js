@@ -1,6 +1,6 @@
 'use client'
-import React, { useEffect, useState } from 'react'
 import { cn, Switch } from '@nextui-org/react'
+import React, { useEffect, useState } from 'react'
 import { useMenusStore } from '@/lib/gestion/stores/menu.store'
 
 function ToggleComponent({ id, activated, onUpdate }) {

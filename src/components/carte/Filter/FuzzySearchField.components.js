@@ -1,8 +1,8 @@
 'use client'
-import { CustomSvgComponents } from '@/components/carte/CustomSvg.components'
 import Fuse from 'fuse.js'
-import { fuze_config } from '@/lib/carte/config/fuze_config'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { CustomSvgComponents } from '@/components/carte/CustomSvg.components'
+import { fuze_config } from '@/lib/carte/config/fuze_config'
 import { useFilterStore } from '@/lib/carte/providers/useFilterStore'
 
 /**

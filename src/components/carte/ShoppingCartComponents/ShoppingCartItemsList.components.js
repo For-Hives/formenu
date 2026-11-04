@@ -1,8 +1,8 @@
 'use client'
-import { useEffect, useState } from 'react'
 import { Spinner } from '@nextui-org/react'
-import { DishesComponents } from '@/components/carte/Dishes/Dishes.components'
+import { useEffect, useState } from 'react'
 import { CustomSvgComponents } from '@/components/carte/CustomSvg.components'
+import { DishesComponents } from '@/components/carte/Dishes/Dishes.components'
 
 import { useCartStore } from '@/lib/carte/providers/useCartStore'
 

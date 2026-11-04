@@ -16,7 +16,7 @@ export function ModalHeaderContentComponent(props) {
 				<div className={'flex gap-4'}>
 					<div>
 						<div className={'flex items-center gap-4'}>
-							{!!props.lastDishClicked.activated ? (
+							{props.lastDishClicked.activated ? (
 								<span className={'text-sm font-light'}>Plat activé !</span>
 							) : (
 								<span className={'text-sm font-light'}>Plat désactivé !</span>

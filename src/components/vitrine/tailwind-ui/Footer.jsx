@@ -1,5 +1,5 @@
-import { Container } from '@/components/vitrine/tailwind-ui/Container'
 import { Logo } from '@/components/vitrine/Logo'
+import { Container } from '@/components/vitrine/tailwind-ui/Container'
 import { NavLink } from '@/components/vitrine/tailwind-ui/NavLink'
 
 export function Footer(props) {

@@ -16,9 +16,9 @@ import type { CollectionSlug, Payload, Where } from 'payload'
 
 import { ALLERGENES } from '../../../payload/champs'
 import {
-	type Index,
 	categorieCourte,
 	categoriesRestStrapi,
+	type Index,
 	idRel,
 	ingredientStrapi,
 	jourPayload,

@@ -1,17 +1,16 @@
-import Nav from '@/components/gestion/Nav/Nav.component'
-import React from 'react'
 import { notFound } from 'next/navigation'
-
+import React from 'react'
 import MenusDetails from '@/components/gestion/Dish/Base/MenusDetails.component'
-import { allergensList } from '@/lib/gestion/services/allergens/getAllergens'
-import { dietsList } from '@/lib/gestion/services/diets/getDiets'
-import { exigerSession } from '@/lib/gestion/serveur/session'
+import Nav from '@/components/gestion/Nav/Nav.component'
 import {
 	carteDetaillee,
 	categoriesDeProfondeur,
 	ingredientsDuRestaurant,
 	typesDePlat,
 } from '@/lib/gestion/serveur/operations'
+import { exigerSession } from '@/lib/gestion/serveur/session'
+import { allergensList } from '@/lib/gestion/services/allergens/getAllergens'
+import { dietsList } from '@/lib/gestion/services/diets/getDiets'
 
 export default async function Page(props) {
 	const params = await props.params

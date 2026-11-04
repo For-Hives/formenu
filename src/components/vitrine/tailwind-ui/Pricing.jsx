@@ -1,6 +1,6 @@
 import { Container } from '@/components/vitrine/tailwind-ui/Container'
-import { SwirlyDoodle } from '@/components/vitrine/tailwind-ui/SwirlyDoodle'
 import { Plan } from '@/components/vitrine/tailwind-ui/Plan'
+import { SwirlyDoodle } from '@/components/vitrine/tailwind-ui/SwirlyDoodle'
 
 export function Pricing() {
 	return (

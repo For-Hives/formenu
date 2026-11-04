@@ -1,9 +1,9 @@
-import { LanguageSwitchComponents } from '@/components/carte/LanguageSwitch.components'
-import { CompaniesLinksComponents } from '@/components/carte/CompaniesLinks.components'
-import { CardBackgroundComponents } from '@/components/carte/Background/CardBackground.components'
-import { getAllContentWebsite } from '@/lib/carte/services/getData'
 import Image from 'next/image'
+import { CardBackgroundComponents } from '@/components/carte/Background/CardBackground.components'
+import { CompaniesLinksComponents } from '@/components/carte/CompaniesLinks.components'
+import { LanguageSwitchComponents } from '@/components/carte/LanguageSwitch.components'
 import { WrapNextUiProviders } from '@/lib/carte/providers/WrapNextUiProvider'
+import { getAllContentWebsite } from '@/lib/carte/services/getData'
 
 export default async function Page() {
 	const content_website = await getAllContentWebsite()

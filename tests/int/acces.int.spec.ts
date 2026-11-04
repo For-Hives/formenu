@@ -2,13 +2,14 @@
  * Cloisonnement par restaurant, par l'API locale avec un utilisateur (overrideAccess: false),
  * comme le feront les Server Actions de l'admin. Le pendant HTTP est dans http.int.spec.ts.
  */
-import type { CollectionSlug, Payload } from 'payload'
+
 import { randomBytes } from 'node:crypto'
+import type { CollectionSlug, Payload } from 'payload'
 
 import sharp from 'sharp'
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { type Monde, payloadDeTest, PNG, preparerMonde } from './aide'
+import { type Monde, PNG, payloadDeTest, preparerMonde } from './aide'
 
 let m: Monde
 let payload: Payload

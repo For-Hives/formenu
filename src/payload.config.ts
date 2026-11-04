@@ -1,13 +1,12 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { resendAdapter } from '@payloadcms/email-resend'
 import { s3Storage } from '@payloadcms/storage-s3'
+import { appendFileSync } from 'fs'
 import path from 'path'
 import type { EmailAdapter } from 'payload'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
-
-import { appendFileSync } from 'fs'
 
 import { migrations } from './migrations'
 import { idImposeParLeServeur } from './payload/acces'

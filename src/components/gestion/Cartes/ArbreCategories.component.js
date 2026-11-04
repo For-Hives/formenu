@@ -1,4 +1,8 @@
 'use client'
+import { Button, Input } from '@nextui-org/react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 /**
  * Lot L7 : arborescence des catégories d'une carte et ordre des catégories et des plats.
  * Chaque niveau s'affiche dans l'ordre de la carte publique ; les flèches échangent un élément avec son
@@ -6,14 +10,9 @@
  * icône de catégorie, suppression confirmée. Les plats se modifient dans l'écran de la carte.
  */
 import { useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
-import Image from 'next/image'
-import Link from 'next/link'
-import { Button, Input } from '@nextui-org/react'
 import { toast } from 'react-toastify'
 import ConfirmationModal from '@/components/gestion/ConfirmationModal.component'
 import { PlusIcon } from '@/components/gestion/IconsJSX/PlusIcon'
-import { customInput } from '@/lib/gestion/styles/customConfNextui'
 import {
 	creerCategorie,
 	deplacerCategorie,
@@ -22,6 +21,7 @@ import {
 	supprimerCategorie,
 } from '@/lib/gestion/actions'
 import { uploadFile } from '@/lib/gestion/services/uploadFile'
+import { customInput } from '@/lib/gestion/styles/customConfNextui'
 
 function notifier(reponse, succes) {
 	if (reponse?.ok) {

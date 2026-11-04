@@ -1,5 +1,5 @@
-import { Controller } from 'react-hook-form'
 import { Input, Select, SelectItem } from '@nextui-org/react'
+import { Controller } from 'react-hook-form'
 import { customInput } from '@/lib/gestion/styles/customConfNextui'
 
 export function InputCategoryCategoryComponent({ control, errors, name, value, categories }) {
@@ -13,7 +13,7 @@ export function InputCategoryCategoryComponent({ control, errors, name, value, c
 				<Controller
 					name={name ?? ''}
 					control={control}
-					defaultValue={!!value ? value.toString() : ''}
+					defaultValue={value ? value.toString() : ''}
 					render={({ field }) => (
 						<Select
 							{...field}

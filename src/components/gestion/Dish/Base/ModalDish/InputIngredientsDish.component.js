@@ -1,5 +1,5 @@
-import React from 'react'
 import { Button, Chip } from '@nextui-org/react'
+import React from 'react'
 
 export function InputIngredientsDishComponent({
 	selectedKeys,

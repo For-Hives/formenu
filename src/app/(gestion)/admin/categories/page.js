@@ -1,7 +1,7 @@
-import Nav from '@/components/gestion/Nav/Nav.component'
 import CategoriesWrapper from '@/components/gestion/Categories/CategoriesWrapper'
-import { exigerSession } from '@/lib/gestion/serveur/session'
+import Nav from '@/components/gestion/Nav/Nav.component'
 import { cartesDuRestaurant, categoriesDuRestaurant, platsDuRestaurant } from '@/lib/gestion/serveur/operations'
+import { exigerSession } from '@/lib/gestion/serveur/session'
 
 export default async function Home() {
 	const ctx = await exigerSession()

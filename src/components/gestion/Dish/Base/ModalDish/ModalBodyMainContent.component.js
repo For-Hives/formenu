@@ -1,9 +1,9 @@
-import { InputNameDishComponent } from '@/components/gestion/Dish/Base/ModalDish/InputNameDish.component'
+import { InputCategoryDishComponent } from '@/components/gestion/Dish/Base/ModalDish/InputCategoryDish.component'
 import { InputDescriptionDishComponent } from '@/components/gestion/Dish/Base/ModalDish/InputDescriptionDish.component'
 import { InputDropzoneImageDishComponent } from '@/components/gestion/Dish/Base/ModalDish/InputDropzoneImageDish.component'
 import { InputIngredientsDishComponent } from '@/components/gestion/Dish/Base/ModalDish/InputIngredientsDish.component'
+import { InputNameDishComponent } from '@/components/gestion/Dish/Base/ModalDish/InputNameDish.component'
 import { InputPriceDishComponent } from '@/components/gestion/Dish/Base/ModalDish/InputPriceDish.component'
-import { InputCategoryDishComponent } from '@/components/gestion/Dish/Base/ModalDish/InputCategoryDish.component'
 import { InputTypeDishComponent } from '@/components/gestion/Dish/Base/ModalDish/InputTypeDishComponent'
 
 export function ModalBodyMainContentComponent(props) {

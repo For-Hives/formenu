@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { ALLERGENES, LIBELLES_ALLERGENES, champRestaurant, champsDisponibilite } from '../champs'
+import { ALLERGENES, champRestaurant, champsDisponibilite, LIBELLES_ALLERGENES } from '../champs'
 import { cloisonner } from '../cloisonnement'
 
 const cloison = cloisonner({

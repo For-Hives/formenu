@@ -1,6 +1,6 @@
 import { NavComponents } from '@/components/carte/Layout/Nav.components'
 import { ShoppingCartItemsListComponents } from '@/components/carte/ShoppingCartComponents/ShoppingCartItemsList.components'
-import { getAllData_FromCompany, get_data_dishes } from '@/lib/carte/services/getData'
+import { get_data_dishes, getAllData_FromCompany } from '@/lib/carte/services/getData'
 
 export default async function Page({ params }) {
 	const { company } = await params

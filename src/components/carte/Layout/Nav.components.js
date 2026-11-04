@@ -1,12 +1,12 @@
-import Link from 'next/link'
 import Image from 'next/image'
+import Link from 'next/link'
 import BackToPreviousComponents from '@/components/carte/BackToPrevious.components'
 import { CustomSvgComponents } from '@/components/carte/CustomSvg.components'
-import { UnderlineDecorationComponents } from '@/components/carte/Layout/UnderlineDecoration.components'
-import { ShoppingCartButtonResumeComponents } from '@/components/carte/ShoppingCartComponents/ShoppingCartButtonResume.components'
-import { ShoppingCartButtonClearComponents } from '@/components/carte/ShoppingCartComponents/ShoppingCartButtonClear.components'
 import FilterComponents from '@/components/carte/Filter/Filter.components'
 import { ButtonFilterComponents } from '@/components/carte/Layout/ButtonFilter.components'
+import { UnderlineDecorationComponents } from '@/components/carte/Layout/UnderlineDecoration.components'
+import { ShoppingCartButtonClearComponents } from '@/components/carte/ShoppingCartComponents/ShoppingCartButtonClear.components'
+import { ShoppingCartButtonResumeComponents } from '@/components/carte/ShoppingCartComponents/ShoppingCartButtonResume.components'
 import { getAllData_DishesFromCategory, getAllData_FromCompany } from '@/lib/carte/services/getData'
 
 export async function NavComponents({

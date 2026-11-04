@@ -1,10 +1,10 @@
+import Image from 'next/image'
+import Link from 'next/link'
 import React from 'react'
 import Nav from '@/components/gestion/Nav/Nav.component'
-import Image from 'next/image'
 import ToggleMenuComponent from '@/components/gestion/Toggle/ToggleMenu.component'
-import Link from 'next/link'
-import { exigerSession } from '@/lib/gestion/serveur/session'
 import { cartesDuRestaurant, moi } from '@/lib/gestion/serveur/operations'
+import { exigerSession } from '@/lib/gestion/serveur/session'
 
 export default async function Cartes() {
 	const ctx = await exigerSession()

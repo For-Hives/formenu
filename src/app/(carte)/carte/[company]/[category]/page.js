@@ -1,5 +1,11 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { Suspense } from 'react'
+import { CustomSvgComponents } from '@/components/carte/CustomSvg.components'
+import DishesListStaticComponents from '@/components/carte/Dishes/DishesListStatic.components'
+import { DishListStaticOrDynamicComponents } from '@/components/carte/Dishes/DishListStaticOrDynamic.components'
+import { NavComponents } from '@/components/carte/Layout/Nav.components'
+import { SkeletonContainerComponents } from '@/components/carte/Skeletons/SkeletonPage/SkeletonContainer.components'
 import {
 	getAllData_DishesFromCategory,
 	getAllData_FromCompany,
@@ -8,12 +14,6 @@ import {
 	getNextCategoryInfos,
 	getPreviousCategoryInfos,
 } from '@/lib/carte/services/getData'
-import { NavComponents } from '@/components/carte/Layout/Nav.components'
-import { CustomSvgComponents } from '@/components/carte/CustomSvg.components'
-import { DishListStaticOrDynamicComponents } from '@/components/carte/Dishes/DishListStaticOrDynamic.components'
-import DishesListStaticComponents from '@/components/carte/Dishes/DishesListStatic.components'
-import { Suspense } from 'react'
-import { SkeletonContainerComponents } from '@/components/carte/Skeletons/SkeletonPage/SkeletonContainer.components'
 
 export default async function Page({ params }) {
 	const { category, company } = await params

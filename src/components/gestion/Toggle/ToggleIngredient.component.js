@@ -1,8 +1,8 @@
 'use client'
 import React from 'react'
-import { useMenusStore } from '@/lib/gestion/stores/menu.store'
 import ToggleComponent from '@/components/gestion/Toggle/Toggle.component'
 import { toggleIngredientState } from '@/lib/gestion/services/switchElementsActivation'
+import { useMenusStore } from '@/lib/gestion/stores/menu.store'
 
 export default function ToggleIngredientComponent({ id, activated, menuId }) {
 	// Plus de session dans le navigateur : la Server Action relit l'utilisateur depuis le cookie HTTP-only.

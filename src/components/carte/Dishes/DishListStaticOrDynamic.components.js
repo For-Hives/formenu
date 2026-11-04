@@ -1,10 +1,9 @@
 'use client'
-import DishesListComponents from '@/components/carte/Dishes/DishesList.components'
-
-import { useFilterStore } from '@/lib/carte/providers/useFilterStore'
-import { optionsSortData } from '@/lib/carte/enum/optionsSortData'
 import { Suspense, useState } from 'react'
+import DishesListComponents from '@/components/carte/Dishes/DishesList.components'
 import SkeletonDishComponents from '@/components/carte/Skeletons/SkeletonComponent/SkeletonDish.components'
+import { optionsSortData } from '@/lib/carte/enum/optionsSortData'
+import { useFilterStore } from '@/lib/carte/providers/useFilterStore'
 
 export function DishListStaticOrDynamicComponents({
 	category,

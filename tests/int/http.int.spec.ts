@@ -13,7 +13,7 @@ import type { Payload } from 'payload'
 import sharp from 'sharp'
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { type Monde, payloadDeTest, PNG, preparerMonde } from './aide'
+import { type Monde, PNG, payloadDeTest, preparerMonde } from './aide'
 
 const URL_TEST = process.env.FORMENU_TEST_URL
 let m: Monde

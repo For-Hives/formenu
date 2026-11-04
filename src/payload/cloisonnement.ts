@@ -1,12 +1,12 @@
 import type { CollectionBeforeChangeHook, CollectionConfig, Where } from 'payload'
 
 import {
-	type RelationAVerifier,
 	creationCloisonnee,
 	ecritureCloisonnee,
 	idDe,
 	imposerRestaurant,
 	lectureCloisonnee,
+	type RelationAVerifier,
 	verifierRelations,
 } from './acces'
 

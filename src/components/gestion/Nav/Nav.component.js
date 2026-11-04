@@ -1,7 +1,7 @@
 import Image from 'next/image'
-import ProfilComponent from '@/components/gestion/Nav/Profil.component'
-import LogoutButtonComponent from '@/components/gestion/Nav/LogoutButton.component'
 import Link from 'next/link'
+import LogoutButtonComponent from '@/components/gestion/Nav/LogoutButton.component'
+import ProfilComponent from '@/components/gestion/Nav/Profil.component'
 
 const menuItems = [
 	{

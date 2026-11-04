@@ -1,6 +1,6 @@
+import Image from 'next/image'
 import { CardBackgroundComponents } from '@/components/carte/Background/CardBackground.components'
 import { getAllData_FromCompany } from '@/lib/carte/services/getData'
-import Image from 'next/image'
 
 export async function generateMetadata({ params }) {
 	// fetch data

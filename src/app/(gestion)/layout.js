@@ -4,9 +4,9 @@
 import '@/styles/gestion.css'
 import 'react-toastify/dist/ReactToastify.css'
 
+import { Kanit, Playpen_Sans } from 'next/font/google'
 import { StoreProvider } from '@/lib/gestion/providers/StoreProvider'
 import WrapNextUiProvider from '@/lib/gestion/providers/WrapNextUiProvider'
-import { Kanit, Playpen_Sans } from 'next/font/google'
 
 const kanit = Kanit({
 	weight: ['100', '300', '400', '700', '900'],

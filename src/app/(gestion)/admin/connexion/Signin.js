@@ -1,17 +1,17 @@
 // admin/connexion (ancien auth/signin/page.js) : même interface, connexion par Payload (cookie HTTP-only).
 'use client'
-import { seConnecter, seDeconnecter } from '@/lib/gestion/actions'
-import Link from 'next/link'
-import _ from 'lodash'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
-import * as zod from 'zod'
-import { Suspense, useEffect, useState } from 'react'
-import Image from 'next/image'
-import { LoaderComponent } from '@/components/gestion/Loaders/Loader.component'
 import { Input } from '@nextui-org/react'
+import _ from 'lodash'
+import Image from 'next/image'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { Suspense, useEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
+import * as zod from 'zod'
+import { LoaderComponent } from '@/components/gestion/Loaders/Loader.component'
+import { seConnecter, seDeconnecter } from '@/lib/gestion/actions'
 
 const schema = zod
 	.object({

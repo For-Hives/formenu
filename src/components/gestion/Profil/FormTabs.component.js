@@ -1,13 +1,13 @@
 'use client'
-import React, { useState } from 'react'
-import { Tab, Tabs } from '@nextui-org/react'
-import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import * as zod from 'zod'
+import { Tab, Tabs } from '@nextui-org/react'
 import { useRouter } from 'next/navigation'
+import React, { useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
-import { changePassword } from '@/lib/gestion/services/auth/changePassword'
+import * as zod from 'zod'
 import { majListePublique, majProfil } from '@/lib/gestion/actions'
+import { changePassword } from '@/lib/gestion/services/auth/changePassword'
 
 const schema = zod
 	.object({

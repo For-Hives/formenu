@@ -1,8 +1,8 @@
-import { getAllData_DishesFromCategory } from '@/lib/carte/services/getData'
-import { DishesComponents } from '@/components/carte/Dishes/Dishes.components'
-import { checkIfActivated } from '@/lib/carte/services/checkIfActivated'
 import { Suspense } from 'react'
+import { DishesComponents } from '@/components/carte/Dishes/Dishes.components'
 import SkeletonDishComponents from '@/components/carte/Skeletons/SkeletonComponent/SkeletonDish.components'
+import { checkIfActivated } from '@/lib/carte/services/checkIfActivated'
+import { getAllData_DishesFromCategory } from '@/lib/carte/services/getData'
 
 const DishesListStaticComponents = async ({ category, company, content_website_from_company }) => {
 	const data = await getAllData_DishesFromCategory(category, company)

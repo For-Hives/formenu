@@ -1,6 +1,6 @@
 'use client'
-import { allergens } from '@/lib/carte/enum/allergensData'
 import { AllergenButtonComponents } from '@/components/carte/Filter/AllergenButton.components'
+import { allergens } from '@/lib/carte/enum/allergensData'
 import { useFilterStore } from '@/lib/carte/providers/useFilterStore'
 
 export function AllergensFilterComponents({ content_website_from_company }) {

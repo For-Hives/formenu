@@ -1,20 +1,20 @@
 'use client'
 
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure } from '@nextui-org/react'
 import React, { forwardRef, useEffect, useImperativeHandle, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure } from '@nextui-org/react'
+import { ModalBodyAllergensComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalBodyAllergens.component'
+import { ModalBodyIngredientsComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalBodyIngredients.component'
+import { ModalBodyMainContentComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalBodyMainContent.component'
+import { ModalFooterMainContentComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalFooterMainContent.component'
+import { ModalHeaderContentComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalHeaderContent.component'
 import { PlusIcon } from '@/components/gestion/IconsJSX/PlusIcon'
+import { ModalFooterBackComponent } from '@/components/gestion/ModalFooterBack.component'
 import { postDishes } from '@/lib/gestion/services/dish/postDish'
 import { putDishes } from '@/lib/gestion/services/dish/putDish'
 import { useMenusStore } from '@/lib/gestion/stores/menu.store'
-import { ModalHeaderContentComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalHeaderContent.component'
-import { ModalBodyMainContentComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalBodyMainContent.component'
-import { ModalBodyIngredientsComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalBodyIngredients.component'
-import { ModalBodyAllergensComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalBodyAllergens.component'
-import { ModalFooterMainContentComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalFooterMainContent.component'
-import { ModalFooterBackComponent } from '@/components/gestion/ModalFooterBack.component'
 
 const dishschema = z.object({
 	name_dish: z.string({ required_error: 'Le nom du plat est requis.' }).min(1, 'Le nom du plat est requis.'),

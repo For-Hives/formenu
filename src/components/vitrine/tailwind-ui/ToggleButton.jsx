@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
 import { Switch } from '@headlessui/react'
 import clsx from 'clsx'
+import { useState } from 'react'
 
 export function ToggleButton({ onToggle }) {
 	const [enabled, setEnabled] = useState(true)

@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import Link from 'next/link'
-import { CheckIcon } from '@/components/vitrine/tailwind-ui/CheckIcon'
 import { Button } from '@/components/vitrine/tailwind-ui/Button'
+import { CheckIcon } from '@/components/vitrine/tailwind-ui/CheckIcon'
 
 export function Plan({ name, price, description, href, features, featured = false }) {
 	return (

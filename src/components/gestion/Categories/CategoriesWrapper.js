@@ -1,7 +1,7 @@
 'use client'
 
-import ErrorBoundary from '@/components/gestion/ErrorBoundary'
 import { CategoriesTableComponent } from '@/components/gestion/Categories/CategoriesTable.component'
+import ErrorBoundary from '@/components/gestion/ErrorBoundary'
 
 export default function CategoriesWrapper({ categoriesBase, session, dishes, menus, categoriesFromParent }) {
 	console.log('🟡 CategoriesWrapper rendering with props:', {

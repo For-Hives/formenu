@@ -2,8 +2,8 @@
 // les images passent par next/image, les liens par next/link.
 import parse, { domToReact } from 'html-react-parser'
 import Image from 'next/image'
-import React from 'react'
 import Link from 'next/link'
+import React from 'react'
 
 const options = {
 	replace: domNode => {

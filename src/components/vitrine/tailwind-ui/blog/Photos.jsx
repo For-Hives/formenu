@@ -1,15 +1,14 @@
+import clsx from 'clsx'
+import Image from 'next/image'
+import React from 'react'
 import image1 from '@/images/vitrine/blog/food.png'
 import image2 from '@/images/vitrine/blog/food_2.png'
 import image3 from '@/images/vitrine/blog/food_3.png'
 import image4 from '@/images/vitrine/blog/food_4.png'
 import image5 from '@/images/vitrine/blog/food_5.png'
 
-import clsx from 'clsx'
-import Image from 'next/image'
-import React from 'react'
-
 export default function Photos() {
-	let rotations = ['rotate-2', '-rotate-2', 'rotate-2', 'rotate-2', '-rotate-2']
+	const rotations = ['rotate-2', '-rotate-2', 'rotate-2', 'rotate-2', '-rotate-2']
 
 	return (
 		<div className="mt-16 sm:mt-20">

@@ -1,8 +1,8 @@
-import React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { exigerSession } from '@/lib/gestion/serveur/session'
+import React from 'react'
 import { moi } from '@/lib/gestion/serveur/operations'
+import { exigerSession } from '@/lib/gestion/serveur/session'
 
 export default async function ProfilComponent() {
 	// Session revérifiée côté serveur (cookie HTTP-only de Payload) ; sans session, renvoi vers la connexion.

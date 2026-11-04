@@ -1,7 +1,7 @@
 'use client'
 import { Switch } from '@nextui-org/react'
-import { Controller } from 'react-hook-form'
 import { useState } from 'react'
+import { Controller } from 'react-hook-form'
 
 export function InputActivatedIngredientComponent({ control, errors, name, value, isAddMode }) {
 	// Initialize directly with props, no need for separate state if just passing through

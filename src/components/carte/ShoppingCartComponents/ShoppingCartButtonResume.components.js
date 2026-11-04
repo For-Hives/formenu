@@ -1,9 +1,9 @@
 'use client'
-import { CustomSvgComponents } from '@/components/carte/CustomSvg.components'
 import { Spinner } from '@nextui-org/react'
 import Link from 'next/link'
-import { useCartStore } from '@/lib/carte/providers/useCartStore'
 import { useEffect, useState } from 'react'
+import { CustomSvgComponents } from '@/components/carte/CustomSvg.components'
+import { useCartStore } from '@/lib/carte/providers/useCartStore'
 
 export function ShoppingCartButtonResumeComponents({ company_slug, content_website_from_company }) {
 	const itemsInCart = useCartStore(state => state.itemsInCart)

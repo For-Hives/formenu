@@ -1,4 +1,5 @@
 'use server'
+import config from '@payload-config'
 /**
  * Server Actions de l'admin des restaurateurs : remplacent les appels HTTP de l'ancien admin vers Strapi
  * (avec le JWT de la session dans le navigateur). Ici, plus aucun jeton côté client : chaque action relit
@@ -7,13 +8,11 @@
  * Réponse : { ok: true, data } ou { ok: false, statut, message } (jamais le détail d'une erreur interne).
  */
 import { login as connexionPayload, logout as deconnexionPayload } from '@payloadcms/next/auth'
-import config from '@payload-config'
 import { headers } from 'next/headers'
-
-import * as ops from './serveur/operations'
-import { ipDe, limiteur } from './serveur/limites'
-import { utilisateurConnecte } from './serveur/session'
 import { payload } from '@/lib/payload'
+import { ipDe, limiteur } from './serveur/limites'
+import * as ops from './serveur/operations'
+import { utilisateurConnecte } from './serveur/session'
 
 async function executer(operation) {
 	const user = await utilisateurConnecte()

@@ -1,6 +1,6 @@
 'use client'
-import { diets } from '@/lib/carte/enum/dietsData'
 import { DietButtonComponents } from '@/components/carte/Filter/DietButton.components'
+import { diets } from '@/lib/carte/enum/dietsData'
 
 import { useFilterStore } from '@/lib/carte/providers/useFilterStore'
 

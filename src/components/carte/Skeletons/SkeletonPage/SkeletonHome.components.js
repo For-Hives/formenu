@@ -1,5 +1,5 @@
-import React from 'react'
 import { Skeleton } from '@nextui-org/react'
+import React from 'react'
 import { SkeletonMenuComponents } from '@/components/carte/Skeletons/SkeletonComponent/SkeletonMenu.components'
 
 function SkeletonHomeComponents() {

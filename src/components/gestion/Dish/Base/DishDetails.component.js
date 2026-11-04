@@ -1,15 +1,15 @@
-import Image from 'next/image'
-import ToggleDishComponent from '@/components/gestion/Toggle/ToggleDish.component'
 import {
+	Button,
 	Link,
 	Modal,
-	ModalContent,
-	ModalHeader,
 	ModalBody,
+	ModalContent,
 	ModalFooter,
-	Button,
+	ModalHeader,
 	useDisclosure,
 } from '@nextui-org/react'
+import Image from 'next/image'
+import ToggleDishComponent from '@/components/gestion/Toggle/ToggleDish.component'
 
 /**
  * Renders the details of a dish.

@@ -14,7 +14,7 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import * as ops from '../../src/lib/gestion/serveur/operations'
-import { type Monde, payloadDeTest, PNG, preparerMonde } from './aide'
+import { type Monde, PNG, payloadDeTest, preparerMonde } from './aide'
 
 type Doc = Record<string, unknown>
 const fixture = (nom: string) =>

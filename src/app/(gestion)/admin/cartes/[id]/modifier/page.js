@@ -1,12 +1,12 @@
-import Nav from '@/components/gestion/Nav/Nav.component'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import ArbreCategoriesComponent from '@/components/gestion/Cartes/ArbreCategories.component'
 import FormulaireCarteComponent from '@/components/gestion/Cartes/FormulaireCarte.component'
 import SuppressionCarteComponent from '@/components/gestion/Cartes/SuppressionCarte.component'
+import Nav from '@/components/gestion/Nav/Nav.component'
 import ToggleMenuComponent from '@/components/gestion/Toggle/ToggleMenu.component'
-import { exigerSession } from '@/lib/gestion/serveur/session'
 import { arbreDeLaCarte, carte as lireCarte } from '@/lib/gestion/serveur/operations'
+import { exigerSession } from '@/lib/gestion/serveur/session'
 
 /** Lot L7 : réglages d'une carte, arborescence et ordre de ses catégories et de ses plats, suppression. */
 export default async function Page(props) {

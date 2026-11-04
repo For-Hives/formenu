@@ -1,9 +1,9 @@
 'use client'
+
+import { useEffect } from 'react'
 // admin/deconnexion (ancienne auth/signout/page.js) : session révoquée côté serveur, puis retour à la connexion.
 import { LoaderComponent } from '@/components/gestion/Loaders/Loader.component'
 import { seDeconnecter } from '@/lib/gestion/actions'
-
-import { useEffect } from 'react'
 
 function Signout() {
 	useEffect(() => {

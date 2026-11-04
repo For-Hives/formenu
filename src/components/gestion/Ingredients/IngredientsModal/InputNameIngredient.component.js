@@ -1,6 +1,6 @@
 import { Input } from '@nextui-org/react'
-import { customInput } from '@/lib/gestion/styles/customConfNextui'
 import { Controller } from 'react-hook-form'
+import { customInput } from '@/lib/gestion/styles/customConfNextui'
 
 export function InputNameIngredientComponent({ control, errors, name, value }) {
 	// Initialize directly with props, no need for separate state if just passing through

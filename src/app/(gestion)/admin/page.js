@@ -1,5 +1,5 @@
-import Nav from '@/components/gestion/Nav/Nav.component'
 import Image from 'next/image'
+import Nav from '@/components/gestion/Nav/Nav.component'
 import { exigerSession } from '@/lib/gestion/serveur/session'
 
 export default async function Home() {

@@ -1,9 +1,9 @@
 import React from 'react'
-import BriefcaseIcon from '@/components/vitrine/tailwind-ui/blog/BriefcaseIcon'
 import { Logo } from '@/components/vitrine/Logo'
+import BriefcaseIcon from '@/components/vitrine/tailwind-ui/blog/BriefcaseIcon'
 
 export default function Resume() {
-	let resume = [
+	const resume = [
 		{
 			company: 'Web : v.1',
 			title: 'Mise en ligne du site web',

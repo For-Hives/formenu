@@ -1,8 +1,8 @@
 'use client'
-// get current language in this state
-import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
+// get current language in this state
+import { useRouter } from 'next/navigation'
 
 export function LanguageSwitchComponents() {
 	const { locale } = useRouter()

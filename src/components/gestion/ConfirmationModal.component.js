@@ -1,4 +1,4 @@
-import { Modal, Button, ModalHeader, ModalBody, ModalFooter, useDisclosure, ModalContent } from '@nextui-org/react'
+import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure } from '@nextui-org/react'
 import { forwardRef, useImperativeHandle } from 'react'
 
 const ConfirmationModal = forwardRef(({ message, onConfirm }, ref) => {

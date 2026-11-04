@@ -1,6 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
-import { useMenusStore } from '@/lib/gestion/stores/menu.store'
+import { zodResolver } from '@hookform/resolvers/zod'
 import {
 	Button,
 	Link,
@@ -11,20 +10,21 @@ import {
 	ModalHeader,
 	useDisclosure,
 } from '@nextui-org/react'
-import { DishDetailsComponent } from '@/components/gestion/Dish/Base/DishDetails.component'
+import Image from 'next/image'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { ModalHeaderContentComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalHeaderContent.component'
-import { ModalBodyMainContentComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalBodyMainContent.component'
-import { ModalBodyIngredientsComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalBodyIngredients.component'
+import { DishDetailsComponent } from '@/components/gestion/Dish/Base/DishDetails.component'
 import { ModalBodyAllergensComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalBodyAllergens.component'
+import { ModalBodyIngredientsComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalBodyIngredients.component'
+import { ModalBodyMainContentComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalBodyMainContent.component'
 import { ModalFooterMainContentComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalFooterMainContent.component'
+import { ModalHeaderContentComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalHeaderContent.component'
 import { ModalFooterBackComponent } from '@/components/gestion/ModalFooterBack.component'
+import { deleteDish } from '@/lib/gestion/services/dish/deleteDish'
 import { postDishes } from '@/lib/gestion/services/dish/postDish'
 import { putDishes } from '@/lib/gestion/services/dish/putDish'
-import { deleteDish } from '@/lib/gestion/services/dish/deleteDish'
-import Image from 'next/image'
+import { useMenusStore } from '@/lib/gestion/stores/menu.store'
 
 const formSchema = z.object({
 	name_dish: z.string({ required_error: 'Le nom du plat est requis.' }).min(1, 'Le nom du plat est requis.'),

@@ -1,8 +1,8 @@
 'use client'
+import Image from 'next/image'
+import { useRouter } from 'next/navigation'
 /** Lot L7 : suppression d'une carte, après confirmation (ses catégories et ses plats sont gardés). */
 import { useRef } from 'react'
-import { useRouter } from 'next/navigation'
-import Image from 'next/image'
 import { toast } from 'react-toastify'
 import ConfirmationModal from '@/components/gestion/ConfirmationModal.component'
 import { supprimerCarte } from '@/lib/gestion/actions'

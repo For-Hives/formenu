@@ -1,5 +1,5 @@
-import { envoyerImage } from '@/lib/gestion/actions'
 import { toast } from 'react-toastify'
+import { envoyerImage } from '@/lib/gestion/actions'
 
 export async function uploadFile(session, file) {
 	const formData = new FormData()

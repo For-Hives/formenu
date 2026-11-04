@@ -1,8 +1,8 @@
 import React from 'react'
 import NavComponent from '@/components/gestion/Nav/Nav.component'
 import FormTabsComponent from '@/components/gestion/Profil/FormTabs.component'
-import { exigerSession } from '@/lib/gestion/serveur/session'
 import { moi, visibiliteDuRestaurant } from '@/lib/gestion/serveur/operations'
+import { exigerSession } from '@/lib/gestion/serveur/session'
 
 export default async function Profile() {
 	const session = await exigerSession()

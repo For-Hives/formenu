@@ -1,7 +1,7 @@
-import Nav from '@/components/gestion/Nav/Nav.component'
 import { IngredientsTableComponent } from '@/components/gestion/Ingredients/IngredientsTable.component'
-import { exigerSession } from '@/lib/gestion/serveur/session'
+import Nav from '@/components/gestion/Nav/Nav.component'
 import { ingredientsDuRestaurant } from '@/lib/gestion/serveur/operations'
+import { exigerSession } from '@/lib/gestion/serveur/session'
 
 export default async function Home() {
 	const ctx = await exigerSession()

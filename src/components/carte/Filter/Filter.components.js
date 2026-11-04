@@ -1,12 +1,12 @@
 'use client'
 
-import { CustomSvgComponents } from '@/components/carte/CustomSvg.components'
 import Image from 'next/image'
-import { DietFilterComponents } from '@/components/carte/Filter/DietFilter.components'
+import { CustomSvgComponents } from '@/components/carte/CustomSvg.components'
 import { AllergensFilterComponents } from '@/components/carte/Filter/AllergensFilter.components'
-import { useFilterStore } from '@/lib/carte/providers/useFilterStore'
+import { DietFilterComponents } from '@/components/carte/Filter/DietFilter.components'
 import { FuzzySearchFieldComponents } from '@/components/carte/Filter/FuzzySearchField.components'
 import { SortComponents } from '@/components/carte/Filter/Sort.components'
+import { useFilterStore } from '@/lib/carte/providers/useFilterStore'
 
 function FilterComponents({ dishes, content_website_from_company }) {
 	const isFilterModalClosed = useFilterStore(state => state.isFilterModalClosed)

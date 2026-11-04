@@ -11,14 +11,14 @@ import {
 	TableHeader,
 	TableRow,
 } from '@nextui-org/react'
-import { SearchIcon } from '../../IconsJSX/SearchIcon'
 import { useCallback, useMemo, useRef, useState } from 'react'
+import ConfirmationModal from '@/components/gestion/ConfirmationModal.component'
+import { DishesModal } from '@/components/gestion/Dish/DishModal/DishesModal.component'
+import { columnsDish } from '@/components/gestion/Dish/Table/data'
 import { DeleteIcon } from '@/components/gestion/IconsJSX/DeleteIcon'
 import { EditIcon } from '@/components/gestion/IconsJSX/EditIcon'
-import { columnsDish } from '@/components/gestion/Dish/Table/data'
 import { deleteDish } from '@/lib/gestion/services/dish/deleteDish'
-import { DishesModal } from '@/components/gestion/Dish/DishModal/DishesModal.component'
-import ConfirmationModal from '@/components/gestion/ConfirmationModal.component'
+import { SearchIcon } from '../../IconsJSX/SearchIcon'
 
 const INITIAL_VISIBLE_COLUMNS = ['id', 'name', 'description', 'ingredients', 'price', 'actions']
 

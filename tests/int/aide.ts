@@ -1,6 +1,6 @@
-import pg from 'pg'
 import type { Payload } from 'payload'
 import { getPayload } from 'payload'
+import pg from 'pg'
 
 let instance: Promise<Payload> | null = null
 

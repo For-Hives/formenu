@@ -1,25 +1,22 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import Image from 'next/image'
 import { Tab } from '@headlessui/react'
 import clsx from 'clsx'
-
-import surmesure from '@/images/vitrine/1 - ForMenu - Sur-Mesure.webp'
-import pratique from '@/images/vitrine/1 - ForMenu - Pratique.webp'
+import Image from 'next/image'
+import Script from 'next/script'
+import { useEffect, useState } from 'react'
 import facile from '@/images/vitrine/1 - ForMenu - Facile.webp'
 import intelligent from '@/images/vitrine/1 - ForMenu - Intelligent.webp'
-import malin from '@/images/vitrine/1 - ForMenu - Malin.webp'
 import legal from '@/images/vitrine/1 - ForMenu - Legal.webp'
-
+import malin from '@/images/vitrine/1 - ForMenu - Malin.webp'
+import pratique from '@/images/vitrine/1 - ForMenu - Pratique.webp'
+import surmesure from '@/images/vitrine/1 - ForMenu - Sur-Mesure.webp'
 import surmesure_mobile from '@/images/vitrine/figma-export/0 - ForMenu - Carte - Accueil.webp'
+import legal_mobile from '@/images/vitrine/figma-export/1 - ForMenu - Carte - Desserts.webp'
 import pratique_mobile from '@/images/vitrine/figma-export/1 - ForMenu - Carte - Desserts-1.webp'
-import facile_mobile from '@/images/vitrine/figma-export/1 - ForMenu - Carte - Fruits de mer-7.webp'
 import intelligent_mobile from '@/images/vitrine/figma-export/1 - ForMenu - Carte - Desserts-8.webp'
 import malin_mobile from '@/images/vitrine/figma-export/1 - ForMenu - Carte - Fruits de mer-4.webp'
-import legal_mobile from '@/images/vitrine/figma-export/1 - ForMenu - Carte - Desserts.webp'
-
-import Script from 'next/script'
+import facile_mobile from '@/images/vitrine/figma-export/1 - ForMenu - Carte - Fruits de mer-7.webp'
 
 const features = [
 	{
@@ -68,10 +65,10 @@ const features = [
 
 export function PrimaryFeatures() {
 	// L'orientation n'est plus lue (onglets à plat), mais le changement d'état est gardé : même rendu qu'avant.
-	let [, setTabOrientation] = useState('horizontal')
+	const [, setTabOrientation] = useState('horizontal')
 
 	useEffect(() => {
-		let lgMediaQuery = window.matchMedia('(min-width: 1024px)')
+		const lgMediaQuery = window.matchMedia('(min-width: 1024px)')
 
 		function onMediaQueryChange({ matches }) {
 			setTabOrientation(matches ? 'vertical' : 'horizontal')

@@ -2,8 +2,8 @@ import type { CollectionConfig } from 'payload'
 import { APIError } from 'payload'
 
 import { estSuperAdmin, idDe } from '../acces'
-import { FORMATS_RESTAURATEUR, TAILLE_MAX_RESTAURATEUR } from './Media'
 import { dossierFichiers } from '../fichiers'
+import { FORMATS_RESTAURATEUR, TAILLE_MAX_RESTAURATEUR } from './Media'
 
 /**
  * Photos de profil : donnée de compte, jamais publique. Chacun ne voit que la sienne

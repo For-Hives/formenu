@@ -1,9 +1,9 @@
 import 'server-only'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
-import { payload } from '@/lib/payload'
-import { mapAllCompanyPayload, mapContentWebsitePayload } from '@/lib/carte/services/menuMappers'
 import { idDuSlug, lireContenuSite, lireRestaurant, lireRestaurants } from '@/lib/carte/services/lecture'
+import { mapAllCompanyPayload, mapContentWebsitePayload } from '@/lib/carte/services/menuMappers'
+import { payload } from '@/lib/payload'
 
 /*
  * SERVER-ONLY MODULE (v2 : Payload). Les fonctions publiques gardent les noms, les arguments et
@@ -131,7 +131,7 @@ export async function getAllData_FromCompany(company_slug) {
  */
 export async function get_data_categories(company_slug) {
 	const company_id = await getIdFromSlug(company_slug)
-	let data = await get_fresh_data_all(company_id)
+	const data = await get_fresh_data_all(company_id)
 	// check if data exist if not throw error
 	if (!data.categories) {
 		throw new Error('Categories not found')
@@ -147,7 +147,7 @@ export async function get_data_categories(company_slug) {
  */
 export async function get_data_menus(company_slug) {
 	const company_id = await getIdFromSlug(company_slug)
-	let data = await get_data_all(company_id)
+	const data = await get_data_all(company_id)
 	// check if data exist if not throw error
 	if (!data.menus) {
 		throw new Error('Menus not found')
@@ -163,7 +163,7 @@ export async function get_data_menus(company_slug) {
  */
 export async function get_data_dishes(company_slug) {
 	const company_id = await getIdFromSlug(company_slug)
-	let data = await get_fresh_data_all(company_id)
+	const data = await get_fresh_data_all(company_id)
 	// check if data exist if not throw error
 	if (!data.dishes) {
 		throw new Error('DishesComponents not found')
@@ -177,7 +177,7 @@ export async function get_data_dishes(company_slug) {
  * @returns {Promise<*>}
  */
 export async function get_data_companies() {
-	let data = await get_data_all()
+	const data = await get_data_all()
 	// check if data exist if not throw error
 	if (!data.companies) {
 		throw new Error('Companies not found')

@@ -1,8 +1,7 @@
 'use client'
 import Image from 'next/image'
-
-import { useFilterStore } from '@/lib/carte/providers/useFilterStore'
 import { CustomSvgComponents } from '@/components/carte/CustomSvg.components'
+import { useFilterStore } from '@/lib/carte/providers/useFilterStore'
 
 export function ButtonFilterComponents({ content_website_from_company }) {
 	const toggleFilterModal = useFilterStore(state => state.toggleFilterModal)

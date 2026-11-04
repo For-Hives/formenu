@@ -1,6 +1,6 @@
 import { Textarea } from '@nextui-org/react'
-import { customInput } from '@/lib/gestion/styles/customConfNextui'
 import { Controller } from 'react-hook-form'
+import { customInput } from '@/lib/gestion/styles/customConfNextui'
 
 export function InputDescriptionDishComponent({ control, errors, name, value }) {
 	return (

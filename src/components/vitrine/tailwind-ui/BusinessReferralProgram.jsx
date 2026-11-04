@@ -1,13 +1,13 @@
 'use client'
 
-import { CheckIcon } from '@/components/vitrine/tailwind-ui/CheckIcon'
-import { DollarIcon } from '@/components/vitrine/tailwind-ui/DollarIcon'
-import { useState } from 'react'
-import { ToggleButton } from '@/components/vitrine/tailwind-ui/ToggleButton'
 import clsx from 'clsx'
 import Image from 'next/image'
-import andypp from '@/images/vitrine/ppAndy.jpg'
+import { useState } from 'react'
 import { Button } from '@/components/vitrine/tailwind-ui/Button'
+import { CheckIcon } from '@/components/vitrine/tailwind-ui/CheckIcon'
+import { DollarIcon } from '@/components/vitrine/tailwind-ui/DollarIcon'
+import { ToggleButton } from '@/components/vitrine/tailwind-ui/ToggleButton'
+import andypp from '@/images/vitrine/ppAndy.jpg'
 
 export function BusinessReferralProgram() {
 	const [enabled, setEnabled] = useState(true)
@@ -208,6 +208,7 @@ export function BusinessReferralProgram() {
 								target={'_blank'}
 								href={'/Plaquette présentation - Print.png'}
 								download
+								rel="noopener"
 							>
 								télécharger l&apos;image
 							</a>
@@ -219,6 +220,7 @@ export function BusinessReferralProgram() {
 								target={'_blank'}
 								href={'/ForMenu-Maquette.pdf'}
 								download
+								rel="noopener"
 							>
 								télécharger la maquette
 							</a>

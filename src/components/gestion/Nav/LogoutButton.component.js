@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
-import { seDeconnecter } from '@/lib/gestion/actions'
 import { CustomSvgComponent } from '@/components/gestion/CustomSvg.component'
+import { seDeconnecter } from '@/lib/gestion/actions'
 
 async function signOut() {
 	await seDeconnecter()

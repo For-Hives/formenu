@@ -1,13 +1,12 @@
 'use client'
 
-import { Fragment } from 'react'
-import Link from 'next/link'
 import { Popover, Transition } from '@headlessui/react'
 import clsx from 'clsx'
-
+import Link from 'next/link'
+import { Fragment } from 'react'
+import { Logo } from '@/components/vitrine/Logo'
 import { Button } from '@/components/vitrine/tailwind-ui/Button'
 import { Container } from '@/components/vitrine/tailwind-ui/Container'
-import { Logo } from '@/components/vitrine/Logo'
 import { NavLink } from '@/components/vitrine/tailwind-ui/NavLink'
 
 function MobileNavLink({ href, children }) {

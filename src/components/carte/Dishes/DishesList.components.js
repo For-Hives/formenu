@@ -2,9 +2,9 @@
 
 import { Suspense, useEffect, useState } from 'react'
 import { DishesComponents } from '@/components/carte/Dishes/Dishes.components'
+import SkeletonDishComponents from '@/components/carte/Skeletons/SkeletonComponent/SkeletonDish.components'
 import { useFilterStore } from '@/lib/carte/providers/useFilterStore'
 import { checkIfActivated } from '@/lib/carte/services/checkIfActivated'
-import SkeletonDishComponents from '@/components/carte/Skeletons/SkeletonComponent/SkeletonDish.components'
 
 const DishesListComponents = ({ category, company, data, content_website_from_company }) => {
 	const [filteredDishes, setFilteredDishes] = useState(null)
@@ -27,7 +27,7 @@ const DishesListComponents = ({ category, company, data, content_website_from_co
 		}
 		if (!dataStore) return
 
-		let dishes = dataStore.filter(dish => {
+		const dishes = dataStore.filter(dish => {
 			return checkDiet(dish, selectedDiet) && checkAllergens(dish, selectedAllergens)
 		})
 
