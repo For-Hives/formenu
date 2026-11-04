@@ -7,7 +7,7 @@ import { seDeconnecter } from '@/lib/gestion/actions'
 
 function Signout() {
 	useEffect(() => {
-		// eslint-disable-next-line @next/next/no-location-assign-relative-destination -- rechargement complet voulu : la session a changé, rien du client précédent ne doit rester
+		// Rechargement complet voulu : la session a changé, rien du client précédent ne doit rester
 		seDeconnecter().finally(() => window.location.assign('/admin/connexion'))
 	}, [])
 

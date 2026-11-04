@@ -31,7 +31,7 @@ export function Hero() {
 						<p className="sm:text-md mx-auto max-w-2xl text-left text-sm tracking-tight text-slate-700">
 							Cette application est faite pour vous&nbsp;!
 							<br />
-							{/* eslint-disable-next-line react/no-unescaped-entities */}
+							{/* apostrophe droite gardée telle quelle (texte de l'ancienne vitrine) */}
 							L'expérience utilisateur est au cœur de votre application&nbsp;!
 						</p>
 					</div>
