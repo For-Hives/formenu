@@ -303,7 +303,7 @@ export function IngredientsTableComponent({
 							</TableColumn>
 						)}
 					</TableHeader>
-					<TableBody emptyContent={'Aucun ingredients trouvé'} items={sortedItems}>
+					<TableBody emptyContent={'Aucun ingrédient trouvé'} items={sortedItems}>
 						{item => (
 							<TableRow key={item.id}>{columnKey => <TableCell>{renderCell(item, columnKey)}</TableCell>}</TableRow>
 						)}

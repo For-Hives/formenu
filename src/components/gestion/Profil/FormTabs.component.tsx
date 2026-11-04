@@ -170,6 +170,9 @@ export function FormTabsComponent({
 			selectedKey={activeTab}
 			onSelectionChange={setActiveTab}
 			className={'flex w-full'}
+			// Sur téléphone, les onglets passent à la ligne au lieu d'une barre qui défile sans le montrer
+			// (« Mon restaurant », où l'on change le logo, était coupé à 390 px).
+			classNames={{ tabList: 'flex-wrap overflow-x-visible', tab: 'w-auto' }}
 		>
 			<Tab
 				key="general-configuration"

@@ -100,7 +100,7 @@ export const basculerPlat = async (id: Id, active: boolean) => executer(ctx => o
 // ━━ Cartes ━━
 export const basculerCarte = async (id: Id, active: boolean) => executer(ctx => ops.basculer(ctx, 'menus', id, active))
 export const lireCarteDetaillee = async (id: Id) => executer(ctx => ops.carteDetaillee(ctx, id))
-/** Tutoriel : la carte que montrent les étapes sur une carte (la première de « Mes menus »), ou null. */
+/** Tutoriel : la carte que montrent les étapes sur une carte (la première de « Mes cartes »), ou null. */
 export const carteDuTutoriel = async () => executer(async ctx => carteAMontrer(await ops.cartesDuRestaurant(ctx)))
 export const creerCarte = async (carte: Donnees) => executer(ctx => ops.creerCarte(ctx, carte))
 export const majCarte = async (id: Id, carte: Donnees) => executer(ctx => ops.majCarte(ctx, id, carte))

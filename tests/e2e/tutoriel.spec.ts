@@ -132,7 +132,7 @@ test('sur téléphone : menu de l’admin, et la visite montre le bouton « Menu
 	await expect(menu).toHaveAttribute('aria-expanded', 'false')
 	await menu.click()
 	const tiroir = page.getByRole('dialog', { name: "Menu de l'admin" })
-	for (const lien of ['Tableau de bord', 'Mes menus', 'Mes catégories', 'Mes ingrédients', 'Mes plats', 'Tutoriel']) {
+	for (const lien of ['Tableau de bord', 'Mes cartes', 'Mes catégories', 'Mes ingrédients', 'Mes plats', 'Tutoriel']) {
 		await expect(tiroir.getByRole('link', { name: lien })).toBeVisible()
 	}
 	await page.keyboard.press('Escape')

@@ -33,7 +33,7 @@ export function cheminDeLEtape(page: string, chemin: string | null, carte: numbe
 	return typeof id === 'number' ? page.replace(CARTE, String(id)) : null
 }
 
-/** Carte montrée par le tutoriel : la première de « Mes menus » (celle que montrent les étapes de la liste). */
+/** Carte montrée par le tutoriel : la première de « Mes cartes » (celle que montrent les étapes de la liste). */
 export function carteAMontrer(cartes: Array<{ id: number | string }>): number | null {
 	const id = Number(cartes[0]?.id)
 	return Number.isInteger(id) && id > 0 ? id : null

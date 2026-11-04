@@ -23,7 +23,7 @@ export default async function Home() {
 				<h1>Mes catégories</h1>
 				<span className="text-sm sm:text-base">
 					Les sections et sous-sections de toutes vos cartes, réunies dans un tableau. Pour les ranger dans une carte,
-					l&apos;éditeur de la carte (Mes menus, « Sections et réglages ») est plus simple.
+					l&apos;éditeur de la carte (Mes cartes, « Sections et réglages ») est plus simple.
 				</span>
 			</div>
 			<CategoriesWrapper

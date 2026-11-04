@@ -40,15 +40,15 @@ export const chapitres: Chapitre[] = [
 				cibleRepli: 'bouton-menu',
 				titre: 'Le menu',
 				texte:
-					'« Mes menus » : vos cartes, le cœur de l’admin. « Mes catégories », « Mes ingrédients », « Mes plats » : les mêmes données en tableaux. « Tutoriel » : ce guide.',
+					'« Mes cartes » : vos cartes, le cœur de l’admin. « Mes catégories », « Mes ingrédients », « Mes plats » : les mêmes données en tableaux. « Tutoriel » : ce guide.',
 				texteRepli:
-					'Sur téléphone, tous les liens de l’admin sont dans ce menu : « Mes menus » pour vos cartes, puis vos catégories, ingrédients et plats, et ce tutoriel.',
+					'Sur téléphone, tous les liens de l’admin sont dans ce menu : « Mes cartes », puis vos catégories, ingrédients et plats, et ce tutoriel.',
 			},
 			{
 				page: '/admin',
 				cible: 'accueil-cartes',
 				titre: 'Le tableau de bord',
-				texte: 'Premier raccourci : « Voir les cartes existantes » ouvre la liste de vos cartes (« Mes menus »).',
+				texte: 'Premier raccourci : « Voir les cartes existantes » ouvre la liste de vos cartes (« Mes cartes »).',
 			},
 			{
 				page: '/admin',
@@ -575,7 +575,7 @@ export const chapitres: Chapitre[] = [
 				page: '/admin/categories',
 				titre: 'Le plus simple',
 				texte:
-					'Pour organiser une carte, préférez son éditeur (Mes menus, « Sections et réglages ») : glisser-déposer et ajout en place. Le tableau sert à retrouver et vérifier.',
+					'Pour organiser une carte, préférez son éditeur (Mes cartes, « Sections et réglages ») : glisser-déposer et ajout en place. Le tableau sert à retrouver et vérifier.',
 			},
 		],
 	},

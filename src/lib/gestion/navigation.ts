@@ -14,7 +14,7 @@ export type LienNav = {
 export const liensNav: LienNav[] = [
 	{ href: '/admin', icone: 'fi-rr-apps', texte: 'Tableau de bord', actif: true, tuto: 'nav-accueil' },
 	// Les cartes se gèrent dans /admin/cartes (lot L7) : le lien n'était resté grisé que par l'ancien admin.
-	{ href: '/admin/cartes', icone: 'fi-rr-folder-open', texte: 'Mes menus', actif: true, tuto: 'nav-cartes' },
+	{ href: '/admin/cartes', icone: 'fi-rr-folder-open', texte: 'Mes cartes', actif: true, tuto: 'nav-cartes' },
 	{
 		href: '/admin/categories',
 		icone: 'fi-rr-folder-tree',

@@ -8,7 +8,7 @@
 export type Etape = {
 	/**
 	 * Page de l'admin où se trouve l'étape. `:carte` désigne une carte du restaurant : celle qui est affichée, sinon
-	 * la première de « Mes menus ». La visite change de page toute seule quand il le faut.
+	 * la première de « Mes cartes ». La visite change de page toute seule quand il le faut.
 	 */
 	page: string
 	/** Valeur `data-tuto` de l'élément expliqué. Sans cible : bulle au centre de l'écran. */

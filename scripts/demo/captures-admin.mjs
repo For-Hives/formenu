@@ -33,7 +33,8 @@ if (!['127.0.0.1', 'localhost'].includes(new URL(base).hostname))
 const ECRANS = [
 	{ nom: 'tableau-de-bord', chemin: '/admin' },
 	{ nom: 'carte', chemin: '/admin/cartes/5' },
-	{ nom: 'reglages-carte', chemin: '/admin/cartes/5/modifier' },
+	// Onglet « Informations et apparence » : la légende de /demo parle des réglages (titre, dates, couleur…).
+	{ nom: 'reglages-carte', chemin: '/admin/cartes/5/modifier', onglet: 'Informations et apparence' },
 	// Plat visé par son nom (et non le premier de la liste) : la fiche montrée sur /demo reste cohérente.
 	{ nom: 'plat', chemin: '/admin/plats', plat: "Douzaine d'huîtres" },
 ]
@@ -67,6 +68,10 @@ try {
 	await page.waitForURL(u => u.pathname === '/admin', { timeout: 30000 })
 	for (const e of ECRANS) {
 		await page.goto(`${base}${e.chemin}`, { waitUntil: 'networkidle' })
+		if (e.onglet) {
+			await page.getByRole('tab', { name: e.onglet }).click()
+			await page.getByRole('tabpanel', { name: e.onglet }).waitFor()
+		}
 		if (e.plat) {
 			await page
 				.getByRole('row')

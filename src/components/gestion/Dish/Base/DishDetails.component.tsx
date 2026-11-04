@@ -19,6 +19,7 @@ export function DishDetailsComponent({
 	onOpendelete: (id: number | undefined) => void
 }) {
 	const { isOpen, onOpen, onOpenChange } = useDisclosure()
+	const photo = dish.image?.formats?.thumbnail?.url ?? dish.image?.url ?? null
 
 	return (
 		<>
@@ -52,7 +53,19 @@ export function DishDetailsComponent({
 				data-tuto="fiche-plat"
 				className="flex w-full flex-wrap items-center gap-x-4 gap-y-3 rounded-lg bg-white p-4 shadow-md transition hover:shadow-lg sm:flex-nowrap sm:px-6"
 			>
-				<Image src="/icons/food-tray.svg" alt="" width={48} height={48} className="hidden shrink-0 sm:block" />
+				{photo ? (
+					// Photo du plat (miniature) ; l'icône générique seulement quand il n'en a pas.
+					// biome-ignore lint/performance/noImgElement: média du restaurant (stockage local ou S3), dimensions variables
+					<img
+						src={photo}
+						alt=""
+						width={48}
+						height={48}
+						className="hidden h-12 w-12 shrink-0 rounded-md object-cover sm:block"
+					/>
+				) : (
+					<Image src="/icons/food-tray.svg" alt="" width={48} height={48} className="hidden shrink-0 sm:block" />
+				)}
 				<div className="flex min-w-0 flex-1 basis-48 flex-col">
 					<h4 className="break-words font-bold">{dish.name}</h4>
 					{dish.description && <p className="line-clamp-2 text-sm font-light">{dish.description}</p>}
