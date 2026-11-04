@@ -41,9 +41,20 @@ export const SEGMENTS_APPLICATION = [
 	'twitter-image',
 ] as const
 
+/**
+ * Anciens slugs de restaurant → slug actuel. Le restaurant de démonstration portait le nom d'un vrai restaurant
+ * (« Les pieds dans l'eau ») : il est devenu le restaurant fictif « Le Cormoran Bleu ». Les adresses déjà
+ * partagées ou imprimées en QR codes sont redirigées de façon permanente (src/proxy.ts) ; l'ancien slug reste
+ * réservé pour qu'aucun nouveau restaurant ne le reprenne (sa carte serait inaccessible derrière la redirection).
+ */
+export const ANCIENS_SLUGS: Readonly<Record<string, string>> = {
+	'les-pieds-dans-l-eau': 'le-cormoran-bleu',
+}
+
 export const SLUGS_RESERVES: ReadonlySet<string> = new Set<string>([
 	...SEGMENTS_APPLICATION,
 	...(entreesPublic as string[]),
+	...Object.keys(ANCIENS_SLUGS),
 ])
 
 /** Forme d'un slug : minuscules, chiffres et tirets simples, 2 à 64 caractères. */

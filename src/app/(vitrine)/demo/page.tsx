@@ -13,17 +13,17 @@ import { payload } from '@/lib/payload'
 // Le restaurant de démonstration est lu à chaque requête (aucune base n'est nécessaire au build).
 export const dynamic = 'force-dynamic'
 
-const SLUG_PAR_DEFAUT = 'les-pieds-dans-l-eau'
+const DEMO_PAR_DEFAUT = { slug: 'le-cormoran-bleu', nom: 'Le Cormoran Bleu' }
 
 export const metadata = {
 	title: { absolute: 'Démonstration de ForMenu' },
 	description:
-		"Essayez ForMenu : la carte en ligne d'un vrai restaurant de démonstration, et l'administration des restaurateurs en images. Gratuit et open source.",
+		"Essayez ForMenu : la carte en ligne d'un restaurant de démonstration fictif, et l'administration des restaurateurs en images. Gratuit et open source.",
 	alternates: { canonical: 'https://formenu.fr/demo' },
 }
 
-/** Slug du restaurant de démonstration activé (lecture avec les droits du public), ou celui du seed. */
-async function slugDeLaDemo() {
+/** Slug et nom du restaurant de démonstration activé (lecture avec les droits du public), ou ceux du seed. */
+async function laDemo(): Promise<{ slug: string; nom: string }> {
 	try {
 		const p = await payload()
 		const { docs } = await p.find({
@@ -33,11 +33,12 @@ async function slugDeLaDemo() {
 			limit: 1,
 			depth: 0,
 			overrideAccess: false,
-			select: { slug: true },
+			select: { slug: true, name: true },
 		})
-		return docs[0]?.slug || SLUG_PAR_DEFAUT
+		const r = docs[0]
+		return r?.slug ? { slug: r.slug, nom: r.name || DEMO_PAR_DEFAUT.nom } : DEMO_PAR_DEFAUT
 	} catch {
-		return SLUG_PAR_DEFAUT
+		return DEMO_PAR_DEFAUT
 	}
 }
 
@@ -79,7 +80,8 @@ const ECRANS = [
 ]
 
 export default async function Demo() {
-	const lienCarte = urlCarte(await slugDeLaDemo())
+	const demo = await laDemo()
+	const lienCarte = urlCarte(demo.slug)
 	return (
 		<>
 			<Header />
@@ -89,8 +91,8 @@ export default async function Demo() {
 						<div className="text-sm text-slate-500">Démonstration</div>
 						<h1 className="text-4xl font-bold tracking-tight text-slate-800 sm:text-5xl">Essayez ForMenu</h1>
 						<p className="mt-6 text-base text-slate-600">
-							Ouvrez la carte de « Les pieds dans l&apos;eau », notre restaurant de démonstration, comme le ferait un
-							client qui scanne le QR code sur sa table : filtres par régime et allergènes, recherche, panier.
+							Ouvrez la carte de « {demo.nom} », notre restaurant de démonstration (fictif), comme le ferait un client
+							qui scanne le QR code sur sa table : filtres par régime et allergènes, recherche, panier.
 						</p>
 						<p className="mt-6 text-base text-slate-600">
 							Le restaurateur, lui, gère tout depuis l&apos;administration présentée plus bas. ForMenu est gratuit et

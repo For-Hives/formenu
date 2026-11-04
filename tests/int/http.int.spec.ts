@@ -30,14 +30,24 @@ async function api(chemin: string, init: RequestInit & { cookie?: string } = {})
 }
 
 /** GET avec un en-tête Host choisi (fetch ne permet pas de le changer). */
-function getAvecHote(chemin: string, hote: string): Promise<{ status: number; type: string; corps: string }> {
+function getAvecHote(
+	chemin: string,
+	hote: string
+): Promise<{ status: number; type: string; corps: string; location: string }> {
 	const u = new URL(chemin, URL_TEST)
 	return new Promise((ok, ko) => {
 		const req = request({ hostname: u.hostname, port: u.port, path: u.pathname, headers: { host: hote } }, rep => {
 			let corps = ''
 			rep.setEncoding('utf8')
 			rep.on('data', b => (corps += b))
-			rep.on('end', () => ok({ status: rep.statusCode ?? 0, type: String(rep.headers['content-type'] ?? ''), corps }))
+			rep.on('end', () =>
+				ok({
+					status: rep.statusCode ?? 0,
+					type: String(rep.headers['content-type'] ?? ''),
+					corps,
+					location: String(rep.headers.location ?? ''),
+				})
+			)
 		})
 		req.on('error', ko)
 		req.end()
@@ -330,11 +340,20 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 	it('hôte de la carte : /<slug>/<catégorie> réécrit vers /carte, ressources de public/ intactes', async () => {
 		// Accueil de la carte (lot L4) : liste des restaurants, liens /<slug> sur l'hôte de la carte.
 		const carte = await getAvecHote('/', 'app.localhost')
-		expect(carte.corps).toContain('href="/les-pieds-dans-l-eau"')
-		const categorie = await getAvecHote('/les-pieds-dans-l-eau/1', 'app.localhost')
+		expect(carte.corps).toContain('href="/le-cormoran-bleu"')
+		const categorie = await getAvecHote('/le-cormoran-bleu/1', 'app.localhost')
 		expect(categorie.status).toBe(200)
-		expect(categorie.corps).toContain('Plateau du Matelot')
+		expect(categorie.corps).toContain('Plateau du Mousse')
 		expect(categorie.corps).not.toMatch(/test\.formenu\.localhost|Bearer|"password"/)
+		// Ancien slug du restaurant de démo : redirection permanente, sous les deux formes d'URL.
+		for (const [chemin, hote, cible] of [
+			['/les-pieds-dans-l-eau/10', 'app.localhost', '/le-cormoran-bleu/10'],
+			['/carte/les-pieds-dans-l-eau', '127.0.0.1', '/carte/le-cormoran-bleu'],
+		]) {
+			const r = await getAvecHote(chemin, hote)
+			expect(r.status).toBe(308)
+			expect(new URL(r.location, URL_TEST).pathname).toBe(cible)
+		}
 		// Slug inconnu : écran 404 de la carte, jamais indexé.
 		expect((await getAvecHote('/slug-inexistant-l4', 'app.localhost')).corps).toContain('noindex')
 		// Sur l'hôte de la vitrine, la même adresse sert la vitrine.
@@ -360,7 +379,7 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 		const faux = await api('/admin/cartes', { cookie: 'payload-token=faux' })
 		const corpsFaux = await faux.text()
 		expect(corpsFaux).toContain('NEXT_REDIRECT;replace;/admin/connexion;307')
-		expect(corpsFaux).not.toMatch(/Menu de base|Les pieds dans l/)
+		expect(corpsFaux).not.toMatch(/Menu de base|Le Cormoran Bleu/)
 
 		const logoConnecte = await api('/admin/menu_final.svg', { cookie: cookieA })
 		expect(new URL(logoConnecte.headers.get('location') ?? '', URL_TEST).pathname).toMatch(

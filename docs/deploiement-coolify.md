@@ -192,8 +192,13 @@ super-admin ne vient donc que du seed. Lancer le seed **avant** de brancher les 
    S3, sans super-admin ou sans `FORMENU_DB_PUSH=0`. Le seed garde les numéros de catégorie des QR codes imprimés.
    Le relancer plus tard (pour rafraîchir la démo) ne touche qu'au restaurant de démo : les types de plat et les
    médias communs sont mis à jour sans être supprimés, et les comptes rattachés à la démo le restent.
-3. Vérifier : `https://formenu.fr/`, `/demo`, `https://app.formenu.fr/les-pieds-dans-l-eau/10`, `/admin/connexion`,
+3. Vérifier : `https://formenu.fr/`, `/demo`, `https://app.formenu.fr/le-cormoran-bleu/10`, `/admin/connexion`,
    `/cms` (super-admin seulement).
+4. Base déjà semée avec l'ancien restaurant de démo (slug `les-pieds-dans-l-eau`, cas de beta.formenu.fr) : relancer
+   le seed ponctuel **juste après** le déploiement de la version qui le renomme « Le Cormoran Bleu », avant toute
+   modification du restaurant de démo dans `/admin`. L'ancien slug y est réservé et redirigé vers
+   `le-cormoran-bleu` : tant que le seed n'est pas repassé, l'enregistrement du restaurant 1 échoue et la redirection
+   mène à une 404. Le seed corrige le slug lui-même (vérifié sur une base locale qui portait encore l'ancien).
 
 ## 6. Retour arrière
 

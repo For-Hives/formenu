@@ -2,7 +2,7 @@
 /**
  * Captures de l'admin pour la page publique /demo (lot L9), prises sur une v2 LOCALE avec le compte de
  * test au nom fictif (scripts/e2e/compte-test.ts : Camille Martin, restaurant de démo). Aucun nom ni email
- * réel n'apparaît : le bandeau de profil affiche « MARTIN Camille » et « Les pieds dans l'eau ».
+ * réel n'apparaît : le bandeau de profil affiche « MARTIN Camille » et « Le Cormoran Bleu » (restaurant fictif).
  *
  *   node scripts/demo/captures-admin.mjs [http://127.0.0.1:3360]
  *
@@ -31,7 +31,8 @@ const ECRANS = [
 	{ nom: 'tableau-de-bord', chemin: '/admin' },
 	{ nom: 'carte', chemin: '/admin/cartes/5' },
 	{ nom: 'reglages-carte', chemin: '/admin/cartes/5/modifier' },
-	{ nom: 'plat', chemin: '/admin/plats', clic: 'span[title="Modifier le plat"]' },
+	// Plat visé par son nom (et non le premier de la liste) : la fiche montrée sur /demo reste cohérente.
+	{ nom: 'plat', chemin: '/admin/plats', plat: "Douzaine d'huîtres" },
 ]
 
 const navigateur = await chromium.launch()
@@ -52,10 +53,16 @@ try {
 	await page.waitForURL(u => u.pathname === '/admin', { timeout: 30000 })
 	for (const e of ECRANS) {
 		await page.goto(`${base}${e.chemin}`, { waitUntil: 'networkidle' })
-		if (e.clic) {
-			await page.locator(e.clic).first().click()
+		if (e.plat) {
+			await page
+				.getByRole('row')
+				.filter({ has: page.getByRole('gridcell', { name: e.plat, exact: true }) })
+				.locator('span[title="Modifier le plat"]')
+				.click()
 			await page.locator('[role="dialog"]').first().waitFor()
 		}
+		// Indicateur de Next en développement (bouton « N ») : jamais dans une capture.
+		await page.addStyleTag({ content: 'nextjs-portal { display: none !important; }' })
 		await page.evaluate(() => document.fonts.ready)
 		await page.waitForTimeout(1500)
 		const png = await page.screenshot({ animations: 'disabled' })

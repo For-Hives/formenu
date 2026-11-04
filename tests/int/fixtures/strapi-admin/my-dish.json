@@ -2,7 +2,7 @@
   {
     "id": 1,
     "activated": true,
-    "name": "6 Huîtres",
+    "name": "Demi-douzaine d'huîtres",
     "description": "Fraîches et salées, nos huîtres sont servies sur un lit de glace pilée avec des quartiers de citron pour une touche d'acidité. Dégustez-les telles quelles ou accompagnez-les de notre vinaigrette maison pour une expérience gustative encore plus riche.",
     "is_allergen_gluten": true,
     "is_allergen_eggs": true,
@@ -131,7 +131,7 @@
   {
     "id": 2,
     "activated": true,
-    "name": "12 Huîtres",
+    "name": "Douzaine d'huîtres",
     "description": "Fraîches et salées, nos huîtres sont servies sur un lit de glace pilée avec des quartiers de citron pour une touche d'acidité. Dégustez-les telles quelles ou accompagnez-les de notre vinaigrette maison pour une expérience gustative encore plus riche.",
     "is_allergen_gluten": null,
     "is_allergen_eggs": true,
@@ -258,8 +258,8 @@
   {
     "id": 3,
     "activated": true,
-    "name": "Plateau du Matelot",
-    "description": "Notre Plateau du Matelot vous offre une délicieuse sélection de fruits de mer, avec des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses juteuses, des bulots savoureux et des langoustines fraîches. Un festin de la mer !",
+    "name": "Plateau du Mousse",
+    "description": "Notre Plateau du Mousse vous offre une délicieuse sélection de fruits de mer, avec des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses juteuses, des bulots savoureux et des langoustines fraîches. Un festin de la mer !",
     "is_allergen_gluten": true,
     "is_allergen_eggs": false,
     "is_allergen_fishes": false,
@@ -405,8 +405,8 @@
   {
     "id": 4,
     "activated": true,
-    "name": "Plateau de l’Ecailler",
-    "description": "Notre Plateau de l'Ecailler offre une expérience de dégustation de fruits de mer raffinée, avec un demi-tourteau, des langoustines succulentes, des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses juteuses, des crevettes grises savoureuses, des bulots et des amandes de mer. Savourez chaque bouchée de cette sélection exquise de fruits de mer frais et de qualité supérieure.",
+    "name": "Plateau du Cap-Hornier",
+    "description": "Notre Plateau du Cap-Hornier offre une expérience de dégustation de fruits de mer raffinée, avec un demi-tourteau, des langoustines succulentes, des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses juteuses, des crevettes grises savoureuses, des bulots et des amandes de mer. Savourez chaque bouchée de cette sélection exquise de fruits de mer frais et de qualité supérieure.",
     "is_allergen_gluten": true,
     "is_allergen_eggs": false,
     "is_allergen_fishes": false,
@@ -574,8 +574,8 @@
   {
     "id": 5,
     "activated": true,
-    "name": "Le Royal ( pour 2 )",
-    "description": "Le Royal est un plateau de fruits de mer exceptionnel qui comprend un tourteau entier, des langoustines généreuses, des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses abondantes, des crevettes grises savoureuses, des bulots délicieux et des amandes de mer fraîches. Ce plateau est la combinaison parfaite de fruits de mer frais et de qualité supérieure pour une expérience culinaire inoubliable.",
+    "name": "Le Grand Large (pour 2)",
+    "description": "Le Grand Large est un plateau de fruits de mer exceptionnel qui comprend un tourteau entier, des langoustines généreuses, des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses abondantes, des crevettes grises savoureuses, des bulots délicieux et des amandes de mer fraîches. Ce plateau est la combinaison parfaite de fruits de mer frais et de qualité supérieure pour une expérience culinaire inoubliable.",
     "is_allergen_gluten": true,
     "is_allergen_eggs": false,
     "is_allergen_fishes": true,
@@ -751,8 +751,8 @@
   {
     "id": 6,
     "activated": true,
-    "name": "L’Imperial ( pour 2 )",
-    "description": "L'Impérial est le plateau de fruits de mer le plus luxueux que nous proposons, avec un homard entier, un tourteau, des langoustines charnues, des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses juteuses, des crevettes grises savoureuses, des bulots délicieux et des amandes de mer fraîches. Ce plateau est parfait pour les occasions spéciales ou les soirées romantiques, offrant un mélange exceptionnel de fruits de mer frais et de qualité supérieure pour ravir les papilles des plus exigeants",
+    "name": "Le Cormoran (pour 2)",
+    "description": "Le Cormoran est le plateau de fruits de mer le plus luxueux que nous proposons, avec un homard entier, un tourteau, des langoustines charnues, des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses juteuses, des crevettes grises savoureuses, des bulots délicieux et des amandes de mer fraîches. Ce plateau est parfait pour les occasions spéciales ou les soirées romantiques, offrant un mélange exceptionnel de fruits de mer frais et de qualité supérieure pour ravir les papilles des plus exigeants",
     "is_allergen_gluten": false,
     "is_allergen_eggs": true,
     "is_allergen_fishes": false,
@@ -930,8 +930,8 @@
   {
     "id": 7,
     "activated": true,
-    "name": "Escalopes de Foie Gras Poêlée",
-    "description": "Cette entrée savoureuse offre des escalopes de foie gras poêlées à la perfection, servies sur un lit de pommes-moires caramélisées à la renverse. Le foie gras fond dans la bouche et se marie parfaitement avec la douceur et la texture des pommes-moires pour une expérience gustative inoubliable.",
+    "name": "Foie gras poêlé aux pommes caramélisées",
+    "description": "Cette entrée savoureuse offre des escalopes de foie gras poêlées à la perfection, servies sur un lit de pommes caramélisées à la renverse. Le foie gras fond dans la bouche et se marie parfaitement avec la douceur et la texture des pommes pour une expérience gustative inoubliable.",
     "is_allergen_gluten": false,
     "is_allergen_eggs": true,
     "is_allergen_fishes": false,
@@ -969,7 +969,7 @@
     "ingredients": [
       {
         "id": 23,
-        "name": "Sur pommes-moires à la renverse",
+        "name": "Sur pommes caramélisées à la renverse",
         "createdAt": "2023-09-19T11:07:20.419Z",
         "updatedAt": "2023-10-08T12:25:41.530Z",
         "locale": "fr",
@@ -1037,8 +1037,8 @@
   {
     "id": 9,
     "activated": true,
-    "name": "L'œuf « Barras »",
-    "description": "Notre œuf mollet « Barras » est un véritable régal pour les papilles, accompagné d'une fricassée de pleurotes délicieusement savoureuse. Le tout est sublimé par une émulsion de pommes de terre truffée, qui ajoute une touche de luxe à ce plat déjà raffiné. Une entrée exquise pour une expérience culinaire mémorable",
+    "name": "Œuf parfait aux pleurotes",
+    "description": "Notre œuf parfait est un véritable régal pour les papilles, accompagné d'une fricassée de pleurotes délicieusement savoureuse. Le tout est sublimé par une émulsion de pommes de terre truffée, qui ajoute une touche de luxe à ce plat déjà raffiné. Une entrée exquise pour une expérience culinaire mémorable",
     "is_allergen_gluten": false,
     "is_allergen_eggs": true,
     "is_allergen_fishes": false,
@@ -1125,7 +1125,7 @@
   {
     "id": 10,
     "activated": true,
-    "name": "Burger spécial",
+    "name": "Burger du Cormoran",
     "description": "Chaque bouchée de ce délice culinaire vous emporte dans un voyage où la qualité rencontre la perfection. Notre pain artisanal, légèrement toasté, accueille une généreuse galette de bœuf Angus, sélectionnée pour son goût riche et sa tendreté incomparable. Surmontée d'une tranche de fromage AOP affiné à la perfection, de feuilles de laitue croquantes, de tomates juteuses et de notre sauce maison secrète, ce burger transforme le traditionnel en extraordinaire. ",
     "is_allergen_gluten": false,
     "is_allergen_eggs": false,
@@ -1140,8 +1140,8 @@
     "is_allergen_sulphurous_anhydre": false,
     "is_allergen_lupins": false,
     "is_allergen_mollusks": false,
-    "is_vegetarian": true,
-    "is_vegan": true,
+    "is_vegetarian": false,
+    "is_vegan": false,
     "is_sidedish": false,
     "createdAt": "2023-11-07T20:18:29.707Z",
     "updatedAt": "2023-11-07T22:13:01.537Z",

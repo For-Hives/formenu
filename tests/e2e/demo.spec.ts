@@ -18,11 +18,28 @@ test('vitrine → « Je veux une demo » → /demo → carte de démonstration',
 	const inscription = page.getByRole('link', { name: 'Créer mon compte gratuitement' })
 	await expect(inscription).toHaveAttribute('href', '/admin/inscription')
 	const lien = page.getByRole('link', { name: 'Voir la carte de démonstration' })
-	await expect(lien).toHaveAttribute('href', `${CARTE}/les-pieds-dans-l-eau`)
+	await expect(lien).toHaveAttribute('href', `${CARTE}/le-cormoran-bleu`)
 	await lien.click()
-	await page.waitForURL(`${CARTE}/les-pieds-dans-l-eau`)
-	await expect(page.getByRole('heading', { name: "Les pieds dans l'eau" })).toBeVisible()
+	await page.waitForURL(`${CARTE}/le-cormoran-bleu`)
+	await expect(page.getByRole('heading', { name: 'Le Cormoran Bleu' })).toBeVisible()
 	await expect(page.getByRole('link', { name: 'Menu classique' })).toBeVisible()
+})
+
+test('héros de la vitrine : badge « Gratuit et open source » vers /open-source, sur bureau et sur téléphone', async ({
+	page,
+}) => {
+	// Nom exact : les cartes de tarifs ont aussi des liens « Gratuit et open source (MIT) ». Sur téléphone, la ligne
+	// « Licence MIT » du badge est masquée et sort du nom accessible.
+	const nomBadge = /^Gratuit et open source(?: Licence MIT, code sur GitHub)?$/
+	for (const largeur of [1440, 390]) {
+		await page.setViewportSize({ width: largeur, height: largeur === 1440 ? 900 : 844 })
+		await page.goto('/')
+		const badge = page.getByRole('link', { name: nomBadge })
+		await expect(badge).toBeVisible()
+		await expect(badge).toHaveAttribute('href', '/open-source')
+	}
+	await page.getByRole('link', { name: nomBadge }).click()
+	await page.waitForURL('**/open-source')
 })
 
 test("le programme d'apport d'affaires reste en ligne, hors navigation", async ({ page }) => {

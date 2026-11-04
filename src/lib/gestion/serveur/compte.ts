@@ -15,7 +15,7 @@ import { schemaInscription } from '../regles-compte'
 
 const RACINE_PAR_DEFAUT = 'restaurant'
 
-/** Adresse de carte proposée depuis le nom du restaurant (« Les Pieds dans l'Eau ! » → les-pieds-dans-l-eau). */
+/** Adresse de carte proposée depuis le nom du restaurant (« Le Cormoran Bleu ! » → le-cormoran-bleu). */
 export function slugDepuisNom(nom: string): string {
 	const base = String(nom ?? '')
 		.normalize('NFD')

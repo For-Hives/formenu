@@ -21,7 +21,7 @@ test('la page de connexion mène à l’inscription', async ({ page }) => {
 async function listeDeLaCarte(page: Page) {
 	await page.goto(`${CARTE}/`)
 	// Le restaurant de démo est toujours listé.
-	await expect(page.locator('a[href="/les-pieds-dans-l-eau"]')).toBeVisible()
+	await expect(page.locator('a[href="/le-cormoran-bleu"]')).toBeVisible()
 }
 
 test('un restaurant en ligne n’apparaît dans la liste publique qu’avec son accord, et le retire', async ({ page }) => {

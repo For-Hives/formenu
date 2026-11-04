@@ -6,14 +6,15 @@
  *    Les fichiers de public/, /_next, /api et /cms ne sont jamais réécrits.
  * 2. Protection de /admin : sans cookie de session, renvoi vers la page de connexion. Le cookie
  *    n'est qu'un indice : chaque page de l'admin revérifie l'utilisateur côté serveur.
- * 3. Redirections des anciennes URL de l'admin (/auth/signin, /auth/signout).
+ * 3. Redirections des anciennes URL de l'admin (/auth/signin, /auth/signout) et des anciens slugs de restaurant
+ *    (ANCIENS_SLUGS : `/<ancien>/...` sur l'hôte de la carte, `/carte/<ancien>/...` partout), en 308.
  * 4. Fermeture des routes REST de Payload pour le mot de passe oublié, la réinitialisation et la
  *    vérification d'email : ces parcours passent par les pages de l'admin et leurs Server Actions,
  *    limitées en nombre de tentatives (lot L8).
  */
 import { type NextRequest, NextResponse } from 'next/server'
 
-import { SLUGS_RESERVES } from './lib/slugs'
+import { ANCIENS_SLUGS, SLUGS_RESERVES } from './lib/slugs'
 
 const HOTES_CARTE = (process.env.CARTE_HOSTS || 'app.formenu.fr,app-beta.formenu.fr,app.localhost')
 	.split(',')
@@ -55,6 +56,26 @@ export function cheminCarte(chemin: string): string | null {
 }
 
 /**
+ * Nouveau chemin pour un ancien slug de restaurant, ou null. `surHoteCarte` : forme `/<slug>[/...]` de
+ * app.formenu.fr ; sinon (et aussi sur l'hôte de la carte) forme interne `/carte/<slug>[/...]`.
+ * Seul le segment exact compte : `/les-pieds-dans-l-eau-2` n'est pas redirigé.
+ */
+export function cheminAncienSlug(chemin: string, surHoteCarte: boolean): string | null {
+	const m = /^(\/carte)?\/([^/]+)(\/.*)?$/.exec(chemin)
+	if (!m) return null
+	const [, prefixe = '', segment, reste = ''] = m
+	if (!prefixe && !surHoteCarte) return null
+	let slug: string
+	try {
+		slug = decodeURIComponent(segment).toLowerCase()
+	} catch {
+		return null
+	}
+	const nouveau = Object.hasOwn(ANCIENS_SLUGS, slug) ? ANCIENS_SLUGS[slug] : undefined
+	return nouveau ? `${prefixe}/${nouveau}${reste}` : null
+}
+
+/**
  * Routes REST de Payload fermées (voir 4.). La fermeture qui fait foi est dans la collection Users (endpoints
  * déclarés avant ceux de Payload, garde beforeOperation) : un chemin encodé (`%66irst-register`) n'entre pas toujours
  * dans ce proxy. Ici, un renfort sur le chemin décodé : avec `first-register` et la page /cms/create-first-user, sur
@@ -84,7 +105,15 @@ export function proxy(req: NextRequest) {
 	const ancienne = ANCIENNES_URL[pathname]
 	if (ancienne) return NextResponse.redirect(new URL(ancienne + search, req.url), 308)
 
-	if (estHoteCarte(req.headers.get('host'))) {
+	const hoteCarte = estHoteCarte(req.headers.get('host'))
+	const renomme = cheminAncienSlug(pathname, hoteCarte)
+	if (renomme) {
+		const url = req.nextUrl.clone()
+		url.pathname = renomme
+		return NextResponse.redirect(url, 308)
+	}
+
+	if (hoteCarte) {
 		const cible = cheminCarte(pathname)
 		if (cible) {
 			const url = req.nextUrl.clone()

@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import Link from 'next/link'
 
 import { Button } from '@/components/vitrine/tailwind-ui/Button'
 import { Container } from '@/components/vitrine/tailwind-ui/Container'
@@ -44,8 +45,40 @@ export function Hero() {
 					</div>
 				</div>
 			</div>
-			<div className="mt-16 sm:mt-24 xl:mt-0 min-[1850px]:pl-32">
+			<div className="relative mt-16 sm:mt-24 xl:mt-0 min-[1850px]:pl-32">
 				<Image src={illustration} alt={'Exemple application ForMenu carte de restaurant sur mesure'}></Image>
+				{/* Badge posé dans la zone vide de l'écran d'admin (en bas à droite) : il ne masque ni la carte ni les boutons. */}
+				<Link
+					href="/open-source"
+					className="group absolute bottom-[1%] right-[3%] sm:bottom-[12%] sm:right-[4%] inline-flex items-center gap-x-2 rounded-full bg-white py-1.5 pl-1.5 pr-3 shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5 transition hover:ring-formenu-indigo-300 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-formenu-indigo-600 sm:gap-x-3 sm:py-2 sm:pl-2 sm:pr-5"
+				>
+					<span
+						aria-hidden="true"
+						className="flex h-6 w-6 items-center justify-center rounded-full bg-formenu-indigo-600 text-white sm:h-9 sm:w-9"
+					>
+						<svg
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							strokeWidth={2}
+							className="h-3.5 w-3.5 sm:h-5 sm:w-5"
+						>
+							<path
+								strokeLinecap="round"
+								strokeLinejoin="round"
+								d="m17.25 6.75 5.25 5.25-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5"
+							/>
+						</svg>
+					</span>
+					<span className="flex flex-col text-left leading-tight">
+						<span className="font-display text-xs font-medium text-slate-900 sm:text-base">
+							<span className="text-formenu-indigo-600">Gratuit</span> et open source
+						</span>
+						<span className="hidden text-xs text-slate-700 group-hover:text-slate-900 sm:block">
+							Licence MIT, code sur GitHub
+						</span>
+					</span>
+				</Link>
 			</div>
 		</Container>
 	)

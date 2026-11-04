@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 /**
  * Extrait de la base Strapi 4 (ancienne API ForMenu) les données du restaurant de démonstration
- * « Les pieds dans l'eau » et les écrit dans seed/demo/donnees.json, la source unique du seed.
+ * (restaurant 1 de la v1, slug SLUG ci-dessous) et les écrit dans seed/demo/donnees.json, la source unique du seed.
+ *
+ * ATTENTION : dans Strapi, ce restaurant porte encore le nom, l'adresse et les plats d'un VRAI restaurant.
+ * seed/demo/donnees.json a été rendu fictif à la main (« Le Cormoran Bleu », plats renommés, adresse fictive) :
+ * réextraire écraserait ce travail. Ne relancer que vers un autre fichier (premier argument), puis reporter
+ * à la main ce qui doit l'être.
  *
  * Lecture seule : une seule requête SELECT, lancée par la commande psql donnée dans FORMENU_PSQL
  * (par défaut `psql`, avec les variables PG* habituelles). Pour la base de prod, passer le wrapper
@@ -22,6 +27,7 @@ import { fileURLToPath } from 'node:url'
 
 const ICI = dirname(fileURLToPath(import.meta.url))
 const SORTIE = process.argv[2] ?? join(ICI, '..', '..', 'seed', 'demo', 'donnees.json')
+// Slug du restaurant dans la base Strapi (v1) : celui de la v2 est devenu le-cormoran-bleu (voir ANCIENS_SLUGS).
 const SLUG = 'les-pieds-dans-l-eau'
 
 // Médias reliés (table polymorphe files_related_morphs), dans l'ordre Strapi.
