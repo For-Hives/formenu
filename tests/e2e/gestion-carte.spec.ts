@@ -93,8 +93,11 @@ test('carte créée, remplie, réordonnée, activée, visible en public, puis su
 	const sections = () => page.locator('li[data-section] button[aria-label^="Renommer la section"]').allInnerTexts()
 	await page.getByRole('button', { name: 'Tout replier' }).click()
 	await page.getByRole('button', { name: 'Déplacer la section « Plats E2E »' }).focus()
+	// Pauses : dnd-kit mesure les positions entre deux touches.
 	await page.keyboard.press('Space')
+	await page.waitForTimeout(300)
 	await page.keyboard.press('ArrowUp')
+	await page.waitForTimeout(300)
 	await action(page, () => page.keyboard.press('Space'))
 	await expect.poll(sections).toEqual(['Plats E2E', 'Entrées E2E'])
 	await page.reload()
