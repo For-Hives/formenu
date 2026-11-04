@@ -4,7 +4,10 @@
  * test au nom fictif (scripts/e2e/compte-test.ts : Camille Martin, restaurant de démo). Aucun nom ni email
  * réel n'apparaît : le bandeau de profil affiche « MARTIN Camille » et « Le Cormoran Bleu » (restaurant fictif).
  *
- *   node scripts/demo/captures-admin.mjs [http://127.0.0.1:3360]
+ *   node scripts/demo/captures-admin.mjs [http://localhost:3360]
+ *
+ * localhost et non 127.0.0.1 : Next 16 bloque en développement les ressources demandées depuis une autre origine
+ * (allowedDevOrigins), la page ne s'hydraterait pas.
  *
  * Écrit src/images/vitrine/demo/*.webp (1440 × 900, webp qualité 82). Identifiants lus dans .env.local.
  */
@@ -23,7 +26,7 @@ const env = Object.fromEntries(
 		.filter(l => /^[A-Z0-9_]+=/.test(l))
 		.map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)])
 )
-const base = process.argv[2] || 'http://127.0.0.1:3360'
+const base = process.argv[2] || 'http://localhost:3360'
 if (!['127.0.0.1', 'localhost'].includes(new URL(base).hostname))
 	throw new Error('captures refusées hors de la machine')
 
@@ -44,6 +47,17 @@ const contexte = await navigateur.newContext({
 await contexte.route('**/*', r =>
 	['127.0.0.1', 'localhost'].includes(new URL(r.request().url()).hostname) ? r.continue() : r.abort()
 )
+// Tutoriel de l'admin : ni invitation ni visite guidée dans les captures. La progression lue du stockage dit
+// « invitation fermée » pour tout compte, et aucune visite n'est en cours.
+await contexte.addInitScript(() => {
+	const lire = Storage.prototype.getItem
+	Storage.prototype.getItem = function (cle) {
+		if (typeof cle === 'string' && cle.startsWith('formenu:tutoriel:')) {
+			return cle.includes(':visite:') ? null : JSON.stringify({ termines: [], invitationFermee: true })
+		}
+		return lire.call(this, cle)
+	}
+})
 const page = await contexte.newPage()
 try {
 	await page.goto(`${base}/admin/connexion`, { waitUntil: 'networkidle' })
@@ -57,12 +71,15 @@ try {
 			await page
 				.getByRole('row')
 				.filter({ has: page.getByRole('gridcell', { name: e.plat, exact: true }) })
-				.locator('span[title="Modifier le plat"]')
+				.getByRole('button', { name: /^Modifier le plat / })
 				.click()
 			await page.locator('[role="dialog"]').first().waitFor()
 		}
 		// Indicateur de Next en développement (bouton « N ») : jamais dans une capture.
 		await page.addStyleTag({ content: 'nextjs-portal { display: none !important; }' })
+		// Le tutoriel ne doit pas apparaître (stockage simulé plus haut) : on vérifie plutôt que de le cacher.
+		if (await page.getByTestId('invitation-tutoriel').count())
+			throw new Error(`${e.nom} : invitation au tutoriel présente`)
 		await page.evaluate(() => document.fonts.ready)
 		await page.waitForTimeout(1500)
 		const png = await page.screenshot({ animations: 'disabled' })
