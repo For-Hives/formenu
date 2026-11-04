@@ -12,7 +12,7 @@ import path from 'node:path'
 
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-
+import { lireRestaurant } from '../../src/lib/carte/services/lecture'
 import * as ops from '../../src/lib/gestion/serveur/operations'
 import { type Monde, PNG, payloadDeTest, preparerMonde } from './aide'
 
@@ -404,6 +404,151 @@ describe('gestion des cartes (L7)', () => {
 		expect((await payload.findByID({ collection: 'categories', id: entrees, ...o })).menu).toBeNull()
 		for (const p of [p1, p2]) await ops.supprimerPlat(A, p)
 		for (const c of [chaud, plats, entrees]) await ops.supprimerCategorie(A, c)
+	})
+})
+
+describe('ordre d’une carte par glisser-déposer', () => {
+	type Arbre = Awaited<ReturnType<typeof ops.arbreDeLaCarte>>
+	const vue = (arbre: Arbre) =>
+		arbre.map(s => [s.name, s.categories.map(e => [e.name, e.dishes.map(d => d.name)])] as const)
+	const idDe = (r: { data: unknown }) => ((r.data as Doc).id ?? ((r.data as Doc).data as Doc)?.id) as number
+	let carte: number
+	const c: Record<string, number> = {}
+	const p: Record<string, number> = {}
+
+	beforeAll(async () => {
+		carte = idDe(await ops.creerCarte(A, { title: 'Carte glisser-déposer', activated: true }))
+		await ops.majCarte(A, carte, { activated: true })
+		await ops.basculer(A, 'menus', carte, true)
+		for (const nom of ['S1', 'S2']) c[nom] = idDe(await ops.creerCategorie(A, { name: nom, menu: carte }))
+		for (const [nom, parent] of [
+			['S1a', 'S1'],
+			['S1b', 'S1'],
+			['S2a', 'S2'],
+		] as const)
+			c[nom] = idDe(await ops.creerCategorie(A, { name: nom, menu: carte, category: c[parent] }))
+		for (const nom of ['d1', 'd2', 'd3'])
+			p[nom] = idDe(await ops.creerPlat(A, { name: nom, price: 5, activated: true, category: c.S1a }))
+		p.u = idDe(await ops.creerPlat(A, { name: 'u', price: 5, activated: true }))
+	})
+
+	afterAll(async () => {
+		for (const id of Object.values(p)) await ops.supprimerPlat(A, id).catch(() => null)
+		for (const id of [c.S1a, c.S1b, c.S2a, c.S1, c.S2]) await ops.supprimerCategorie(A, id).catch(() => null)
+		await ops.supprimerCarte(A, carte).catch(() => null)
+	})
+
+	it('sections, sous-sections et plats se réordonnent ; la numérotation suit l’ordre de lecture', async () => {
+		expect(vue(await ops.arbreDeLaCarte(A, carte))).toEqual([
+			[
+				'S1',
+				[
+					['S1a', ['d1', 'd2', 'd3']],
+					['S1b', []],
+				],
+			],
+			['S2', [['S2a', []]]],
+		])
+		await ops.ordonnerCategories(A, carte, null, [c.S2, c.S1])
+		await ops.ordonnerCategories(A, carte, c.S1, [c.S1b, c.S1a])
+		await ops.ordonnerPlats(A, carte, c.S1a, [p.d3, p.d1, p.d2])
+		expect(vue(await ops.arbreDeLaCarte(A, carte))).toEqual([
+			['S2', [['S2a', []]]],
+			[
+				'S1',
+				[
+					['S1b', []],
+					['S1a', ['d3', 'd1', 'd2']],
+				],
+			],
+		])
+		// `order` continu par profondeur sur la carte (précédent / suivant de la carte publique), `menuOrder` en
+		// profondeur d'abord (écran « voir la carte »).
+		const cats = await Promise.all(
+			['S2', 'S2a', 'S1', 'S1b', 'S1a'].map(n => payload.findByID({ collection: 'categories', id: c[n], ...o }))
+		)
+		expect(cats.map(x => [x.name, x.depth, x.order, x.menuOrder])).toEqual([
+			['S2', 0, 1, 1],
+			['S2a', 1, 1, 2],
+			['S1', 0, 2, 3],
+			['S1b', 1, 2, 4],
+			['S1a', 1, 3, 5],
+		])
+	})
+
+	it('une sous-section change de section, un plat change de sous-section ou y entre depuis les non rangés', async () => {
+		await ops.deplacerSousCategorie(A, carte, c.S1a, c.S2, 0)
+		await ops.rangerPlat(A, carte, p.d1, c.S2a, 0)
+		await ops.rangerPlat(A, carte, p.u, c.S1b, 5)
+		expect(vue(await ops.arbreDeLaCarte(A, carte))).toEqual([
+			[
+				'S2',
+				[
+					['S1a', ['d3', 'd2']],
+					['S2a', ['d1']],
+				],
+			],
+			['S1', [['S1b', ['u']]]],
+		])
+		expect((await payload.findByID({ collection: 'categories', id: c.S1a, ...o })).depth).toBe(1)
+		expect((await ops.platsNonRanges(A)).map(d => d.id)).not.toContain(p.u)
+		// Deux niveaux seulement : pas de sous-section dans une sous-section, pas de section déplacée.
+		await expect(ops.deplacerSousCategorie(A, carte, c.S1b, c.S1a, 0)).rejects.toMatchObject({ statut: 400 })
+		await expect(ops.deplacerSousCategorie(A, carte, c.S1, c.S2, 0)).rejects.toMatchObject({ statut: 400 })
+		await expect(ops.deplacerSousCategorie(A, carte, c.S1b, c.S1b, 0)).rejects.toMatchObject({ statut: 400 })
+		// Liste périmée (un élément en moins ou en trop) : rien n'est écrit.
+		await expect(ops.ordonnerCategories(A, carte, null, [c.S1])).rejects.toMatchObject({ statut: 409 })
+		await expect(ops.ordonnerPlats(A, carte, c.S1a, [p.d3])).rejects.toMatchObject({ statut: 409 })
+		await expect(ops.ordonnerCategories(A, carte, null, [c.S1, c.S1])).rejects.toMatchObject({ statut: 400 })
+	})
+
+	it('la carte publique suit le nouvel ordre', async () => {
+		const [restaurant] = (await lireRestaurant(payload, 1)) as Array<{
+			menus: Array<{ id: number; categories: Array<{ name: string; categories: Array<{ name: string }> }> }>
+			categories?: unknown
+		}>
+		const publique = restaurant.menus.find(x => x.id === carte)
+		expect(publique?.categories.filter(x => ['S1', 'S2'].includes(x.name)).map(x => x.name)).toEqual(['S2', 'S1'])
+		expect(publique?.categories.find(x => x.name === 'S2')?.categories.map(x => x.name)).toEqual(['S1a', 'S2a'])
+		const plats = (
+			await payload.find({ collection: 'dishes', where: { category: { equals: c.S1a } }, sort: ['order', 'id'], ...o })
+		).docs
+		expect(plats.map(d => d.name)).toEqual(['d3', 'd2'])
+	})
+
+	it('cloisonnement : A ne réordonne ni ne déplace rien de B, et B est intact', async () => {
+		const avant = await payload.findByID({ collection: 'categories', id: m.B.categorie, ...o })
+		const platAvant = await payload.findByID({ collection: 'dishes', id: m.B.platActif, ...o })
+		await expect(ops.ordonnerCategories(A, m.B.menu, null, [m.B.categorie])).rejects.toMatchObject({ statut: 404 })
+		await expect(ops.ordonnerPlats(A, m.B.menu, m.B.categorie, [m.B.platActif])).rejects.toMatchObject({
+			statut: 404,
+		})
+		await expect(ops.ordonnerCategories(A, carte, null, [c.S2, c.S1, m.B.categorie])).rejects.toMatchObject({
+			statut: 409,
+		})
+		await expect(ops.ordonnerCategories(A, carte, m.B.categorie, [])).rejects.toMatchObject({ statut: 404 })
+		await expect(ops.deplacerSousCategorie(A, carte, c.S1b, m.B.categorie, 0)).rejects.toMatchObject({
+			statut: 404,
+		})
+		await expect(ops.deplacerSousCategorie(A, carte, m.B.categorie, c.S1, 0)).rejects.toMatchObject({
+			statut: 404,
+		})
+		await expect(ops.ordonnerPlats(A, carte, c.S1b, [p.u, m.B.platActif])).rejects.toMatchObject({ statut: 409 })
+		await expect(ops.rangerPlat(A, carte, m.B.platActif, c.S1b, 0)).rejects.toMatchObject({ statut: 404 })
+		await expect(ops.rangerPlat(A, carte, p.u, m.B.categorie, 0)).rejects.toMatchObject({ statut: 404 })
+		// B ne touche pas non plus à la carte de A.
+		await expect(ops.ordonnerCategories(B, carte, null, [c.S2, c.S1])).rejects.toMatchObject({ statut: 404 })
+		await expect(ops.rangerPlat(B, carte, p.u, c.S2a, 0)).rejects.toMatchObject({ statut: 404 })
+		const apres = await payload.findByID({ collection: 'categories', id: m.B.categorie, ...o })
+		const platApres = await payload.findByID({ collection: 'dishes', id: m.B.platActif, ...o })
+		expect([apres.parent, apres.order, apres.menu, apres.depth]).toEqual([
+			avant.parent,
+			avant.order,
+			avant.menu,
+			avant.depth,
+		])
+		expect([platApres.category, platApres.order]).toEqual([platAvant.category, platAvant.order])
+		expect(vue(await ops.arbreDeLaCarte(A, carte))[0][0]).toBe('S2')
 	})
 })
 

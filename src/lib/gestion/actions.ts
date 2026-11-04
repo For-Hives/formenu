@@ -97,6 +97,15 @@ export const deplacerCategorie = async (id: Id, sens: 'haut' | 'bas') =>
 	executer(ctx => ops.deplacer(ctx, 'categories', id, sens))
 export const deplacerPlat = async (id: Id, sens: 'haut' | 'bas') =>
 	executer(ctx => ops.deplacer(ctx, 'dishes', id, sens))
+/** Glisser-déposer de l'écran de réglages : ordre des sections (parent null) ou des sous-sections d'une section. */
+export const ordonnerCategories = async (menu: Id, parent: Id | null, ids: Id[]) =>
+	executer(ctx => ops.ordonnerCategories(ctx, menu, parent, ids))
+export const deplacerSousCategorie = async (menu: Id, id: Id, parent: Id, position: number) =>
+	executer(ctx => ops.deplacerSousCategorie(ctx, menu, id, parent, position))
+export const ordonnerPlats = async (menu: Id, categorie: Id, ids: Id[]) =>
+	executer(ctx => ops.ordonnerPlats(ctx, menu, categorie, ids))
+export const rangerPlat = async (menu: Id, plat: Id, categorie: Id, position: number) =>
+	executer(ctx => ops.rangerPlat(ctx, menu, plat, categorie, position))
 
 // ━━ Catégories ━━
 export const creerCategorie = async (categorie: Donnees) => executer(ctx => ops.creerCategorie(ctx, categorie))

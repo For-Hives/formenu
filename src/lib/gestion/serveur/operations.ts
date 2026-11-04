@@ -542,6 +542,7 @@ export async function creerCategorie(ctx: Ctx, c: Doc): Promise<ReponseCategorie
 		...comme(ctx),
 	})) as unknown as Doc
 	await rattacherPlats(ctx, doc.id as number, c.dishes)
+	await renumeroterLaCarteDe(ctx, doc.menu)
 	return reponseCategorie(ctx, doc)
 }
 
@@ -564,6 +565,10 @@ export async function majCategorie(ctx: Ctx, idBrut: unknown, c: Doc): Promise<R
 	})) as unknown as Doc
 	await rattacherPlats(ctx, doc.id as number, c.dishes)
 	await recalculerProfondeurs(ctx, doc.id as number)
+	if ('menu' in data || 'parent' in data || 'order' in data) {
+		await renumeroterLaCarteDe(ctx, doc.menu)
+		if (idRel(actuelle.menu) !== idRel(doc.menu)) await renumeroterLaCarteDe(ctx, actuelle.menu)
+	}
 	return reponseCategorie(ctx, doc)
 }
 
@@ -614,6 +619,7 @@ export async function supprimerCategorie(
 		depth: 0,
 		...comme(ctx),
 	})) as unknown as Doc
+	await renumeroterLaCarteDe(ctx, actuelle.menu)
 	return reponseStrapi(categorieCourte(doc))
 }
 
@@ -884,6 +890,22 @@ export type PlatDeNoeud = {
 	order: number | null
 	activated: boolean
 	price: number | null
+	/** accompagnement (absent de la liste des plats sur la carte publique) */
+	accompagnement: boolean
+	/** option d'un autre plat (affichée avec ce plat sur la carte publique) */
+	option: boolean
+}
+
+function platDeNoeud(p: Doc): PlatDeNoeud {
+	return {
+		id: p.id as number,
+		name: texte(p.name),
+		order: typeof p.order === 'number' ? p.order : null,
+		activated: p.activated === true,
+		price: typeof p.price === 'number' ? p.price : null,
+		accompagnement: p.isSideDish === true,
+		option: idRel(p.parentDish) !== null,
+	}
 }
 
 export type NoeudCategorie = {
@@ -914,13 +936,7 @@ export async function arbreDeLaCarte(ctx: Ctx, idBrut: unknown): Promise<NoeudCa
 		dishes: plats
 			.filter(p => idRel(p.category) === c.id)
 			.sort(tri)
-			.map(p => ({
-				id: p.id as number,
-				name: texte(p.name),
-				order: typeof p.order === 'number' ? p.order : null,
-				activated: p.activated === true,
-				price: typeof p.price === 'number' ? p.price : null,
-			})),
+			.map(platDeNoeud),
 		categories:
 			garde > 10
 				? []
@@ -986,5 +1002,242 @@ export async function deplacer(
 				...comme(ctx),
 			})
 	}
+	if (collection === 'categories') await renumeroterLaCarteDe(ctx, actuel.menu)
 	return { ok: true, change: true }
+}
+
+// ━━ Ordre d'une carte : sections, sous-sections et plats (glisser-déposer de l'écran de réglages) ━━
+//
+// Numérotation, refaite après chaque changement de structure par `renumeroter` :
+// - `order` est continu PAR PROFONDEUR sur toute la carte, dans l'ordre de lecture : sections 1..n, puis toutes
+//   les sous-sections 1..m (celles de la 1re section, puis de la 2e…). La carte publique trie chaque niveau par
+//   `order` et ses boutons « précédent / suivant » cherchent `order ± 1` à la même profondeur : une numérotation
+//   par parent (1..n dans chaque section) les ferait sauter d'une section à l'autre ;
+// - `menuOrder` (rang dans la liste de l'admin, écran « voir la carte ») suit le même parcours ;
+// - les plats sont numérotés 1..n dans leur catégorie (la carte publique les trie puis les filtre par catégorie).
+// Une catégorie n'est jamais recréée pour être déplacée : son id est dans les URL publiques (QR codes imprimés).
+// Tout est vérifié avant la première écriture (Payload n'écrit pas ici en une transaction).
+
+const rangDe = (v: unknown) => (typeof v === 'number' ? v : Number.POSITIVE_INFINITY)
+const parRang = (a: Doc, b: Doc) => rangDe(a.order) - rangDe(b.order) || (a.id as number) - (b.id as number)
+
+/** Liste d'ids envoyée par le navigateur : entiers positifs, sans doublon, 500 au plus. */
+function listeIds(v: unknown): number[] {
+	if (!Array.isArray(v) || v.length > 500) throw new ErreurAdmin('Liste invalide.', 400)
+	const ids = v.map(exigerId)
+	if (new Set(ids).size !== ids.length) throw new ErreurAdmin('Liste invalide.', 400)
+	return ids
+}
+
+/** Position d'insertion envoyée par le navigateur, ramenée dans [0, longueur]. */
+function positionDe(v: unknown, longueur: number): number {
+	const n = typeof v === 'number' ? v : Number(v)
+	if (!Number.isInteger(n)) throw new ErreurAdmin('Position invalide.', 400)
+	return Math.min(Math.max(n, 0), longueur)
+}
+
+const CARTE_CHANGEE = 'La carte a changé entre-temps : la page va se recharger.'
+
+/** Une carte du restaurant (sinon 404) et ses catégories, avec le parent de chacune DANS cette carte. */
+async function structureDeLaCarte(ctx: Ctx, idBrut: unknown) {
+	const cid = exigerRestaurant(ctx)
+	const m = await sien(ctx, 'menus', idBrut)
+	const cats = await tous(ctx, 'categories', { and: [duRestaurant(cid), { menu: { equals: m.id } }] })
+	const parId = new Map(cats.map(c => [c.id as number, c]))
+	// Racine : sans parent, ou dont le parent n'est pas dans cette carte (comme arbreDeLaCarte).
+	const parentDe = (c: Doc): number | null => {
+		const p = idRel(c.parent)
+		return p !== null && parId.has(p) ? p : null
+	}
+	const enfants = (p: number | null) => cats.filter(c => parentDe(c) === p).sort(parRang)
+	return { cid, menu: m.id as number, cats, parId, parentDe, enfants }
+}
+
+type Structure = Awaited<ReturnType<typeof structureDeLaCarte>>
+
+/**
+ * Renumérote les catégories d'une carte (voir plus haut), en appliquant des changements déjà vérifiés :
+ * `parents` (id → nouveau parent) et `ordres` (parent → ids de ses enfants, dans l'ordre voulu, liste complète).
+ * N'écrit que les documents qui changent.
+ */
+async function renumeroter(
+	ctx: Ctx,
+	s: Structure,
+	{
+		parents = new Map(),
+		ordres = new Map(),
+	}: { parents?: Map<number, number | null>; ordres?: Map<number | null, number[]> } = {}
+) {
+	const parentDe = (c: Doc) => (parents.has(c.id as number) ? (parents.get(c.id as number) ?? null) : s.parentDe(c))
+	const enfants = (p: number | null): Doc[] => {
+		const impose = ordres.get(p)
+		if (impose) return impose.map(id => s.parId.get(id)).filter((c): c is Doc => !!c)
+		return s.cats.filter(c => parentDe(c) === p).sort(parRang)
+	}
+	const parProfondeur: number[] = []
+	const vus = new Set<number>()
+	const ecritures: Array<{ c: Doc; data: Doc }> = []
+	let rangCarte = 0
+	const parcourir = (p: number | null, profondeur: number) => {
+		if (profondeur > 10) return
+		for (const c of enfants(p)) {
+			const id = c.id as number
+			if (vus.has(id)) continue
+			vus.add(id)
+			parProfondeur[profondeur] = (parProfondeur[profondeur] ?? 0) + 1
+			rangCarte += 1
+			const data: Doc = {}
+			if (c.order !== parProfondeur[profondeur]) data.order = parProfondeur[profondeur]
+			if (c.menuOrder !== rangCarte) data.menuOrder = rangCarte
+			if (parents.has(id) && parents.get(id) !== idRel(c.parent)) data.parent = parents.get(id)
+			if (Object.keys(data).length) ecritures.push({ c, data })
+			parcourir(id, profondeur + 1)
+		}
+	}
+	parcourir(null, 0)
+	for (const { c, data } of ecritures) {
+		await ctx.payload.update({
+			collection: 'categories',
+			id: c.id as number,
+			data: data as never,
+			depth: 0,
+			...comme(ctx),
+		})
+	}
+}
+
+/** Renumérote la carte d'une catégorie (après une création, un déplacement par flèches ou une suppression). */
+async function renumeroterLaCarteDe(ctx: Ctx, menu: unknown) {
+	if (idRel(menu) === null) return
+	await renumeroter(ctx, await structureDeLaCarte(ctx, menu))
+}
+
+/**
+ * Nouvel ordre des enfants d'un parent de la carte (`parent` null : les sections). `ids` doit être exactement la
+ * liste actuelle de ces enfants : sinon la page est périmée (409), rien n'est écrit.
+ */
+export async function ordonnerCategories(
+	ctx: Ctx,
+	menuBrut: unknown,
+	parentBrut: unknown,
+	idsBruts: unknown
+): Promise<{ ok: true }> {
+	const s = await structureDeLaCarte(ctx, menuBrut)
+	const parent = parentBrut === null || parentBrut === undefined ? null : exigerId(parentBrut)
+	if (parent !== null && !s.parId.has(parent)) throw new ErreurAdmin('Introuvable.', 404)
+	const ids = listeIds(idsBruts)
+	const actuels = s.enfants(parent).map(c => c.id as number)
+	if (actuels.length !== ids.length || !ids.every(id => actuels.includes(id))) {
+		throw new ErreurAdmin(CARTE_CHANGEE, 409)
+	}
+	await renumeroter(ctx, s, { ordres: new Map([[parent, ids]]) })
+	return { ok: true }
+}
+
+/**
+ * Déplace une sous-section dans une autre section de la même carte, à la position `position`.
+ * Deux niveaux seulement : la section d'arrivée est une section (racine), la sous-section n'a pas d'enfants.
+ */
+export async function deplacerSousCategorie(
+	ctx: Ctx,
+	menuBrut: unknown,
+	idBrut: unknown,
+	parentBrut: unknown,
+	positionBrute: unknown
+): Promise<{ ok: true }> {
+	const s = await structureDeLaCarte(ctx, menuBrut)
+	const id = exigerId(idBrut)
+	const parent = exigerId(parentBrut)
+	const cat = s.parId.get(id)
+	const section = s.parId.get(parent)
+	if (!cat || !section) throw new ErreurAdmin('Introuvable.', 404)
+	if (s.parentDe(cat) === null) throw new ErreurAdmin('Seule une sous-section change de section.', 400)
+	if (s.parentDe(section) !== null || parent === id) {
+		throw new ErreurAdmin('Une sous-section se range dans une section, pas dans une autre sous-section.', 400)
+	}
+	if (s.enfants(id).length) throw new ErreurAdmin('Cette sous-section contient elle-même des sous-sections.', 400)
+	const arrivee = s
+		.enfants(parent)
+		.map(c => c.id as number)
+		.filter(i => i !== id)
+	arrivee.splice(positionDe(positionBrute, arrivee.length), 0, id)
+	await renumeroter(ctx, s, { parents: new Map([[id, parent]]), ordres: new Map([[parent, arrivee]]) })
+	return { ok: true }
+}
+
+/** Plats d'une catégorie de la carte (tous, accompagnements et options compris : ceux que l'écran affiche). */
+async function platsDe(ctx: Ctx, s: Structure, categorie: number) {
+	return (await tous(ctx, 'dishes', { and: [duRestaurant(s.cid), { category: { equals: categorie } }] })).sort(parRang)
+}
+
+async function numeroterPlats(ctx: Ctx, plats: Doc[], categorie: number | null) {
+	for (const [k, p] of plats.entries()) {
+		const data: Doc = {}
+		if (p.order !== k + 1) data.order = k + 1
+		if (idRel(p.category) !== categorie) data.category = categorie
+		if (Object.keys(data).length)
+			await ctx.payload.update({
+				collection: 'dishes',
+				id: p.id as number,
+				data: data as never,
+				depth: 0,
+				...comme(ctx),
+			})
+	}
+}
+
+/** Nouvel ordre des plats d'une catégorie de la carte ; `ids` : exactement ses plats actuels (sinon 409). */
+export async function ordonnerPlats(
+	ctx: Ctx,
+	menuBrut: unknown,
+	categorieBrute: unknown,
+	idsBruts: unknown
+): Promise<{ ok: true }> {
+	const s = await structureDeLaCarte(ctx, menuBrut)
+	const categorie = exigerId(categorieBrute)
+	if (!s.parId.has(categorie)) throw new ErreurAdmin('Introuvable.', 404)
+	const ids = listeIds(idsBruts)
+	const actuels = await platsDe(ctx, s, categorie)
+	if (actuels.length !== ids.length || !ids.every(id => actuels.some(p => p.id === id))) {
+		throw new ErreurAdmin(CARTE_CHANGEE, 409)
+	}
+	await numeroterPlats(
+		ctx,
+		ids.map(id => actuels.find(p => p.id === id) as Doc),
+		categorie
+	)
+	return { ok: true }
+}
+
+/**
+ * Range un plat dans une catégorie de la carte, à la position `position`. Le plat vient d'une catégorie de cette
+ * carte, ou n'est rangé nulle part (plats « non rangés ») : on ne prend pas le plat d'une autre carte.
+ */
+export async function rangerPlat(
+	ctx: Ctx,
+	menuBrut: unknown,
+	platBrut: unknown,
+	categorieBrute: unknown,
+	positionBrute: unknown
+): Promise<{ ok: true }> {
+	const s = await structureDeLaCarte(ctx, menuBrut)
+	const plat = await sien(ctx, 'dishes', platBrut)
+	const categorie = exigerId(categorieBrute)
+	if (!s.parId.has(categorie)) throw new ErreurAdmin('Introuvable.', 404)
+	const depart = idRel(plat.category)
+	if (depart !== null && !s.parId.has(depart)) throw new ErreurAdmin('Ce plat est rangé dans une autre carte.', 400)
+	const arrivee = (await platsDe(ctx, s, categorie)).filter(p => p.id !== plat.id)
+	arrivee.splice(positionDe(positionBrute, arrivee.length), 0, plat)
+	await numeroterPlats(ctx, arrivee, categorie)
+	if (depart !== null && depart !== categorie) await numeroterPlats(ctx, await platsDe(ctx, s, depart), depart)
+	return { ok: true }
+}
+
+/** Plats du restaurant rangés dans aucune catégorie (à glisser dans une sous-section de la carte). */
+export async function platsNonRanges(ctx: Ctx): Promise<PlatDeNoeud[]> {
+	const cid = restaurantDe(ctx)
+	if (cid === null) return []
+	return (await tous(ctx, 'dishes', { and: [duRestaurant(cid), { category: { exists: false } }] }))
+		.sort(parRang)
+		.map(platDeNoeud)
 }
