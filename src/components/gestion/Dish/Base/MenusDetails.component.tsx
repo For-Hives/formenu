@@ -3,7 +3,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure } from '@nextui-org/react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 import { DishDetailsComponent } from '@/components/gestion/Dish/Base/DishDetails.component'
 import { ModalBodyAllergensComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalBodyAllergens.component'
 import { ModalBodyIngredientsComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalBodyIngredients.component'
@@ -11,6 +10,7 @@ import { ModalBodyMainContentComponent } from '@/components/gestion/Dish/Base/Mo
 import { ModalFooterMainContentComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalFooterMainContent.component'
 import { ModalHeaderContentComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalHeaderContent.component'
 import { ModalFooterBackComponent } from '@/components/gestion/ModalFooterBack.component'
+import { schemaFormulairePlat } from '@/lib/gestion/formulairePlat'
 import { deleteDish } from '@/lib/gestion/services/dish/deleteDish'
 import { postDishes } from '@/lib/gestion/services/dish/postDish'
 import { putDishes } from '@/lib/gestion/services/dish/putDish'
@@ -26,25 +26,6 @@ import type {
 	PlatEnEdition,
 } from '@/lib/gestion/types'
 import { useImageDuPlat } from '@/lib/gestion/useImageDuPlat'
-
-const MESSAGE_CATEGORIE_REQUISE = "Choisissez une catégorie : sans elle, le plat n'apparaît pas sur la carte."
-
-// Mêmes règles que la modale de /admin/plats (DishesModal).
-const formSchema = z.object({
-	name_dish: z.string({ required_error: 'Le nom du plat est requis.' }).min(1, 'Le nom du plat est requis.'),
-	description_dish: z
-		.string({ required_error: 'La description du plat est requise.' })
-		.min(1, 'La description du plat est requise.'),
-	price_dish: z
-		.string({ required_error: 'Le prix du plat est requis.' })
-		.min(1, 'Le prix du plat est requis.')
-		.regex(/^\d+(\.\d{1,2})?$/, 'Le prix est invalide (par exemple 12 ou 12.50).'),
-	// Sans catégorie, le plat n'apparaît pas sur la carte publique : elle reste obligatoire (liste vide si le plat
-	// n'en a pas encore, jamais celle du plat ouvert juste avant).
-	category_dish: z.string({ required_error: MESSAGE_CATEGORIE_REQUISE }).min(1, MESSAGE_CATEGORIE_REQUISE),
-	// Type facultatif (aucun effet sur la carte publique).
-	type_dish: z.string(),
-})
 
 /** Écran d'une carte : ses catégories et leurs plats, et la modale d'un plat. */
 export default function MenusDetails({
@@ -76,7 +57,7 @@ export default function MenusDetails({
 		formState: { errors },
 		reset,
 	} = useForm<FormulairePlat>({
-		resolver: zodResolver(formSchema),
+		resolver: zodResolver(schemaFormulairePlat),
 		defaultValues: {
 			name_dish: lastDishClicked?.name || '', // Ensure lastDishClicked is defined
 			description_dish: lastDishClicked?.description || '',
@@ -379,7 +360,7 @@ export default function MenusDetails({
 		if (lastDishClicked && !isAddMode) {
 			reset({
 				name_dish: lastDishClicked.name as string,
-				description_dish: lastDishClicked.description as string,
+				description_dish: lastDishClicked.description ?? '',
 				price_dish: lastDishClicked.price?.toString() as string,
 				// '' (liste vide) quand le plat n'a pas de catégorie ou de type : `undefined` gardait la valeur du plat
 				// ouvert juste avant, affichée comme si c'était la sienne.

@@ -28,7 +28,11 @@ export function InputDropzoneImageDishComponent({
 		const poser = commencerEnvoi()
 		setEnCours(true)
 		try {
-			const envoi = await uploadFile(session, file)
+			const envoi = await uploadFile(
+				session,
+				file,
+				'Image envoyée. Cliquez sur « Enregistrer & fermer » pour la poser sur le plat.'
+			)
 			if (envoi.res.ok && Array.isArray(envoi.data) && envoi.data[0]) poser(envoi.data[0])
 		} finally {
 			setEnCours(false)

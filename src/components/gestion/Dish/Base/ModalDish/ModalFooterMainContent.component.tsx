@@ -1,6 +1,8 @@
 import { Button } from '@nextui-org/react'
 import Image from 'next/image'
 import type { UseFormHandleSubmit } from 'react-hook-form'
+import { toast } from 'react-toastify'
+import { messageFormulairePlatInvalide } from '@/lib/gestion/formulairePlat'
 import type { Option } from '@/lib/gestion/stores/menu.store'
 import type { FormulairePlat } from '@/lib/gestion/types'
 
@@ -77,9 +79,15 @@ export function ModalFooterMainContentComponent({
 				<Button
 					color="primary"
 					onPress={() => {
-						handleSubmit(data => {
-							onSubmit(data)
-						})()
+						// Formulaire refusé : le dire près du bouton (le message sous le champ peut être hors de vue).
+						handleSubmit(
+							data => {
+								onSubmit(data)
+							},
+							erreurs => {
+								toast.error(messageFormulairePlatInvalide(erreurs), { toastId: 'plat-invalide' })
+							}
+						)()
 					}}
 					className={'no-underline'}
 					startContent={<i className={`fi fi-sr-disk icon-button`}></i>}

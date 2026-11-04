@@ -172,7 +172,7 @@ test('une image envoyée dans la modale d’un plat puis abandonnée ne passe pa
 		.getByTestId('zone-image')
 		.locator('input[type=file]')
 		.setInputFiles({ name: 'image-du-plat-a.png', mimeType: 'image/png', buffer: PNG })
-	await expect(page.getByText('Image envoyée avec succès')).toBeVisible()
+	await expect(page.getByText(/^Image envoyée\. Cliquez sur « Enregistrer & fermer »/)).toBeVisible()
 	await expect(modale.getByTestId('zone-image').locator('img')).toHaveAttribute('src', /image-du-plat-a/)
 	await fermerNotifications(page)
 	await fermer()
@@ -283,7 +283,7 @@ test('« voir une carte » : l’image d’un plat ne passe pas au plat ouvert e
 			.setInputFiles({ name: nom, mimeType: 'image/png', buffer: PNG })
 	const envoyer = async (nom: string) => {
 		await deposer(nom)
-		await expect(page.getByText('Image envoyée avec succès')).toBeVisible()
+		await expect(page.getByText(/^Image envoyée\. Cliquez sur « Enregistrer & fermer »/)).toBeVisible()
 		await expect(apercu).toHaveAttribute('src', new RegExp(nom.replace('.png', '')))
 		await fermerNotifications(page)
 	}
@@ -354,7 +354,7 @@ test('modale d’un plat : fermer une notification d’un vrai clic ne ferme pas
 		.getByTestId('zone-image')
 		.locator('input[type=file]')
 		.setInputFiles({ name: 'carte-toast.png', mimeType: 'image/png', buffer: PNG })
-	await expect(page.getByText('Image envoyée avec succès')).toBeVisible()
+	await expect(page.getByText(/^Image envoyée\. Cliquez sur « Enregistrer & fermer »/)).toBeVisible()
 	// Vrai clic de souris (pointerdown compris) sur la croix de la notification, hors de la modale pour NextUI.
 	await page.locator('.Toastify__close-button').first().click()
 	await expect(page.locator('.Toastify__toast')).toHaveCount(0)

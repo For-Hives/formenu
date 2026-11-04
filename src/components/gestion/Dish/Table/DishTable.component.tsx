@@ -31,6 +31,11 @@ import type {
 } from '@/lib/gestion/types'
 import { SearchIcon } from '../../IconsJSX/SearchIcon'
 
+/** Description d'un plat raccourcie pour le tableau ; un plat de l'ajout rapide n'en a pas (null). */
+function tronquer(texte: string, max: number): string {
+	return texte.length > max ? `${texte.substring(0, max)}...` : texte
+}
+
 const INITIAL_VISIBLE_COLUMNS = ['id', 'name', 'description', 'ingredients', 'price', 'actions']
 
 export function DishTableComponent({
@@ -82,7 +87,7 @@ export function DishTableComponent({
 		let filteredDish = [...(dish || [])]
 
 		if (hasSearchFilter) {
-			filteredDish = filteredDish.filter(dish => dish.name!.toLowerCase().includes(filterValue.toLowerCase()))
+			filteredDish = filteredDish.filter(dish => (dish.name ?? '').toLowerCase().includes(filterValue.toLowerCase()))
 		}
 
 		return filteredDish
@@ -119,7 +124,7 @@ export function DishTableComponent({
 				case 'description':
 					return (
 						<div className="flex flex-col">
-							{dish.description!.length > 100 ? `${dish.description!.substring(0, 100)}...` : dish.description}
+							{tronquer(dish.description ?? '', 100) || <span className="opacity-60">—</span>}
 						</div>
 					)
 				case 'ingredients':

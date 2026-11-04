@@ -20,9 +20,14 @@ function erreur(message: string): ResultatEnvoi {
 
 /**
  * Envoie une image du restaurant (plat, carte, logo) : vérifiée et réduite dans le navigateur, puis créée
- * par la Server Action. Chaque échec est notifié en français ; rien ne lève.
+ * par la Server Action. Chaque échec est notifié en français ; rien ne lève. `messageSucces` : quand l'image
+ * n'est rattachée qu'à un enregistrement ultérieur (modale d'un plat), le dire plutôt que « succès ».
  */
-export async function uploadFile(_session: unknown, file: File): Promise<ResultatEnvoi> {
+export async function uploadFile(
+	_session: unknown,
+	file: File,
+	messageSucces = 'Image envoyée avec succès'
+): Promise<ResultatEnvoi> {
 	const preparee = await preparerImage(file)
 	if (!preparee.ok) return erreur(preparee.message)
 
@@ -36,6 +41,6 @@ export async function uploadFile(_session: unknown, file: File): Promise<Resulta
 		return erreur(MESSAGE_ENVOI_IMPOSSIBLE)
 	}
 	if (!reponse?.ok) return erreur(reponse?.message || 'Une erreur est survenue, veuillez réessayer plus tard')
-	toast('Image envoyée avec succès', { type: 'success', icon: ICONE_OK, toastId: idToast('success', 'image') })
+	toast(messageSucces, { type: 'success', icon: ICONE_OK, toastId: idToast('success', 'image') })
 	return { data: reponse.data, res: { ok: true } }
 }
