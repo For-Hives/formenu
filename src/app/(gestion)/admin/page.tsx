@@ -1,9 +1,11 @@
 import Image from 'next/image'
 import CadreAdminComponent from '@/components/gestion/Cadre/CadreAdmin.component'
+import InvitationTutorielComponent from '@/components/gestion/Tutoriel/InvitationTutoriel.component'
 
 export default async function Home() {
 	return (
 		<CadreAdminComponent>
+			<InvitationTutorielComponent />
 			<div className="flex w-full flex-1 flex-col items-center justify-center gap-12 sm:flex-row sm:justify-around">
 				<a
 					href="/admin/cartes"

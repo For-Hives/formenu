@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 import Nav from '@/components/gestion/Nav/Nav.component'
+import VisiteTutorielComponent from '@/components/gestion/Tutoriel/VisiteTutoriel.component'
 import { logoDuRestaurant, moi } from '@/lib/gestion/serveur/operations'
 import { exigerSession } from '@/lib/gestion/serveur/session'
 
 /**
  * Cadre commun des pages de l'admin (une fois connecté) : navigation (barre latérale à partir de `lg`, barre du
- * haut et menu en dessous), contenu, Le contenu ne se décale que là où la barre
+ * haut et menu en dessous), contenu, et la visite guidée du tutoriel. Le contenu ne se décale que là où la barre
  * latérale est affichée.
  */
 export default async function CadreAdminComponent({
@@ -38,6 +39,7 @@ export default async function CadreAdminComponent({
 			>
 				{children}
 			</main>
+			<VisiteTutorielComponent compte={String(ctx.user.id)} />
 		</>
 	)
 }

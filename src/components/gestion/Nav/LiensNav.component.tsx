@@ -1,7 +1,9 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useStore } from 'zustand'
 import { lienActif, liensNav } from '@/lib/gestion/navigation'
+import { storeTutoriel } from '@/lib/gestion/tutoriel/store'
 
 /**
  * Liens de la navigation (barre latérale et menu du téléphone) : la page affichée est marquée
@@ -14,6 +16,11 @@ export default function LiensNavComponent({
 	onNaviguer?: () => void
 }) {
 	const chemin = usePathname()
+	// Pastille « Nouveau » sur le lien du tutoriel tant que l'invitation n'est ni fermée ni suivie.
+	const badgeTutoriel = useStore(
+		storeTutoriel,
+		e => e.compte !== null && !e.invitationFermee && e.termines.length === 0
+	)
 	return (
 		<ul className="flex w-full flex-col items-start justify-center gap-2" data-tuto="nav-liens">
 			{liensNav.map(({ href, icone, texte, actif, tuto }) => {
@@ -26,6 +33,11 @@ export default function LiensNavComponent({
 					>
 						<i aria-hidden="true" className={`fi ${icone} icon flex group-hover:text-sky-50`}></i>
 						<span className="text-white transition-all group-hover:text-sky-50">{texte}</span>
+						{href === '/admin/tutoriel' && badgeTutoriel && (
+							<span className="ml-auto rounded-full bg-amber-300 px-2 py-0.5 text-[11px] font-medium text-sky-950">
+								Nouveau
+							</span>
+						)}
 					</span>
 				)
 				return (
