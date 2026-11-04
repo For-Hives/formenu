@@ -62,7 +62,7 @@ const emailConsole: EmailAdapter = ({ payload }) => ({
 const email = process.env.RESEND_API_KEY
 	? resendAdapter({
 			apiKey: process.env.RESEND_API_KEY,
-			defaultFromAddress: process.env.EMAIL_FROM_ADDRESS || 'ne-pas-repondre@send.formenu.fr',
+			defaultFromAddress: process.env.EMAIL_FROM_ADDRESS || 'ne-pas-repondre@andy-cinquin.com',
 			defaultFromName: 'ForMenu',
 		})
 	: emailConsole

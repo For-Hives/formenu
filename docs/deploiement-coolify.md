@@ -65,8 +65,8 @@ Emails (sans `RESEND_API_KEY`, les emails sont seulement écrits dans le journal
 
 | Nom | Contenu |
 |---|---|
-| `RESEND_API_KEY` | clé Resend **limitée au domaine** `send.formenu.fr` (voir §4). |
-| `EMAIL_FROM_ADDRESS` | `ne-pas-repondre@send.formenu.fr` (valeur par défaut). |
+| `RESEND_API_KEY` | clé Resend **limitée au domaine** `andy-cinquin.com` (voir §4). |
+| `EMAIL_FROM_ADDRESS` | `ne-pas-repondre@andy-cinquin.com` (valeur par défaut). |
 
 Stockage des images (**obligatoire en production**) : le seed (§5) envoie les médias du restaurant de démo depuis la
 machine de l'opérateur. Sans S3, ils resteraient sur le disque de cette machine et répondraient 500 sur la carte et
@@ -119,26 +119,23 @@ l'app locale avec ce profil qu'en lecture. Le développement courant se fait san
 local) ou avec un bucket de développement à part. Le seed `--production` local du 03/11 (base `formenu_r2`, 25 médias
 servis en 200) a été lancé **avant** la mise en ligne, seulement pour vérifier le parcours.
 
-### Emails Resend : bloqué, en attente d'Andy
+### Emails Resend : envoi depuis andy-cinquin.com
 
-Le 03/11, la création du domaine `send.formenu.fr` a été refusée : *You have reached the domain limit of your plan*.
-Le compte Resend a déjà trois domaines vérifiés (`andy-cinquin.com`, `send.my-makeup.fr`, `send.orlane-cinquin.fr`).
-Il faut soit passer à une offre supérieure, soit libérer un domaine. Ensuite, il reste environ 5 minutes de travail :
+Le 03/11, la création du domaine `send.formenu.fr` a été refusée : *You have reached the domain limit of your plan*
+(trois domaines vérifiés : `andy-cinquin.com`, `send.my-makeup.fr`, `send.orlane-cinquin.fr`). Le 04/11, Andy a choisi
+d'envoyer depuis `andy-cinquin.com`, déjà vérifié (SPF, DKIM et DMARC en place) :
 
-1. `resend-api POST /domains '{"name":"send.formenu.fr","region":"eu-west-1"}'`.
-2. Dans la zone Cloudflare `formenu.fr`, ajouter **en « DNS only »** les enregistrements renvoyés par Resend : le TXT
-   DKIM `resend._domainkey.send`, puis le MX et le TXT SPF de `send.send`. Ne toucher ni aux MX OVH ni au SPF de la
-   racine.
-3. `resend-api POST /domains/<id>/verify`, puis attendre l'état `verified`.
-4. Créer une clé `sending_access` limitée au `domain_id` de `send.formenu.fr`. La ranger dans le trousseau sans
-   l'afficher, avec `secret-tool store --label="ForMenu Resend envoi" app formenu key resend-send` (valeur par l'entrée
-   standard). `with-secret formenu` la prend alors en `RESEND_API_KEY`.
-5. Tester en local avec `with-secret formenu -- npm run dev` : inscription, lien de confirmation, mot de passe oublié.
-   Utiliser `delivered@resend.dev` et une boîte à soi.
+- les emails partent de `ForMenu <ne-pas-repondre@andy-cinquin.com>` (`defaultFromName` et `EMAIL_FROM_ADDRESS` dans
+  `src/payload.config.ts`) ; l'app ne pose pas de `reply-to` ;
+- la clé d'envoi « formenu v2 (andy-cinquin.com) » est limitée à ce domaine. Elle est dans le trousseau
+  (`app formenu key resend-send`), et `with-secret formenu` la prend en `RESEND_API_KEY` ;
+- tester en local avec `with-secret formenu -- npm run dev` : inscription, lien de confirmation, mot de passe oublié.
+  Utiliser `delivered@resend.dev` et une boîte à soi.
 
-Déjà en place : le DMARC `_dmarc.formenu.fr` (`v=DMARC1; p=none; rua=mailto:contact@formenu.fr`, « DNS only »), à
-passer en `p=quarantine` une fois les envois vérifiés. Les emails partent de `ForMenu <ne-pas-repondre@send.formenu.fr>`
-(`defaultFromName` et `EMAIL_FROM_ADDRESS` dans `src/payload.config.ts`). L'app ne pose pas de `reply-to`.
+Si un jour `send.formenu.fr` devient possible (offre supérieure ou domaine libéré) : créer le domaine en `eu-west-1`,
+poser ses enregistrements en « DNS only » dans la zone `formenu.fr` sans toucher aux MX OVH ni au SPF de la racine, le
+vérifier, créer une clé limitée à ce domaine, puis changer `EMAIL_FROM_ADDRESS`. Le DMARC `_dmarc.formenu.fr`
+(`p=none`) est déjà posé.
 
 ### Poser les variables dans Coolify sans les afficher
 
@@ -152,10 +149,10 @@ with-secret formenu -- bash -c '
             {key:\"S3_ACCESS_KEY_ID\",value:\$i,is_preview:false},{key:\"S3_SECRET_ACCESS_KEY\",value:\$s,is_preview:false}]}" \
   | coolify-envs-bulk "$1"' _ <uuid>
 
-# après le déblocage de Resend (clé rangée dans le trousseau, étape 4 ci-dessus)
+# clé Resend (trousseau, voir « Emails Resend » ci-dessus)
 with-secret formenu -- bash -c '
   jq -nc --arg k "$RESEND_API_KEY" "{data:[{key:\"RESEND_API_KEY\",value:\$k,is_preview:false},
-    {key:\"EMAIL_FROM_ADDRESS\",value:\"ne-pas-repondre@send.formenu.fr\",is_preview:false}]}" \
+    {key:\"EMAIL_FROM_ADDRESS\",value:\"ne-pas-repondre@andy-cinquin.com\",is_preview:false}]}" \
   | coolify-envs-bulk "$1"' _ <uuid>
 ```
 

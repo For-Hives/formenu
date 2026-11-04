@@ -67,7 +67,7 @@ npm run dev                     # http://localhost:3360 (même port que SERVER_U
   « Mon restaurant » du profil ; seuls le restaurateur du restaurant et le super-admin le changent). Un restaurant non
   listé garde sa carte à son adresse (QR codes). Migration `20261103_171551_liste_publique`.
 - Emails : sans `RESEND_API_KEY`, ils sont écrits dans le journal du serveur (jamais envoyés). En production, Resend
-  depuis `ne-pas-repondre@send.formenu.fr` : domaine à créer, voir [docs/deploiement-coolify.md](docs/deploiement-coolify.md).
+  depuis `ne-pas-repondre@andy-cinquin.com` (domaine déjà vérifié), voir [docs/deploiement-coolify.md](docs/deploiement-coolify.md).
 - Démo (lot L9) : `src/app/(vitrine)/demo/page.tsx`, captures de l'admin dans `src/images/vitrine/demo/` (refaites par
   `node scripts/demo/captures-admin.mjs` avec le compte de test au nom fictif de `scripts/e2e/compte-test.ts`).
 - `tests/int/` : tests d'intégration (base `formenu_test` dédiée). `tests/visual/legacy/` : référence au pixel près des
