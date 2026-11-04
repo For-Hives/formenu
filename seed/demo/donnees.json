@@ -829,8 +829,8 @@
 				"mollusks": false
 			},
 			"diet": {
-				"vegetarian": true,
-				"vegan": true,
+				"vegetarian": false,
+				"vegan": false,
 				"pescetarian": false
 			},
 			"isSideDish": false,
