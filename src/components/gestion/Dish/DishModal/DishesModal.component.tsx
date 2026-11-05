@@ -10,7 +10,7 @@ import { ModalFooterMainContentComponent } from '@/components/gestion/Dish/Base/
 import { ModalHeaderContentComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalHeaderContent.component'
 import { PlusIcon } from '@/components/gestion/IconsJSX/PlusIcon'
 import { ModalFooterBackComponent } from '@/components/gestion/ModalFooterBack.component'
-import { resolveurFormulairePlat, valeursFormulairePlat } from '@/lib/gestion/formulairePlat'
+import { categorieDuPlat, resolveurFormulairePlat, valeursFormulairePlat } from '@/lib/gestion/formulairePlat'
 import { postDishes } from '@/lib/gestion/services/dish/postDish'
 import { putDishes } from '@/lib/gestion/services/dish/putDish'
 import type { Option } from '@/lib/gestion/stores/menu.store'
@@ -204,8 +204,10 @@ export const DishesModal = forwardRef<
 			name: data.name_dish,
 			description: data.description_dish,
 			price: parseFloat(data.price_dish),
-			category: (categoriesFromStore as EntreeRest<AttributsCategorie>[]).find(
-				category => category.id.toString() === data.category_dish.toString()
+			category: categorieDuPlat(
+				categoriesFromStore as EntreeRest<AttributsCategorie>[],
+				data.category_dish,
+				lastDishClicked.category
 			),
 			type_dish: (typeDishesFromStore as EntreeRest<AttributsTypePlat>[]).find(
 				typeDish => typeDish.id.toString() === data.type_dish

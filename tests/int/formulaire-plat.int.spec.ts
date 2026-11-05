@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+	categorieDuPlat,
 	messageFormulairePlatInvalide,
 	schemaFormulairePlat,
 	valeursFormulairePlat,
@@ -65,5 +66,22 @@ describe('ouverture d’un plat dans la modale', () => {
 			category_dish: '',
 			type_dish: '',
 		})
+	})
+})
+
+describe('catégorie enregistrée avec le plat', () => {
+	const sousSections = [{ id: 2 }, { id: 4 }]
+
+	it('prend la sous-section choisie dans la liste', () => {
+		expect(categorieDuPlat(sousSections, '4', { id: 2 } as never)).toEqual({ id: 4 })
+	})
+
+	it('garde la section du plat quand elle n’est pas proposée (carte sans sous-sections)', () => {
+		const section = { id: 13, name: 'Plats' } as never
+		expect(categorieDuPlat(sousSections, '13', section)).toBe(section)
+	})
+
+	it('ne prend jamais une catégorie qui n’est ni proposée ni celle du plat', () => {
+		expect(categorieDuPlat(sousSections, '99', { id: 13 } as never)).toBeUndefined()
 	})
 })

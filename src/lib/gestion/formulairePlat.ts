@@ -65,3 +65,18 @@ export function valeursFormulairePlat(plat: PlatEnEdition): FormulairePlat {
 		type_dish: plat.type_dish?.id != null ? String(plat.type_dish.id) : '',
 	}
 }
+
+/**
+ * Catégorie enregistrée avec le plat. La liste de la modale ne propose que les sous-sections : un plat rangé
+ * directement dans une section (carte sans sous-sections) n'y figure pas. Il garde alors sa catégorie, au lieu
+ * de repartir sans (il disparaissait de la liste des fiches jusqu'au rechargement).
+ */
+export function categorieDuPlat<C extends { id: number | string }>(
+	proposees: C[],
+	choisie: string,
+	actuelle: PlatEnEdition['category']
+): C | PlatEnEdition['category'] {
+	const trouvee = proposees.find(categorie => String(categorie.id) === String(choisie))
+	if (trouvee) return trouvee
+	return actuelle != null && String(actuelle.id) === String(choisie) ? actuelle : undefined
+}
