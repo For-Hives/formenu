@@ -7,6 +7,7 @@ import 'react-toastify/dist/ReactToastify.css'
 import type { Metadata } from 'next'
 import { Kanit, Playpen_Sans } from 'next/font/google'
 import type { ReactNode } from 'react'
+import BandeauDemo from '@/components/BandeauDemo'
 import { StoreProvider } from '@/lib/gestion/providers/StoreProvider'
 import WrapNextUiProvider from '@/lib/gestion/providers/WrapNextUiProvider'
 import { ICONES, IMAGE_OG, NOM, SITE, VIEWPORT } from '@/lib/seo'
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 				<WrapNextUiProvider>
 					<StoreProvider>{children}</StoreProvider>
 				</WrapNextUiProvider>
+				<BandeauDemo position="bas" />
 			</body>
 		</html>
 	)
