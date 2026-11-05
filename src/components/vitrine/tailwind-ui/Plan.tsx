@@ -1,5 +1,4 @@
 import clsx from 'clsx'
-import Link from 'next/link'
 import { Button } from '@/components/vitrine/tailwind-ui/Button'
 import { CheckIcon } from '@/components/vitrine/tailwind-ui/CheckIcon'
 
@@ -46,9 +45,7 @@ export function Plan({
 					featured ? 'opacity-[88%]' : 'opacity-50'
 				)}
 			>
-				<Link href="/open-source" className="hover:underline">
-					Gratuit et open source (MIT)
-				</Link>
+				Gratuit
 			</p>
 			<ul
 				role="list"

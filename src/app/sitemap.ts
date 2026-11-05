@@ -11,7 +11,7 @@ import { estHoteCarte } from '@/proxy'
 // Lu à chaque requête (base de données et hôte du serveur qui répond) : rien n'est figé au build.
 export const dynamic = 'force-dynamic'
 /** Pages publiques de la vitrine (formenu.fr). Sans la page d'apport d'affaires, en noindex. */
-const PAGES_VITRINE = ['/', '/demo', '/blog', '/open-source', '/mentions-legales']
+const PAGES_VITRINE = ['/', '/demo', '/blog', '/mentions-legales']
 
 /**
  * Plan du site, propre à chaque domaine (un plan ne liste que des adresses de son domaine) :
