@@ -34,3 +34,18 @@ export const schemaReinitialisation = zod
 		message: 'Les deux mots de passe sont différents',
 		path: ['confirmation'],
 	})
+
+/**
+ * Onglet « Mot de passe » du profil. Les noms de champs sont ceux que lit `changerMotDePasse` côté serveur, qui
+ * applique les mêmes règles (et vérifie l'ancien mot de passe).
+ */
+export const schemaChangementMotDePasse = zod
+	.object({
+		currentPassword: zod.string().min(1, 'L’ancien mot de passe est requis'),
+		password: champMotDePasse,
+		passwordConfirmation: zod.string(),
+	})
+	.refine(d => d.password === d.passwordConfirmation, {
+		message: 'La confirmation ne correspond pas au nouveau mot de passe',
+		path: ['passwordConfirmation'],
+	})

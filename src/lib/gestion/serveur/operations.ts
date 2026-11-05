@@ -15,6 +15,7 @@
 import type { CollectionSlug, Payload, Where } from 'payload'
 
 import { ALLERGENES } from '../../../payload/champs'
+import { MESSAGE_MOT_DE_PASSE, REGLE_MOT_DE_PASSE } from '../regles-compte'
 import type {
 	AttributsCategorie,
 	AttributsTypePlat,
@@ -737,18 +738,16 @@ export async function envoyerImage(ctx: Ctx, fichier: Fichier): Promise<MediaStr
 
 // ━━ Compte ━━
 
-export const REGLE_MOT_DE_PASSE = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/
-
-/** Changement de mot de passe : l'ancien est vérifié, la confirmation doit être identique. */
+/**
+ * Changement de mot de passe : l'ancien est vérifié, la confirmation doit être identique. Payload ferme alors les
+ * autres sessions du compte et garde celle qui fait le changement (useSessions).
+ */
 export async function changerMotDePasse(ctx: Ctx, d: Doc): Promise<Doc> {
 	const actuel = chaine(d.currentPassword, 200) ?? ''
 	const nouveau = chaine(d.password, 200) ?? ''
 	const confirmation = chaine(d.passwordConfirmation, 200) ?? ''
-	if (!REGLE_MOT_DE_PASSE.test(nouveau))
-		throw new ErreurAdmin(
-			'Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule et un chiffre.',
-			400
-		)
+	// Même règle et même message que le formulaire (regles-compte.ts).
+	if (!REGLE_MOT_DE_PASSE.test(nouveau)) throw new ErreurAdmin(`${MESSAGE_MOT_DE_PASSE}.`, 400)
 	if (nouveau !== confirmation) throw new ErreurAdmin('La confirmation ne correspond pas au nouveau mot de passe.', 400)
 	const u = (await ctx.payload.findByID({
 		collection: 'users',
@@ -780,9 +779,26 @@ export async function majProfil(ctx: Ctx, d: Doc, photo?: Fichier | null): Promi
 	if ('email' in d) {
 		const email = (chaine(d.email, 320) ?? '').trim().toLowerCase()
 		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ErreurAdmin('Email invalide.', 400)
+		// Sans ce contrôle, l'index unique de Payload donnait « Certaines valeurs sont invalides » sans nommer le champ.
+		// Message volontairement neutre, comme l'inscription : il ne confirme pas à qui l'adresse appartient.
+		const prise = await ctx.payload.count({
+			collection: 'users',
+			where: { and: [{ email: { equals: email } }, { id: { not_equals: ctx.user.id } }] },
+			overrideAccess: true,
+		})
+		if (prise.totalDocs > 0)
+			throw new ErreurAdmin('Cette adresse email ne peut pas être utilisée : choisissez-en une autre.', 400)
 		data.email = email
 	}
+	let anciennePhoto: number | null = null
 	if (photo) {
+		const avant = (await ctx.payload.findByID({
+			collection: 'users',
+			id: ctx.user.id,
+			depth: 0,
+			...comme(ctx),
+		})) as unknown as Doc
+		anciennePhoto = idRel(avant.profilePicture)
 		const avatar = (await ctx.payload.create({
 			collection: 'avatars',
 			data: {} as never,
@@ -793,6 +809,11 @@ export async function majProfil(ctx: Ctx, d: Doc, photo?: Fichier | null): Promi
 		data.profilePicture = avatar.id
 	}
 	await ctx.payload.update({ collection: 'users', id: ctx.user.id, data: data as never, depth: 0, ...comme(ctx) })
+	// L'ancienne photo n'est plus utilisée (une photo n'appartient qu'à son compte) : supprimée après l'enregistrement,
+	// sinon chaque envoi en laissait une de plus. Un échec ici ne change rien au profil enregistré.
+	if (anciennePhoto !== null && anciennePhoto !== data.profilePicture) {
+		await ctx.payload.delete({ collection: 'avatars', id: anciennePhoto, ...comme(ctx) }).catch(() => {})
+	}
 	return moi(ctx)
 }
 
