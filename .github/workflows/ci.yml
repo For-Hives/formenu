@@ -1,0 +1,51 @@
+# Vérifications de chaque PR vers main (Renovate compris : ses fusions automatiques attendent ce workflow).
+# Le déploiement reste celui de Coolify, déclenché par la fusion sur main.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verifications:
+    name: Typecheck, lint et tests d'intégration
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: formenu
+          POSTGRES_PASSWORD: formenu
+          POSTGRES_DB: formenu_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U formenu -d formenu_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Base jetable du service ci-dessus (le nom doit contenir formenu_test, voir tests/int/environnement.ts).
+      DATABASE_URL_TEST: postgres://formenu:formenu@localhost:5432/formenu_test
+      PAYLOAD_SECRET: secret-de-ci-uniquement
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.22.2
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:int

@@ -1,16 +1,39 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
 	"extends": ["config:recommended"],
-	"description": "Application remplacée par la v2 (For-Hives/formenu#344) : Renovate ne propose plus que les correctifs de sécurité.",
+	"description": "ForMenu v2 : mises à jour groupées le lundi matin, fusion automatique des correctifs et mineures une fois la CI verte, majeures relues à la main, alertes de sécurité tout de suite.",
+	"timezone": "Europe/Paris",
+	"schedule": ["before 9am on monday"],
+	"labels": ["dépendances"],
+	"platformAutomerge": false,
+	"automergeType": "pr",
+	"internalChecksFilter": "strict",
+	"lockFileMaintenance": {
+		"enabled": true,
+		"automerge": true,
+		"schedule": ["before 9am on monday"]
+	},
 	"packageRules": [
 		{
-			"description": "Plus de mises à jour de confort ni de majeures : l'application sera remplacée par la v2 (For-Hives/formenu#344).",
-			"matchPackageNames": ["*"],
-			"enabled": false
+			"description": "Correctifs et mineures (dépendances et devDependencies) : une seule PR par semaine, fusionnée par Renovate si la CI passe. Trois jours d'attente après la publication pour écarter les versions retirées.",
+			"matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+			"groupName": "mises à jour mineures et correctifs",
+			"groupSlug": "mineures-et-correctifs",
+			"minimumReleaseAge": "3 days",
+			"automerge": true
+		},
+		{
+			"description": "Majeures : une PR par paquet, jamais fusionnée automatiquement (changements d'API à relire, comme zod 4).",
+			"matchUpdateTypes": ["major"],
+			"automerge": false,
+			"labels": ["dépendances", "majeure"]
 		}
 	],
 	"vulnerabilityAlerts": {
-		"enabled": true
+		"enabled": true,
+		"schedule": ["at any time"],
+		"minimumReleaseAge": null,
+		"labels": ["dépendances", "sécurité"]
 	},
 	"osvVulnerabilityAlerts": true
 }
