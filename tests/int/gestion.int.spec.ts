@@ -3,7 +3,8 @@
  *
  * 1. Les données remises au format de l'ancienne API sont celles que l'ancien Strapi renvoyait au compte
  *    de test (réponses enregistrées dans fixtures/strapi-admin), sur tout ce que l'écran affiche. Réponses
- *    réalignées le 04/11/2026 sur seed/demo/donnees.json (plats fictifs ajoutés, allergènes corrigés, types de test retirés).
+ *    réalignées le 04/11/2026 sur seed/demo/donnees.json (plats fictifs ajoutés, allergènes corrigés, types de test retirés),
+ *    puis le 05/11/2026 (orthographe et typographie des noms et descriptions).
  * 2. Cloisonnement : le restaurateur A ne lit, ne crée, ne modifie ni ne supprime rien chez B.
  * 3. Corrections de l'ancien admin : image conservée, dates d'ingrédient, plats d'une catégorie, mot de passe.
  * 4. Gestion des cartes (L7) : création, réglages, ordre des catégories et des plats, suppression.

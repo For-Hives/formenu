@@ -38,7 +38,7 @@ export function Hero() {
 					</div>
 					<div className="mt-10 flex justify-start gap-x-6">
 						{/* Page de démonstration de la v2 (lot L9) : carte du restaurant de démo et captures de l'admin. */}
-						<Button href="/demo">Je veux une demo</Button>
+						<Button href="/demo">Je veux une démo</Button>
 						<Button href="mailto:contact@formenu.fr" variant="outline">
 							Nous contacter
 						</Button>

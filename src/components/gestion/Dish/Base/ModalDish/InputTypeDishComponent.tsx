@@ -20,9 +20,7 @@ export function InputTypeDishComponent({
 	return (
 		<div className={'flex flex-col gap-3'}>
 			<div className={'flex flex-col gap-1'}>
-				<h2 className={'font-kanit text-lg font-medium'}>
-					Quel est le type de plat ? (&nbsp;viande, poissons, oeufs...) ... ?&nbsp;)
-				</h2>
+				<h2 className={'font-kanit text-lg font-medium'}>Quel est le type de plat&nbsp;? (viande, poisson, œufs…)</h2>
 				<p className={'text-sm italic'}>
 					{`Cela permettra de classer votre plat, et de l'afficher correctement dans l'application.`}
 				</p>

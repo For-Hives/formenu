@@ -9,7 +9,7 @@ import path from 'node:path'
 import type { Payload } from 'payload'
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { lireDonnees, problemesProduction, semer } from '../../scripts/seed/index'
+import { lireDonnees, problemesProduction, semer, supprimerTypesDeTest, TYPES_DE_TEST } from '../../scripts/seed/index'
 import { ALLERGENES } from '../../src/payload/champs'
 import { type Monde, payloadDeTest, preparerMonde } from './aide'
 
@@ -109,7 +109,8 @@ describe('seed du restaurant de démo', () => {
 		expect(menus.docs.map(x => [x.id, x.title, x.description, x.activated, iso(x.createdAt)])).toEqual(
 			d.menus.map(x => [x.id, x.title, x.description, x.activated, x.createdAt])
 		)
-		// Types du jeu de démo seulement : le seed ne supprime jamais un type (une base plus ancienne garde ses types de test).
+		// Types du jeu de démo seulement : le seed ne supprime aucun type commun, hormis les types de test de Strapi
+		// inutilisés (TYPES_DE_TEST, test plus bas).
 		const types = await payload.find({
 			collection: 'type-dishes',
 			where: { id: { in: d.typeDishes.map(t => t.id) } },
@@ -178,6 +179,35 @@ describe('seed du restaurant de démo', () => {
 				})
 			).totalDocs
 		).toBe(d.files.length)
+	})
+
+	it('types de plat de test de Strapi : supprimés par le seed, sauf celui dont un plat se sert', async () => {
+		// Base semée avant leur retrait du jeu de démo (beta) : les cinq types sont encore là.
+		for (const t of TYPES_DE_TEST) {
+			const existe = (
+				await payload.count({ collection: 'type-dishes', where: { id: { equals: t.id } }, overrideAccess: true })
+			).totalDocs
+			if (!existe) await payload.create({ collection: 'type-dishes', data: { id: t.id, name: t.name } as never, ...u })
+		}
+		const avant = rel((await payload.findByID({ collection: 'dishes', id: m.B.platActif, ...u })).typeDish)
+		await payload.update({ collection: 'dishes', id: m.B.platActif, data: { typeDish: 7 }, ...u })
+		const journal: string[] = []
+		await semer(payload, { journal: x => journal.push(x) })
+		const restants = async () =>
+			(
+				await payload.find({
+					collection: 'type-dishes',
+					where: { id: { in: TYPES_DE_TEST.map(t => t.id) } },
+					...o,
+				})
+			).docs.map(t => t.id)
+		expect(await restants()).toEqual([7])
+		expect(rel((await payload.findByID({ collection: 'dishes', id: m.B.platActif, ...u })).typeDish)).toBe(7)
+		expect(journal.join('\n')).toMatch(/type de plat de test 7 .* gardé, 1 plat/)
+		// Plus aucun plat ne s'en sert : le passage suivant le supprime.
+		await payload.update({ collection: 'dishes', id: m.B.platActif, data: { typeDish: avant as number | null }, ...u })
+		expect(await supprimerTypesDeTest(payload, () => {})).toEqual([7])
+		expect(await restants()).toEqual([])
 	})
 
 	it('--production refuse sans S3, sans super-admin ou sur une base poussée', () => {

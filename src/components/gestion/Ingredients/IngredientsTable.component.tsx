@@ -125,14 +125,14 @@ export function IngredientsTableComponent({
 					return (
 						<div className="relative flex w-fit items-center justify-start gap-2" data-tuto="ingredients-actions">
 							<span
-								title="Modifier l'ingredient"
+								title="Modifier l'ingrédient"
 								className="cursor-pointer text-lg text-default-400 hover:text-primary active:opacity-50"
 								onClick={() => handleEditIngredient(ingredient)}
 							>
 								<EditIcon />
 							</span>
 							<span
-								title="Supprimer ingredient"
+								title="Supprimer l'ingrédient"
 								className="cursor-pointer text-lg text-danger hover:text-red-700 active:opacity-50"
 								onClick={() => handleDeleteClick(ingredient)}
 							>
@@ -284,7 +284,7 @@ export function IngredientsTableComponent({
 			/>
 			<div className="w-full min-w-0" data-tuto="ingredients-tableau">
 				<Table
-					aria-label="Table des ingredients"
+					aria-label="Tableau des ingrédients"
 					isHeaderSticky
 					bottomContent={bottomContent}
 					bottomContentPlacement="outside"

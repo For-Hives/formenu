@@ -319,7 +319,7 @@ export function DishTableComponent({
 			/>
 			<div className="w-full min-w-0" data-tuto="plats-tableau">
 				<Table
-					aria-label="Table des Dishs"
+					aria-label="Tableau des plats"
 					isHeaderSticky
 					bottomContent={bottomContent}
 					bottomContentPlacement="outside"
@@ -338,7 +338,7 @@ export function DishTableComponent({
 							</TableColumn>
 						)}
 					</TableHeader>
-					<TableBody emptyContent={'Aucun Plat trouvé'} items={sortedItems}>
+					<TableBody emptyContent={'Aucun plat trouvé'} items={sortedItems}>
 						{item => (
 							<TableRow key={item.id}>{columnKey => <TableCell>{renderCell(item, columnKey)}</TableCell>}</TableRow>
 						)}

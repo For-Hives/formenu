@@ -1,7 +1,7 @@
 [
   {
     "id": 1,
-    "name": "3 huîtres Marennes Oléron fines de claire n°3",
+    "name": "3 huîtres Marennes-Oléron fines de claire n° 3",
     "createdAt": "2023-09-10T13:45:18.409Z",
     "updatedAt": "2023-11-21T05:14:57.783Z",
     "locale": "fr",
@@ -11,7 +11,7 @@
   },
   {
     "id": 2,
-    "name": "3 huîtres creuses de Bretagne n°3",
+    "name": "3 huîtres creuses de Bretagne n° 3",
     "createdAt": "2023-09-10T13:45:47.820Z",
     "updatedAt": "2023-11-22T10:15:27.197Z",
     "locale": "fr",
@@ -31,7 +31,7 @@
   },
   {
     "id": 4,
-    "name": "vinaigre aux échalotes",
+    "name": "Vinaigre aux échalotes",
     "createdAt": "2023-09-10T13:46:03.386Z",
     "updatedAt": "2023-11-21T05:21:13.714Z",
     "locale": "fr",
@@ -41,7 +41,7 @@
   },
   {
     "id": 5,
-    "name": "6 huîtres Marennes Oléron fines de claire n°3",
+    "name": "6 huîtres Marennes-Oléron fines de claire n° 3",
     "createdAt": "2023-09-10T13:46:18.416Z",
     "updatedAt": "2023-11-18T18:14:03.249Z",
     "locale": "fr",
@@ -51,7 +51,7 @@
   },
   {
     "id": 6,
-    "name": "6 huîtres creuses de Bretagne n°3",
+    "name": "6 huîtres creuses de Bretagne n° 3",
     "createdAt": "2023-09-10T13:46:27.235Z",
     "updatedAt": "2023-11-21T06:12:57.092Z",
     "locale": "fr",
@@ -71,7 +71,7 @@
   },
   {
     "id": 8,
-    "name": "100g de bulots",
+    "name": "100 g de bulots",
     "createdAt": "2023-09-10T13:47:07.675Z",
     "updatedAt": "2024-02-26T18:06:33.867Z",
     "locale": "fr",
@@ -81,7 +81,7 @@
   },
   {
     "id": 9,
-    "name": "3 Langoustines",
+    "name": "3 langoustines",
     "createdAt": "2023-09-10T13:47:13.315Z",
     "updatedAt": "2023-11-21T05:20:21.051Z",
     "locale": "fr",
@@ -101,7 +101,7 @@
   },
   {
     "id": 12,
-    "name": "30g de crevettes grises",
+    "name": "30 g de crevettes grises",
     "createdAt": "2023-09-10T13:53:30.291Z",
     "updatedAt": "2023-10-28T13:31:47.033Z",
     "locale": "fr",
@@ -111,7 +111,7 @@
   },
   {
     "id": 13,
-    "name": "5 amandes de Mer",
+    "name": "5 amandes de mer",
     "createdAt": "2023-09-10T13:53:40.883Z",
     "updatedAt": "2023-10-28T13:32:48.916Z",
     "locale": "fr",
@@ -151,7 +151,7 @@
   },
   {
     "id": 17,
-    "name": "50g de crevettes grises",
+    "name": "50 g de crevettes grises",
     "createdAt": "2023-09-10T14:03:46.218Z",
     "updatedAt": "2023-10-28T13:32:44.975Z",
     "locale": "fr",
@@ -161,7 +161,7 @@
   },
   {
     "id": 18,
-    "name": "200g de bulots",
+    "name": "200 g de bulots",
     "createdAt": "2023-09-10T14:03:52.100Z",
     "updatedAt": "2023-10-28T13:31:05.823Z",
     "locale": "fr",
@@ -171,7 +171,7 @@
   },
   {
     "id": 19,
-    "name": "10 amandes de Mer",
+    "name": "10 amandes de mer",
     "createdAt": "2023-09-10T14:03:58.216Z",
     "updatedAt": "2023-10-28T13:30:48.673Z",
     "locale": "fr",
@@ -191,7 +191,7 @@
   },
   {
     "id": 23,
-    "name": "Sur pommes caramélisées à la renverse",
+    "name": "Pommes caramélisées à la renverse",
     "createdAt": "2023-09-19T11:07:20.419Z",
     "updatedAt": "2023-10-08T12:25:41.530Z",
     "locale": "fr",
@@ -201,7 +201,7 @@
   },
   {
     "id": 24,
-    "name": "Œuf Mollet",
+    "name": "Œuf mollet",
     "createdAt": "2023-09-19T11:14:54.471Z",
     "updatedAt": "2023-11-22T10:15:18.334Z",
     "locale": "fr",
@@ -211,7 +211,7 @@
   },
   {
     "id": 25,
-    "name": "Fricassée de Pleurotes",
+    "name": "Fricassée de pleurotes",
     "createdAt": "2023-09-19T11:17:26.659Z",
     "updatedAt": "2023-11-18T15:54:22.243Z",
     "locale": "fr",
@@ -221,7 +221,7 @@
   },
   {
     "id": 26,
-    "name": "Emulsion de pommes de terre Truffée",
+    "name": "Émulsion de pommes de terre truffée",
     "createdAt": "2023-09-19T11:17:35.830Z",
     "updatedAt": "2023-10-08T12:25:14.077Z",
     "locale": "fr",
@@ -231,7 +231,7 @@
   },
   {
     "id": 27,
-    "name": "Steak haché de boeuf",
+    "name": "Steak haché de bœuf",
     "createdAt": "2023-11-07T20:22:56.425Z",
     "updatedAt": "2023-11-07T20:23:08.673Z",
     "locale": "fr",
@@ -301,7 +301,7 @@
   },
   {
     "id": 34,
-    "name": "Sauce (ketchup, mayonnaise, moutarde, ou une sauce spéciale)",
+    "name": "Sauce (ketchup, mayonnaise, moutarde ou sauce spéciale)",
     "createdAt": "2023-11-07T20:25:12.906Z",
     "updatedAt": "2023-11-07T20:25:50.534Z",
     "locale": "fr",

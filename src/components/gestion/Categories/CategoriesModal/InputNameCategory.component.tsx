@@ -18,7 +18,7 @@ export function InputNameCategoryComponent({
 	return (
 		<div className={'flex flex-col gap-3'}>
 			<div className={'flex flex-col gap-1'}>
-				<h2 className={'font-kanit text-lg font-medium'}>Quel est le nom de votre categorie ?</h2>
+				<h2 className={'font-kanit text-lg font-medium'}>Quel est le nom de votre catégorie&nbsp;?</h2>
 			</div>
 			<div>
 				<Controller
@@ -32,7 +32,7 @@ export function InputNameCategoryComponent({
 							id={name}
 							type="text"
 							size="sm"
-							placeholder="Nom de la categorie..."
+							placeholder="Nom de la catégorie..."
 							radius="sm"
 							variant="bordered"
 							color="primary"

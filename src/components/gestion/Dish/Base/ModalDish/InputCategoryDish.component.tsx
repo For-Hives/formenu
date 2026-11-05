@@ -26,7 +26,7 @@ export function InputCategoryDishComponent({
 		<div className={'flex flex-col gap-3'}>
 			<div className={'flex flex-col gap-1'}>
 				<h2 className={'font-kanit text-lg font-medium'}>
-					Quel est la catégorie de votre plat ? (&nbsp;entrée / plat / dessert ... ?&nbsp;)
+					Quelle est la catégorie de votre plat&nbsp;? (entrée, plat, dessert…)
 				</h2>
 				<p className={'text-sm italic'}>
 					Ici vous pouvez choisir la catégorie de votre plat. Vous la retrouverez dans la carte directement ici !

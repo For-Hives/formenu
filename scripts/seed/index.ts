@@ -17,6 +17,8 @@
  * Ce qui est commun à tous les restaurants (types de plat, médias communs : icônes de type de plat et de catégorie)
  * n'est JAMAIS supprimé : créé s'il manque, mis à jour sinon. Les plats et catégories des autres restaurants qui
  * les utilisent gardent donc leurs liens. Les comptes rattachés au restaurant de démo le restent.
+ * Seule exception : les types de plat de test de Strapi (TYPES_DE_TEST), retirés du jeu de démo, sont supprimés
+ * des bases déjà semées, et seulement si aucun plat (de n'importe quel restaurant) ne s'en sert.
  *
  * Les fichiers des médias vont dans le stockage configuré sur la machine qui lance le seed : S3 si S3_BUCKET est
  * défini, sinon le disque local (FORMENU_FICHIERS ou le dossier courant). En production, lancer avec --production
@@ -223,6 +225,48 @@ async function vider(payload: Payload, d: Donnees) {
 	})
 }
 
+/**
+ * Types de plat créés pour tester l'ancien admin Strapi (mars 2024), retirés de seed/demo/donnees.json. Les bases
+ * semées avant ce retrait (beta) les gardent, car le seed ne supprime jamais un type : on les supprime ici, id ET nom
+ * vérifiés (un vrai type qui aurait repris l'un de ces ids reste), et seulement si aucun plat ne s'en sert.
+ */
+export const TYPES_DE_TEST: ReadonlyArray<{ id: number; name: string }> = [
+	{ id: 6, name: 'Nouveau type custom' },
+	{ id: 7, name: 'Nouveau type 2' },
+	{ id: 8, name: 'Nouveau type 3' },
+	{ id: 9, name: 'Type de plat de test' },
+	{ id: 10, name: 'Quatrieme test de type' },
+]
+
+/** Supprime les types de plat de test encore présents et inutilisés ; garde (et signale) ceux qu'un plat utilise. */
+export async function supprimerTypesDeTest(payload: Payload, journal: (m: string) => void = console.log) {
+	const o = { overrideAccess: true, depth: 0 } as const
+	const { docs } = await payload.find({
+		collection: 'type-dishes',
+		where: { id: { in: TYPES_DE_TEST.map(t => t.id) } },
+		pagination: false,
+		...o,
+	})
+	const supprimes: number[] = []
+	for (const type of docs) {
+		if (!TYPES_DE_TEST.some(t => t.id === type.id && t.name === type.name)) continue
+		// Tous les restaurants, plats désactivés compris : un plat ne doit jamais perdre son type sans qu'on le voie.
+		const { totalDocs } = await payload.count({
+			collection: 'dishes',
+			where: { typeDish: { equals: type.id } },
+			overrideAccess: true,
+		})
+		if (totalDocs > 0) {
+			journal(`seed : type de plat de test ${type.id} « ${type.name} » gardé, ${totalDocs} plat(s) s'en servent`)
+			continue
+		}
+		await payload.delete({ collection: 'type-dishes', id: type.id, ...o })
+		supprimes.push(type.id)
+	}
+	if (supprimes.length) journal(`seed : types de plat de test supprimés : ${supprimes.join(', ')}`)
+	return supprimes
+}
+
 async function existe(payload: Payload, collection: 'media' | 'type-dishes', id: number): Promise<boolean> {
 	const { totalDocs } = await payload.count({ collection, where: { id: { equals: id } }, overrideAccess: true })
 	return totalDocs > 0
@@ -369,6 +413,7 @@ export async function semer(payload: Payload, { journal = console.log }: { journ
 			await payload.update({ collection: 'type-dishes', id: t.id, data, ...o })
 		else await payload.create({ collection: 'type-dishes', data: { id: t.id, ...data }, ...o })
 	}
+	await supprimerTypesDeTest(payload, journal)
 	for (const m of d.menus) {
 		await payload.create({
 			collection: 'menus',

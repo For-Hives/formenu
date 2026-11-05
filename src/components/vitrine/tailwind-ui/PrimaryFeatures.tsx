@@ -21,44 +21,44 @@ import legal_mobile from '@/images/vitrine/carte-mobile/carte-plat-allergenes.we
 
 const features = [
 	{
-		title: 'Sur-mesure !',
+		title: 'Sur-mesure\u00A0!',
 		description:
-			"Votre identité visuelle est unique, votre menu doit l'être aussi ! Tout est prévu pour que vous puissiez créer un menu qui vous ressemble.",
+			"Votre identité visuelle est unique, votre menu doit l'être aussi\u00A0! Tout est prévu pour que vous puissiez créer un menu qui vous ressemble.",
 		image: surmesure,
 		imageMobile: surmesure_mobile,
 	},
 	{
-		title: 'Pratique !',
+		title: 'Pratique\u00A0!',
 		description:
-			"En cas de rupture de stock d'un aliment, plus besoin de prévenir chaque client, désactivez-le simplement dans vos ingrédients ! Vos clients n'auront plus accès aux plats utilisant ce dernier.",
+			"En cas de rupture de stock d'un aliment, plus besoin de prévenir chaque client, désactivez-le simplement dans vos ingrédients\u00A0! Vos clients n'auront plus accès aux plats utilisant ce dernier.",
 		image: pratique,
 		imageMobile: pratique_mobile,
 	},
 	{
-		title: 'Facile !',
+		title: 'Facile\u00A0!',
 		description:
-			"Une prise en main rapide et intuitive, vous n'aurez pas besoin de formation pour utiliser ForMenu ! Tout a été pensé pour que vous puissiez vous concentrer sur votre activité.",
+			"Une prise en main rapide et intuitive, vous n'aurez pas besoin de formation pour utiliser ForMenu\u00A0! Tout a été pensé pour que vous puissiez vous concentrer sur votre activité.",
 		image: facile,
 		imageMobile: facile_mobile,
 	},
 	{
-		title: 'Intelligent !',
+		title: 'Intelligent\u00A0!',
 		description:
 			"Un tutoriel intégré vous guide pas à pas dans chaque partie de l'administration, et vos clients filtrent la carte selon leur régime et leurs allergies.",
 		image: intelligent,
 		imageMobile: intelligent_mobile,
 	},
 	{
-		title: 'Malin !',
+		title: 'Malin\u00A0!',
 		description:
-			"Faites des économies et gagnez du temps ! Le QR code de votre carte s'imprime une fois pour toutes : vos modifications sont en ligne aussitôt, plus besoin de repasser chez l'imprimeur !",
+			"Faites des économies et gagnez du temps\u00A0! Le QR code de votre carte s'imprime une fois pour toutes\u00A0: vos modifications sont en ligne aussitôt, plus besoin de repasser chez l'imprimeur\u00A0!",
 		image: malin,
 		imageMobile: malin_mobile,
 	},
 	{
-		title: 'Légal !',
+		title: 'Légal\u00A0!',
 		description:
-			'Saviez-vous que la loi vous oblige à informer vos clients des allergènes présents dans vos plats ? ForMenu vous permet de le faire facilement !',
+			'Saviez-vous que la loi vous oblige à informer vos clients des allergènes présents dans vos plats\u00A0? ForMenu vous permet de le faire facilement\u00A0!',
 		image: legal,
 		imageMobile: legal_mobile,
 	},
@@ -95,7 +95,7 @@ export function PrimaryFeatures() {
 						Tout ce dont vous avez besoin pour vous démarquer.
 					</h2>
 					<p className="mt-6 text-lg tracking-tight text-formenu-indigo-100">
-						Des fonctionnalités qui donneront un nouveau souffle à vos menus !
+						Des fonctionnalités qui donneront un nouveau souffle à vos menus&nbsp;!
 					</p>
 				</div>
 				<Tab.Group

@@ -17,8 +17,8 @@ export function InputIngredientsDishComponent({
 			<div className={'flex flex-col gap-1'}>
 				<h2 className={'font-kanit text-lg font-medium'}>Ingrédients</h2>
 				<p className={'text-sm italic'}>
-					Mets les ingrédients qui composes tes plats ici, ils permettrons aux clients de chercher, et retrouver
-					facilement les plats en questions.
+					Ajoutez les ingrédients qui composent votre plat : ils permettront à vos clients de chercher et de retrouver
+					facilement les plats en question.
 				</p>
 			</div>
 			<div className={'flex w-full flex-wrap gap-2'}>
@@ -41,7 +41,7 @@ export function InputIngredientsDishComponent({
 					className={'no-underline'}
 					startContent={<i className={`fi fi-sr-file-edit icon`}></i>}
 				>
-					Modifier les Ingrédients
+					Modifier les ingrédients
 				</Button>
 			</div>
 		</div>

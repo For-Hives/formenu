@@ -28,11 +28,11 @@ import type {
 } from '@/lib/gestion/types'
 
 const categorieschema = z.object({
-	name: z.string().min(1, 'Le nom de la categorie est requise'),
-	order: z.string().min(0, "L'ordre de la categorie est requise"),
-	depth: z.string().min(0, 'La profondeur de la categorie est requise'),
-	menu: z.string().min(0, 'Le menu de la categorie est requise'),
-	category: z.string().min(0, 'La categorie de la categorie est requise'),
+	name: z.string().min(1, 'Le nom de la catégorie est requis'),
+	order: z.string().min(0, "L'ordre de la catégorie est requis"),
+	depth: z.string().min(0, 'La profondeur de la catégorie est requise'),
+	menu: z.string().min(0, 'La carte de la catégorie est requise'),
+	category: z.string().min(0, 'La catégorie parente est requise'),
 })
 
 /** Commandes de la modale, par sa ref. */
@@ -251,7 +251,7 @@ export const CategoriesModal = forwardRef<
 				<ModalContent>
 					<ModalHeader>
 						{isAddMode || categoryToEdit?.id === undefined
-							? 'Ajouter une nouvelle categorie'
+							? 'Ajouter une nouvelle catégorie'
 							: `Modifier la catégorie ${categoryToEdit?.id}`}
 					</ModalHeader>
 					<ModalBody>

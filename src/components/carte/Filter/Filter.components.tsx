@@ -80,7 +80,7 @@ function FilterComponents({ dishes, content_website_from_company }: AvecRestaura
 							</div>
 							<div className={'flex flex-col items-start justify-center gap-3'}>
 								<div className={'flex items-center justify-start gap-3 pl-6'}>
-									<Image src={'/icons/regime_alimentaire.svg'} alt={'regime alimentaire'} width={20} height={20} />
+									<Image src={'/icons/regime_alimentaire.svg'} alt={'Régime alimentaire'} width={20} height={20} />
 									<p className={'text-sm font-bold'}>
 										Régime alimentaire{' '}
 										<span className={'text-xs font-light italic'}>(Sélectionnez votre régime alimentaire)</span>
@@ -90,7 +90,7 @@ function FilterComponents({ dishes, content_website_from_company }: AvecRestaura
 							<DietFilterComponents content_website_from_company={content_website_from_company} />
 							<div className={'flex flex-col items-start justify-center gap-3'}>
 								<div className={'flex items-center justify-start gap-3 pl-6'}>
-									<Image src={'/icons/cereal.svg'} alt={'Allergens'} width={20} height={20} />
+									<Image src={'/icons/cereal.svg'} alt={'Allergènes'} width={20} height={20} />
 									<p className={'text-sm font-bold'}>
 										Allergènes{' '}
 										<span className={'text-xs font-light italic'}>

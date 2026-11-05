@@ -41,7 +41,7 @@
     "ingredients": [
       {
         "id": 2,
-        "name": "3 huîtres creuses de Bretagne n°3",
+        "name": "3 huîtres creuses de Bretagne n° 3",
         "createdAt": "2023-09-10T13:45:47.820Z",
         "updatedAt": "2023-11-22T10:15:27.197Z",
         "locale": "fr",
@@ -51,7 +51,7 @@
       },
       {
         "id": 1,
-        "name": "3 huîtres Marennes Oléron fines de claire n°3",
+        "name": "3 huîtres Marennes-Oléron fines de claire n° 3",
         "createdAt": "2023-09-10T13:45:18.409Z",
         "updatedAt": "2023-11-21T05:14:57.783Z",
         "locale": "fr",
@@ -71,7 +71,7 @@
       },
       {
         "id": 4,
-        "name": "vinaigre aux échalotes",
+        "name": "Vinaigre aux échalotes",
         "createdAt": "2023-09-10T13:46:03.386Z",
         "updatedAt": "2023-11-21T05:21:13.714Z",
         "locale": "fr",
@@ -161,7 +161,7 @@
     "ingredients": [
       {
         "id": 6,
-        "name": "6 huîtres creuses de Bretagne n°3",
+        "name": "6 huîtres creuses de Bretagne n° 3",
         "createdAt": "2023-09-10T13:46:27.235Z",
         "updatedAt": "2023-11-21T06:12:57.092Z",
         "locale": "fr",
@@ -171,7 +171,7 @@
       },
       {
         "id": 5,
-        "name": "6 huîtres Marennes Oléron fines de claire n°3",
+        "name": "6 huîtres Marennes-Oléron fines de claire n° 3",
         "createdAt": "2023-09-10T13:46:18.416Z",
         "updatedAt": "2023-11-18T18:14:03.249Z",
         "locale": "fr",
@@ -191,7 +191,7 @@
       },
       {
         "id": 4,
-        "name": "vinaigre aux échalotes",
+        "name": "Vinaigre aux échalotes",
         "createdAt": "2023-09-10T13:46:03.386Z",
         "updatedAt": "2023-11-21T05:21:13.714Z",
         "locale": "fr",
@@ -213,7 +213,7 @@
     "id": 3,
     "activated": true,
     "name": "Plateau du Mousse",
-    "description": "Notre Plateau du Mousse vous offre une délicieuse sélection de fruits de mer, avec des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses juteuses, des bulots savoureux et des langoustines fraîches. Un festin de la mer !",
+    "description": "Notre Plateau du Mousse vous offre une délicieuse sélection de fruits de mer, avec des huîtres Marennes-Oléron fines de claire n° 3 et des huîtres creuses de Bretagne n° 3, des crevettes roses juteuses, des bulots savoureux et des langoustines fraîches. Un festin de la mer !",
     "is_allergen_gluten": false,
     "is_allergen_eggs": false,
     "is_allergen_fishes": false,
@@ -241,7 +241,7 @@
     "is_pescetarian": true,
     "category": {
       "id": 1,
-      "name": "Nos fruits de Mer",
+      "name": "Nos fruits de mer",
       "createdAt": "2023-09-10T13:34:42.363Z",
       "updatedAt": "2023-10-08T12:17:20.173Z",
       "locale": "fr",
@@ -251,7 +251,7 @@
     "ingredients": [
       {
         "id": 2,
-        "name": "3 huîtres creuses de Bretagne n°3",
+        "name": "3 huîtres creuses de Bretagne n° 3",
         "createdAt": "2023-09-10T13:45:47.820Z",
         "updatedAt": "2023-11-22T10:15:27.197Z",
         "locale": "fr",
@@ -261,7 +261,7 @@
       },
       {
         "id": 1,
-        "name": "3 huîtres Marennes Oléron fines de claire n°3",
+        "name": "3 huîtres Marennes-Oléron fines de claire n° 3",
         "createdAt": "2023-09-10T13:45:18.409Z",
         "updatedAt": "2023-11-21T05:14:57.783Z",
         "locale": "fr",
@@ -281,7 +281,7 @@
       },
       {
         "id": 8,
-        "name": "100g de bulots",
+        "name": "100 g de bulots",
         "createdAt": "2023-09-10T13:47:07.675Z",
         "updatedAt": "2024-02-26T18:06:33.867Z",
         "locale": "fr",
@@ -291,7 +291,7 @@
       },
       {
         "id": 9,
-        "name": "3 Langoustines",
+        "name": "3 langoustines",
         "createdAt": "2023-09-10T13:47:13.315Z",
         "updatedAt": "2023-11-21T05:20:21.051Z",
         "locale": "fr",
@@ -343,7 +343,7 @@
     "id": 4,
     "activated": true,
     "name": "Plateau du Cap-Hornier",
-    "description": "Notre Plateau du Cap-Hornier offre une expérience de dégustation de fruits de mer raffinée, avec un demi-tourteau, des langoustines succulentes, des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses juteuses, des crevettes grises savoureuses, des bulots et des amandes de mer. Savourez chaque bouchée de cette sélection exquise de fruits de mer frais et de qualité supérieure.",
+    "description": "Notre Plateau du Cap-Hornier offre une expérience de dégustation de fruits de mer raffinée, avec un demi-tourteau, des langoustines succulentes, des huîtres Marennes-Oléron fines de claire n° 3 et des huîtres creuses de Bretagne n° 3, des crevettes roses juteuses, des crevettes grises savoureuses, des bulots et des amandes de mer. Savourez chaque bouchée de cette sélection exquise de fruits de mer frais et de qualité supérieure.",
     "is_allergen_gluten": false,
     "is_allergen_eggs": false,
     "is_allergen_fishes": false,
@@ -371,7 +371,7 @@
     "is_pescetarian": true,
     "category": {
       "id": 1,
-      "name": "Nos fruits de Mer",
+      "name": "Nos fruits de mer",
       "createdAt": "2023-09-10T13:34:42.363Z",
       "updatedAt": "2023-10-08T12:17:20.173Z",
       "locale": "fr",
@@ -391,7 +391,7 @@
       },
       {
         "id": 9,
-        "name": "3 Langoustines",
+        "name": "3 langoustines",
         "createdAt": "2023-09-10T13:47:13.315Z",
         "updatedAt": "2023-11-21T05:20:21.051Z",
         "locale": "fr",
@@ -401,7 +401,7 @@
       },
       {
         "id": 2,
-        "name": "3 huîtres creuses de Bretagne n°3",
+        "name": "3 huîtres creuses de Bretagne n° 3",
         "createdAt": "2023-09-10T13:45:47.820Z",
         "updatedAt": "2023-11-22T10:15:27.197Z",
         "locale": "fr",
@@ -411,7 +411,7 @@
       },
       {
         "id": 1,
-        "name": "3 huîtres Marennes Oléron fines de claire n°3",
+        "name": "3 huîtres Marennes-Oléron fines de claire n° 3",
         "createdAt": "2023-09-10T13:45:18.409Z",
         "updatedAt": "2023-11-21T05:14:57.783Z",
         "locale": "fr",
@@ -431,7 +431,7 @@
       },
       {
         "id": 12,
-        "name": "30g de crevettes grises",
+        "name": "30 g de crevettes grises",
         "createdAt": "2023-09-10T13:53:30.291Z",
         "updatedAt": "2023-10-28T13:31:47.033Z",
         "locale": "fr",
@@ -441,7 +441,7 @@
       },
       {
         "id": 8,
-        "name": "100g de bulots",
+        "name": "100 g de bulots",
         "createdAt": "2023-09-10T13:47:07.675Z",
         "updatedAt": "2024-02-26T18:06:33.867Z",
         "locale": "fr",
@@ -451,7 +451,7 @@
       },
       {
         "id": 13,
-        "name": "5 amandes de Mer",
+        "name": "5 amandes de mer",
         "createdAt": "2023-09-10T13:53:40.883Z",
         "updatedAt": "2023-10-28T13:32:48.916Z",
         "locale": "fr",
@@ -503,7 +503,7 @@
     "id": 5,
     "activated": true,
     "name": "Le Grand Large (pour 2)",
-    "description": "Le Grand Large est un plateau de fruits de mer exceptionnel qui comprend un tourteau entier, des langoustines généreuses, des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses abondantes, des crevettes grises savoureuses, des bulots délicieux et des amandes de mer fraîches. Ce plateau est la combinaison parfaite de fruits de mer frais et de qualité supérieure pour une expérience culinaire inoubliable.",
+    "description": "Le Grand Large est un plateau de fruits de mer exceptionnel qui comprend un tourteau entier, des langoustines généreuses, des huîtres Marennes-Oléron fines de claire n° 3 et des huîtres creuses de Bretagne n° 3, des crevettes roses abondantes, des crevettes grises savoureuses, des bulots délicieux et des amandes de mer fraîches. Ce plateau est la combinaison parfaite de fruits de mer frais et de qualité supérieure pour une expérience culinaire inoubliable.",
     "is_allergen_gluten": false,
     "is_allergen_eggs": false,
     "is_allergen_fishes": false,
@@ -531,7 +531,7 @@
     "is_pescetarian": true,
     "category": {
       "id": 1,
-      "name": "Nos fruits de Mer",
+      "name": "Nos fruits de mer",
       "createdAt": "2023-09-10T13:34:42.363Z",
       "updatedAt": "2023-10-08T12:17:20.173Z",
       "locale": "fr",
@@ -561,7 +561,7 @@
       },
       {
         "id": 6,
-        "name": "6 huîtres creuses de Bretagne n°3",
+        "name": "6 huîtres creuses de Bretagne n° 3",
         "createdAt": "2023-09-10T13:46:27.235Z",
         "updatedAt": "2023-11-21T06:12:57.092Z",
         "locale": "fr",
@@ -571,7 +571,7 @@
       },
       {
         "id": 5,
-        "name": "6 huîtres Marennes Oléron fines de claire n°3",
+        "name": "6 huîtres Marennes-Oléron fines de claire n° 3",
         "createdAt": "2023-09-10T13:46:18.416Z",
         "updatedAt": "2023-11-18T18:14:03.249Z",
         "locale": "fr",
@@ -591,7 +591,7 @@
       },
       {
         "id": 17,
-        "name": "50g de crevettes grises",
+        "name": "50 g de crevettes grises",
         "createdAt": "2023-09-10T14:03:46.218Z",
         "updatedAt": "2023-10-28T13:32:44.975Z",
         "locale": "fr",
@@ -601,7 +601,7 @@
       },
       {
         "id": 18,
-        "name": "200g de bulots",
+        "name": "200 g de bulots",
         "createdAt": "2023-09-10T14:03:52.100Z",
         "updatedAt": "2023-10-28T13:31:05.823Z",
         "locale": "fr",
@@ -611,7 +611,7 @@
       },
       {
         "id": 19,
-        "name": "10 amandes de Mer",
+        "name": "10 amandes de mer",
         "createdAt": "2023-09-10T14:03:58.216Z",
         "updatedAt": "2023-10-28T13:30:48.673Z",
         "locale": "fr",
@@ -663,7 +663,7 @@
     "id": 6,
     "activated": true,
     "name": "Le Cormoran (pour 2)",
-    "description": "Le Cormoran est le plateau de fruits de mer le plus luxueux que nous proposons, avec un homard entier, un tourteau, des langoustines charnues, des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses juteuses, des crevettes grises savoureuses, des bulots délicieux et des amandes de mer fraîches. Ce plateau est parfait pour les occasions spéciales ou les soirées romantiques, offrant un mélange exceptionnel de fruits de mer frais et de qualité supérieure pour ravir les papilles des plus exigeants",
+    "description": "Le Cormoran est le plateau de fruits de mer le plus luxueux que nous proposons, avec un homard entier, un tourteau, des langoustines charnues, des huîtres Marennes-Oléron fines de claire n° 3 et des huîtres creuses de Bretagne n° 3, des crevettes roses juteuses, des crevettes grises savoureuses, des bulots délicieux et des amandes de mer fraîches. Ce plateau est parfait pour les occasions spéciales ou les soirées romantiques, offrant un mélange exceptionnel de fruits de mer frais et de qualité supérieure pour ravir les papilles des plus exigeants.",
     "is_allergen_gluten": false,
     "is_allergen_eggs": false,
     "is_allergen_fishes": false,
@@ -691,7 +691,7 @@
     "is_pescetarian": true,
     "category": {
       "id": 1,
-      "name": "Nos fruits de Mer",
+      "name": "Nos fruits de mer",
       "createdAt": "2023-09-10T13:34:42.363Z",
       "updatedAt": "2023-10-08T12:17:20.173Z",
       "locale": "fr",
@@ -731,7 +731,7 @@
       },
       {
         "id": 6,
-        "name": "6 huîtres creuses de Bretagne n°3",
+        "name": "6 huîtres creuses de Bretagne n° 3",
         "createdAt": "2023-09-10T13:46:27.235Z",
         "updatedAt": "2023-11-21T06:12:57.092Z",
         "locale": "fr",
@@ -741,7 +741,7 @@
       },
       {
         "id": 5,
-        "name": "6 huîtres Marennes Oléron fines de claire n°3",
+        "name": "6 huîtres Marennes-Oléron fines de claire n° 3",
         "createdAt": "2023-09-10T15:46:18.416Z",
         "updatedAt": "2023-11-18T19:14:03.249Z",
         "locale": "fr",
@@ -761,7 +761,7 @@
       },
       {
         "id": 17,
-        "name": "50g de crevettes grises",
+        "name": "50 g de crevettes grises",
         "createdAt": "2023-09-10T14:03:46.218Z",
         "updatedAt": "2023-10-28T13:32:44.975Z",
         "locale": "fr",
@@ -771,7 +771,7 @@
       },
       {
         "id": 18,
-        "name": "200g de bulots",
+        "name": "200 g de bulots",
         "createdAt": "2023-09-10T14:03:52.100Z",
         "updatedAt": "2023-10-28T13:31:05.823Z",
         "locale": "fr",
@@ -781,7 +781,7 @@
       },
       {
         "id": 19,
-        "name": "10 amandes de Mer",
+        "name": "10 amandes de mer",
         "createdAt": "2023-09-10T14:03:58.216Z",
         "updatedAt": "2023-10-28T13:30:48.673Z",
         "locale": "fr",
@@ -871,7 +871,7 @@
     "ingredients": [
       {
         "id": 23,
-        "name": "Sur pommes caramélisées à la renverse",
+        "name": "Pommes caramélisées à la renverse",
         "createdAt": "2023-09-19T11:07:20.419Z",
         "updatedAt": "2023-10-08T12:25:41.530Z",
         "locale": "fr",
@@ -923,7 +923,7 @@
     "id": 9,
     "activated": true,
     "name": "Œuf parfait aux pleurotes",
-    "description": "Notre œuf parfait est un véritable régal pour les papilles, accompagné d'une fricassée de pleurotes délicieusement savoureuse. Le tout est sublimé par une émulsion de pommes de terre truffée, qui ajoute une touche de luxe à ce plat déjà raffiné. Une entrée exquise pour une expérience culinaire mémorable",
+    "description": "Notre œuf parfait est un véritable régal pour les papilles, accompagné d'une fricassée de pleurotes délicieusement savoureuse. Le tout est sublimé par une émulsion de pommes de terre truffée, qui ajoute une touche de luxe à ce plat déjà raffiné. Une entrée exquise pour une expérience culinaire mémorable.",
     "is_allergen_gluten": false,
     "is_allergen_eggs": true,
     "is_allergen_fishes": false,
@@ -961,7 +961,7 @@
     "ingredients": [
       {
         "id": 24,
-        "name": "Œuf Mollet",
+        "name": "Œuf mollet",
         "createdAt": "2023-09-19T11:14:54.471Z",
         "updatedAt": "2023-11-22T10:15:18.334Z",
         "locale": "fr",
@@ -971,7 +971,7 @@
       },
       {
         "id": 25,
-        "name": "Fricassée de Pleurotes",
+        "name": "Fricassée de pleurotes",
         "createdAt": "2023-09-19T11:17:26.659Z",
         "updatedAt": "2023-11-18T15:54:22.243Z",
         "locale": "fr",
@@ -981,7 +981,7 @@
       },
       {
         "id": 26,
-        "name": "Emulsion de pommes de terre Truffée",
+        "name": "Émulsion de pommes de terre truffée",
         "createdAt": "2023-09-19T11:17:35.830Z",
         "updatedAt": "2023-10-08T12:25:14.077Z",
         "locale": "fr",
@@ -1033,7 +1033,7 @@
     "id": 10,
     "activated": true,
     "name": "Burger du Cormoran",
-    "description": "Chaque bouchée de ce délice culinaire vous emporte dans un voyage où la qualité rencontre la perfection. Notre pain artisanal, légèrement toasté, accueille une généreuse galette de bœuf Angus, sélectionnée pour son goût riche et sa tendreté incomparable. Surmontée d'une tranche de fromage AOP affiné à la perfection, de feuilles de laitue croquantes, de tomates juteuses et de notre sauce maison secrète, ce burger transforme le traditionnel en extraordinaire. ",
+    "description": "Chaque bouchée de ce délice culinaire vous emporte dans un voyage où la qualité rencontre la perfection. Notre pain artisanal, légèrement toasté, accueille une généreuse galette de bœuf Angus, sélectionnée pour son goût riche et sa tendreté incomparable. Surmonté d'une tranche de fromage AOP affiné à la perfection, de feuilles de laitue croquantes, de tomates juteuses et de notre sauce maison secrète, ce burger transforme le traditionnel en extraordinaire.",
     "is_allergen_gluten": true,
     "is_allergen_eggs": true,
     "is_allergen_fishes": false,
@@ -1121,7 +1121,7 @@
       },
       {
         "id": 34,
-        "name": "Sauce (ketchup, mayonnaise, moutarde, ou une sauce spéciale)",
+        "name": "Sauce (ketchup, mayonnaise, moutarde ou sauce spéciale)",
         "createdAt": "2023-11-07T20:25:12.906Z",
         "updatedAt": "2023-11-07T20:25:50.534Z",
         "locale": "fr",
@@ -1131,7 +1131,7 @@
       },
       {
         "id": 27,
-        "name": "Steak haché de boeuf",
+        "name": "Steak haché de bœuf",
         "createdAt": "2023-11-07T20:22:56.425Z",
         "updatedAt": "2023-11-07T20:23:08.673Z",
         "locale": "fr",
@@ -1533,7 +1533,7 @@
     "id": 9005,
     "activated": true,
     "name": "Cotriade du jour",
-    "description": "La soupe de poissons des pêcheurs bretons : poissons de la criée du matin, moules et pommes de terre dans un bouillon parfumé. Servie avec ses croûtons.",
+    "description": "La soupe de poissons des pêcheurs bretons : poissons de la criée du matin, moules et pommes de terre dans un bouillon parfumé. Servie avec ses croûtons.",
     "is_allergen_gluten": true,
     "is_allergen_eggs": false,
     "is_allergen_fishes": true,

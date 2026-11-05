@@ -44,8 +44,8 @@ export function InputDropzoneImageDishComponent({
 			<div className={'flex flex-col gap-2'}>
 				<h2 className={'font-kanit text-lg font-medium'}>Image de présentation du plat</h2>
 				<p className={'text-sm italic'}>
-					Vous pouvez présenter une image de votre plat, elle permettra à vos clients de se trouver plus simplement dans
-					les choix qui lui sont proposés
+					Vous pouvez présenter une image de votre plat, elle aidera vos clients à se retrouver plus simplement dans les
+					choix qui leur sont proposés.
 				</p>
 			</div>
 			<div className="rounded-md border border-cyan-900/50 bg-cyan-900/10 p-4">

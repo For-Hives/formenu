@@ -98,7 +98,7 @@ try {
 	await aller('/admin/categories')
 	await page.getByPlaceholder('Rechercher un ingrédient...').fill('Catégorie e2e')
 	await page.waitForTimeout(800)
-	await page.locator('span[title="Modifier la categorie"]').first().evaluate(e => e.click())
+	await page.locator('span[title="Modifier la catégorie"]').first().evaluate(e => e.click())
 	await page.locator('#name').waitFor()
 	await page.locator('#name').fill('Catégorie e2e bis')
 	await action('catégorie modifiée', () => page.getByRole('button', { name: 'Modifier', exact: true }).click())
@@ -106,7 +106,7 @@ try {
 	await aller('/admin/categories')
 	await page.getByPlaceholder('Rechercher un ingrédient...').fill('Catégorie e2e bis')
 	await page.waitForTimeout(800)
-	await page.locator('span[title="Supprimer la categorie"]').first().evaluate(e => e.click())
+	await page.locator('span[title="Supprimer la catégorie"]').first().evaluate(e => e.click())
 	await action('catégorie supprimée', () => page.getByRole('button', { name: 'Confirmer' }).click())
 	ok('catégorie supprimée en base', sql(`select count(*) from categories where id = ${cat[0]}`) === '0')
 
@@ -123,7 +123,7 @@ try {
 	await aller('/admin/ingredients')
 	await page.getByPlaceholder('Rechercher un ingrédient...').fill('Ingrédient e2e')
 	await page.waitForTimeout(800)
-	await page.locator('span[title="Supprimer ingredient"]').first().evaluate(e => e.click())
+	await page.locator('span[title="Supprimer l\'ingrédient"]').first().evaluate(e => e.click())
 	await action('ingrédient supprimé', () => page.getByRole('button', { name: 'Confirmer' }).click())
 	ok('ingrédient supprimé en base', sql(`select count(*) from ingredients where id = ${ing[0]}`) === '0')
 

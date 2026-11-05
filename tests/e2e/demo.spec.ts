@@ -3,9 +3,9 @@ import { expect, test } from '@playwright/test'
 
 import { CARTE } from './aide'
 
-test('vitrine → « Je veux une demo » → /demo → carte de démonstration', async ({ page }) => {
+test('vitrine → « Je veux une démo » → /demo → carte de démonstration', async ({ page }) => {
 	await page.goto('/')
-	await page.getByRole('link', { name: 'Je veux une demo' }).click()
+	await page.getByRole('link', { name: 'Je veux une démo' }).click()
 	await page.waitForURL('**/demo')
 	await expect(page.getByRole('heading', { name: 'Essayez ForMenu' })).toBeVisible()
 	// Les quatre captures de l'admin sont chargées (largeur naturelle non nulle).

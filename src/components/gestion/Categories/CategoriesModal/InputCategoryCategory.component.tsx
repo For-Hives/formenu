@@ -32,8 +32,8 @@ export function InputCategoryCategoryComponent({
 					render={({ field }) => (
 						<Select
 							{...field}
-							aria-label="Categorie"
-							placeholder="Categorie..."
+							aria-label="Catégorie"
+							placeholder="Catégorie..."
 							classNames={customInput}
 							color="primary"
 							variant="bordered"

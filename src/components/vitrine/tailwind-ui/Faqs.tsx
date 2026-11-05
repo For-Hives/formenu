@@ -5,25 +5,26 @@ const faqs = [
 		{
 			question: 'Et si mes clients ne veulent pas utiliser l’application\u00A0?',
 			answer:
-				"Aucun souci, vous avez la possibilité de proposer un menu papier à vos clients. L'application vous permet " +
-				"d'imprimer vos menus en un clic\u00A0!",
+				"Aucun souci, vous pouvez garder un menu papier pour ces clients. L'impression de vos menus en un clic " +
+				'depuis ForMenu arrive bientôt\u00A0!',
 		},
 		{
 			question: "Oui, mais comment je fais pour garder l'âme de mon restaurant\u00A0? Mon identité visuelle\u00A0?",
 			answer:
 				'Tout a été pensé pour que vous puissiez garder votre identité visuelle. Vous pouvez choisir' +
-				' de personnaliser votre menu à votre guise',
+				' la couleur de votre carte, votre logo et vos images de fond.',
 		},
 		{
-			question: "Et si je n'ai aucune compétence pour utiliser mon identité visuelle\u00A0? mes couleurs etc\u00A0?",
-			answer: 'Notre support sera là pour vous accompagner, vous ne serez pas seul\u00A0! loin de là\u00A0!',
+			question: "Et si je n'ai aucune compétence pour utiliser mon identité visuelle\u00A0? Mes couleurs, etc.\u00A0?",
+			answer:
+				'Un tutoriel intégré vous guide pas à pas, et nous restons joignables par email\u00A0: vous ne serez pas seul\u00A0! Loin de là\u00A0!',
 		},
 	],
 	[
 		{
 			question: "Légal\u00A0? Vous parlez de l'obligation de mentionner les allergènes\u00A0?",
 			answer:
-				'Et oui\u00A0! En effet, la loi vous oblige à afficher les allergènes sur vos menus. depuis le décret n°2015-447 du 17 avril 2015 ' +
+				'Eh oui\u00A0! En effet, la loi vous oblige à afficher les allergènes sur vos menus\u00A0: depuis le décret n°\u00A02015-447 du 17 avril 2015, ' +
 				'les restaurateurs sont tenus d’indiquer les allergènes sur leurs menus. ForMenu vous permet de le faire facilement\u00A0!',
 		},
 		{
@@ -39,17 +40,17 @@ const faqs = [
 	],
 	[
 		{
-			question: "Qu'est-ce-que ça m'apporte\u00A0?",
+			question: "Qu'est-ce que ça m'apporte\u00A0?",
 			answer:
-				"La possibilité de proposer une expérience unique à vos clients\u00A0! De gagner du temps, et donc de l'argent, et avoir une visibilité sur vos ventes\u00A0!",
+				"La possibilité de proposer une expérience unique à vos clients\u00A0! De gagner du temps, et donc de l'argent. Et bientôt, d'avoir une visibilité sur vos ventes\u00A0!",
 		},
 		{
 			question: 'Sur mes ventes\u00A0?',
 			answer:
-				'Et oui, en effet, il vous sera possible de savoir quels sont vos plats les plus vus, les plus commandés\u00A0!',
+				"Eh oui, c'est prévu\u00A0: bientôt, vous pourrez savoir quels sont vos plats les plus vus et les plus commandés\u00A0!",
 		},
 		{
-			question: 'Et si il manque une fonctionnalité qui me serait utile\u00A0?',
+			question: "Et s'il manque une fonctionnalité qui me serait utile\u00A0?",
 			answer:
 				"Nous sommes à votre écoute, n'hésitez pas à nous contacter pour nous faire part de vos idées\u00A0! Nous les étudierons avec attention\u00A0!",
 		},

@@ -137,7 +137,7 @@ async function ouvrirIngredient(page, nom, desactiver) {
 	await page.getByPlaceholder(/Rechercher un ingrédient/).fill(nom)
 	const ligne = page.getByRole('row').filter({ hasText: nom })
 	await ligne.first().waitFor()
-	await ligne.first().getByTitle("Modifier l'ingredient").click()
+	await ligne.first().getByTitle("Modifier l'ingrédient").click()
 	await page.locator('[role="dialog"]').first().waitFor()
 	if (desactiver)
 		await page

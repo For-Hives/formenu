@@ -35,7 +35,7 @@ export function DishDetailsComponent({
 									<br />
 									<span className={'font-bold italic'}>{dish.name}</span>
 								</p>
-								<p className={'italic text-gray-600'}>⚠️ Attention ! Cette action est irreversible ! ⚠️</p>
+								<p className={'italic text-gray-600'}>⚠️ Attention ! Cette action est irréversible ! ⚠️</p>
 							</ModalBody>
 							<ModalFooter>
 								<Button color="primary" variant="light" onPress={onClose}>

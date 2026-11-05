@@ -139,7 +139,7 @@ function Signin(props: { session: { user: { name: string | null; email: string |
 													id="password"
 													type="password"
 													size={'sm'}
-													label="password"
+													label="Mot de passe"
 													radius={'sm'}
 													variant={'bordered'}
 													color={'primary'}

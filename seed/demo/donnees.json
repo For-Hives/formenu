@@ -17,9 +17,9 @@
 		"updatedAt": "2025-12-12T16:58:47.121Z",
 		"content": {
 			"metadataTitle": "Le Cormoran Bleu",
-			"metadataDescription": "traditionnel et authentique",
+			"metadataDescription": "Traditionnel et authentique",
 			"homeTitle": "Le Cormoran Bleu",
-			"homeSubtitle": "traditionnel et authentique",
+			"homeSubtitle": "Traditionnel et authentique",
 			"homeImage": 1,
 			"homeBackgroundImages": [
 				29,
@@ -44,7 +44,7 @@
 		{
 			"id": 5,
 			"title": "Menu de base",
-			"description": "La carte de tous les jours du Cormoran Bleu : entrées de la mer, poissons du marché et desserts maison. Les plats changent avec la pêche et les saisons.",
+			"description": "La carte de tous les jours du Cormoran Bleu : entrées de la mer, poissons du marché et desserts maison. Les plats changent avec la pêche et les saisons.",
 			"activated": true,
 			"availableFrom": null,
 			"availableTo": null,
@@ -60,7 +60,7 @@
 	"categories": [
 		{
 			"id": 1,
-			"name": "Nos fruits de Mer",
+			"name": "Nos fruits de mer",
 			"order": 1,
 			"depth": 1,
 			"parent": 10,
@@ -146,7 +146,7 @@
 	"ingredients": [
 		{
 			"id": 1,
-			"name": "3 huîtres Marennes Oléron fines de claire n°3",
+			"name": "3 huîtres Marennes-Oléron fines de claire n° 3",
 			"activated": true,
 			"availableFrom": null,
 			"availableTo": null,
@@ -155,7 +155,7 @@
 		},
 		{
 			"id": 2,
-			"name": "3 huîtres creuses de Bretagne n°3",
+			"name": "3 huîtres creuses de Bretagne n° 3",
 			"activated": true,
 			"availableFrom": null,
 			"availableTo": null,
@@ -173,7 +173,7 @@
 		},
 		{
 			"id": 4,
-			"name": "vinaigre aux échalotes",
+			"name": "Vinaigre aux échalotes",
 			"activated": true,
 			"availableFrom": null,
 			"availableTo": null,
@@ -182,7 +182,7 @@
 		},
 		{
 			"id": 5,
-			"name": "6 huîtres Marennes Oléron fines de claire n°3",
+			"name": "6 huîtres Marennes-Oléron fines de claire n° 3",
 			"activated": true,
 			"availableFrom": null,
 			"availableTo": null,
@@ -191,7 +191,7 @@
 		},
 		{
 			"id": 6,
-			"name": "6 huîtres creuses de Bretagne n°3",
+			"name": "6 huîtres creuses de Bretagne n° 3",
 			"activated": true,
 			"availableFrom": null,
 			"availableTo": null,
@@ -209,7 +209,7 @@
 		},
 		{
 			"id": 8,
-			"name": "100g de bulots",
+			"name": "100 g de bulots",
 			"activated": true,
 			"availableFrom": null,
 			"availableTo": null,
@@ -218,7 +218,7 @@
 		},
 		{
 			"id": 9,
-			"name": "3 Langoustines",
+			"name": "3 langoustines",
 			"activated": true,
 			"availableFrom": null,
 			"availableTo": null,
@@ -236,7 +236,7 @@
 		},
 		{
 			"id": 12,
-			"name": "30g de crevettes grises",
+			"name": "30 g de crevettes grises",
 			"activated": true,
 			"availableFrom": null,
 			"availableTo": null,
@@ -245,7 +245,7 @@
 		},
 		{
 			"id": 13,
-			"name": "5 amandes de Mer",
+			"name": "5 amandes de mer",
 			"activated": true,
 			"availableFrom": null,
 			"availableTo": null,
@@ -281,7 +281,7 @@
 		},
 		{
 			"id": 17,
-			"name": "50g de crevettes grises",
+			"name": "50 g de crevettes grises",
 			"activated": true,
 			"availableFrom": null,
 			"availableTo": null,
@@ -290,7 +290,7 @@
 		},
 		{
 			"id": 18,
-			"name": "200g de bulots",
+			"name": "200 g de bulots",
 			"activated": true,
 			"availableFrom": null,
 			"availableTo": null,
@@ -299,7 +299,7 @@
 		},
 		{
 			"id": 19,
-			"name": "10 amandes de Mer",
+			"name": "10 amandes de mer",
 			"activated": true,
 			"availableFrom": null,
 			"availableTo": null,
@@ -317,7 +317,7 @@
 		},
 		{
 			"id": 23,
-			"name": "Sur pommes caramélisées à la renverse",
+			"name": "Pommes caramélisées à la renverse",
 			"activated": true,
 			"availableFrom": null,
 			"availableTo": null,
@@ -326,7 +326,7 @@
 		},
 		{
 			"id": 24,
-			"name": "Œuf Mollet",
+			"name": "Œuf mollet",
 			"activated": true,
 			"availableFrom": null,
 			"availableTo": null,
@@ -335,7 +335,7 @@
 		},
 		{
 			"id": 25,
-			"name": "Fricassée de Pleurotes",
+			"name": "Fricassée de pleurotes",
 			"activated": true,
 			"availableFrom": null,
 			"availableTo": null,
@@ -344,7 +344,7 @@
 		},
 		{
 			"id": 26,
-			"name": "Emulsion de pommes de terre Truffée",
+			"name": "Émulsion de pommes de terre truffée",
 			"activated": true,
 			"availableFrom": null,
 			"availableTo": null,
@@ -353,7 +353,7 @@
 		},
 		{
 			"id": 27,
-			"name": "Steak haché de boeuf",
+			"name": "Steak haché de bœuf",
 			"activated": true,
 			"availableFrom": null,
 			"availableTo": null,
@@ -416,7 +416,7 @@
 		},
 		{
 			"id": 34,
-			"name": "Sauce (ketchup, mayonnaise, moutarde, ou une sauce spéciale)",
+			"name": "Sauce (ketchup, mayonnaise, moutarde ou sauce spéciale)",
 			"activated": true,
 			"availableFrom": null,
 			"availableTo": null,
@@ -804,7 +804,7 @@
 		{
 			"id": 3,
 			"name": "Plateau du Mousse",
-			"description": "Notre Plateau du Mousse vous offre une délicieuse sélection de fruits de mer, avec des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses juteuses, des bulots savoureux et des langoustines fraîches. Un festin de la mer !",
+			"description": "Notre Plateau du Mousse vous offre une délicieuse sélection de fruits de mer, avec des huîtres Marennes-Oléron fines de claire n° 3 et des huîtres creuses de Bretagne n° 3, des crevettes roses juteuses, des bulots savoureux et des langoustines fraîches. Un festin de la mer !",
 			"price": 38,
 			"activated": true,
 			"order": 3,
@@ -849,7 +849,7 @@
 		{
 			"id": 4,
 			"name": "Plateau du Cap-Hornier",
-			"description": "Notre Plateau du Cap-Hornier offre une expérience de dégustation de fruits de mer raffinée, avec un demi-tourteau, des langoustines succulentes, des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses juteuses, des crevettes grises savoureuses, des bulots et des amandes de mer. Savourez chaque bouchée de cette sélection exquise de fruits de mer frais et de qualité supérieure.",
+			"description": "Notre Plateau du Cap-Hornier offre une expérience de dégustation de fruits de mer raffinée, avec un demi-tourteau, des langoustines succulentes, des huîtres Marennes-Oléron fines de claire n° 3 et des huîtres creuses de Bretagne n° 3, des crevettes roses juteuses, des crevettes grises savoureuses, des bulots et des amandes de mer. Savourez chaque bouchée de cette sélection exquise de fruits de mer frais et de qualité supérieure.",
 			"price": 58,
 			"activated": true,
 			"order": 4,
@@ -897,7 +897,7 @@
 		{
 			"id": 5,
 			"name": "Le Grand Large (pour 2)",
-			"description": "Le Grand Large est un plateau de fruits de mer exceptionnel qui comprend un tourteau entier, des langoustines généreuses, des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses abondantes, des crevettes grises savoureuses, des bulots délicieux et des amandes de mer fraîches. Ce plateau est la combinaison parfaite de fruits de mer frais et de qualité supérieure pour une expérience culinaire inoubliable.",
+			"description": "Le Grand Large est un plateau de fruits de mer exceptionnel qui comprend un tourteau entier, des langoustines généreuses, des huîtres Marennes-Oléron fines de claire n° 3 et des huîtres creuses de Bretagne n° 3, des crevettes roses abondantes, des crevettes grises savoureuses, des bulots délicieux et des amandes de mer fraîches. Ce plateau est la combinaison parfaite de fruits de mer frais et de qualité supérieure pour une expérience culinaire inoubliable.",
 			"price": 115,
 			"activated": true,
 			"order": 5,
@@ -945,7 +945,7 @@
 		{
 			"id": 6,
 			"name": "Le Cormoran (pour 2)",
-			"description": "Le Cormoran est le plateau de fruits de mer le plus luxueux que nous proposons, avec un homard entier, un tourteau, des langoustines charnues, des huîtres Marennes Oléron fines de claire n°3 et des huîtres creuses de Bretagne n°3, des crevettes roses juteuses, des crevettes grises savoureuses, des bulots délicieux et des amandes de mer fraîches. Ce plateau est parfait pour les occasions spéciales ou les soirées romantiques, offrant un mélange exceptionnel de fruits de mer frais et de qualité supérieure pour ravir les papilles des plus exigeants",
+			"description": "Le Cormoran est le plateau de fruits de mer le plus luxueux que nous proposons, avec un homard entier, un tourteau, des langoustines charnues, des huîtres Marennes-Oléron fines de claire n° 3 et des huîtres creuses de Bretagne n° 3, des crevettes roses juteuses, des crevettes grises savoureuses, des bulots délicieux et des amandes de mer fraîches. Ce plateau est parfait pour les occasions spéciales ou les soirées romantiques, offrant un mélange exceptionnel de fruits de mer frais et de qualité supérieure pour ravir les papilles des plus exigeants.",
 			"price": 160,
 			"activated": true,
 			"order": 6,
@@ -1035,7 +1035,7 @@
 		{
 			"id": 9,
 			"name": "Œuf parfait aux pleurotes",
-			"description": "Notre œuf parfait est un véritable régal pour les papilles, accompagné d'une fricassée de pleurotes délicieusement savoureuse. Le tout est sublimé par une émulsion de pommes de terre truffée, qui ajoute une touche de luxe à ce plat déjà raffiné. Une entrée exquise pour une expérience culinaire mémorable",
+			"description": "Notre œuf parfait est un véritable régal pour les papilles, accompagné d'une fricassée de pleurotes délicieusement savoureuse. Le tout est sublimé par une émulsion de pommes de terre truffée, qui ajoute une touche de luxe à ce plat déjà raffiné. Une entrée exquise pour une expérience culinaire mémorable.",
 			"price": 15.5,
 			"activated": true,
 			"order": 10,
@@ -1078,7 +1078,7 @@
 		{
 			"id": 10,
 			"name": "Burger du Cormoran",
-			"description": "Chaque bouchée de ce délice culinaire vous emporte dans un voyage où la qualité rencontre la perfection. Notre pain artisanal, légèrement toasté, accueille une généreuse galette de bœuf Angus, sélectionnée pour son goût riche et sa tendreté incomparable. Surmontée d'une tranche de fromage AOP affiné à la perfection, de feuilles de laitue croquantes, de tomates juteuses et de notre sauce maison secrète, ce burger transforme le traditionnel en extraordinaire. ",
+			"description": "Chaque bouchée de ce délice culinaire vous emporte dans un voyage où la qualité rencontre la perfection. Notre pain artisanal, légèrement toasté, accueille une généreuse galette de bœuf Angus, sélectionnée pour son goût riche et sa tendreté incomparable. Surmonté d'une tranche de fromage AOP affiné à la perfection, de feuilles de laitue croquantes, de tomates juteuses et de notre sauce maison secrète, ce burger transforme le traditionnel en extraordinaire.",
 			"price": 24,
 			"activated": true,
 			"order": 11,
@@ -1300,7 +1300,7 @@
 		{
 			"id": 9005,
 			"name": "Cotriade du jour",
-			"description": "La soupe de poissons des pêcheurs bretons : poissons de la criée du matin, moules et pommes de terre dans un bouillon parfumé. Servie avec ses croûtons.",
+			"description": "La soupe de poissons des pêcheurs bretons : poissons de la criée du matin, moules et pommes de terre dans un bouillon parfumé. Servie avec ses croûtons.",
 			"price": 19,
 			"activated": true,
 			"order": 16,

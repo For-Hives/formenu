@@ -7,15 +7,15 @@ export function CallToAction() {
 			<Container className="relative">
 				<div className="mx-auto max-w-lg text-center">
 					<h2 className="font-display text-3xl tracking-tight text-white sm:text-4xl">
-						Prêt à prendre le contrôle de vos menus ?
+						Prêt à prendre le contrôle de vos menus&nbsp;?
 					</h2>
 					<p className="mt-4 text-lg tracking-tight text-white">
-						Avec toutes les technologies {"d'aujourd'hui"}, il est temps de vous démarquer !
+						Avec toutes les technologies {"d'aujourd'hui"}, il est temps de vous démarquer&nbsp;!
 						<br />
-						Pourquoi ne pas commencer par vos menus ?
+						Pourquoi ne pas commencer par vos menus&nbsp;?
 					</p>
 					<Button href="mailto:contact@formenu.fr" color="white" className="mt-10">
-						Je veux en savoir plus !
+						Je veux en savoir plus&nbsp;!
 					</Button>
 				</div>
 			</Container>

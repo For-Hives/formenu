@@ -182,7 +182,7 @@ export function FormTabsComponent({
 			>
 				<form className="flex flex-col gap-6" onSubmit={onSubmitGeneral} data-tuto="profil-general">
 					<div className="flex flex-col gap-2">
-						<span>Comment vous appelez vous ?</span>
+						<span>Comment vous appelez-vous ?</span>
 						<div className="flex w-full flex-col gap-4 sm:flex-row">
 							<input
 								type="text"
@@ -201,7 +201,7 @@ export function FormTabsComponent({
 						</div>
 					</div>
 					<div className="flex flex-col gap-2">
-						<span>Quel est votre adresse email ?</span>
+						<span>Quelle est votre adresse email ?</span>
 						<input
 							type="email"
 							name="email"

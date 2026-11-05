@@ -18,7 +18,7 @@ export function InputDepthCategoryComponent({
 	return (
 		<div className={'flex flex-col gap-3'}>
 			<div className={'flex flex-col gap-1'}>
-				<h2 className={'font-kanit text-lg font-medium'}>{`Quel est la profondeur de votre categorie ?`}</h2>
+				<h2 className={'font-kanit text-lg font-medium'}>{`Quelle est la profondeur de votre catégorie\u00A0?`}</h2>
 			</div>
 			<div>
 				<Controller
@@ -32,7 +32,7 @@ export function InputDepthCategoryComponent({
 							id={name}
 							type="number"
 							size="sm"
-							placeholder="Profondeur de la categorie..."
+							placeholder="Profondeur de la catégorie..."
 							radius="sm"
 							variant="bordered"
 							color="primary"

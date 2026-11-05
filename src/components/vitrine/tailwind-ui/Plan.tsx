@@ -3,6 +3,9 @@ import Link from 'next/link'
 import { Button } from '@/components/vitrine/tailwind-ui/Button'
 import { CheckIcon } from '@/components/vitrine/tailwind-ui/CheckIcon'
 
+/** Ligne d'un plan : une fonctionnalité qui existe, ou une promesse pas encore faite (badge « bientôt »). */
+export type Fonctionnalite = string | { texte: string; bientot: true }
+
 export function Plan({
 	name,
 	price,
@@ -15,7 +18,7 @@ export function Plan({
 	price: string
 	description: string
 	href: string
-	features: string[]
+	features: Fonctionnalite[]
 	featured?: boolean
 }) {
 	return (
@@ -51,12 +54,34 @@ export function Plan({
 				role="list"
 				className={clsx('order-last mt-10 flex flex-col gap-y-3 text-sm', featured ? 'text-white' : 'text-slate-200')}
 			>
-				{features.map(feature => (
-					<li key={feature} className="flex">
-						<CheckIcon className={featured ? 'text-white' : 'text-slate-400'} />
-						<span className="ml-4">{feature}</span>
-					</li>
-				))}
+				{features.map(feature => {
+					const texte = typeof feature === 'string' ? feature : feature.texte
+					const bientot = typeof feature !== 'string'
+					return (
+						<li key={texte} className="flex">
+							{/* Coche estompée : la fonctionnalité n'est pas encore dans ForMenu. */}
+							<CheckIcon className={clsx(featured ? 'text-white' : 'text-slate-400', bientot && 'opacity-40')} />
+							<span className="ml-4">
+								{texte}
+								{bientot && (
+									<>
+										<span className="sr-only">, </span>{' '}
+										<span
+											className={clsx(
+												'ml-1 inline-block whitespace-nowrap rounded-full px-2 align-middle text-xs font-medium ring-1 ring-inset',
+												featured
+													? 'bg-formenu-indigo-800 text-white ring-white/30'
+													: 'bg-formenu-indigo-400/10 text-formenu-indigo-200 ring-formenu-indigo-400/40'
+											)}
+										>
+											bientôt
+										</span>
+									</>
+								)}
+							</span>
+						</li>
+					)
+				})}
 			</ul>
 			<Button
 				href={href}
@@ -67,7 +92,7 @@ export function Plan({
 				className={`mt-8${featured ? '' : ' bg-formenu-indigo-600 lg:bg-transparent'}`}
 				aria-label={`Créer un compte gratuit, formule ${name}`}
 			>
-				{"ça m'intéresse !"}
+				{"ça m'intéresse\u00A0!"}
 			</Button>
 		</section>
 	)

@@ -129,7 +129,7 @@ export function CategoriesTableComponent({
 					return (
 						<div className="relative flex items-center justify-start gap-2">
 							<span
-								title="Modifier la categorie"
+								title="Modifier la catégorie"
 								className="cursor-pointer text-lg text-default-400 hover:text-primary active:opacity-50"
 								onClick={() => {
 									handleEditCategory(category)
@@ -138,7 +138,7 @@ export function CategoriesTableComponent({
 								<EditIcon />
 							</span>
 							<span
-								title="Supprimer la categorie"
+								title="Supprimer la catégorie"
 								className="cursor-pointer text-lg text-danger hover:text-red-700 active:opacity-50"
 								onClick={() => {
 									handleDeleteClick(category)
@@ -307,7 +307,7 @@ export function CategoriesTableComponent({
 			/>
 			<div className="w-full min-w-0" data-tuto="categories-tableau">
 				<Table
-					aria-label="Table des categories"
+					aria-label="Tableau des catégories"
 					isHeaderSticky
 					bottomContent={bottomContent}
 					bottomContentPlacement="outside"
@@ -326,7 +326,7 @@ export function CategoriesTableComponent({
 							</TableColumn>
 						)}
 					</TableHeader>
-					<TableBody emptyContent={'Aucun categories trouvé'} items={sortedItems}>
+					<TableBody emptyContent={'Aucune catégorie trouvée'} items={sortedItems}>
 						{item => (
 							<TableRow key={item.id}>{columnKey => <TableCell>{renderCell(item, columnKey)}</TableCell>}</TableRow>
 						)}

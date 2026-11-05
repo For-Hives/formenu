@@ -74,7 +74,7 @@ function ZoneImage({
 				<p className="mb-2 text-sm text-gray-500">
 					<span className="font-semibold">Cliquez</span> {libelle}
 				</p>
-				<p className="text-xs text-gray-500">PNG, JPG, WEBP jusqu&apos;à 1MB</p>
+				<p className="text-xs text-gray-500">PNG, JPG, WEBP jusqu&apos;à 1 Mo</p>
 			</div>
 			<input
 				id={id}

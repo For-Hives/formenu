@@ -19,16 +19,20 @@ export function Pricing() {
 					</p>
 				</div>
 				<div className="mt-16 grid max-w-2xl grid-cols-1 gap-y-10 sm:mx-auto lg:-mx-8 lg:max-w-none lg:grid-cols-3 xl:mx-0 xl:gap-x-8">
+					{/*
+					 * Chaque ligne a été vérifiée contre le code de la v2 (05/11/2026). Ce qui n'existe pas encore porte le
+					 * badge « bientôt » ; aucune limite du nombre de cartes n'est appliquée (toutes les formules sont gratuites).
+					 */}
 					<Plan
 						name="Commis"
-						price="59,99 €"
+						price="59,99 €"
 						description="Pour les petits restaurants familiaux."
 						href="/admin/inscription"
 						features={[
-							'Créations de 3 menus personnalisés',
-							'Customisation partielle avec les thèmes par défaut',
-							'Désactivation des plats, et ingrédient à la volée',
-							'Le client à accès au tri, recherche, et filtre des plats',
+							'Création de 3 menus personnalisés',
+							'Personnalisation partielle avec les couleurs par défaut',
+							'Désactivation des plats et des ingrédients à la volée',
+							'Le client a accès au tri, à la recherche et au filtre des plats',
 							'Le client peut voir les ingrédients des plats',
 							'Le client peut voir les allergènes des plats',
 						]}
@@ -36,32 +40,33 @@ export function Pricing() {
 					<Plan
 						featured
 						name="Second"
-						price="99,99 €"
+						price="99,99 €"
 						description="Pour les restaurants qui veulent grandir."
 						href="/admin/inscription"
 						features={[
 							"Tout ce qu'il y a dans le plan Commis",
 							'Création de 10 menus personnalisés',
-							'Customisation complète avec les thèmes par défaut',
-							'Système de popularité sur vos plats (orientation des commandes clients)',
-							'Aide à la mise en place de votre carte',
+							'Personnalisation complète : couleurs par défaut, logo et images de fond',
+							{ texte: 'Système de popularité sur vos plats (orientation des commandes clients)', bientot: true },
+							'Tutoriel intégré pour mettre en place votre carte',
 						]}
 					/>
 					<Plan
 						name="Chef"
-						price="199,99 €"
+						price="199,99 €"
 						description="Pour ceux qui veulent conquérir le monde."
 						href="/admin/inscription"
 						features={[
 							"Tout ce qu'il y a dans le plan Second",
 							'Création illimitée de menus personnalisés',
-							'Accès aux thèmes premium',
-							'Analyse des ventes',
-							'ChatBot pour conseiller les clients',
-							'Support 24/7',
-							'Conseil 100% personnalisé par des experts',
-							'Statistiques poussées sur les comportements des clients',
-							'Saisonnalité des menus (automatique ou manuel), pour les fêtes et évènements spéciaux !',
+							'Saisonnalité manuelle des menus, pour les fêtes et les événements spéciaux',
+							{ texte: 'Saisonnalité automatique des menus, selon leurs dates', bientot: true },
+							{ texte: 'Accès aux thèmes premium', bientot: true },
+							{ texte: 'Analyse des ventes', bientot: true },
+							{ texte: 'Chatbot pour conseiller les clients', bientot: true },
+							{ texte: 'Support 24/7', bientot: true },
+							{ texte: 'Conseil 100\u00A0% personnalisé par des experts', bientot: true },
+							{ texte: 'Statistiques poussées sur les comportements des clients', bientot: true },
 						]}
 					/>
 				</div>

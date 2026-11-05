@@ -12,7 +12,7 @@ export function Footer(props: { alternativemode?: boolean }) {
 					<Logo className="mx-auto h-10 w-auto" />
 					<nav className="mt-10 text-sm" aria-label="quick links">
 						<div className="-my-1 flex flex-wrap justify-center gap-x-6">
-							<NavLink href="/#features">Fonctionnalité</NavLink>
+							<NavLink href="/#features">Fonctionnalités</NavLink>
 							<NavLink href="/#pricing">Prix</NavLink>
 							<NavLink href="/blog">Blog</NavLink>
 							<NavLink href="mailto:contact@formenu.fr">Contact</NavLink>

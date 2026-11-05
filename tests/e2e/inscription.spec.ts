@@ -70,7 +70,7 @@ test.describe('parcours complet', () => {
 		await page.goto('/admin/plats')
 		await expect(page.getByText('Plateau du Mousse')).toHaveCount(0)
 		await page.goto('/admin/categories')
-		await expect(page.getByText('Nos fruits de Mer')).toHaveCount(0)
+		await expect(page.getByText('Nos fruits de mer')).toHaveCount(0)
 	})
 
 	test('mot de passe oublié depuis la page de connexion, puis connexion avec le nouveau', async ({ page }) => {
