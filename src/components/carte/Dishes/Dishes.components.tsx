@@ -59,8 +59,9 @@ export function DishesComponents({
 								{dish?.name}
 							</h3>
 						</div>
-						{isExpanded && dish?.description && (
-							<div className={'relative flex h-full w-full justify-between gap-6'}>
+						{/* Photo et prix dépliés même sans description (ils n'apparaissaient qu'avec elle). */}
+						{isExpanded && (dish?.description || photo || typeof dish?.price === 'number') && (
+							<div className={`relative flex h-full w-full justify-between gap-6 ${photo ? 'min-h-32' : ''}`}>
 								{/* Plat sans photo : pas d'image cassée, la description prend toute la largeur. */}
 								{photo && (
 									<>
@@ -79,8 +80,8 @@ export function DishesComponents({
 									</>
 								)}
 								<div className={`h-full ${photo ? 'w-7/12' : 'w-full'}`}>
-									<p className={'text-start text-sm text-gray-600'}>{dish?.description}</p>
-									{typeof dish.price === 'number' && (
+									{dish?.description && <p className={'text-start text-sm text-gray-600'}>{dish.description}</p>}
+									{typeof dish?.price === 'number' && (
 										<p className={'text-end text-xs italic text-gray-700'}>{formaterPrix(dish.price)}</p>
 									)}
 								</div>
