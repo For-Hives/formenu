@@ -15,10 +15,13 @@ export default async function Profile() {
 
 	return (
 		<CadreAdminComponent>
-			<div className="flex w-full max-w-3xl flex-col gap-8">
-				<div className="flex flex-col" data-tuto="profil-entete">
-					<h1 className="pb-2">Modification de votre profil</h1>
-					<span>Configurez vos paramètres personnels et ceux de votre restaurant.</span>
+			<div className="flex w-full max-w-3xl flex-col gap-6">
+				{/* En-tête comme les autres pages de l'admin (Mes catégories…) : le sous-titre ne dépasse plus le titre sur mobile. */}
+				<div className="flex flex-col gap-2" data-tuto="profil-entete">
+					<h1>Modification de votre profil</h1>
+					<span className="text-sm sm:text-base">
+						Configurez vos paramètres personnels et ceux de votre restaurant.
+					</span>
 				</div>
 				<FormTabsComponent user={user} restaurant={restaurant} logo={logo} />
 			</div>
