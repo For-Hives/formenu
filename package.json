@@ -32,7 +32,7 @@
 		"@flaticon/flaticon-uicons": "3.3.1",
 		"@headlessui/react": "2.2.10",
 		"@heroicons/react": "2.2.0",
-		"@hookform/resolvers": "3.10.0",
+		"@hookform/resolvers": "5.9.2",
 		"@nextui-org/react": "2.6.11",
 		"@payloadcms/db-postgres": "3.92.1",
 		"@payloadcms/email-resend": "3.92.1",
@@ -60,7 +60,7 @@
 		"remark-html": "16.0.1",
 		"server-only": "0.0.1",
 		"sharp": "0.35.5",
-		"zod": "3.25.76",
+		"zod": "4.6.6",
 		"zustand": "5.0.13"
 	},
 	"devDependencies": {
