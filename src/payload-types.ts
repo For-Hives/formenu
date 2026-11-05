@@ -148,6 +148,9 @@ export interface User {
   role: 'superadmin' | 'restaurateur';
   company?: (number | null) | Company;
   profilePicture?: (number | null) | Avatar;
+  emailEnAttente?: string | null;
+  emailEnAttenteJeton?: string | null;
+  emailEnAttenteExpiration?: string | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -478,6 +481,9 @@ export interface UsersSelect<T extends boolean = true> {
   role?: T;
   company?: T;
   profilePicture?: T;
+  emailEnAttente?: T;
+  emailEnAttenteJeton?: T;
+  emailEnAttenteExpiration?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

@@ -1,6 +1,6 @@
 import CadreAdminComponent from '@/components/gestion/Cadre/CadreAdmin.component'
 import FormTabsComponent from '@/components/gestion/Profil/FormTabs.component'
-import { logoDuRestaurant, moi, visibiliteDuRestaurant } from '@/lib/gestion/serveur/operations'
+import { changementEmailEnCours, logoDuRestaurant, moi, visibiliteDuRestaurant } from '@/lib/gestion/serveur/operations'
 import { exigerSession } from '@/lib/gestion/serveur/session'
 
 export default async function Profile() {
@@ -12,6 +12,9 @@ export default async function Profile() {
 	// Onglet « Mon restaurant » : seulement pour un compte rattaché à un restaurant.
 	const restaurant = await visibiliteDuRestaurant(session).catch(() => null)
 	const logo = restaurant ? await logoDuRestaurant(session) : null
+	// Changement d'email en attente de confirmation : seulement la nouvelle adresse (jamais le jeton).
+	const enAttente = await changementEmailEnCours(session)
+	const emailEnAttente = enAttente ? { email: enAttente.email } : null
 
 	return (
 		<CadreAdminComponent>
@@ -23,7 +26,7 @@ export default async function Profile() {
 						Configurez vos paramètres personnels et ceux de votre restaurant.
 					</span>
 				</div>
-				<FormTabsComponent user={user} restaurant={restaurant} logo={logo} />
+				<FormTabsComponent user={user} restaurant={restaurant} logo={logo} emailEnAttente={emailEnAttente} />
 			</div>
 		</CadreAdminComponent>
 	)

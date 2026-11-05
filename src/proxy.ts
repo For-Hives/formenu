@@ -33,6 +33,8 @@ const ADMIN_PUBLIC = [
 	'/admin/mot-de-passe-oublie',
 	'/admin/reinitialiser',
 	'/admin/verification',
+	// Lien du changement d'adresse email, ouvert parfois sur un autre appareil que celui de la demande.
+	'/admin/confirmer-email',
 ]
 
 /**

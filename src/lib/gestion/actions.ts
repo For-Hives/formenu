@@ -157,3 +157,8 @@ export async function majProfil(formData: FormData) {
 	const photo = await fichierDe(formData, 'photo')
 	return executer(ctx => ops.majProfil(ctx, champs, photo))
 }
+
+/** Changement d'email en attente de confirmation : nouveau lien envoyé à la nouvelle adresse (limité). */
+export const renvoyerEmailConfirmation = async () => executer(ctx => ops.renvoyerConfirmationEmail(ctx))
+/** Changement d'email en attente de confirmation : abandonné, l'adresse actuelle reste. */
+export const annulerChangementEmail = async () => executer(ctx => ops.annulerConfirmationEmail(ctx))

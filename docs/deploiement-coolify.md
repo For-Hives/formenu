@@ -91,7 +91,7 @@ Réglages (facultatifs) :
 | Nom | Contenu |
 |---|---|
 | `FORMENU_ENTETE_IP` | entête qui porte l'IP du client : `x-real-ip` (Traefik, par défaut) ou `cf-connecting-ip` (proxy Cloudflare). |
-| `FORMENU_LIMITE_INSCRIPTION` | `max/secondes`, par IP (défaut `5/60`). Aussi : `FORMENU_LIMITE_INSCRIPTION_HEURE` (`20/3600`), `FORMENU_LIMITE_MOT_DE_PASSE_OUBLIE` (`5/60`), `FORMENU_LIMITE_MOT_DE_PASSE_OUBLIE_EMAIL` (`3/3600`, par adresse), `FORMENU_LIMITE_REINITIALISATION` (`10/60`), `FORMENU_LIMITE_VERIFICATION` (`10/60`), `FORMENU_LIMITE_CONNEXION` (`10/60`). |
+| `FORMENU_LIMITE_INSCRIPTION` | `max/secondes`, par IP (défaut `5/60`). Aussi : `FORMENU_LIMITE_INSCRIPTION_HEURE` (`20/3600`), `FORMENU_LIMITE_MOT_DE_PASSE_OUBLIE` (`5/60`), `FORMENU_LIMITE_MOT_DE_PASSE_OUBLIE_EMAIL` (`3/3600`, par adresse), `FORMENU_LIMITE_REINITIALISATION` (`10/60`), `FORMENU_LIMITE_VERIFICATION` (`10/60`), `FORMENU_LIMITE_CONNEXION` (`10/60`). Changement d'adresse email depuis le profil : `FORMENU_LIMITE_CHANGEMENT_EMAIL` (`5/3600`, emails envoyés par compte, demande et renvoi), `FORMENU_LIMITE_CHANGEMENT_EMAIL_ADRESSE` (`3/3600`, par nouvelle adresse), `FORMENU_LIMITE_CONFIRMATION_EMAIL` (`10/60`, par IP, page `/admin/confirmer-email`). |
 
 Les secrets se posent sans les afficher, valeurs par l'entrée standard (outil `coolify-envs-bulk` d'Andy).
 
@@ -136,8 +136,13 @@ d'envoyer depuis `andy-cinquin.com`, déjà vérifié (SPF, DKIM et DMARC en pla
   `src/payload.config.ts`) ; l'app ne pose pas de `reply-to` ;
 - la clé d'envoi « formenu v2 (andy-cinquin.com) » est limitée à ce domaine. Elle est dans le trousseau
   (`app formenu key resend-send`), et `with-secret formenu` la prend en `RESEND_API_KEY` ;
-- tester en local avec `with-secret formenu -- npm run dev` : inscription, lien de confirmation, mot de passe oublié.
-  Utiliser `delivered@resend.dev` et une boîte à soi.
+- tester en local avec `with-secret formenu -- npm run dev` : inscription, lien de confirmation, mot de passe oublié,
+  changement d'adresse depuis `/admin/profil`. Utiliser `delivered@resend.dev` et une boîte à soi.
+
+Changement d'adresse email (`/admin/profil`, 05/11/2026) : la nouvelle adresse reçoit « Confirmez votre nouvelle
+adresse » (lien vers `/admin/confirmer-email?token=…`, valable 24 heures, à usage unique) et l'ancienne un
+avertissement. L'adresse du compte ne change qu'au clic sur le bouton de cette page ; les sessions ouvertes ailleurs
+sont alors fermées. Aucune variable à poser : mêmes `RESEND_API_KEY`, `EMAIL_FROM_ADDRESS` et `SERVER_URL`.
 
 Si un jour `send.formenu.fr` devient possible (offre supérieure ou domaine libéré) : créer le domaine en `eu-west-1`,
 poser ses enregistrements en « DNS only » dans la zone `formenu.fr` sans toucher aux MX OVH ni au SPF de la racine, le

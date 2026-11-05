@@ -25,8 +25,23 @@ export const ipDeTest = () =>
 
 type Email = { to: string; subject: string; html: string }
 
+/** Emails reçus par cette adresse dans la boîte locale (FORMENU_BOITE_EMAILS). */
+export function emailsRecus(adresse: string): Email[] {
+	return existsSync(BOITE)
+		? readFileSync(BOITE, 'utf8')
+				.trim()
+				.split('\n')
+				.filter(Boolean)
+				.map(l => JSON.parse(l) as Email)
+				.filter(m => String(m.to).includes(adresse))
+		: []
+}
+
 /** Dernier lien envoyé à cette adresse vers /admin/<page>, lu dans la boîte locale (FORMENU_BOITE_EMAILS). */
-export async function lienRecu(adresse: string, page: 'verification' | 'reinitialiser'): Promise<string> {
+export async function lienRecu(
+	adresse: string,
+	page: 'verification' | 'reinitialiser' | 'confirmer-email'
+): Promise<string> {
 	let lien: string | undefined
 	await expect
 		.poll(

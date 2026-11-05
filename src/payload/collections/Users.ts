@@ -74,6 +74,30 @@ export const Users: CollectionConfig = {
 			},
 		],
 		beforeChange: [
+			// L'adresse email d'un compte ne change qu'après confirmation par un lien envoyé à la nouvelle adresse
+			// (src/lib/gestion/serveur/changement-email.ts, qui l'applique par l'API locale sans utilisateur). Sans cette
+			// garde, un restaurateur pouvait la changer directement (PATCH /api/users/<id>, API locale avec ses droits).
+			// Le super-admin (/cms) et les scripts du serveur (seed, API locale sans utilisateur) gardent la main.
+			({ data, originalDoc, req }) => {
+				if (!req.user || estSuperAdmin(req) || data?.email === undefined || !originalDoc) return data
+				const avant = String(originalDoc.email ?? '')
+					.trim()
+					.toLowerCase()
+				const apres = String(data.email ?? '')
+					.trim()
+					.toLowerCase()
+				if (apres !== avant) {
+					throw new ValidationError({
+						errors: [
+							{
+								message: 'Votre adresse email se change depuis votre profil, après confirmation par email.',
+								path: 'email',
+							},
+						],
+					})
+				}
+				return data
+			},
 			// La photo de profil d'un compte est forcément une photo envoyée par ce compte.
 			async ({ data, originalDoc, req }) => {
 				if (estSuperAdmin(req) || data.profilePicture === undefined) return data
@@ -121,5 +145,20 @@ export const Users: CollectionConfig = {
 			access: { create: champSuperAdmin, update: champSuperAdmin },
 		},
 		{ name: 'profilePicture', label: 'Photo de profil', type: 'upload', relationTo: 'avatars' },
+		// Changement d'adresse email en attente de confirmation (src/lib/gestion/serveur/changement-email.ts). Champs du
+		// serveur seulement : cachés (jamais dans une réponse de l'API ni dans /cms), ni lisibles, ni modifiables, ni
+		// filtrables hors API locale avec overrideAccess. Le jeton n'est jamais enregistré en clair : seulement son
+		// empreinte SHA-256.
+		...(
+			[
+				{ name: 'emailEnAttente', type: 'text' },
+				{ name: 'emailEnAttenteJeton', type: 'text', index: true },
+				{ name: 'emailEnAttenteExpiration', type: 'date' },
+			] as const
+		).map(champ => ({
+			...champ,
+			hidden: true,
+			access: { create: () => false, read: () => false, update: () => false },
+		})),
 	],
 }

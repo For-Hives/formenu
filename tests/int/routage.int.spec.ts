@@ -42,6 +42,8 @@ describe('admin sans session (proxy)', () => {
 		['/admin/connexion', true],
 		['/admin/inscription', true],
 		['/admin/mot-de-passe-oublie', true],
+		// Lien du changement d'adresse email : ouvert parfois sans être connecté.
+		['/admin/confirmer-email', true],
 		// Logo de la page de connexion : chemin exact seulement.
 		['/admin/menu_final.svg', true],
 		['/admin/menu_final.svg/x', false],
