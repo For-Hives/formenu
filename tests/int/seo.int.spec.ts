@@ -26,9 +26,9 @@ import {
 } from '../../src/lib/seo'
 
 describe('métadonnées (src/lib/seo.ts)', () => {
-	it("l'accueil parle de gratuit et d'open source, en longueurs raisonnables", () => {
+	it("l'accueil parle de gratuit, sans open source, en longueurs raisonnables", () => {
 		expect(DESCRIPTION_ACCUEIL).toMatch(/gratuite/)
-		expect(DESCRIPTION_ACCUEIL).toMatch(/open source/)
+		expect(DESCRIPTION_ACCUEIL).not.toMatch(/open source|MIT/)
 		for (const titre of [TITRE_ACCUEIL, TITRE_CARTE]) expect(titre.length).toBeLessThanOrEqual(60)
 		for (const d of [DESCRIPTION_ACCUEIL, DESCRIPTION_CARTE]) {
 			expect(d.length).toBeGreaterThanOrEqual(120)
@@ -99,7 +99,7 @@ describe('métadonnées (src/lib/seo.ts)', () => {
 			operatingSystem: 'Web',
 			offers: { price: '0', priceCurrency: 'EUR' },
 		})
-		expect(graphe['@graph'][0].sameAs).toContain('https://github.com/For-Hives/formenu')
+		expect(graphe['@graph'][0].sameAs).not.toContain('https://github.com/For-Hives/formenu')
 
 		const article = articleBlog({ titre: 'a</script><b>', description: 'd', slug: 's', date: '2026-11-05' })
 		const json = jsonLdSur(article)

@@ -98,14 +98,10 @@ export default function MentionsLegales() {
 					? "La mesure d'audience de ce site utilise Google Tag Manager et Umami."
 					: "La mesure d'audience de ce site utilise Umami, sans cookie."}
 			</p>
-			<h2>Propriété intellectuelle et licence</h2>
+			<h2>Propriété intellectuelle</h2>
 			<p>
-				Le code de ForMenu est publié sous licence MIT (
-				<Link href="/open-source" className={'underline'}>
-					détails
-				</Link>
-				), à l&apos;exception des composants dérivés de Tailwind UI, qui restent sous la licence Tailwind UI. Les
-				cartes, textes et photos des restaurants appartiennent à leurs auteurs.
+				Le code de ForMenu appartient à son éditeur ; les composants dérivés de Tailwind UI restent sous la licence
+				Tailwind UI. Les cartes, textes et photos des restaurants appartiennent à leurs auteurs.
 			</p>
 		</PageTexte>
 	)
