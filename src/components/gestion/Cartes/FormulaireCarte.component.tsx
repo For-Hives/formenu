@@ -14,6 +14,7 @@ import { ICONE_ERREUR, ICONE_OK } from '@/lib/gestion/icones-toast'
 import { uploadFile } from '@/lib/gestion/services/uploadFile'
 import { customInput } from '@/lib/gestion/styles/customConfNextui'
 import type { CarteReglages, MediaStrapi } from '@/lib/gestion/types'
+import { ACCEPT_IMAGE, TAILLE_MAX_IMAGE, TEXTE_FORMATS, tailleLisible } from '@/lib/regles-images'
 
 /** Couleurs que la carte publique sait afficher (safelist de tailwind.carte.config.cjs). */
 export const COULEURS = ['blue', 'cyan', 'teal', 'indigo', 'purple', 'pink', 'red', 'yellow', 'stone', 'slate']
@@ -74,12 +75,15 @@ function ZoneImage({
 				<p className="mb-2 text-sm text-gray-500">
 					<span className="font-semibold">Cliquez</span> {libelle}
 				</p>
-				<p className="text-xs text-gray-500">PNG, JPG, WEBP jusqu&apos;à 1 Mo</p>
+				{/* Même règle que le serveur (src/lib/regles-images.ts) : le texte suit la limite. */}
+				<p className="text-xs text-gray-500">
+					{TEXTE_FORMATS}, {tailleLisible(TAILLE_MAX_IMAGE)} au maximum (les photos lourdes sont réduites)
+				</p>
 			</div>
 			<input
 				id={id}
 				type="file"
-				accept="image/png,image/jpeg,image/webp"
+				accept={ACCEPT_IMAGE}
 				className="hidden"
 				onChange={async event => {
 					const fichier = event.target.files?.[0]
