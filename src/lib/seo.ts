@@ -22,7 +22,7 @@ const AUTEUR = { nom: 'Andy Cinquin', url: 'https://andy-cinquin.com' }
 
 /** Image de partage par défaut (scripts/demo/image-og.mjs). Nom nouveau : les réseaux gardent l'ancienne en cache. */
 export const IMAGE_OG = {
-	url: '/images/og-formenu-v2.png',
+	url: '/images/og-formenu-v3.png',
 	width: 1200,
 	height: 630,
 	alt: 'ForMenu, la carte digitale gratuite pour les restaurants',

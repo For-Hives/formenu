@@ -187,7 +187,7 @@ describe.skipIf(!URL_TEST)('balises <head> servies', () => {
 		expect(status).toBe(200)
 		const html = corps.toString('utf8')
 		expect(html).toContain(`<title>${TITRE_CARTE}</title>`)
-		expect(meta(html, 'og:image')).toMatch(/\/images\/og-formenu-v2\.png$/)
+		expect(meta(html, 'og:image')).toMatch(/\/images\/og-formenu-v3\.png$/)
 		expect(meta(html, 'og:url')).not.toMatch(/^https:\/\/formenu\.fr/)
 	})
 })
