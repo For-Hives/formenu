@@ -91,19 +91,19 @@ describe('changement de mot de passe et sessions', () => {
 })
 
 describe('onglet « Configuration générale »', () => {
-	const B = () => ({ payload, user: m.B.user as ops.Utilisateur })
+	const ctxB = () => ({ payload, user: m.B.user as ops.Utilisateur })
 
 	it('email déjà utilisé par un autre compte : message sur l’email, rien n’est changé', async () => {
-		await expect(ops.majProfil(B(), { email: 'A@test.formenu.localhost', firstname: 'Bobette' })).rejects.toMatchObject(
-			{
-				statut: 400,
-				message: 'Cette adresse email ne peut pas être utilisée : choisissez-en une autre.',
-			}
-		)
+		await expect(
+			ops.majProfil(ctxB(), { email: 'A@test.formenu.localhost', firstname: 'Bobette' })
+		).rejects.toMatchObject({
+			statut: 400,
+			message: 'Cette adresse email ne peut pas être utilisée : choisissez-en une autre.',
+		})
 		const u = await payload.findByID({ collection: 'users', id: m.B.user.id, ...o })
 		expect([u.email, u.firstname]).toEqual([EMAIL_B, 'Bob'])
 		// Sa propre adresse, même écrite autrement : acceptée.
-		await ops.majProfil(B(), { email: ' B@Test.formenu.localhost ' })
+		await ops.majProfil(ctxB(), { email: ' B@Test.formenu.localhost ' })
 	})
 
 	it('une nouvelle photo remplace l’ancienne, qui est supprimée', async () => {
@@ -112,10 +112,10 @@ describe('onglet « Configuration générale »', () => {
 			(await payload.find({ collection: 'avatars', where: { owner: { equals: m.B.user.id } }, ...o, limit: 10 })).docs
 		const avant = (await avatarsDeB()).map(a => a.id)
 
-		await ops.majProfil(B(), {}, photo('profil-1.png'))
+		await ops.majProfil(ctxB(), {}, photo('profil-1.png'))
 		const [premiere] = (await avatarsDeB()).filter(a => !avant.includes(a.id))
 		expect(premiere).toBeTruthy()
-		await ops.majProfil(B(), {}, photo('profil-2.png'))
+		await ops.majProfil(ctxB(), {}, photo('profil-2.png'))
 
 		const restants = await avatarsDeB()
 		expect(restants).toHaveLength(1)
@@ -124,7 +124,7 @@ describe('onglet « Configuration générale »', () => {
 		expect(u.profilePicture).toBe(restants[0].id)
 
 		// Enregistrer sans nouvelle photo la garde.
-		await ops.majProfil(B(), { firstname: 'Bob' })
+		await ops.majProfil(ctxB(), { firstname: 'Bob' })
 		expect((await payload.findByID({ collection: 'users', id: m.B.user.id, ...o })).profilePicture).toBe(restants[0].id)
 	})
 })
