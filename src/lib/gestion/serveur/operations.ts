@@ -36,6 +36,17 @@ import type {
 	RestaurantMoi,
 } from '../types'
 import {
+	annulerChangementEmail,
+	type DemandePreparee,
+	type EmailEnAttente,
+	emailEnAttenteDe,
+	envoyerChangementEmail,
+	motDePasseCorrect,
+	preparerChangementEmail,
+	renvoyerConfirmation,
+	type VerifierMotDePasse,
+} from './changement-email'
+import {
 	categorieCourte,
 	categoriesRestStrapi,
 	type Index,
@@ -770,25 +781,61 @@ export async function changerMotDePasse(ctx: Ctx, d: Doc): Promise<Doc> {
 	return { ok: true }
 }
 
-/** Profil (onglet « Configuration générale ») : nom, prénom, email, téléphone, photo. Ni rôle, ni restaurant. */
-export async function majProfil(ctx: Ctx, d: Doc, photo?: Fichier | null): Promise<Moi> {
+/** Message du profil pour une demande de changement d'email refusée. */
+const REFUS_EMAIL: Record<string, [string, number]> = {
+	invalide: ['Email invalide.', 400],
+	// Sans ce contrôle, l'index unique de Payload donnait « Certaines valeurs sont invalides » sans nommer le champ.
+	// Message volontairement neutre, comme l'inscription : il ne confirme pas à qui l'adresse appartient.
+	prise: ['Cette adresse email ne peut pas être utilisée : choisissez-en une autre.', 400],
+	trop: ["Trop de demandes de changement d'adresse. Réessayez dans une heure.", 429],
+	envoi: ["L'email de confirmation n'a pas pu être envoyé. Réessayez plus tard.", 503],
+	'mot-de-passe-requis': ["Saisissez votre mot de passe actuel pour changer d'adresse email.", 400],
+	'mot-de-passe': ['Le mot de passe actuel est incorrect.', 400],
+	essais: ['Trop de tentatives. Réessayez dans une minute.', 429],
+	aucune: ["Aucune demande de changement d'adresse en cours.", 400],
+}
+
+function refusEmail(r: { ok: false; raison: string }): never {
+	const [message, statut] = REFUS_EMAIL[r.raison] ?? ['Une erreur est survenue.', 500]
+	throw new ErreurAdmin(message, statut)
+}
+
+/** Profil après enregistrement : demande de changement d'email en cours, et si un email vient de partir. */
+export type ProfilEnregistre = Moi & { emailEnAttente: EmailEnAttente | null; emailEnvoye: boolean }
+
+/** Demande de changement d'email en cours du compte connecté (champs cachés, lus pour lui seul). */
+export const changementEmailEnCours = (ctx: Ctx) => emailEnAttenteDe(ctx.payload, ctx.user.id)
+
+/**
+ * Profil (onglet « Configuration générale ») : nom, prénom, téléphone, photo, et demande de changement d'email.
+ * Ni rôle, ni restaurant. Une nouvelle adresse n'est PAS écrite : elle attend la confirmation par le lien envoyé à
+ * cette adresse (changement-email.ts), et sa demande exige le mot de passe actuel (`currentPassword`). Une adresse
+ * refusée (prise, invalide, trop de demandes, mauvais mot de passe) refuse tout l'enregistrement, avant toute
+ * écriture ; les emails ne partent qu'une fois le reste du profil enregistré.
+ *
+ * `limiteMotDePasse` : limite des essais de mot de passe (par compte, posée par la Server Action).
+ */
+export async function majProfil(
+	ctx: Ctx,
+	d: Doc,
+	photo?: Fichier | null,
+	limiteMotDePasse: () => boolean = () => true
+): Promise<ProfilEnregistre> {
 	const data: Doc = {}
 	if ('lastname' in d) data.lastname = chaine(d.lastname, 200)
 	if ('firstname' in d) data.firstname = chaine(d.firstname, 200)
 	if ('phone' in d) data.phoneNumber = chaine(d.phone, 50)
+	let demande: Extract<DemandePreparee, { statut: 'a-envoyer' }> | null = null
 	if ('email' in d) {
-		const email = (chaine(d.email, 320) ?? '').trim().toLowerCase()
-		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ErreurAdmin('Email invalide.', 400)
-		// Sans ce contrôle, l'index unique de Payload donnait « Certaines valeurs sont invalides » sans nommer le champ.
-		// Message volontairement neutre, comme l'inscription : il ne confirme pas à qui l'adresse appartient.
-		const prise = await ctx.payload.count({
-			collection: 'users',
-			where: { and: [{ email: { equals: email } }, { id: { not_equals: ctx.user.id } }] },
-			overrideAccess: true,
-		})
-		if (prise.totalDocs > 0)
-			throw new ErreurAdmin('Cette adresse email ne peut pas être utilisée : choisissez-en une autre.', 400)
-		data.email = email
+		const verifier: VerifierMotDePasse = async emailActuel => {
+			const mdp = chaine(d.currentPassword, 200) ?? ''
+			if (!mdp) return 'requis'
+			if (!limiteMotDePasse()) return 'trop'
+			return (await motDePasseCorrect(ctx.payload, ctx.user.id, emailActuel, mdp)) ? 'ok' : 'faux'
+		}
+		const r = await preparerChangementEmail(ctx.payload, ctx.user.id, chaine(d.email, 320) ?? '', verifier)
+		if (!r.ok) refusEmail(r)
+		if (r.statut === 'a-envoyer') demande = r
 	}
 	let anciennePhoto: number | null = null
 	if (photo) {
@@ -814,7 +861,26 @@ export async function majProfil(ctx: Ctx, d: Doc, photo?: Fichier | null): Promi
 	if (anciennePhoto !== null && anciennePhoto !== data.profilePicture) {
 		await ctx.payload.delete({ collection: 'avatars', id: anciennePhoto, ...comme(ctx) }).catch(() => {})
 	}
-	return moi(ctx)
+	// Le profil est enregistré : la demande d'adresse peut partir (avant, un enregistrement refusé laissait les deux
+	// emails partis et la demande posée, avec un message d'erreur à l'écran).
+	if (demande) {
+		const r = await envoyerChangementEmail(ctx.payload, ctx.user.id, demande)
+		if (!r.ok) refusEmail(r)
+	}
+	return { ...(await moi(ctx)), emailEnAttente: await changementEmailEnCours(ctx), emailEnvoye: demande !== null }
+}
+
+/** « Renvoyer l'email » de confirmation de la nouvelle adresse (nouveau lien, limité). */
+export async function renvoyerConfirmationEmail(ctx: Ctx): Promise<EmailEnAttente | null> {
+	const r = await renvoyerConfirmation(ctx.payload, ctx.user.id)
+	if (!r.ok) refusEmail(r)
+	return changementEmailEnCours(ctx)
+}
+
+/** « Annuler la demande » : l'adresse actuelle reste, le lien envoyé ne vaut plus rien. */
+export async function annulerConfirmationEmail(ctx: Ctx): Promise<null> {
+	await annulerChangementEmail(ctx.payload, ctx.user.id)
+	return null
 }
 
 // ━━ Mon restaurant : liste publique de app.formenu.fr ━━

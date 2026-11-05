@@ -1,5 +1,5 @@
 /**
- * Limitation simple du nombre de tentatives (inscription, mot de passe oublié, connexion).
+ * Limitation simple du nombre de tentatives (inscription, mot de passe oublié, connexion, changement d'email).
  *
  * Fenêtre glissante en mémoire, par clé (adresse IP, ou adresse email). Suffisant pour une seule
  * instance de l'application (un conteneur Coolify) ; les compteurs repartent de zéro au redémarrage.
@@ -17,6 +17,11 @@ const DEFAUTS = {
 	reinitialisation: { max: 10, fenetreMs: 60_000 },
 	verification: { max: 10, fenetreMs: 60_000 },
 	connexion: { max: 10, fenetreMs: 60_000 },
+	// Changement d'adresse email depuis le profil : emails envoyés (demande et renvoi) par compte, et vers une même
+	// nouvelle adresse ; confirmation (bouton du lien reçu) par IP.
+	changementEmail: { max: 5, fenetreMs: 3_600_000 },
+	changementEmailAdresse: { max: 3, fenetreMs: 3_600_000 },
+	confirmationEmail: { max: 10, fenetreMs: 60_000 },
 } satisfies Record<string, Regle>
 
 export type NomLimite = keyof typeof DEFAUTS

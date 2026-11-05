@@ -4,11 +4,13 @@
  * défauts trouvés ensuite : champs du mot de passe vidés avant la réponse, validations manquantes, autres sessions,
  * email déjà pris, message de photo invisible, libellés des champs.
  *
+ * Changement d'adresse email (05/11/2026) : la nouvelle adresse ne sert qu'après confirmation par le lien qu'elle reçoit.
+ *
  * Compte neuf à chaque test : le compte de test partagé (COMPTE_TEST) ne doit changer ni de mot de passe ni d'email.
  */
 import { expect, type Page, test } from '@playwright/test'
 
-import { adresseUnique, COMPTE_TEST, fermerNotifications, ipDeTest, lienRecu, seConnecter } from './aide'
+import { adresseUnique, COMPTE_TEST, emailsRecus, fermerNotifications, ipDeTest, lienRecu, seConnecter } from './aide'
 
 const IP = ipDeTest()
 test.use({ extraHTTPHeaders: { 'x-real-ip': IP } })
@@ -41,6 +43,9 @@ async function ouvrirProfil(page: Page) {
 	await expect(page.getByRole('heading', { name: 'Modification de votre profil' })).toBeVisible()
 	await expect(page.getByText('Oups')).toHaveCount(0)
 }
+
+/** Mot de passe actuel, demandé seulement quand le champ email contient une nouvelle adresse. */
+const motDePasseEmail = (page: Page) => page.getByLabel("Votre mot de passe actuel, pour changer d'adresse email")
 
 /** Opacité réellement vue : produit des opacités de l'élément et de ses parents. */
 const opaciteVue = (page: Page, texte: string | RegExp) =>
@@ -139,13 +144,21 @@ test('configuration générale : libellés, photo annoncée, email déjà utilis
 	expect(await opaciteVue(page, pret)).toBe(1)
 
 	// Email d'un autre compte : message sur l'email, et non « Certaines valeurs sont invalides ».
+	await expect(motDePasseEmail(page)).toHaveCount(0)
 	await page.getByLabel('Quelle est votre adresse email ?').fill(COMPTE_TEST.email)
+	// Nouvelle adresse : le mot de passe actuel est demandé, et vérifié avant tout le reste.
+	await motDePasseEmail(page).fill('Mauvais-2026')
+	await page.getByRole('button', { name: 'Enregistrer les changements' }).click()
+	await expect(page.getByText('Le mot de passe actuel est incorrect.')).toBeVisible()
+	await fermerNotifications(page)
+	await motDePasseEmail(page).fill(MDP)
 	await page.getByRole('button', { name: 'Enregistrer les changements' }).click()
 	await expect(page.getByText('Cette adresse email ne peut pas être utilisée : choisissez-en une autre.')).toBeVisible()
 	await fermerNotifications(page)
 
-	// Son adresse remise : la photo et le nom sont enregistrés.
+	// Son adresse remise : plus de mot de passe demandé, la photo et le nom sont enregistrés.
 	await page.getByLabel('Quelle est votre adresse email ?').fill(email)
+	await expect(motDePasseEmail(page)).toHaveCount(0)
 	await page.getByRole('textbox', { name: 'Prénom' }).fill('Profil')
 	await page.getByRole('button', { name: 'Enregistrer les changements' }).click()
 	await expect(page.getByText('Profil modifié avec succès')).toBeVisible()
@@ -153,4 +166,146 @@ test('configuration générale : libellés, photo annoncée, email déjà utilis
 	await expect(page.getByRole('textbox', { name: 'Prénom' })).toHaveValue('Profil')
 	await expect(page.getByTestId('zone-image').locator('img')).toHaveAttribute('src', /photo-profil/)
 	await expect(page.getByText("Cliquez sur l'image ou déposez-en une autre pour la remplacer.")).toBeVisible()
+})
+
+/**
+ * La connexion avec cet email et ce mot de passe réussit-elle ? Contexte neuf, sans toucher à la page en cours, et IP
+ * neuve : ces essais ne comptent pas dans la limite de connexions (10 par minute) des autres tests du fichier.
+ */
+async function connexionPossible(page: Page, email: string, motDePasse: string) {
+	const contexte = await page
+		.context()
+		.browser()
+		?.newContext({
+			baseURL: test.info().project.use.baseURL,
+			extraHTTPHeaders: { 'x-real-ip': ipDeTest() },
+		})
+	if (!contexte) throw new Error('navigateur introuvable')
+	const p = await contexte.newPage()
+	try {
+		await p.goto('/admin/connexion')
+		await p.locator('#email').fill(email)
+		await p.locator('#password').fill(motDePasse)
+		await p.getByRole('button', { name: 'Se connecter' }).click()
+		const issue = await Promise.race([
+			p.waitForURL(u => u.pathname === '/admin', { timeout: 30_000 }).then(() => true),
+			p
+				.getByText("Ce n'est pas le bon email ou mot de passe ! Réessayez !")
+				.waitFor({ timeout: 30_000 })
+				.then(() => false),
+		])
+		return issue
+	} finally {
+		await contexte.close()
+	}
+}
+
+test('changement d’email : confirmé par le lien reçu à la nouvelle adresse, lien à usage unique', async ({
+	page,
+	browser,
+	baseURL,
+}) => {
+	const erreursPage: string[] = []
+	page.on('pageerror', e => erreursPage.push(e.message))
+	const ancienne = await nouveauRestaurateur(page)
+	const nouvelle = adresseUnique('profil-nouvelle')
+
+	// Par l'API REST, avec le cookie de session : refusé (sinon la confirmation ne servirait à rien).
+	const entetes = { origin: baseURL as string }
+	const moi = await (await page.request.get('/api/users/me', { headers: entetes })).json()
+	expect(moi.user.email).toBe(ancienne)
+	expect(moi.user).not.toHaveProperty('emailEnAttenteJeton')
+	const direct = await page.request.patch(`/api/users/${moi.user.id}`, {
+		headers: entetes,
+		data: { email: adresseUnique('profil-direct') },
+	})
+	expect(direct.status()).toBe(400)
+	expect((await (await page.request.get('/api/users/me', { headers: entetes })).json()).user.email).toBe(ancienne)
+
+	await ouvrirProfil(page)
+	const champ = page.getByLabel('Quelle est votre adresse email ?')
+
+	// Demande : le reste du profil est enregistré, l'email attend la confirmation.
+	await champ.fill(nouvelle)
+	await motDePasseEmail(page).fill(MDP)
+	await page.getByRole('textbox', { name: 'Prénom' }).fill('Changement')
+	await page.getByRole('button', { name: 'Enregistrer les changements' }).click()
+	await expect(page.getByText('Profil enregistré : confirmez votre nouvelle adresse avec le lien reçu.')).toBeVisible()
+	const attente = page.getByTestId('email-en-attente')
+	await expect(attente).toContainText(
+		`Un email de confirmation a été envoyé à ${nouvelle} ; votre adresse actuelle reste ${ancienne} jusqu'à la confirmation.`
+	)
+	await expect(champ).toHaveValue(ancienne)
+	await page.reload()
+	await expect(page.getByRole('textbox', { name: 'Prénom' })).toHaveValue('Changement')
+	await expect(page.getByTestId('email-en-attente')).toContainText(nouvelle)
+	expect(emailsRecus(ancienne).map(e => e.subject)).toContain("Demande de changement d'adresse - ForMenu")
+
+	// Avant la confirmation : l'ancienne adresse sert toujours, la nouvelle pas encore.
+	expect(await connexionPossible(page, ancienne, MDP)).toBe(true)
+	expect(await connexionPossible(page, nouvelle, MDP)).toBe(false)
+
+	// Renvoi : un nouveau lien, le premier ne vaut plus rien.
+	const premierLien = await lienRecu(nouvelle, 'confirmer-email')
+	await fermerNotifications(page)
+	await page.getByRole('button', { name: "Renvoyer l'email" }).click()
+	await expect(page.getByText('Email de confirmation renvoyé')).toBeVisible()
+	await expect.poll(() => emailsRecus(nouvelle).length).toBe(2)
+	const lien = await lienRecu(nouvelle, 'confirmer-email')
+	expect(lien).not.toBe(premierLien)
+
+	// Confirmation sur un autre appareil, sans être connecté.
+	const ailleurs = await browser.newContext({ baseURL, extraHTTPHeaders: { 'x-real-ip': IP } })
+	const autre = await ailleurs.newPage()
+	await autre.goto(premierLien)
+	await autre.getByRole('button', { name: 'Confirmer ma nouvelle adresse' }).click()
+	await expect(autre.getByRole('heading', { name: 'Lien invalide' })).toBeVisible()
+	await autre.goto(lien)
+	// Rien ne change à l'ouverture du lien (les messageries les ouvrent d'elles-mêmes).
+	expect(await connexionPossible(page, ancienne, MDP)).toBe(true)
+	await autre.getByRole('button', { name: 'Confirmer ma nouvelle adresse' }).click()
+	await expect(autre.getByRole('heading', { name: 'Adresse modifiée' })).toBeVisible()
+	await expect(autre.getByText(`Votre adresse email est maintenant ${nouvelle}.`, { exact: false })).toBeVisible()
+
+	// Lien réutilisé : refusé.
+	await autre.goto(lien)
+	await autre.getByRole('button', { name: 'Confirmer ma nouvelle adresse' }).click()
+	await expect(autre.getByRole('heading', { name: 'Lien invalide' })).toBeVisible()
+	await ailleurs.close()
+
+	// Sessions fermées (confirmé sans être connecté) ; la nouvelle adresse sert, l'ancienne plus.
+	await page.goto('/admin/profil')
+	await page.waitForURL(u => u.pathname === '/admin/connexion')
+	expect(await connexionPossible(page, ancienne, MDP)).toBe(false)
+	await seConnecter(page, nouvelle, MDP)
+	await ouvrirProfil(page)
+	await expect(page.getByLabel('Quelle est votre adresse email ?')).toHaveValue(nouvelle)
+	await expect(page.getByTestId('email-en-attente')).toHaveCount(0)
+	expect(erreursPage).toEqual([])
+})
+
+test('changement d’email : la demande annulée, le lien ne sert plus', async ({ page }) => {
+	const ancienne = await nouveauRestaurateur(page)
+	const nouvelle = adresseUnique('profil-annulee')
+	await ouvrirProfil(page)
+	await page.getByLabel('Quelle est votre adresse email ?').fill(nouvelle)
+	await motDePasseEmail(page).fill(MDP)
+	await page.getByRole('button', { name: 'Enregistrer les changements' }).click()
+	await expect(page.getByTestId('email-en-attente')).toContainText(nouvelle)
+	const lien = await lienRecu(nouvelle, 'confirmer-email')
+	await fermerNotifications(page)
+
+	// Saisie en cours, non enregistrée : l'annulation ne la fait pas perdre.
+	await page.getByRole('textbox', { name: 'Prénom' }).fill('Saisie gardée')
+	await page.getByRole('button', { name: 'Annuler la demande' }).click()
+	await expect(page.getByText('Demande de changement d’adresse annulée')).toBeVisible()
+	await expect(page.getByTestId('email-en-attente')).toHaveCount(0)
+	await expect(page.getByLabel('Quelle est votre adresse email ?')).toHaveValue(ancienne)
+	await expect(page.getByRole('textbox', { name: 'Prénom' })).toHaveValue('Saisie gardée')
+
+	await page.goto(lien)
+	await page.getByRole('button', { name: 'Confirmer ma nouvelle adresse' }).click()
+	await expect(page.getByRole('heading', { name: 'Lien invalide' })).toBeVisible()
+	await ouvrirProfil(page)
+	await expect(page.getByLabel('Quelle est votre adresse email ?')).toHaveValue(ancienne)
 })

@@ -150,10 +150,19 @@ export const changerMotDePasse = async (donnees: Donnees | null | undefined) =>
 
 export async function majProfil(formData: FormData) {
 	const champs: Record<string, string> = {}
-	for (const cle of ['lastname', 'firstname', 'email', 'phone']) {
+	for (const cle of ['lastname', 'firstname', 'email', 'phone', 'currentPassword']) {
 		const v = formData?.get?.(cle)
 		if (typeof v === 'string') champs[cle] = v
 	}
 	const photo = await fichierDe(formData, 'photo')
-	return executer(ctx => ops.majProfil(ctx, champs, photo))
+	// Mot de passe actuel (exigé pour une nouvelle adresse) : essais limités par compte, avec la règle de la
+	// connexion (en plus du verrouillage de Payload après 5 essais faux). Compté seulement quand il est vérifié.
+	return executer(ctx =>
+		ops.majProfil(ctx, champs, photo, () => limiteur.tenter('connexion', `profil-compte:${ctx.user.id}`))
+	)
 }
+
+/** Changement d'email en attente de confirmation : nouveau lien envoyé à la nouvelle adresse (limité). */
+export const renvoyerEmailConfirmation = async () => executer(ctx => ops.renvoyerConfirmationEmail(ctx))
+/** Changement d'email en attente de confirmation : abandonné, l'adresse actuelle reste. */
+export const annulerChangementEmail = async () => executer(ctx => ops.annulerConfirmationEmail(ctx))

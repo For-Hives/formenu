@@ -1,7 +1,7 @@
 'use server'
 /**
  * Server Actions des comptes (lot L8) : inscription, confirmation de l'email, mot de passe oublié,
- * réinitialisation. Chaque action est limitée en nombre de tentatives par adresse IP (serveur/limites.ts).
+ * réinitialisation, confirmation d'un changement d'adresse email. Chaque action est limitée en nombre de tentatives par adresse IP (serveur/limites.ts).
  * Les réponses ne disent jamais si un email est déjà inscrit.
  */
 import { headers } from 'next/headers'
@@ -9,8 +9,10 @@ import { headers } from 'next/headers'
 import { payload } from '@/lib/payload'
 
 import { schemaMotDePasseOublie, schemaReinitialisation } from './regles-compte'
+import { confirmerChangementEmail } from './serveur/changement-email'
 import { confirmerEmail, demanderReinitialisation, inscrire, reinitialiserMotDePasse } from './serveur/compte'
 import { ipDe, limiteur } from './serveur/limites'
+import { utilisateurConnecte } from './serveur/session'
 
 /** Réponse d'une action de compte : erreurs des champs du formulaire, ou message à afficher. */
 export type ReponseCompte = { ok: boolean; trop?: boolean; message?: string; erreurs?: Record<string, string> }
@@ -68,4 +70,33 @@ export async function reinitialiser(jeton: unknown, donnees: Donnees): Promise<R
 	}
 	const ok = await reinitialiserMotDePasse(await payload(), jeton, analyse.data.password)
 	return ok ? { ok: true } : { ok: false, message: 'Ce lien est invalide ou a expiré. Demandez-en un nouveau.' }
+}
+
+/** Réponse de la page /admin/confirmer-email. */
+export type ReponseChangementEmail = {
+	statut: 'confirmee' | 'expiree' | 'invalide' | 'prise' | 'trop'
+	email?: string
+	/** Le navigateur qui confirme est connecté à ce compte (sa session reste ouverte). */
+	connecte?: boolean
+}
+
+/**
+ * Nouvelle adresse email confirmée (bouton de la page /admin/confirmer-email, lien reçu à la nouvelle adresse).
+ * Fonctionne sans être connecté ; si ce navigateur l'est sur ce compte, sa session reste ouverte et les autres sont
+ * fermées.
+ */
+export async function confirmerMonNouvelEmail(jeton: unknown): Promise<ReponseChangementEmail> {
+	if (!limiteur.tenter('confirmationEmail', await ip())) return { statut: 'trop' }
+	const session = (await utilisateurConnecte().catch(() => null)) as { id: unknown; _sid?: unknown } | null
+	try {
+		const r = await confirmerChangementEmail(
+			await payload(),
+			jeton,
+			session ? { id: session.id, sid: session._sid } : null
+		)
+		if (r.statut !== 'confirmee') return { statut: r.statut }
+		return { statut: 'confirmee', email: r.email, connecte: r.sessionGardee }
+	} catch {
+		return { statut: 'invalide' }
+	}
 }

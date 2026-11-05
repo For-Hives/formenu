@@ -67,3 +67,33 @@ export const emailReinitialisation = {
 			apres: "Si vous n'avez rien demandé, ignorez cet email : votre mot de passe ne change pas. Le lien :",
 		}),
 }
+
+// ━━ Changement d'adresse email depuis le profil (src/lib/gestion/serveur/changement-email.ts) ━━
+
+export const lienChangementEmail = (jeton: unknown) => `${urlDuSite()}/admin/confirmer-email?token=${jetonSur(jeton)}`
+
+/** Envoyé à la NOUVELLE adresse : le lien qui applique le changement. */
+export const emailConfirmationChangement = {
+	sujet: 'Confirmez votre nouvelle adresse - ForMenu',
+	html: ({ jeton, nouvelle }: { jeton: string; nouvelle: string }) =>
+		gabarit({
+			titre: 'Confirmez votre nouvelle adresse',
+			texte: `Vous avez demandé à utiliser ${nouvelle} pour votre compte ForMenu. Confirmez-la pour qu'elle remplace votre adresse actuelle. Ce lien est valable 24 heures.`,
+			lien: lienChangementEmail(jeton),
+			bouton: 'Confirmer ma nouvelle adresse',
+			apres: "Si vous n'avez rien demandé, ignorez cet email : votre compte ne change pas. Le lien :",
+		}),
+}
+
+/** Envoyé à l'ANCIENNE adresse : avertissement, sans lien de confirmation. */
+export const emailAvertissementChangement = {
+	sujet: "Demande de changement d'adresse - ForMenu",
+	html: ({ nouvelle }: { nouvelle: string }) =>
+		gabarit({
+			titre: "Demande de changement d'adresse",
+			texte: `Une demande de changement d'adresse email a été faite sur votre compte ForMenu, vers ${nouvelle}. Votre adresse actuelle reste valable tant que la nouvelle n'est pas confirmée. Si ce n'est pas vous, changez votre mot de passe.`,
+			lien: `${urlDuSite()}/admin/mot-de-passe-oublie`,
+			bouton: 'Changer mon mot de passe',
+			apres: "Si c'est bien vous, vous n'avez rien à faire ici. La page pour changer de mot de passe :",
+		}),
+}

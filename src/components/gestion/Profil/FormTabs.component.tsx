@@ -7,7 +7,13 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
 import type * as zod from 'zod'
 import { ZoneImageComponent } from '@/components/gestion/Images/ZoneImage.component'
-import { majListePublique, majLogo, majProfil } from '@/lib/gestion/actions'
+import {
+	annulerChangementEmail,
+	majListePublique,
+	majLogo,
+	majProfil,
+	renvoyerEmailConfirmation,
+} from '@/lib/gestion/actions'
 import { ICONE_ERREUR, ICONE_OK, idToast } from '@/lib/gestion/icones-toast'
 import { preparerImage } from '@/lib/gestion/images'
 import { schemaChangementMotDePasse } from '@/lib/gestion/regles-compte'
@@ -36,6 +42,7 @@ export function FormTabsComponent({
 	user,
 	restaurant = null,
 	logo = null,
+	emailEnAttente = null,
 }: {
 	user: {
 		lastname: string | null
@@ -47,6 +54,8 @@ export function FormTabsComponent({
 	restaurant?: VisibiliteRestaurant | null
 	/** Logo actuel du restaurant (URL relative) et nom du restaurant. */
 	logo?: { url: string | null; nom: string | null } | null
+	/** Nouvelle adresse email en attente de confirmation (lien envoyé à cette adresse), ou null. */
+	emailEnAttente?: { email: string } | null
 }) {
 	const [activeTab, setActiveTab] = useState<string | number>('general-configuration')
 	// Photo de profil choisie (réduite au besoin), envoyée avec le formulaire ; aperçu immédiat.
@@ -57,6 +66,19 @@ export function FormTabsComponent({
 	const [envoiLogo, setEnvoiLogo] = useState(false)
 	const [envoiMotDePasse, setEnvoiMotDePasse] = useState(false)
 	const [envoiRestaurant, setEnvoiRestaurant] = useState(false)
+	const [envoiDemandeEmail, setEnvoiDemandeEmail] = useState(false)
+	// Champ email suivi : le mot de passe actuel n'est demandé que pour une adresse nouvelle (ni l'actuelle, ni celle
+	// déjà en attente). Remis à l'adresse en service après un enregistrement ou une annulation, et quand elle change.
+	const [emailSaisi, setEmailSaisi] = useState(user.email ?? '')
+	const [emailConnu, setEmailConnu] = useState(user.email)
+	if (emailConnu !== user.email) {
+		setEmailConnu(user.email)
+		setEmailSaisi(user.email ?? '')
+	}
+	const [motDePasseEmail, setMotDePasseEmail] = useState('')
+	const normaliser = (v: string | null | undefined) => (v ?? '').trim().toLowerCase()
+	const adresseNouvelle =
+		normaliser(emailSaisi) !== normaliser(user.email) && normaliser(emailSaisi) !== normaliser(emailEnAttente?.email)
 	// Identifiants des champs, reliés à leurs libellés (les questions étaient de simples <span>).
 	const id = useId()
 
@@ -106,8 +128,16 @@ export function FormTabsComponent({
 		try {
 			const reponse = await majProfil(donnees)
 			if (reponse?.ok) {
-				succes('Profil modifié avec succès')
+				// Nouvelle adresse : rien n'est changé avant la confirmation, le bloc sous le champ le dit.
+				succes(
+					reponse.data.emailEnvoye
+						? 'Profil enregistré : confirmez votre nouvelle adresse avec le lien reçu.'
+						: 'Profil modifié avec succès'
+				)
 				setPhoto(null)
+				// Le champ montre l'adresse réellement en service : la nouvelle attend sa confirmation (bloc en dessous).
+				setEmailSaisi(user.email ?? '')
+				setMotDePasseEmail('')
 				router.refresh()
 			} else {
 				erreur(reponse?.message)
@@ -116,6 +146,27 @@ export function FormTabsComponent({
 			erreur(photo ? MESSAGE_ENVOI_IMPOSSIBLE : MESSAGE_SANS_REPONSE)
 		} finally {
 			setEnvoiProfil(false)
+		}
+	}
+
+	// Changement d'email en attente : renvoi du lien (nouveau lien, limité) ou abandon de la demande.
+	const agirSurDemandeEmail = async (geste: 'renvoyer' | 'annuler') => {
+		setEnvoiDemandeEmail(true)
+		try {
+			const reponse = geste === 'renvoyer' ? await renvoyerEmailConfirmation() : await annulerChangementEmail()
+			if (reponse?.ok) {
+				succes(geste === 'renvoyer' ? 'Email de confirmation renvoyé' : 'Demande de changement d’adresse annulée')
+				// Annulation : seul le champ email revient à l'adresse en service ; le reste de la saisie est gardé.
+				if (geste === 'annuler') setEmailSaisi(user.email ?? '')
+				router.refresh()
+			} else {
+				erreur(reponse?.message)
+				router.refresh()
+			}
+		} catch {
+			erreur(MESSAGE_SANS_REPONSE)
+		} finally {
+			setEnvoiDemandeEmail(false)
 		}
 	}
 
@@ -188,7 +239,14 @@ export function FormTabsComponent({
 				data-tuto="profil-onglet-general"
 				className={'text-base no-underline'}
 			>
-				<form className="flex flex-col gap-6" onSubmit={onSubmitGeneral} data-tuto="profil-general">
+				{/* Remonté seulement quand l'adresse en service change (confirmée ailleurs) : une demande annulée ne fait plus
+				    perdre le nom ou le téléphone en cours de saisie. */}
+				<form
+					key={user.email ?? ''}
+					className="flex flex-col gap-6"
+					onSubmit={onSubmitGeneral}
+					data-tuto="profil-general"
+				>
 					<fieldset className="flex flex-col gap-2">
 						<legend className="mb-2">Comment vous appelez-vous ?</legend>
 						<div className="flex w-full flex-col gap-4 sm:flex-row">
@@ -221,8 +279,55 @@ export function FormTabsComponent({
 							autoComplete="email"
 							placeholder="exemple@formenu.fr"
 							className={CHAMP}
-							defaultValue={user.email as string}
+							value={emailSaisi}
+							onChange={e => setEmailSaisi(e.target.value)}
 						/>
+						{adresseNouvelle && (
+							<div className="flex flex-col gap-2">
+								<label htmlFor={`${id}-mdp-email`}>Votre mot de passe actuel, pour changer d&apos;adresse email</label>
+								<input
+									id={`${id}-mdp-email`}
+									type="password"
+									name="currentPassword"
+									autoComplete="current-password"
+									required
+									className={CHAMP}
+									value={motDePasseEmail}
+									onChange={e => setMotDePasseEmail(e.target.value)}
+								/>
+							</div>
+						)}
+						{emailEnAttente && (
+							<div
+								role="status"
+								data-testid="email-en-attente"
+								className="flex flex-col gap-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-gray-900"
+							>
+								<p>
+									Un email de confirmation a été envoyé à <strong className="break-all">{emailEnAttente.email}</strong>{' '}
+									; votre adresse actuelle reste <strong className="break-all">{user.email}</strong> jusqu&apos;à la
+									confirmation. Le lien est valable 24 heures.
+								</p>
+								<div className="flex flex-col gap-2 sm:flex-row">
+									<button
+										type="button"
+										onClick={() => void agirSurDemandeEmail('renvoyer')}
+										disabled={envoiDemandeEmail}
+										className="rounded-md border border-sky-900 bg-white px-4 py-2 text-sky-900 no-underline hover:bg-sky-50 disabled:cursor-wait disabled:opacity-60"
+									>
+										Renvoyer l&apos;email
+									</button>
+									<button
+										type="button"
+										onClick={() => void agirSurDemandeEmail('annuler')}
+										disabled={envoiDemandeEmail}
+										className="rounded-md border border-red-700 bg-white px-4 py-2 text-red-700 no-underline hover:bg-red-50 disabled:cursor-wait disabled:opacity-60"
+									>
+										Annuler la demande
+									</button>
+								</div>
+							</div>
+						)}
 					</div>
 					<div className="flex flex-col gap-2">
 						<label htmlFor={`${id}-telephone`}>Quel est votre numéro de téléphone ?</label>

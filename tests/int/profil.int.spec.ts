@@ -95,7 +95,11 @@ describe('onglet « Configuration générale »', () => {
 
 	it('email déjà utilisé par un autre compte : message sur l’email, rien n’est changé', async () => {
 		await expect(
-			ops.majProfil(ctxB(), { email: 'A@test.formenu.localhost', firstname: 'Bobette' })
+			ops.majProfil(ctxB(), {
+				email: 'A@test.formenu.localhost',
+				firstname: 'Bobette',
+				currentPassword: m.B.motDePasse,
+			})
 		).rejects.toMatchObject({
 			statut: 400,
 			message: 'Cette adresse email ne peut pas être utilisée : choisissez-en une autre.',
