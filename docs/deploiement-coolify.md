@@ -13,7 +13,9 @@ Deux possibilités, au choix :
 - **Docker Compose** (le plus simple) : nouvelle ressource « Docker Compose » sur ce dépôt, branche `v2` puis `main`,
   fichier `docker-compose.coolify.yml`. Il contient l'application (`formenu`, construite par le `Dockerfile`) et sa base
   (`db`, `postgres:16-alpine`, volume `formenu-db`). Les images vont dans le bucket S3 (R2), obligatoire en production
-  (§3, §4) : le volume `formenu-fichiers` ne sert que de repli et ne reçoit pas les médias du seed.
+  (§3, §4) : le volume `formenu-fichiers` ne sert que de repli et ne reçoit pas les médias du seed. Le service
+  `sauvegarde` envoie chaque nuit une copie de la base dans le bucket R2 `formenu-db-backup`, une fois ses variables
+  posées (§7).
 - **Application Dockerfile + base Postgres Coolify** : application « Dockerfile » sur ce dépôt (port 3000) et une base
   Postgres 16 créée à part dans Coolify (`formenu-payload`). `DATABASE_URL` reprend alors l'URL interne de cette base.
   Monter un volume persistant sur `/data`. Les quatre variables S3 (`S3_BUCKET`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`,
@@ -80,6 +82,9 @@ machine de l'opérateur. Sans S3, ils resteraient sur le disque de cette machine
 | `S3_ENDPOINT` | `https://<id du compte>.r2.cloudflarestorage.com` (compte Cloudflare « Forhives »). |
 | `S3_REGION` | `auto`. |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | jeton R2 limité à ce bucket. |
+
+Sauvegardes de la base (compose seulement) : `FORMENU_SAUVEGARDE_S3_BUCKET`, `FORMENU_SAUVEGARDE_S3_ENDPOINT`,
+`FORMENU_SAUVEGARDE_S3_ACCESS_KEY_ID`, `FORMENU_SAUVEGARDE_S3_SECRET_ACCESS_KEY`, voir §7. Sans elles, aucune sauvegarde.
 
 Réglages (facultatifs) :
 
@@ -210,3 +215,82 @@ super-admin ne vient donc que du seed. Lancer le seed **avant** de brancher les 
 Les anciennes applications (carte, admin, vitrine, Strapi) et leur base ne sont ni modifiées ni supprimées par la
 v2. Revenir en arrière = rebrancher les domaines sur les anciennes applications dans Coolify. Les inscriptions faites
 sur la v2 entre-temps restent dans la base Payload.
+
+## 7. Sauvegardes de la base
+
+Les sauvegardes planifiées de Coolify ne visent que les bases créées à part dans Coolify, pas le service `db` du
+compose. Le service `sauvegarde` du compose s'en charge : image `eeshugerman/postgres-backup-s3:16`, épinglée par
+empreinte (`pg_dump` 16, `aws-cli`, `go-cron`). Chaque nuit, il fait un `pg_dump --format=custom` de la base, l'envoie
+dans un bucket R2 sous `postgres/formenu_<horodatage UTC>.dump`, puis supprime les sauvegardes de plus de 30 jours.
+
+Sans les quatre variables S3 ci-dessous, le service ne fait rien : il écrit `sauvegarde inactive : poser …` dans son
+journal et reste démarré, sans redémarrer en boucle ni bloquer le déploiement.
+
+### Bucket attendu
+
+- Bucket R2 **privé** `formenu-db-backup`, compte « Forhives », comme les autres projets (`<projet>-db-backup`).
+- Jeton R2 propre à ce bucket, en **lecture et écriture** (la rétention supprime les vieux fichiers). Le jeton des
+  médias est limité à `formenu-v2-media` et serait refusé (AccessDenied).
+
+### Variables (noms seulement)
+
+| Nom | Contenu |
+|---|---|
+| `FORMENU_SAUVEGARDE_S3_BUCKET` | `formenu-db-backup`. |
+| `FORMENU_SAUVEGARDE_S3_ENDPOINT` | `https://<id du compte>.r2.cloudflarestorage.com` (même point d'accès que `S3_ENDPOINT`). |
+| `FORMENU_SAUVEGARDE_S3_ACCESS_KEY_ID`, `FORMENU_SAUVEGARDE_S3_SECRET_ACCESS_KEY` | jeton R2 limité à `formenu-db-backup`. |
+| `FORMENU_SAUVEGARDE_S3_REGION` | facultative, `auto` par défaut (R2). |
+| `FORMENU_SAUVEGARDE_S3_PREFIX` | facultative, `postgres` par défaut (dossier dans le bucket). |
+| `FORMENU_SAUVEGARDE_PLANNING` | facultative, `0 30 2 * * *` par défaut. Six champs, **secondes en tête**, en heure **UTC** (l'image n'a pas les fuseaux horaires) : 02:30 UTC = 03:30 à Paris l'hiver, 04:30 l'été. |
+| `FORMENU_SAUVEGARDE_JOURS` | facultative, `30` par défaut : rétention en jours. |
+| `FORMENU_SAUVEGARDE_AU_DEMARRAGE` | `1` : une sauvegarde tout de suite au démarrage du service, pour vérifier. Remettre `0` (ou supprimer) après le premier contrôle, sinon chaque déploiement ajoute une sauvegarde. |
+
+La base, l'utilisateur et le mot de passe viennent des mêmes `POSTGRES_*` que `db`.
+
+Premier contrôle : poser les variables avec `FORMENU_SAUVEGARDE_AU_DEMARRAGE=1`, déployer, lire le journal du service
+`sauvegarde` dans Coolify (`upload: ./db.dump to s3://formenu-db-backup/postgres/formenu_….dump` puis
+`Backup complete.`), vérifier le fichier dans le bucket, puis repasser la variable à `0`.
+
+Sauvegarde ponctuelle à tout moment (terminal Coolify du conteneur `sauvegarde`) : `cd / && sh backup.sh`.
+
+### Restaurer
+
+Pas d'accès SSH : tout se fait dans le **terminal Coolify du conteneur `sauvegarde`**. La restauration lance
+`pg_restore --clean --if-exists` : elle **supprime puis recrée** tous les objets de la base visée.
+
+1. Lister les sauvegardes :
+
+   ```sh
+   cd / && . ./env.sh && aws $aws_args s3 ls "s3://$S3_BUCKET/$S3_PREFIX/"
+   ```
+
+2. Arrêter le service `formenu` dans Coolify (pour qu'aucune écriture ne se mêle à la restauration).
+3. Restaurer la plus récente, ou une sauvegarde précise par son horodatage (la partie après `formenu_`, sans
+   `.dump`) :
+
+   ```sh
+   cd / && sh restore.sh                        # la plus récente
+   cd / && sh restore.sh 2026-11-05T02:30:00    # postgres/formenu_2026-11-05T02:30:00.dump
+   ```
+
+   Le script ne s'arrête pas à la première erreur : relire le journal jusqu'à `Restore complete.` et vérifier qu'aucune
+   ligne `pg_restore: error` n'apparaît.
+4. Redémarrer `formenu`. Au démarrage, les migrations Payload complètent le schéma si la sauvegarde est plus ancienne
+   que la version déployée.
+
+Plus prudent, avant de toucher à la base de production : restaurer dans une base de travail vide pour vérifier le
+fichier. Le nom de la base sert à retrouver le fichier (`formenu_…`), donc la base de travail doit aussi s'appeler
+`formenu`, avec le même utilisateur et le même mot de passe que `db` (le script reprend les `POSTGRES_*` du
+service) : lancer un Postgres 16 vide joignable depuis le conteneur, puis
+`cd / && POSTGRES_HOST=<hôte de la base vide> sh restore.sh`.
+
+Restaurer sur une autre machine, à partir du fichier téléchargé : `pg_restore --clean --if-exists --no-owner -d
+<url de la base> formenu_<horodatage>.dump` (client `pg_restore` 16 ou plus récent).
+
+Essai local du 05/11/2026 (copie du compose, projet Docker dédié, S3 local Garage) : base remplie avec le schéma et
+les données de la base de développement (21 tables), sauvegarde au démarrage puis par le planning, `restore.sh` dans
+une base vide : 21 tables, mêmes nombres de lignes (catégories, utilisateurs, médias, migrations), rétention vérifiée
+(rien ne part à 30 jours, tout part à -1 jour), mode inactif vérifié.
+
+Mise à jour de l'image : l'image date de janvier 2024 (`pg_dump` 16.1), ce qui convient à tout serveur 16.x. Le jour
+où `db` passe en Postgres 17, passer `sauvegarde` au tag `17` en même temps (un `pg_dump` 16 refuse un serveur 17).

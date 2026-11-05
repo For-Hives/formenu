@@ -85,6 +85,37 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+  # Sauvegarde nocturne de `db` (pg_dump au format custom) vers un bucket R2 à part, avec rétention
+  # (docs/deploiement-coolify.md §7). Coolify ne sauvegarde pas une base déclarée dans un compose.
+  # Sans les quatre variables FORMENU_SAUVEGARDE_S3_*, le service dort avec un message au lieu de redémarrer en boucle.
+  # Image épinglée par empreinte : pg_dump 16, à changer en même temps que l'image de `db` (Postgres 17 → tag 17).
+  sauvegarde:
+    image: eeshugerman/postgres-backup-s3:16@sha256:cfcaa57732c13d0724312a2eea1ad3e385f5ed049de3c626d1ef28ecc13cdddb
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: '5432'
+      POSTGRES_DATABASE: ${POSTGRES_DB:-formenu}
+      POSTGRES_USER: ${POSTGRES_USER:-formenu}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD}
+      S3_BUCKET: ${FORMENU_SAUVEGARDE_S3_BUCKET:-}
+      S3_ENDPOINT: ${FORMENU_SAUVEGARDE_S3_ENDPOINT:-}
+      S3_REGION: ${FORMENU_SAUVEGARDE_S3_REGION:-auto}
+      S3_ACCESS_KEY_ID: ${FORMENU_SAUVEGARDE_S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${FORMENU_SAUVEGARDE_S3_SECRET_ACCESS_KEY:-}
+      S3_PREFIX: ${FORMENU_SAUVEGARDE_S3_PREFIX:-postgres}
+      # Planning go-cron à six champs (secondes en tête), en heure UTC : l'image n'a pas les fuseaux horaires.
+      # 02:30 UTC = 03:30 à Paris l'hiver, 04:30 l'été.
+      SCHEDULE: ${FORMENU_SAUVEGARDE_PLANNING:-0 30 2 * * *}
+      BACKUP_KEEP_DAYS: ${FORMENU_SAUVEGARDE_JOURS:-30}
+      FORMENU_SAUVEGARDE_AU_DEMARRAGE: ${FORMENU_SAUVEGARDE_AU_DEMARRAGE:-0}
+    command:
+      - sh
+      - -c
+      - 'if [ -z "$$S3_BUCKET" ] || [ -z "$$S3_ENDPOINT" ] || [ -z "$$S3_ACCESS_KEY_ID" ] || [ -z "$$S3_SECRET_ACCESS_KEY" ]; then echo "sauvegarde inactive : poser FORMENU_SAUVEGARDE_S3_BUCKET, FORMENU_SAUVEGARDE_S3_ENDPOINT, FORMENU_SAUVEGARDE_S3_ACCESS_KEY_ID et FORMENU_SAUVEGARDE_S3_SECRET_ACCESS_KEY (docs/deploiement-coolify.md §7)"; trap "exit 0" TERM INT; while true; do sleep 3600 & wait $$!; done; fi; if [ "$$FORMENU_SAUVEGARDE_AU_DEMARRAGE" = 1 ]; then echo "sauvegarde immédiate (FORMENU_SAUVEGARDE_AU_DEMARRAGE=1)"; sh backup.sh || echo "ÉCHEC de la sauvegarde immédiate"; fi; echo "sauvegarde planifiée : $$SCHEDULE (UTC), rétention $$BACKUP_KEEP_DAYS jours"; exec go-cron "$$SCHEDULE" /bin/sh backup.sh'
 volumes:
   formenu-db:
   formenu-fichiers:
