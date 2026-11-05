@@ -1,14 +1,12 @@
-import type { FieldErrors } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import type { FieldErrors, Resolver } from 'react-hook-form'
 import { z } from 'zod'
 import type { FormulairePlat } from '@/lib/gestion/types'
 
 const MESSAGE_CATEGORIE_REQUISE = "Choisissez une catégorie : sans elle, le plat n'apparaît pas sur la carte."
 
 /** `null` ou absent (plat de l'ajout rapide de l'éditeur, sans description ni type) devient une chaîne vide. */
-const texteFacultatif = z.preprocess(
-	valeur => valeur ?? '',
-	z.string({ invalid_type_error: 'Ce champ doit être un texte.' })
-)
+const texteFacultatif = z.preprocess(valeur => valeur ?? '', z.string({ error: 'Ce champ doit être un texte.' }))
 
 /**
  * Règles du formulaire d'un plat, communes aux deux modales (/admin/plats et fiches des plats de l'éditeur).
@@ -16,10 +14,7 @@ const texteFacultatif = z.preprocess(
  * l'éditeur crée des plats qui n'ont que leur nom et leur prix. Tous les messages sont en français.
  */
 export const schemaFormulairePlat = z.object({
-	name_dish: z
-		.string({ required_error: 'Le nom du plat est requis.', invalid_type_error: 'Le nom du plat est requis.' })
-		.trim()
-		.min(1, 'Le nom du plat est requis.'),
+	name_dish: z.string({ error: 'Le nom du plat est requis.' }).trim().min(1, 'Le nom du plat est requis.'),
 	description_dish: texteFacultatif,
 	price_dish: z.preprocess(
 		valeur => (valeur == null ? '' : String(valeur)),
@@ -34,6 +29,12 @@ export const schemaFormulairePlat = z.object({
 	// Type facultatif (aucun effet sur la carte publique).
 	type_dish: texteFacultatif,
 })
+
+/**
+ * Résolveur react-hook-form des deux modales. Zod 4 type en `unknown` l'entrée des champs prétraités
+ * (`z.preprocess`) ; le formulaire, lui, ne manipule que des chaînes : on le type donc sur `FormulairePlat`.
+ */
+export const resolveurFormulairePlat = zodResolver(schemaFormulairePlat) as unknown as Resolver<FormulairePlat>
 
 const LIBELLES: Record<keyof FormulairePlat, string> = {
 	name_dish: 'nom',

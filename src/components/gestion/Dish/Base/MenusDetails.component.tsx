@@ -1,5 +1,4 @@
 'use client'
-import { zodResolver } from '@hookform/resolvers/zod'
 import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure } from '@nextui-org/react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -10,7 +9,7 @@ import { ModalBodyMainContentComponent } from '@/components/gestion/Dish/Base/Mo
 import { ModalFooterMainContentComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalFooterMainContent.component'
 import { ModalHeaderContentComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalHeaderContent.component'
 import { ModalFooterBackComponent } from '@/components/gestion/ModalFooterBack.component'
-import { schemaFormulairePlat } from '@/lib/gestion/formulairePlat'
+import { resolveurFormulairePlat } from '@/lib/gestion/formulairePlat'
 import { deleteDish } from '@/lib/gestion/services/dish/deleteDish'
 import { postDishes } from '@/lib/gestion/services/dish/postDish'
 import { putDishes } from '@/lib/gestion/services/dish/putDish'
@@ -57,7 +56,7 @@ export default function MenusDetails({
 		formState: { errors },
 		reset,
 	} = useForm<FormulairePlat>({
-		resolver: zodResolver(schemaFormulairePlat),
+		resolver: resolveurFormulairePlat,
 		defaultValues: {
 			name_dish: lastDishClicked?.name || '', // Ensure lastDishClicked is defined
 			description_dish: lastDishClicked?.description || '',

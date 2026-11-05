@@ -24,15 +24,17 @@ const succes = (message: string) =>
 
 const schema = zod
 	.object({
-		currentPassword: zod.string({ required_error: 'Mot de passe est requis' }),
+		currentPassword: zod.string({
+			error: probleme => (probleme.input === undefined ? 'Mot de passe est requis' : undefined),
+		}),
 		password: zod
-			.string({ required_error: 'Mot de passe est requis' })
+			.string({ error: probleme => (probleme.input === undefined ? 'Mot de passe est requis' : undefined) })
 			.regex(
 				/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/gm,
 				'Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial'
 			),
 		passwordConfirmation: zod
-			.string({ required_error: 'Mot de passe est requis' })
+			.string({ error: probleme => (probleme.input === undefined ? 'Mot de passe est requis' : undefined) })
 			.regex(
 				/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/gm,
 				'Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial'

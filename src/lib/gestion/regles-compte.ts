@@ -7,20 +7,20 @@ export const MESSAGE_MOT_DE_PASSE =
 	'Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule et un chiffre'
 
 export const champEmail = zod
-	.string({ required_error: 'Email est requis' })
+	.string({ error: probleme => (probleme.input === undefined ? 'Email est requis' : undefined) })
 	.trim()
 	.max(254, 'Email trop long')
 	.email('Email invalide')
 
 export const champMotDePasse = zod
-	.string({ required_error: 'Mot de passe est requis' })
+	.string({ error: probleme => (probleme.input === undefined ? 'Mot de passe est requis' : undefined) })
 	.regex(REGLE_MOT_DE_PASSE, MESSAGE_MOT_DE_PASSE)
 
 export const schemaInscription = zod.object({
 	email: champEmail,
 	password: champMotDePasse,
 	restaurant: zod
-		.string({ required_error: 'Le nom du restaurant est requis' })
+		.string({ error: probleme => (probleme.input === undefined ? 'Le nom du restaurant est requis' : undefined) })
 		.trim()
 		.min(2, 'Le nom du restaurant doit faire au moins 2 caractères')
 		.max(80, 'Le nom du restaurant doit faire au plus 80 caractères'),
