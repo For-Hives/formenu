@@ -54,11 +54,11 @@ const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <div class="tache" style="width:520px;height:460px;left:-300px;bottom:-280px"></div>
 <div class="texte">
 	<div class="marque"><img src="data:image/svg+xml;base64,${logo}" alt=""><span>For<b>Me</b>nu</span></div>
-	<h1>La carte digitale<br><em>gratuite</em><br>pour les restaurants</h1>
+	<h1>La carte <em>digitale</em><br>pour les<br>restaurants</h1>
 	<p>QR code, allergènes et régimes, mise à jour instantanée,<br>tutoriel guidé.</p>
 </div>
 <div class="pied">
-	<span class="pastille"><b>Gratuit</b> · démo publique</span>
+	<span class="pastille"><b>Démo</b> publique</span>
 	<span class="pastille">formenu.fr</span>
 </div>
 <img class="illustration" src="data:image/png;base64,${illustration}" alt="">

@@ -26,8 +26,8 @@ import {
 } from '../../src/lib/seo'
 
 describe('métadonnées (src/lib/seo.ts)', () => {
-	it("l'accueil parle de gratuit, sans open source, en longueurs raisonnables", () => {
-		expect(DESCRIPTION_ACCUEIL).toMatch(/gratuite/)
+	it("l'accueil ne parle ni de gratuit ni d'open source, en longueurs raisonnables", () => {
+		expect(DESCRIPTION_ACCUEIL).not.toMatch(/gratuit/i)
 		expect(DESCRIPTION_ACCUEIL).not.toMatch(/open source|MIT/)
 		for (const titre of [TITRE_ACCUEIL, TITRE_CARTE]) expect(titre.length).toBeLessThanOrEqual(60)
 		for (const d of [DESCRIPTION_ACCUEIL, DESCRIPTION_CARTE]) {
@@ -89,7 +89,7 @@ describe('métadonnées (src/lib/seo.ts)', () => {
 		expect(imageRestaurant(null, 'X')).toEqual({ image: IMAGE_OG })
 	})
 
-	it('JSON-LD : Organization, WebSite, SoftwareApplication gratuite, BlogPosting', () => {
+	it('JSON-LD : Organization, WebSite, SoftwareApplication sans offre, BlogPosting', () => {
 		const graphe = JSON.parse(jsonLdSur(grapheAccueil()))
 		const types = graphe['@graph'].map((n: { '@type': string }) => n['@type'])
 		expect(types).toEqual(['Organization', 'WebSite', 'SoftwareApplication'])
@@ -97,8 +97,9 @@ describe('métadonnées (src/lib/seo.ts)', () => {
 		expect(app).toMatchObject({
 			applicationCategory: 'BusinessApplication',
 			operatingSystem: 'Web',
-			offers: { price: '0', priceCurrency: 'EUR' },
 		})
+		expect(app.offers).toBeUndefined()
+		expect(app.isAccessibleForFree).toBeUndefined()
 		expect(graphe['@graph'][0].sameAs).not.toContain('https://github.com/For-Hives/formenu')
 
 		const article = articleBlog({ titre: 'a</script><b>', description: 'd', slug: 's', date: '2026-11-05' })
@@ -150,11 +151,11 @@ const meta = (html: string, cle: string) =>
 	new RegExp(`<meta (?:property|name)="${cle}" content="([^"]*)"`).exec(html)?.[1]?.replace(/&#x27;/g, "'")
 
 describe.skipIf(!URL_TEST)('balises <head> servies', () => {
-	it('accueil : description « gratuit », Open Graph complet, image accessible, JSON-LD lisible', async () => {
+	it('accueil : description sans « gratuit », Open Graph complet, image accessible, JSON-LD lisible', async () => {
 		const { status, corps } = await get('/')
 		expect(status).toBe(200)
 		const html = corps.toString('utf8')
-		expect(meta(html, 'description')).toMatch(/gratuit/)
+		expect(meta(html, 'description')).not.toMatch(/gratuit/i)
 		for (const cle of ['og:title', 'og:description', 'og:url', 'og:site_name', 'og:locale', 'og:type', 'og:image:alt'])
 			expect(meta(html, cle), cle).toBeTruthy()
 		expect(meta(html, 'og:image:width')).toBe('1200')

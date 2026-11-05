@@ -57,7 +57,7 @@ export function BusinessReferralProgram() {
 						</li>
 						<li className="flex gap-x-3">
 							<CheckIcon className={'text-formenu-indigo-700'} />
-							<span>2. Nous les contactons et nous leur proposons une démo gratuite de notre produit.</span>
+							<span>2. Nous les contactons et nous leur proposons une démo de notre produit.</span>
 						</li>
 						<li className="flex gap-x-3">
 							<CheckIcon className={'text-formenu-indigo-700'} />
