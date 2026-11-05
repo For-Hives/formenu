@@ -38,7 +38,7 @@ test('visite multi-pages : invitation, étape à faire, rechargement, chapitre c
 	await etapeAffichee(page, 'creer-carte:0')
 	await expect(bulle(page)).toHaveAttribute('role', 'dialog')
 	await expect(bulle(page).getByRole('heading', { name: 'Mes cartes' })).toBeVisible()
-	await expect(bulle(page).getByText('Étape 1 sur 11', { exact: true })).toBeVisible()
+	await expect(bulle(page).getByText('Étape 1 sur 7', { exact: true })).toBeVisible()
 	await expect(bulle(page).getByRole('button', { name: 'Suivant' })).toBeFocused()
 
 	// Flèche → : étape suivante, à faire soi-même (le lien reste cliquable, il fait avancer la visite).
@@ -60,7 +60,7 @@ test('visite multi-pages : invitation, étape à faire, rechargement, chapitre c
 	await etapeAffichee(page, 'creer-carte:1')
 
 	// Jusqu'au bout : la visite repasse par le formulaire puis la liste, et rien n'est créé.
-	for (let i = 1; i < 10; i++) {
+	for (let i = 1; i < 6; i++) {
 		await bulle(page).getByRole('button', { name: 'Suivant' }).click()
 		await etapeAffichee(page, `creer-carte:${i + 1}`)
 		await expect(bulle(page)).toHaveAttribute('data-cible', 'trouvee')
@@ -150,8 +150,6 @@ test('sur téléphone : menu de l’admin, et la visite montre le bouton « Menu
 	await etapeAffichee(page, 'decouvrir:0')
 	await bulle(page).getByRole('button', { name: 'Suivant' }).click()
 	await etapeAffichee(page, 'decouvrir:1')
-	await bulle(page).getByRole('button', { name: 'Suivant' }).click()
-	await etapeAffichee(page, 'decouvrir:2')
 	// Barre latérale cachée : la bulle montre le bouton « Menu », avec son texte du téléphone.
 	await expect(bulle(page)).toHaveAttribute('data-cible', 'repli')
 	await expect(bulle(page).getByText('Sur téléphone, tous les liens')).toBeVisible()
@@ -175,7 +173,7 @@ test('restaurant sans carte : les étapes sur une carte s’affichent au centre,
 	await page.getByRole('button', { name: 'Lancer le chapitre « Sections et sous-sections »' }).click()
 	await etapeAffichee(page, 'sections:0')
 	await expect(bulle(page)).toHaveAttribute('data-cible', 'centre')
-	// Pas d'« Étape 1 sur 14 » ni de « Terminer le chapitre » : le passage est à reprendre, avec une carte.
+	// Pas d'« Étape 1 sur 7 » ni de « Terminer le chapitre » : le passage est à reprendre, avec une carte.
 	await expect(bulle(page).getByRole('heading', { name: 'Il vous faut d’abord une carte' })).toBeVisible()
 	await expect(bulle(page).getByText('vous n’en avez pas encore')).toBeVisible()
 	await expect(bulle(page).getByText('À reprendre', { exact: true })).toBeVisible()
@@ -192,7 +190,7 @@ test('restaurant sans carte : les étapes sur une carte s’affichent au centre,
 	await bulle(page).getByRole('button', { name: 'Créer une carte' }).click()
 	await expect(page).toHaveURL(/\/admin\/cartes$/)
 	await etapeAffichee(page, 'creer-carte:0')
-	for (let i = 0; i < 8; i++) {
+	for (let i = 0; i < 6; i++) {
 		await page.keyboard.press('ArrowRight')
 		await etapeAffichee(page, `creer-carte:${i + 1}`)
 	}

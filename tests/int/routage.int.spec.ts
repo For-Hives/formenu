@@ -4,7 +4,14 @@ import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { SLUGS_RESERVES, validerSlug } from '../../src/lib/slugs'
-import { adminSansSession, adresseHorsCarte, cheminAncienSlug, cheminCarte, estHoteCarte } from '../../src/proxy'
+import {
+	adminSansSession,
+	adresseHorsCarte,
+	adresseSansWww,
+	cheminAncienSlug,
+	cheminCarte,
+	estHoteCarte,
+} from '../../src/proxy'
 
 describe('slugs réservés', () => {
 	it('couvrent chaque entrée de public/ (sinon /icons/... deviendrait une carte)', () => {
@@ -125,5 +132,19 @@ describe('ancien slug du restaurant de démo (redirection 308)', () => {
 		['/%E0%A4%A', true, null],
 	])('%s (hôte carte : %s) → %s', (chemin, hoteCarte, attendu) => {
 		expect(cheminAncienSlug(chemin, hoteCarte)).toBe(attendu)
+	})
+})
+
+describe('www.formenu.fr', () => {
+	const serveur = 'https://formenu.fr'
+	it('renvoie vers le domaine principal en gardant chemin et paramètres', () => {
+		expect(adresseSansWww('/', '', 'www.formenu.fr', serveur)).toBe('https://formenu.fr/')
+		expect(adresseSansWww('/demo', '?a=1', 'WWW.formenu.fr', serveur)).toBe('https://formenu.fr/demo?a=1')
+	})
+	it('ne touche pas aux autres hôtes', () => {
+		expect(adresseSansWww('/', '', 'formenu.fr', serveur)).toBeNull()
+		expect(adresseSansWww('/', '', 'app.formenu.fr', serveur)).toBeNull()
+		expect(adresseSansWww('/', '', 'www.exemple.com', serveur)).toBeNull()
+		expect(adresseSansWww('/', '', 'www.formenu.fr', undefined)).toBeNull()
 	})
 })

@@ -141,6 +141,27 @@ export function adresseHorsCarte(
 	return `${base.origin}${chemin}${recherche}`
 }
 
+/**
+ * Adresse sans « www. » pour une requête reçue sur `www.` + l'hôte de SERVER_URL (www.formenu.fr → formenu.fr), ou
+ * null. Seul ce nom-là est renvoyé : un autre hôte en www. reçu par erreur ne devient pas une redirection ouverte.
+ */
+export function adresseSansWww(
+	chemin: string,
+	recherche: string,
+	hote: string | null,
+	serveur: string | undefined = process.env.SERVER_URL
+): string | null {
+	if (!hote || !serveur) return null
+	let base: URL
+	try {
+		base = new URL(serveur)
+	} catch {
+		return null
+	}
+	if (hote.toLowerCase() !== `www.${base.host.toLowerCase()}`) return null
+	return `${base.origin}${chemin}${recherche}`
+}
+
 /** Réponse finale : `X-Robots-Tag: noindex` hors production (voir 6.). */
 function finir(res: NextResponse): NextResponse {
 	if (!siteIndexable()) res.headers.set('X-Robots-Tag', X_ROBOTS_NOINDEX)
@@ -155,6 +176,8 @@ function aiguiller(req: NextRequest): NextResponse {
 	const { pathname, search } = req.nextUrl
 
 	if (estRouteCompteFermee(pathname)) return new NextResponse(null, { status: 404 })
+	const sansWww = adresseSansWww(pathname, search, req.headers.get('host'))
+	if (sansWww) return NextResponse.redirect(sansWww, 308)
 	const horsCarte = adresseHorsCarte(pathname, search, req.headers.get('host'))
 	if (horsCarte) return NextResponse.redirect(horsCarte, 307)
 	// L'API et /cms n'entrent ici que pour les contrôles ci-dessus (et l'en-tête de 6.).

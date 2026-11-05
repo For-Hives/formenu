@@ -25,12 +25,9 @@ export default function InvitationTutorielComponent() {
 			</span>
 			<div className="flex min-w-0 flex-1 flex-col gap-1">
 				<h2 id="titre-invitation-tutoriel" className="font-playpen_sans text-base font-bold text-sky-950">
-					Première visite ? Laissez-vous guider.
+					Première visite ?
 				</h2>
-				<p className="text-sm text-slate-600">
-					Le tutoriel vous montre chaque partie de l&apos;admin, pas à pas, directement sur l&apos;écran (
-					{chapitres.length} courts chapitres, à votre rythme).
-				</p>
+				<p className="text-sm text-slate-600">Un tutoriel pas à pas, en {chapitres.length} courts chapitres.</p>
 			</div>
 			<div className="flex shrink-0 flex-wrap items-center gap-2">
 				<button

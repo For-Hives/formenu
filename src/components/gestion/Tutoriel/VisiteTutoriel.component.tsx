@@ -52,8 +52,7 @@ const BARRE_HAUT = 64
 
 const SANS_CARTE = {
 	titre: 'Il vous faut d’abord une carte',
-	texte:
-		'Ce passage se fait sur une de vos cartes, et vous n’en avez pas encore. Créez-en une avec le chapitre « Créer une carte », puis revenez : la suite vous attend.',
+	texte: 'Cette partie se fait sur une carte, et vous n’en avez pas encore. Créez-en une, puis revenez.',
 }
 /** Durée pendant laquelle la page affichée après la fermeture de la visite rend le focus au contenu. */
 const RENDRE_FOCUS = 10_000
@@ -86,12 +85,15 @@ function amenerALEcran(el: HTMLElement) {
 	const visibleX = r.left >= 0 && r.right <= window.innerWidth
 	if (visibleX && r.top >= haut && r.bottom <= window.innerHeight - MARGE) return
 	const grand = r.height > window.innerHeight * 0.5
-	el.scrollIntoView({
-		block: grand ? 'start' : 'center',
-		inline: 'nearest',
-		behavior: mouvementReduit() ? 'auto' : 'smooth',
-	})
-	if (grand) window.scrollBy({ top: -haut - 8, behavior: 'auto' })
+	const behavior = mouvementReduit() ? 'auto' : 'smooth'
+	if (!grand) {
+		el.scrollIntoView({ block: 'center', inline: 'nearest', behavior })
+		return
+	}
+	// Grand élément : son haut juste sous la barre, en un seul défilement (un scrollBy aussitôt après un
+	// scrollIntoView fluide l'annulait : l'élément, la bulle et ses boutons restaient sous l'écran).
+	if (!visibleX) el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'auto' })
+	window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - haut - 8, behavior })
 }
 
 /** Étape `index` du chapitre, ou la suivante (sens +1 / -1) qui ne demande pas de carte quand il n'y en a pas. */
@@ -197,7 +199,7 @@ function Visite({ visite }: { visite: VisiteEnCours }) {
 			if (!enCours || `${enCours.chapitre}:${enCours.etape}` !== cleEtape) return
 			if (enCours.atteinte) {
 				fermerVisite()
-				toast('Visite du tutoriel arrêtée. Reprenez-la quand vous voulez, depuis « Tutoriel ».', {
+				toast('Visite du tutoriel arrêtée. Reprenez-la depuis « Tutoriel ».', {
 					type: 'info',
 					toastId: 'tutoriel-quitte',
 					autoClose: 5000,
@@ -302,8 +304,8 @@ function Visite({ visite }: { visite: VisiteEnCours }) {
 		if (titre) {
 			toast(
 				complet
-					? `Chapitre « ${titre} » terminé : ${termines.length} sur ${chapitres.length}.`
-					: `Chapitre « ${titre} » à reprendre quand vous aurez une carte.`,
+					? `« ${titre} » terminé (${termines.length}/${chapitres.length}).`
+					: `« ${titre} » : à reprendre avec une carte.`,
 				{ type: complet ? 'success' : 'info', toastId: `tutoriel-${visite.chapitre}`, autoClose: 4000 }
 			)
 		}

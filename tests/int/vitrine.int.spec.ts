@@ -87,9 +87,18 @@ describe('blog de la vitrine', () => {
 			'formenu-presentation': '827b9afc30f90d02b4c3b71bb357444b13ee028e43fa56f933166629f58db95a',
 			stage: 'fe1c4105db2993e60f57e856dedb7cd92d4a4ded7c3974c67684d7bab3bba8d9',
 		}
-		for (const a of lireDonnees().blogArticles) {
+		// Seuls les articles repris de l'ancienne vitrine ont une empreinte ; les nouveaux sont vérifiés plus bas.
+		for (const a of lireDonnees().blogArticles.filter(x => x.slug in attendu)) {
 			const html = await processMarkdown(a.content as string)
 			expect(createHash('sha256').update(html).digest('hex'), a.slug).toBe(attendu[a.slug])
 		}
+	})
+
+	it('article de la v2 : titres et liens rendus', async () => {
+		const a = lireDonnees().blogArticles.find(x => x.slug === 'formenu-v2-gratuit-open-source')
+		const html = await processMarkdown(a?.content as string)
+		expect(html).toContain('<h2>La v2 est sortie, et tout est gratuit</h2>')
+		expect(html).toContain('<a href="https://github.com/For-Hives/formenu">open source</a>')
+		expect(html).toContain('<a href="/demo">démo</a>')
 	})
 })

@@ -33,8 +33,7 @@ export default function PageTutorielComponent() {
 						Apprenez ForMenu pas à pas
 					</h1>
 					<p className="max-w-2xl text-sm leading-relaxed text-sky-100 sm:text-base">
-						Des bulles apparaissent sur chaque partie de l&apos;admin : à quoi elle sert, comment s&apos;en servir. La
-						visite passe d&apos;une page à l&apos;autre toute seule, et ne modifie jamais rien à votre place.
+						Des bulles sur chaque partie de l&apos;admin. Rien n&apos;est modifié à votre place.
 					</p>
 				</div>
 				<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -84,9 +83,7 @@ export default function PageTutorielComponent() {
 						<h2 id="titre-bravo" className="font-playpen_sans text-lg font-bold text-sky-950">
 							Bravo, vous connaissez tout ForMenu
 						</h2>
-						<p className="text-sm text-slate-700">
-							Les {total} chapitres sont terminés. Revoyez-en un quand vous voulez : ils restent ici.
-						</p>
+						<p className="text-sm text-slate-700">Les {total} chapitres sont terminés.</p>
 					</div>
 				</section>
 			)}
@@ -96,7 +93,7 @@ export default function PageTutorielComponent() {
 					<h2 id="titre-chapitres" className="font-playpen_sans text-lg font-bold text-sky-950">
 						Les chapitres
 					</h2>
-					<p className="text-sm text-slate-600">Chacun se lance seul, dans l&apos;ordre que vous voulez.</p>
+					<p className="text-sm text-slate-600">Dans l&apos;ordre que vous voulez.</p>
 				</div>
 				<ol className="grid grid-cols-1 gap-4 lg:grid-cols-2">
 					{chapitres.map((c, i) => {
@@ -158,8 +155,8 @@ export default function PageTutorielComponent() {
 
 			<section className="flex flex-col gap-3 rounded-xl border border-sky-900/10 bg-white/80 p-5 text-sm text-slate-700 sm:flex-row sm:items-center sm:justify-between">
 				<p className="flex items-center gap-2">
-					<i aria-hidden="true" className="fi fi-rr-keyboard flex text-sky-900"></i>
-					Pendant la visite : → suivant, ← précédent, Échap pour quitter.
+					<i aria-hidden="true" className="fi fi-rr-keyboard flex text-sky-900"></i>→ suivant, ← précédent, Échap pour
+					quitter.
 				</p>
 				{faits > 0 && (
 					<button

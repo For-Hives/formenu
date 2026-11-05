@@ -212,7 +212,7 @@ describe('progression gardée par navigateur', () => {
 		s.lancerChapitre('creer-carte')
 		s.allerAEtape(2)
 		expect(s.storeTutoriel.getState().visite).toMatchObject({ chapitre: 'creer-carte', etape: 2 })
-		s.allerAEtape(10)
+		s.allerAEtape(6)
 		expect(s.terminerChapitre()).toBeNull()
 		expect(s.storeTutoriel.getState().termines).toEqual(['creer-carte'])
 		expect(s.storeTutoriel.getState().invitationFermee).toBe(true)
