@@ -99,7 +99,7 @@ describe('métadonnées (src/lib/seo.ts)', () => {
 			operatingSystem: 'Web',
 			offers: { price: '0', priceCurrency: 'EUR' },
 		})
-		expect(graphe['@graph'][0].sameAs).toContain('https://github.com/For-Hives/formenu')
+		expect(graphe['@graph'][0].sameAs).not.toContain('https://github.com/For-Hives/formenu')
 
 		const article = articleBlog({ titre: 'a</script><b>', description: 'd', slug: 's', date: '2026-11-05' })
 		const json = jsonLdSur(article)
