@@ -70,7 +70,7 @@ Emails (sans `RESEND_API_KEY`, les emails sont seulement écrits dans le journal
 | Nom | Contenu |
 |---|---|
 | `RESEND_API_KEY` | clé Resend **limitée au domaine** `andy-cinquin.com` (voir §4). |
-| `EMAIL_FROM_ADDRESS` | `ne-pas-repondre@andy-cinquin.com` (valeur par défaut). |
+| `EMAIL_FROM_ADDRESS` | `no-reply@andy-cinquin.com` (valeur par défaut). |
 
 Stockage des images (**obligatoire en production**) : le seed (§5) envoie les médias du restaurant de démo depuis la
 machine de l'opérateur. Sans S3, ils resteraient sur le disque de cette machine et répondraient 500 sur la carte et
@@ -132,7 +132,7 @@ Le 03/11, la création du domaine `send.formenu.fr` a été refusée : *You have
 (trois domaines vérifiés : `andy-cinquin.com`, `send.my-makeup.fr`, `send.orlane-cinquin.fr`). Le 04/11, Andy a choisi
 d'envoyer depuis `andy-cinquin.com`, déjà vérifié (SPF, DKIM et DMARC en place) :
 
-- les emails partent de `ForMenu <ne-pas-repondre@andy-cinquin.com>` (`defaultFromName` et `EMAIL_FROM_ADDRESS` dans
+- les emails partent de `ForMenu <no-reply@andy-cinquin.com>` (`defaultFromName` et `EMAIL_FROM_ADDRESS` dans
   `src/payload.config.ts`) ; l'app ne pose pas de `reply-to` ;
 - la clé d'envoi « formenu v2 (andy-cinquin.com) » est limitée à ce domaine. Elle est dans le trousseau
   (`app formenu key resend-send`), et `with-secret formenu` la prend en `RESEND_API_KEY` ;
@@ -165,7 +165,7 @@ with-secret formenu -- bash -c '
 # clé Resend (trousseau, voir « Emails Resend » ci-dessus)
 with-secret formenu -- bash -c '
   jq -nc --arg k "$RESEND_API_KEY" "{data:[{key:\"RESEND_API_KEY\",value:\$k,is_preview:false},
-    {key:\"EMAIL_FROM_ADDRESS\",value:\"ne-pas-repondre@andy-cinquin.com\",is_preview:false}]}" \
+    {key:\"EMAIL_FROM_ADDRESS\",value:\"no-reply@andy-cinquin.com\",is_preview:false}]}" \
   | coolify-envs-bulk "$1"' _ <uuid>
 ```
 
