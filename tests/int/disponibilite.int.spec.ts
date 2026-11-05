@@ -6,6 +6,7 @@ import Fuse from 'fuse.js'
 import { describe, expect, it } from 'vitest'
 
 import { fuze_config } from '../../src/lib/carte/config/fuze_config'
+import { platsRecherches } from '../../src/lib/carte/recherche'
 import { checkIfActivated } from '../../src/lib/carte/services/checkIfActivated'
 import { dansLaPeriode, jourAParis, jourDeBorne } from '../../src/lib/disponibilite'
 
@@ -116,5 +117,17 @@ describe('recherche de la carte', () => {
 		expect(fuse.search('huitres')[0]?.item.id).toBe(1)
 		expect(fuse.search('creme brulee')[0]?.item.id).toBe(2)
 		expect(fuse.search('HUÎTRES')[0]?.item.id).toBe(1)
+	})
+
+	it('« foie gra » ne garde que le foie gras ; une recherche sans résultat ne montre aucun plat, pas toute la carte', () => {
+		const plats = [
+			{ id: 1, name: "Demi-douzaine d'huîtres", description: 'Huîtres creuses de Bretagne' },
+			{ id: 7, name: 'Foie gras poêlé aux pommes caramélisées', description: 'Escalopes de foie gras' },
+			{ id: 8, name: 'Œuf parfait aux pleurotes', description: 'Œuf mollet' },
+		]
+		expect(platsRecherches(plats, 'foie gra').map(p => p.id)).toEqual([7])
+		expect(platsRecherches(plats, 'chocolat')).toEqual([])
+		expect(platsRecherches(plats, '')).toBe(plats)
+		expect(platsRecherches(plats, '   ')).toBe(plats)
 	})
 })

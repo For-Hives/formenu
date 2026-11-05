@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { FieldErrors, Resolver } from 'react-hook-form'
 import { z } from 'zod'
-import type { FormulairePlat } from '@/lib/gestion/types'
+import type { FormulairePlat, PlatEnEdition } from '@/lib/gestion/types'
 
 const MESSAGE_CATEGORIE_REQUISE = "Choisissez une catégorie : sans elle, le plat n'apparaît pas sur la carte."
 
@@ -51,4 +51,32 @@ export function messageFormulairePlatInvalide(erreurs: FieldErrors<FormulairePla
 	if (!premier) return 'Le plat n’est pas enregistré : vérifiez le formulaire.'
 	const detail = erreurs[premier]?.message
 	return `Le plat n’est pas enregistré (${LIBELLES[premier]}) : ${detail ?? 'champ à vérifier.'}`
+}
+
+/** Valeurs du formulaire pour le plat qu'on ouvre ('' quand le plat n'a pas de catégorie ou de type). */
+export function valeursFormulairePlat(plat: PlatEnEdition): FormulairePlat {
+	return {
+		name_dish: plat.name ?? '',
+		description_dish: plat.description ?? '',
+		price_dish: plat.price?.toString() ?? '',
+		// '' (liste vide) quand le plat n'a pas de catégorie ou de type : `undefined` gardait la valeur du plat
+		// ouvert juste avant, affichée comme si c'était la sienne.
+		category_dish: plat.category?.id != null ? String(plat.category.id) : '',
+		type_dish: plat.type_dish?.id != null ? String(plat.type_dish.id) : '',
+	}
+}
+
+/**
+ * Catégorie enregistrée avec le plat. La liste de la modale ne propose que les sous-sections : un plat rangé
+ * directement dans une section (carte sans sous-sections) n'y figure pas. Il garde alors sa catégorie, au lieu
+ * de repartir sans (il disparaissait de la liste des fiches jusqu'au rechargement).
+ */
+export function categorieDuPlat<C extends { id: number | string }>(
+	proposees: C[],
+	choisie: string,
+	actuelle: PlatEnEdition['category']
+): C | PlatEnEdition['category'] {
+	const trouvee = proposees.find(categorie => String(categorie.id) === String(choisie))
+	if (trouvee) return trouvee
+	return actuelle != null && String(actuelle.id) === String(choisie) ? actuelle : undefined
 }

@@ -9,7 +9,7 @@ import { ModalBodyMainContentComponent } from '@/components/gestion/Dish/Base/Mo
 import { ModalFooterMainContentComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalFooterMainContent.component'
 import { ModalHeaderContentComponent } from '@/components/gestion/Dish/Base/ModalDish/ModalHeaderContent.component'
 import { ModalFooterBackComponent } from '@/components/gestion/ModalFooterBack.component'
-import { resolveurFormulairePlat } from '@/lib/gestion/formulairePlat'
+import { categorieDuPlat, resolveurFormulairePlat, valeursFormulairePlat } from '@/lib/gestion/formulairePlat'
 import { deleteDish } from '@/lib/gestion/services/dish/deleteDish'
 import { postDishes } from '@/lib/gestion/services/dish/postDish'
 import { putDishes } from '@/lib/gestion/services/dish/putDish'
@@ -189,8 +189,10 @@ export default function MenusDetails({
 			name: data.name_dish,
 			description: data.description_dish,
 			price: parseFloat(data.price_dish),
-			category: (categoriesFromStore as EntreeRest<AttributsCategorie>[]).find(
-				category => category.id.toString() === data.category_dish.toString()
+			category: categorieDuPlat(
+				categoriesFromStore as EntreeRest<AttributsCategorie>[],
+				data.category_dish,
+				lastDishClicked.category
 			),
 			type_dish: (typeDishesFromStore as EntreeRest<AttributsTypePlat>[]).find(
 				typeDish => typeDish.id.toString() === data.type_dish
@@ -355,19 +357,11 @@ export default function MenusDetails({
 	}, [lastDishClicked])
 
 	useEffect(() => {
-		// When lastDishClicked updates, reset the form with new default values
-		if (lastDishClicked && !isAddMode) {
-			reset({
-				name_dish: lastDishClicked.name as string,
-				description_dish: lastDishClicked.description ?? '',
-				price_dish: lastDishClicked.price?.toString() as string,
-				// '' (liste vide) quand le plat n'a pas de catégorie ou de type : `undefined` gardait la valeur du plat
-				// ouvert juste avant, affichée comme si c'était la sienne.
-				category_dish: lastDishClicked.category?.id != null ? String(lastDishClicked.category.id) : '',
-				type_dish: lastDishClicked.type_dish?.id != null ? String(lastDishClicked.type_dish.id) : '',
-			})
-		}
-	}, [lastDishClicked, reset, isAddMode])
+		// Formulaire rempli à l'ouverture d'un plat seulement. Un régime, un allergène ou un ingrédient change aussi
+		// lastDishClicked : remplir à chaque changement effaçait la description, le prix… saisis juste avant.
+		if (!isOpen || isAddMode) return
+		reset(valeursFormulairePlat(useMenusStore.getState().lastDishClicked))
+	}, [isOpen, isAddMode, reset])
 
 	useEffect(() => {
 		setSession(session)

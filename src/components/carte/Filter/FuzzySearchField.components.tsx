@@ -1,9 +1,10 @@
 'use client'
-import Fuse, { type FuseResult } from 'fuse.js'
+import Fuse from 'fuse.js'
 import { type ChangeEvent, type MouseEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { CustomSvgComponents } from '@/components/carte/CustomSvg.components'
 import { fuze_config } from '@/lib/carte/config/fuze_config'
 import { useFilterStore } from '@/lib/carte/providers/useFilterStore'
+import { platsRecherches } from '@/lib/carte/recherche'
 import type { AvecRestaurant, CarteDish } from '@/lib/carte/types'
 
 /**
@@ -17,23 +18,13 @@ export function FuzzySearchFieldComponents({
 	const searchRef = useRef<HTMLElement>(null)
 	const [query, setQuery] = useState('')
 	const [_active, setActive] = useState(false)
-	const [results, setResults] = useState<FuseResult<CarteDish>[]>([])
 	const fuse = useMemo(() => (dishes ? new Fuse(dishes, fuze_config) : null), [dishes])
 	const setDataStore = useFilterStore(state => state.setData)
 	const setSearchTerms = useFilterStore(state => state.setSearchTerms)
 	const searchTerms = useFilterStore(state => state.searchTerms)
 
 	const onChange = (e: ChangeEvent<HTMLInputElement>) => {
-		const query = e.target.value
-		setQuery(query)
-		if (query.length) {
-			if (!fuse) return
-			const results = fuse.search(query)
-			setResults(results)
-		} else {
-			setDataStore(dishes!)
-			setResults([])
-		}
+		setQuery(e.target.value)
 	}
 
 	const onFocus = () => {
@@ -47,25 +38,13 @@ export function FuzzySearchFieldComponents({
 	}
 
 	/**
-	 * Update data store when data is updated (filter dishes via Fuse.js (fuzzy search))
+	 * Plats affichés : ceux que Fuse.js trouve (recherche floue), aucun si la recherche ne trouve rien, tous
+	 * sans recherche.
 	 */
 	useEffect(() => {
-		if (query.length > 0 && results.length > 0) {
-			// Only process the search results if there is a query and there are results
-			const scoredData = results
-				.map(result => ({
-					...result.item,
-					score: result.score,
-				}))
-				.sort((a, b) => a.score! - b.score!) // SortComponents by score
-
-			setDataStore(scoredData)
-		} else {
-			// If the query is empty, reset the data store to the full list of dishes
-			setDataStore(dishes!)
-		}
-		setSearchTerms(query) // This might be redundant if `setQuery` already updates the search terms in the store
-	}, [results, query, dishes, setDataStore, setSearchTerms])
+		setDataStore(dishes ? platsRecherches(dishes, query, fuse ?? undefined) : dishes!)
+		setSearchTerms(query)
+	}, [query, dishes, fuse, setDataStore, setSearchTerms])
 
 	useEffect(() => {
 		setQuery(searchTerms)
