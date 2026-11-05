@@ -87,7 +87,14 @@ const DishesListComponents = ({
 				</div>
 			) : (
 				<div className={`container-dishes`}>
-					<Suspense fallback={<SkeletonDishComponents />} />
+					{/* Recherche sans résultat : le dire, plutôt qu'une page vide. */}
+					{filteredDishes?.length === 0 && searchTerms.trim() !== '' ? (
+						<p className={'w-full py-8 text-center text-sm text-gray-700'}>
+							Aucun plat ne correspond à « {searchTerms.trim()} ».
+						</p>
+					) : (
+						<Suspense fallback={<SkeletonDishComponents />} />
+					)}
 				</div>
 			)}
 		</>
