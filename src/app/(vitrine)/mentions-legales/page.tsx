@@ -72,7 +72,8 @@ export default function MentionsLegales() {
 					) ;
 				</li>
 				<li>
-					envoi des emails du service (confirmation d&apos;adresse, mot de passe oublié) : Resend, Inc., États-Unis (
+					envoi des emails du service (confirmation d&apos;adresse, mot de passe oublié) : Resend, depuis sa région
+					Europe (Irlande), chez Resend, Inc., États-Unis (
 					<Link href="https://resend.com" className={'underline'}>
 						resend.com
 					</Link>
