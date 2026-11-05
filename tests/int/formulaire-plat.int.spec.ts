@@ -5,7 +5,11 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import { messageFormulairePlatInvalide, schemaFormulairePlat } from '@/lib/gestion/formulairePlat'
+import {
+	messageFormulairePlatInvalide,
+	schemaFormulairePlat,
+	valeursFormulairePlat,
+} from '@/lib/gestion/formulairePlat'
 
 const platAjoutRapide = {
 	name_dish: 'Tartare de daurade',
@@ -46,5 +50,20 @@ describe('schéma du formulaire d’un plat', () => {
 			})
 		).toBe('Le plat n’est pas enregistré (prix) : Le prix est invalide (par exemple 12 ou 12.50).')
 		expect(messageFormulairePlatInvalide({})).toBe('Le plat n’est pas enregistré : vérifiez le formulaire.')
+	})
+})
+
+describe('ouverture d’un plat dans la modale', () => {
+	it('remplit le formulaire avec le plat ouvert, liste vide quand il n’a ni catégorie ni type', () => {
+		expect(
+			valeursFormulairePlat({ name: 'Foie gras', description: null, price: 22, category: { id: 2 } as never })
+		).toEqual({ name_dish: 'Foie gras', description_dish: '', price_dish: '22', category_dish: '2', type_dish: '' })
+		expect(valeursFormulairePlat({})).toEqual({
+			name_dish: '',
+			description_dish: '',
+			price_dish: '',
+			category_dish: '',
+			type_dish: '',
+		})
 	})
 })
