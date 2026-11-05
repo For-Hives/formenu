@@ -67,6 +67,18 @@ export function FormTabsComponent({
 	const [envoiMotDePasse, setEnvoiMotDePasse] = useState(false)
 	const [envoiRestaurant, setEnvoiRestaurant] = useState(false)
 	const [envoiDemandeEmail, setEnvoiDemandeEmail] = useState(false)
+	// Champ email suivi : le mot de passe actuel n'est demandé que pour une adresse nouvelle (ni l'actuelle, ni celle
+	// déjà en attente). Remis à l'adresse en service après un enregistrement ou une annulation, et quand elle change.
+	const [emailSaisi, setEmailSaisi] = useState(user.email ?? '')
+	const [emailConnu, setEmailConnu] = useState(user.email)
+	if (emailConnu !== user.email) {
+		setEmailConnu(user.email)
+		setEmailSaisi(user.email ?? '')
+	}
+	const [motDePasseEmail, setMotDePasseEmail] = useState('')
+	const normaliser = (v: string | null | undefined) => (v ?? '').trim().toLowerCase()
+	const adresseNouvelle =
+		normaliser(emailSaisi) !== normaliser(user.email) && normaliser(emailSaisi) !== normaliser(emailEnAttente?.email)
 	// Identifiants des champs, reliés à leurs libellés (les questions étaient de simples <span>).
 	const id = useId()
 
@@ -123,6 +135,9 @@ export function FormTabsComponent({
 						: 'Profil modifié avec succès'
 				)
 				setPhoto(null)
+				// Le champ montre l'adresse réellement en service : la nouvelle attend sa confirmation (bloc en dessous).
+				setEmailSaisi(user.email ?? '')
+				setMotDePasseEmail('')
 				router.refresh()
 			} else {
 				erreur(reponse?.message)
@@ -141,6 +156,8 @@ export function FormTabsComponent({
 			const reponse = geste === 'renvoyer' ? await renvoyerEmailConfirmation() : await annulerChangementEmail()
 			if (reponse?.ok) {
 				succes(geste === 'renvoyer' ? 'Email de confirmation renvoyé' : 'Demande de changement d’adresse annulée')
+				// Annulation : seul le champ email revient à l'adresse en service ; le reste de la saisie est gardé.
+				if (geste === 'annuler') setEmailSaisi(user.email ?? '')
 				router.refresh()
 			} else {
 				erreur(reponse?.message)
@@ -222,10 +239,10 @@ export function FormTabsComponent({
 				data-tuto="profil-onglet-general"
 				className={'text-base no-underline'}
 			>
-				{/* Remonté quand l'adresse ou la demande change : le champ email montre l'adresse réellement en service (un
-				    defaultValue ne se réapplique pas après router.refresh()). */}
+				{/* Remonté seulement quand l'adresse en service change (confirmée ailleurs) : une demande annulée ne fait plus
+				    perdre le nom ou le téléphone en cours de saisie. */}
 				<form
-					key={`${user.email}|${emailEnAttente?.email ?? ''}`}
+					key={user.email ?? ''}
 					className="flex flex-col gap-6"
 					onSubmit={onSubmitGeneral}
 					data-tuto="profil-general"
@@ -262,8 +279,24 @@ export function FormTabsComponent({
 							autoComplete="email"
 							placeholder="exemple@formenu.fr"
 							className={CHAMP}
-							defaultValue={user.email as string}
+							value={emailSaisi}
+							onChange={e => setEmailSaisi(e.target.value)}
 						/>
+						{adresseNouvelle && (
+							<div className="flex flex-col gap-2">
+								<label htmlFor={`${id}-mdp-email`}>Votre mot de passe actuel, pour changer d&apos;adresse email</label>
+								<input
+									id={`${id}-mdp-email`}
+									type="password"
+									name="currentPassword"
+									autoComplete="current-password"
+									required
+									className={CHAMP}
+									value={motDePasseEmail}
+									onChange={e => setMotDePasseEmail(e.target.value)}
+								/>
+							</div>
+						)}
 						{emailEnAttente && (
 							<div
 								role="status"

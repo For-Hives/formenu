@@ -139,10 +139,11 @@ d'envoyer depuis `andy-cinquin.com`, déjà vérifié (SPF, DKIM et DMARC en pla
 - tester en local avec `with-secret formenu -- npm run dev` : inscription, lien de confirmation, mot de passe oublié,
   changement d'adresse depuis `/admin/profil`. Utiliser `delivered@resend.dev` et une boîte à soi.
 
-Changement d'adresse email (`/admin/profil`, 05/11/2026) : la nouvelle adresse reçoit « Confirmez votre nouvelle
-adresse » (lien vers `/admin/confirmer-email?token=…`, valable 24 heures, à usage unique) et l'ancienne un
-avertissement. L'adresse du compte ne change qu'au clic sur le bouton de cette page ; les sessions ouvertes ailleurs
-sont alors fermées. Aucune variable à poser : mêmes `RESEND_API_KEY`, `EMAIL_FROM_ADDRESS` et `SERVER_URL`.
+Changement d'adresse email (`/admin/profil`, 05/11/2026) : la demande exige le mot de passe actuel (essais comptés
+avec la règle `FORMENU_LIMITE_CONNEXION`, par compte). La nouvelle adresse reçoit « Confirmez votre nouvelle adresse » (lien vers
+`/admin/confirmer-email?token=…`, valable 24 heures, à usage unique) et l'ancienne un avertissement. L'adresse du
+compte ne change qu'au clic sur le bouton de cette page ; les sessions ouvertes ailleurs sont alors fermées, et un
+lien « mot de passe oublié » encore valable ne sert plus. Aucune variable à poser : mêmes `RESEND_API_KEY`, `EMAIL_FROM_ADDRESS` et `SERVER_URL`.
 
 Si un jour `send.formenu.fr` devient possible (offre supérieure ou domaine libéré) : créer le domaine en `eu-west-1`,
 poser ses enregistrements en « DNS only » dans la zone `formenu.fr` sans toucher aux MX OVH ni au SPF de la racine, le

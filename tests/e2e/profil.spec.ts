@@ -44,6 +44,9 @@ async function ouvrirProfil(page: Page) {
 	await expect(page.getByText('Oups')).toHaveCount(0)
 }
 
+/** Mot de passe actuel, demandé seulement quand le champ email contient une nouvelle adresse. */
+const motDePasseEmail = (page: Page) => page.getByLabel("Votre mot de passe actuel, pour changer d'adresse email")
+
 /** Opacité réellement vue : produit des opacités de l'élément et de ses parents. */
 const opaciteVue = (page: Page, texte: string | RegExp) =>
 	page.getByText(texte).evaluate(el => {
@@ -141,13 +144,21 @@ test('configuration générale : libellés, photo annoncée, email déjà utilis
 	expect(await opaciteVue(page, pret)).toBe(1)
 
 	// Email d'un autre compte : message sur l'email, et non « Certaines valeurs sont invalides ».
+	await expect(motDePasseEmail(page)).toHaveCount(0)
 	await page.getByLabel('Quelle est votre adresse email ?').fill(COMPTE_TEST.email)
+	// Nouvelle adresse : le mot de passe actuel est demandé, et vérifié avant tout le reste.
+	await motDePasseEmail(page).fill('Mauvais-2026')
+	await page.getByRole('button', { name: 'Enregistrer les changements' }).click()
+	await expect(page.getByText('Le mot de passe actuel est incorrect.')).toBeVisible()
+	await fermerNotifications(page)
+	await motDePasseEmail(page).fill(MDP)
 	await page.getByRole('button', { name: 'Enregistrer les changements' }).click()
 	await expect(page.getByText('Cette adresse email ne peut pas être utilisée : choisissez-en une autre.')).toBeVisible()
 	await fermerNotifications(page)
 
-	// Son adresse remise : la photo et le nom sont enregistrés.
+	// Son adresse remise : plus de mot de passe demandé, la photo et le nom sont enregistrés.
 	await page.getByLabel('Quelle est votre adresse email ?').fill(email)
+	await expect(motDePasseEmail(page)).toHaveCount(0)
 	await page.getByRole('textbox', { name: 'Prénom' }).fill('Profil')
 	await page.getByRole('button', { name: 'Enregistrer les changements' }).click()
 	await expect(page.getByText('Profil modifié avec succès')).toBeVisible()
@@ -216,6 +227,7 @@ test('changement d’email : confirmé par le lien reçu à la nouvelle adresse,
 
 	// Demande : le reste du profil est enregistré, l'email attend la confirmation.
 	await champ.fill(nouvelle)
+	await motDePasseEmail(page).fill(MDP)
 	await page.getByRole('textbox', { name: 'Prénom' }).fill('Changement')
 	await page.getByRole('button', { name: 'Enregistrer les changements' }).click()
 	await expect(page.getByText('Profil enregistré : confirmez votre nouvelle adresse avec le lien reçu.')).toBeVisible()
@@ -277,15 +289,19 @@ test('changement d’email : la demande annulée, le lien ne sert plus', async (
 	const nouvelle = adresseUnique('profil-annulee')
 	await ouvrirProfil(page)
 	await page.getByLabel('Quelle est votre adresse email ?').fill(nouvelle)
+	await motDePasseEmail(page).fill(MDP)
 	await page.getByRole('button', { name: 'Enregistrer les changements' }).click()
 	await expect(page.getByTestId('email-en-attente')).toContainText(nouvelle)
 	const lien = await lienRecu(nouvelle, 'confirmer-email')
 	await fermerNotifications(page)
 
+	// Saisie en cours, non enregistrée : l'annulation ne la fait pas perdre.
+	await page.getByRole('textbox', { name: 'Prénom' }).fill('Saisie gardée')
 	await page.getByRole('button', { name: 'Annuler la demande' }).click()
 	await expect(page.getByText('Demande de changement d’adresse annulée')).toBeVisible()
 	await expect(page.getByTestId('email-en-attente')).toHaveCount(0)
 	await expect(page.getByLabel('Quelle est votre adresse email ?')).toHaveValue(ancienne)
+	await expect(page.getByRole('textbox', { name: 'Prénom' })).toHaveValue('Saisie gardée')
 
 	await page.goto(lien)
 	await page.getByRole('button', { name: 'Confirmer ma nouvelle adresse' }).click()

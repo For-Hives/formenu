@@ -6,7 +6,9 @@
  *   SHA-256 du jeton (jamais le jeton en clair) et la date d'expiration (24 heures).
  * - Le jeton est retrouvé par son empreinte, puis comparé en temps constant. Il ne sert qu'une fois : la confirmation
  *   vide les trois champs dans la même écriture que la nouvelle adresse.
+ * - Demander une nouvelle adresse exige le mot de passe actuel (une session volée ne suffit pas).
  * - L'adresse est vérifiée libre à la demande ET à la confirmation (message neutre, comme l'inscription).
+ * - La confirmation annule aussi un lien « mot de passe oublié » en cours (il a pu partir vers l'ancienne adresse).
  * - La confirmation se fait par l'API locale SANS utilisateur : la garde de la collection Users refuse tout autre
  *   changement d'email (REST, API locale au nom du restaurateur).
  *
@@ -83,9 +85,23 @@ export async function emailEnAttenteDe(payload: Payload, id: number): Promise<Em
 	return enCours(c) ? { email: c.emailEnAttente, expiration: String(c.emailEnAttenteExpiration) } : null
 }
 
-export type ResultatDemande =
-	| { ok: true; statut: 'inchangee' | 'deja-en-attente' | 'envoyee' }
-	| { ok: false; raison: 'invalide' | 'prise' | 'trop' | 'envoi' }
+/**
+ * Vérification du mot de passe actuel, exigée pour demander une NOUVELLE adresse (une session volée ne suffit pas à
+ * prendre le compte). Fournie par l'appelant, qui pose la limite des essais (Server Action).
+ */
+export type VerifierMotDePasse = (emailActuel: string) => Promise<'ok' | 'requis' | 'faux' | 'trop'>
+
+export type RefusDemande = {
+	ok: false
+	raison: 'invalide' | 'prise' | 'trop' | 'envoi' | 'mot-de-passe-requis' | 'mot-de-passe' | 'essais'
+}
+
+export type DemandePreparee =
+	| { ok: true; statut: 'inchangee' | 'deja-en-attente' }
+	| { ok: true; statut: 'a-envoyer'; nouvelle: string; ancienne: string | null }
+	| RefusDemande
+
+export type ResultatDemande = { ok: true; statut: 'inchangee' | 'deja-en-attente' | 'envoyee' } | RefusDemande
 
 /** Nouveau jeton enregistré (empreinte et expiration) et email de confirmation envoyé à la nouvelle adresse. */
 async function envoyerLien(payload: Payload, id: number, nouvelle: string): Promise<boolean> {
@@ -110,31 +126,78 @@ async function envoyerLien(payload: Payload, id: number, nouvelle: string): Prom
 }
 
 /**
- * Demande de changement d'adresse : rien n'est écrit dans `email`. L'adresse actuelle (même écrite autrement) ne
- * change rien ; l'adresse déjà en attente non plus (chaque enregistrement du profil renvoie le champ email : pas un
- * email de plus à chaque fois). Sinon : adresse libre, limite d'envoi, lien à la nouvelle adresse, avertissement à
- * l'ancienne.
+ * Le mot de passe est-il le bon ? Vérifié par `payload.login` (verrouillage du compte après 5 essais compris). La
+ * session que `login` ouvre est aussitôt retirée : sinon chaque demande en laissait une de plus sur le compte.
  */
-export async function demanderChangementEmail(
+export async function motDePasseCorrect(
+	payload: Payload,
+	id: number,
+	email: string,
+	motDePasse: string
+): Promise<boolean> {
+	let token: string | undefined
+	try {
+		;({ token } = await payload.login({ collection: 'users', data: { email, password: motDePasse } }))
+	} catch {
+		return false
+	}
+	let sid: unknown
+	try {
+		sid = JSON.parse(Buffer.from(String(token).split('.')[1] ?? '', 'base64url').toString('utf8'))?.sid
+	} catch {
+		sid = undefined
+	}
+	if (typeof sid === 'string') {
+		const c = await payload.db.findOne<Compte>({ collection: 'users', where: { id: { equals: id } } })
+		const sessions = (c?.sessions ?? []).filter(s => s.id !== sid)
+		if (c && sessions.length !== (c.sessions ?? []).length) {
+			await payload.db.updateOne({ collection: 'users', id, data: { sessions }, returning: false })
+		}
+	}
+	return true
+}
+
+/**
+ * Contrôles d'une demande de changement d'adresse, AVANT toute écriture (le profil n'est enregistré, et les emails
+ * envoyés, que si l'adresse est acceptée). L'adresse actuelle (même écrite autrement) ne change rien ; l'adresse déjà
+ * en attente non plus (chaque enregistrement du profil renvoie le champ email : pas un email de plus à chaque fois).
+ * Sinon, dans cet ordre : mot de passe actuel, limite d'envoi, adresse libre. La limite passe avant le contrôle de
+ * l'adresse : sinon une adresse déjà inscrite répondait sans rien compter, et un compte pouvait en tester des milliers.
+ */
+export async function preparerChangementEmail(
 	payload: Payload,
 	id: number,
 	brut: unknown,
+	verifier: VerifierMotDePasse,
 	tenter: Tenter = tenterParDefaut
-): Promise<ResultatDemande> {
+): Promise<DemandePreparee> {
 	const nouvelle = normaliserEmail(brut)
 	if (nouvelle.length > 320 || !EMAIL_VALIDE.test(nouvelle)) return { ok: false, raison: 'invalide' }
 	const c = await compte(payload, id)
 	if (nouvelle === normaliserEmail(c.email)) return { ok: true, statut: 'inchangee' }
 	if (enCours(c) && c.emailEnAttente === nouvelle) return { ok: true, statut: 'deja-en-attente' }
+	const mdp = await verifier(String(c.email ?? ''))
+	if (mdp === 'requis') return { ok: false, raison: 'mot-de-passe-requis' }
+	if (mdp === 'trop') return { ok: false, raison: 'essais' }
+	if (mdp !== 'ok') return { ok: false, raison: 'mot-de-passe' }
+	if (!tenter('changementEmail', String(id))) return { ok: false, raison: 'trop' }
 	if (await adressePrise(payload, nouvelle, id)) return { ok: false, raison: 'prise' }
-	if (!tenter('changementEmail', String(id)) || !tenter('changementEmailAdresse', nouvelle)) {
-		return { ok: false, raison: 'trop' }
-	}
+	if (!tenter('changementEmailAdresse', nouvelle)) return { ok: false, raison: 'trop' }
+	return { ok: true, statut: 'a-envoyer', nouvelle, ancienne: c.email ?? null }
+}
+
+/** Demande acceptée par preparerChangementEmail : lien à la nouvelle adresse, avertissement à l'ancienne. */
+export async function envoyerChangementEmail(
+	payload: Payload,
+	id: number,
+	demande: { nouvelle: string; ancienne: string | null }
+): Promise<ResultatDemande> {
+	const { nouvelle, ancienne } = demande
 	if (!(await envoyerLien(payload, id, nouvelle))) return { ok: false, raison: 'envoi' }
-	if (c.email) {
+	if (ancienne) {
 		await payload
 			.sendEmail({
-				to: c.email,
+				to: ancienne,
 				subject: emailAvertissementChangement.sujet,
 				html: emailAvertissementChangement.html({ nouvelle }),
 			})
@@ -147,6 +210,19 @@ export async function demanderChangementEmail(
 	return { ok: true, statut: 'envoyee' }
 }
 
+/** Demande de changement d'adresse : contrôles, puis envoi. Rien n'est écrit dans `email`. */
+export async function demanderChangementEmail(
+	payload: Payload,
+	id: number,
+	brut: unknown,
+	verifier: VerifierMotDePasse,
+	tenter: Tenter = tenterParDefaut
+): Promise<ResultatDemande> {
+	const p = await preparerChangementEmail(payload, id, brut, verifier, tenter)
+	if (!p.ok || p.statut !== 'a-envoyer') return p
+	return envoyerChangementEmail(payload, id, p)
+}
+
 /** « Renvoyer l'email » : nouveau lien (l'ancien ne vaut plus rien), même limite que la demande. */
 export async function renvoyerConfirmation(
 	payload: Payload,
@@ -155,13 +231,13 @@ export async function renvoyerConfirmation(
 ): Promise<ResultatDemande | { ok: false; raison: 'aucune' }> {
 	const c = await compte(payload, id)
 	if (!enCours(c)) return { ok: false, raison: 'aucune' }
+	// La limite avant le contrôle de l'adresse, comme pour la demande.
+	if (!tenter('changementEmail', String(id))) return { ok: false, raison: 'trop' }
 	if (await adressePrise(payload, c.emailEnAttente, id)) {
 		await enregistrer(payload, id, AUCUNE_DEMANDE)
 		return { ok: false, raison: 'prise' }
 	}
-	if (!tenter('changementEmail', String(id)) || !tenter('changementEmailAdresse', c.emailEnAttente)) {
-		return { ok: false, raison: 'trop' }
-	}
+	if (!tenter('changementEmailAdresse', c.emailEnAttente)) return { ok: false, raison: 'trop' }
 	return (await envoyerLien(payload, id, c.emailEnAttente))
 		? { ok: true, statut: 'envoyee' }
 		: { ok: false, raison: 'envoi' }
@@ -232,14 +308,18 @@ export async function confirmerChangementEmail(
 		})
 		// Un changement d'email ne ferme aucune session dans Payload (un changement de mot de passe, si) : on le fait
 		// comme Payload (revokeSession), en gardant seulement celle du navigateur qui confirme.
+		// Le lien « mot de passe oublié » éventuellement envoyé à l'ancienne adresse ne sert plus non plus : Payload
+		// retrouve le compte par ce seul jeton, et quelqu'un qui lit encore l'ancienne boîte reprendrait le compte.
 		const apres = await payload.db.findOne<Compte>({ collection: 'users', where: { id: { equals: c.id } }, req })
 		const garder = session && String(session.id) === String(c.id) && session.sid ? String(session.sid) : null
 		const sessions = (apres?.sessions ?? []).filter(s => garder !== null && s.id === garder)
-		if ((apres?.sessions ?? []).length !== sessions.length) {
+		// Document complet réécrit, comme le fait Payload (resetPassword) : une écriture partielle des colonnes du
+		// compte passe par un INSERT … ON CONFLICT que la colonne email (NOT NULL) refuse.
+		if (apres) {
 			await payload.db.updateOne({
 				collection: 'users',
 				id: c.id,
-				data: { sessions },
+				data: { ...apres, sessions, resetPasswordToken: null, resetPasswordExpiration: null },
 				req,
 				returning: false,
 			})

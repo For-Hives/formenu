@@ -37,10 +37,14 @@ import type {
 } from '../types'
 import {
 	annulerChangementEmail,
-	demanderChangementEmail,
+	type DemandePreparee,
 	type EmailEnAttente,
 	emailEnAttenteDe,
+	envoyerChangementEmail,
+	motDePasseCorrect,
+	preparerChangementEmail,
 	renvoyerConfirmation,
+	type VerifierMotDePasse,
 } from './changement-email'
 import {
 	categorieCourte,
@@ -785,6 +789,9 @@ const REFUS_EMAIL: Record<string, [string, number]> = {
 	prise: ['Cette adresse email ne peut pas être utilisée : choisissez-en une autre.', 400],
 	trop: ["Trop de demandes de changement d'adresse. Réessayez dans une heure.", 429],
 	envoi: ["L'email de confirmation n'a pas pu être envoyé. Réessayez plus tard.", 503],
+	'mot-de-passe-requis': ["Saisissez votre mot de passe actuel pour changer d'adresse email.", 400],
+	'mot-de-passe': ['Le mot de passe actuel est incorrect.', 400],
+	essais: ['Trop de tentatives. Réessayez dans une minute.', 429],
 	aucune: ["Aucune demande de changement d'adresse en cours.", 400],
 }
 
@@ -802,19 +809,33 @@ export const changementEmailEnCours = (ctx: Ctx) => emailEnAttenteDe(ctx.payload
 /**
  * Profil (onglet « Configuration générale ») : nom, prénom, téléphone, photo, et demande de changement d'email.
  * Ni rôle, ni restaurant. Une nouvelle adresse n'est PAS écrite : elle attend la confirmation par le lien envoyé à
- * cette adresse (changement-email.ts). Une adresse refusée (prise, invalide, trop de demandes) refuse tout
- * l'enregistrement, avant toute écriture.
+ * cette adresse (changement-email.ts), et sa demande exige le mot de passe actuel (`currentPassword`). Une adresse
+ * refusée (prise, invalide, trop de demandes, mauvais mot de passe) refuse tout l'enregistrement, avant toute
+ * écriture ; les emails ne partent qu'une fois le reste du profil enregistré.
+ *
+ * `limiteMotDePasse` : limite des essais de mot de passe (par compte, posée par la Server Action).
  */
-export async function majProfil(ctx: Ctx, d: Doc, photo?: Fichier | null): Promise<ProfilEnregistre> {
+export async function majProfil(
+	ctx: Ctx,
+	d: Doc,
+	photo?: Fichier | null,
+	limiteMotDePasse: () => boolean = () => true
+): Promise<ProfilEnregistre> {
 	const data: Doc = {}
 	if ('lastname' in d) data.lastname = chaine(d.lastname, 200)
 	if ('firstname' in d) data.firstname = chaine(d.firstname, 200)
 	if ('phone' in d) data.phoneNumber = chaine(d.phone, 50)
-	let emailEnvoye = false
+	let demande: Extract<DemandePreparee, { statut: 'a-envoyer' }> | null = null
 	if ('email' in d) {
-		const r = await demanderChangementEmail(ctx.payload, ctx.user.id, chaine(d.email, 320) ?? '')
+		const verifier: VerifierMotDePasse = async emailActuel => {
+			const mdp = chaine(d.currentPassword, 200) ?? ''
+			if (!mdp) return 'requis'
+			if (!limiteMotDePasse()) return 'trop'
+			return (await motDePasseCorrect(ctx.payload, ctx.user.id, emailActuel, mdp)) ? 'ok' : 'faux'
+		}
+		const r = await preparerChangementEmail(ctx.payload, ctx.user.id, chaine(d.email, 320) ?? '', verifier)
 		if (!r.ok) refusEmail(r)
-		emailEnvoye = r.statut === 'envoyee'
+		if (r.statut === 'a-envoyer') demande = r
 	}
 	let anciennePhoto: number | null = null
 	if (photo) {
@@ -840,7 +861,13 @@ export async function majProfil(ctx: Ctx, d: Doc, photo?: Fichier | null): Promi
 	if (anciennePhoto !== null && anciennePhoto !== data.profilePicture) {
 		await ctx.payload.delete({ collection: 'avatars', id: anciennePhoto, ...comme(ctx) }).catch(() => {})
 	}
-	return { ...(await moi(ctx)), emailEnAttente: await changementEmailEnCours(ctx), emailEnvoye }
+	// Le profil est enregistré : la demande d'adresse peut partir (avant, un enregistrement refusé laissait les deux
+	// emails partis et la demande posée, avec un message d'erreur à l'écran).
+	if (demande) {
+		const r = await envoyerChangementEmail(ctx.payload, ctx.user.id, demande)
+		if (!r.ok) refusEmail(r)
+	}
+	return { ...(await moi(ctx)), emailEnAttente: await changementEmailEnCours(ctx), emailEnvoye: demande !== null }
 }
 
 /** « Renvoyer l'email » de confirmation de la nouvelle adresse (nouveau lien, limité). */

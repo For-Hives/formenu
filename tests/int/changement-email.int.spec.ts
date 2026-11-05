@@ -23,6 +23,7 @@ import {
 	emailEnAttenteDe,
 	renvoyerConfirmation,
 	type Tenter,
+	type VerifierMotDePasse,
 } from '../../src/lib/gestion/serveur/changement-email'
 import { Limiteur } from '../../src/lib/gestion/serveur/limites'
 import * as ops from '../../src/lib/gestion/serveur/operations'
@@ -34,6 +35,8 @@ const MDP = 'Changement-Email-2026'
 const adresse = (n: string) => `${n}-${SUFFIXE}@changement.formenu.localhost`
 /** Sans limite : chaque test a ses propres comptes, la limite est testée à part. */
 const libre: Tenter = () => true
+/** Mot de passe actuel accepté (sa vérification est testée à part, par le profil). */
+const mdpOk: VerifierMotDePasse = async () => 'ok'
 
 type Email = { to: string; subject: string; html: string }
 const emails = (): Email[] =>
@@ -72,6 +75,8 @@ const brut = async (id: number) =>
 		unknown
 	>
 
+const sessionsDe = async (id: number) => ((await brut(id)).sessions as unknown[] | undefined)?.length ?? 0
+
 const peutSeConnecter = (email: string) =>
 	payload
 		.login({ collection: 'users', data: { email, password: MDP } })
@@ -90,7 +95,7 @@ describe('demande de changement', () => {
 	it('n’écrit pas l’email, garde l’empreinte du jeton (jamais le jeton), prévient les deux adresses', async () => {
 		const u = await nouveauCompte('demande')
 		const nouvelle = adresse('demande-nouvelle')
-		const r = await demanderChangementEmail(payload, u.id, ` ${nouvelle.toUpperCase()} `, libre)
+		const r = await demanderChangementEmail(payload, u.id, ` ${nouvelle.toUpperCase()} `, mdpOk, libre)
 		expect(r).toEqual({ ok: true, statut: 'envoyee' })
 
 		const c = await brut(u.id)
@@ -120,7 +125,12 @@ describe('demande de changement', () => {
 		const u = await nouveauCompte('profil')
 		const ctx = { payload, user: u }
 		const nouvelle = adresse('profil-nouvelle')
-		const r = await ops.majProfil(ctx, { email: nouvelle, firstname: 'Prénom', phone: '0612345678' })
+		const r = await ops.majProfil(ctx, {
+			email: nouvelle,
+			firstname: 'Prénom',
+			phone: '0612345678',
+			currentPassword: MDP,
+		})
 		expect(r.email).toBe(u.email)
 		expect(r.firstname).toBe('Prénom')
 		expect(r.phoneNumber).toBe('0612345678')
@@ -146,7 +156,7 @@ describe('demande de changement', () => {
 		const autre = await nouveauCompte('prise-autre')
 		const avant = emails().length
 		await expect(
-			ops.majProfil({ payload, user: u }, { email: autre.email, firstname: 'Changé' })
+			ops.majProfil({ payload, user: u }, { email: autre.email, firstname: 'Changé', currentPassword: MDP })
 		).rejects.toMatchObject({
 			statut: 400,
 			message: 'Cette adresse email ne peut pas être utilisée : choisissez-en une autre.',
@@ -164,16 +174,89 @@ describe('demande de changement', () => {
 		})
 	})
 
+	it('mot de passe actuel exigé pour une nouvelle adresse : absent ou faux, rien n’est écrit ni envoyé', async () => {
+		const u = await nouveauCompte('mdp')
+		const autre = await nouveauCompte('mdp-autre')
+		const ctx = { payload, user: u }
+		const avant = emails().length
+		await expect(ops.majProfil(ctx, { email: adresse('mdp-nouvelle'), firstname: 'Changé' })).rejects.toMatchObject({
+			statut: 400,
+			message: "Saisissez votre mot de passe actuel pour changer d'adresse email.",
+		})
+		await expect(
+			ops.majProfil(ctx, { email: adresse('mdp-nouvelle'), firstname: 'Changé', currentPassword: 'Faux-2026' })
+		).rejects.toMatchObject({ statut: 400, message: 'Le mot de passe actuel est incorrect.' })
+		// Adresse d'un autre compte avec un mauvais mot de passe : rien n'indique qu'elle est inscrite.
+		await expect(ops.majProfil(ctx, { email: autre.email, currentPassword: 'Faux-2026' })).rejects.toMatchObject({
+			statut: 400,
+			message: 'Le mot de passe actuel est incorrect.',
+		})
+		// Essais limités (par compte dans la Server Action).
+		await expect(
+			ops.majProfil(ctx, { email: adresse('mdp-nouvelle'), currentPassword: MDP }, null, () => false)
+		).rejects.toMatchObject({ statut: 429 })
+		const c = await brut(u.id)
+		expect([c.email, c.firstname, c.emailEnAttente ?? null]).toEqual([u.email, 'mdp', null])
+		expect(emails().length).toBe(avant)
+		// Les essais faux ne verrouillent pas le compte au-delà de la limite de Payload (5) : remis à zéro ici.
+		await payload.update({ collection: 'users', id: u.id, data: { loginAttempts: 0, lockUntil: null } as never, ...o })
+
+		// Bon mot de passe : accepté, et sa vérification ne laisse aucune session ouverte sur le compte.
+		const sessions = await sessionsDe(u.id)
+		const r = await ops.majProfil(ctx, { email: adresse('mdp-nouvelle'), currentPassword: MDP })
+		expect(r.emailEnvoye).toBe(true)
+		expect(await sessionsDe(u.id)).toBe(sessions)
+	})
+
+	it('enregistrement du profil refusé : aucun email ne part, aucune demande n’est posée', async () => {
+		const u = await nouveauCompte('echec')
+		const nouvelle = adresse('echec-nouvelle')
+		const avant = emails().length
+		const texte = Buffer.from('pas une image')
+		await expect(
+			ops.majProfil({ payload, user: u }, { email: nouvelle, currentPassword: MDP }, {
+				data: texte,
+				mimetype: 'text/plain',
+				name: 'pas-une-image.txt',
+				size: texte.length,
+			} as never)
+		).rejects.toBeTruthy()
+		expect((await brut(u.id)).emailEnAttente ?? null).toBeNull()
+		expect(emails().length).toBe(avant)
+	})
+
+	it('adresse déjà inscrite : la réponse compte dans la limite (pas d’énumération sans limite)', async () => {
+		const l = new Limiteur(() => 0)
+		const strict: Tenter = (nom, cle) => l.tenter(nom, cle, { max: 2, fenetreMs: 1000 })
+		const u = await nouveauCompte('enum')
+		const autre = await nouveauCompte('enum-autre')
+		const r1 = await demanderChangementEmail(payload, u.id, autre.email, mdpOk, strict)
+		const r2 = await demanderChangementEmail(payload, u.id, autre.email, mdpOk, strict)
+		expect([r1, r2]).toEqual([
+			{ ok: false, raison: 'prise' },
+			{ ok: false, raison: 'prise' },
+		])
+		// Quota épuisé : même réponse pour une adresse inscrite ou libre.
+		expect(await demanderChangementEmail(payload, u.id, autre.email, mdpOk, strict)).toEqual({
+			ok: false,
+			raison: 'trop',
+		})
+		expect(await demanderChangementEmail(payload, u.id, adresse('enum-libre'), mdpOk, strict)).toEqual({
+			ok: false,
+			raison: 'trop',
+		})
+	})
+
 	it('limite : emails de changement par compte et vers une même adresse', async () => {
 		let t = 0
 		const l = new Limiteur(() => t)
 		const strict: Tenter = (nom, cle) =>
 			l.tenter(nom, cle, nom === 'changementEmail' ? { max: 2, fenetreMs: 1000 } : { max: 10, fenetreMs: 1000 })
 		const u = await nouveauCompte('limite')
-		expect((await demanderChangementEmail(payload, u.id, adresse('limite-1'), strict)).ok).toBe(true)
+		expect((await demanderChangementEmail(payload, u.id, adresse('limite-1'), mdpOk, strict)).ok).toBe(true)
 		expect((await renvoyerConfirmation(payload, u.id, strict)).ok).toBe(true)
 		expect(await renvoyerConfirmation(payload, u.id, strict)).toEqual({ ok: false, raison: 'trop' })
-		expect(await demanderChangementEmail(payload, u.id, adresse('limite-2'), strict)).toEqual({
+		expect(await demanderChangementEmail(payload, u.id, adresse('limite-2'), mdpOk, strict)).toEqual({
 			ok: false,
 			raison: 'trop',
 		})
@@ -184,8 +267,8 @@ describe('demande de changement', () => {
 			nom === 'changementEmailAdresse' ? l.tenter(nom, cle, { max: 1, fenetreMs: 1000 }) : true
 		const v = await nouveauCompte('limite-v')
 		const w = await nouveauCompte('limite-w')
-		expect((await demanderChangementEmail(payload, v.id, adresse('limite-cible'), parAdresse)).ok).toBe(true)
-		expect(await demanderChangementEmail(payload, w.id, adresse('limite-cible'), parAdresse)).toEqual({
+		expect((await demanderChangementEmail(payload, v.id, adresse('limite-cible'), mdpOk, parAdresse)).ok).toBe(true)
+		expect(await demanderChangementEmail(payload, w.id, adresse('limite-cible'), mdpOk, parAdresse)).toEqual({
 			ok: false,
 			raison: 'trop',
 		})
@@ -196,7 +279,7 @@ describe('confirmation', () => {
 	it('applique la nouvelle adresse, vide la demande, garde _verified, n’envoie pas d’autre email ; usage unique', async () => {
 		const u = await nouveauCompte('confirme')
 		const nouvelle = adresse('confirme-nouvelle')
-		await demanderChangementEmail(payload, u.id, nouvelle, libre)
+		await demanderChangementEmail(payload, u.id, nouvelle, mdpOk, libre)
 		const jeton = jetonPour(nouvelle) as string
 		const avant = emails().length
 
@@ -219,13 +302,55 @@ describe('confirmation', () => {
 		expect((await brut(u.id)).email).toBe(nouvelle)
 	})
 
+	it('un lien « mot de passe oublié » envoyé avant la confirmation ne sert plus après', async () => {
+		const u = await nouveauCompte('oubli')
+		const temoin = await nouveauCompte('oubli-temoin')
+		const nouvelle = adresse('oubli-nouvelle')
+		await demanderChangementEmail(payload, u.id, nouvelle, mdpOk, libre)
+		const jetonOubli = await payload.forgotPassword({
+			collection: 'users',
+			data: { email: u.email },
+			disableEmail: true,
+		})
+		const jetonTemoin = await payload.forgotPassword({
+			collection: 'users',
+			data: { email: temoin.email },
+			disableEmail: true,
+		})
+		expect(typeof jetonOubli).toBe('string')
+		expect((await confirmerChangementEmail(payload, jetonPour(nouvelle))).statut).toBe('confirmee')
+
+		const c = await payload.db.findOne<{ id: number; resetPasswordToken?: unknown; resetPasswordExpiration?: unknown }>(
+			{
+				collection: 'users',
+				where: { id: { equals: u.id } },
+			}
+		)
+		expect(c?.resetPasswordToken ?? null).toBeNull()
+		expect(c?.resetPasswordExpiration ?? null).toBeNull()
+		// Témoin : le jeton d'un autre compte, lui, marche toujours (le refus ci-dessous ne vient pas d'ailleurs).
+		await payload.resetPassword({
+			collection: 'users',
+			data: { token: String(jetonTemoin), password: 'Temoin-Nouveau-2026' },
+			overrideAccess: true,
+		})
+		await expect(
+			payload.resetPassword({
+				collection: 'users',
+				data: { token: String(jetonOubli), password: 'Pris-Par-Autrui-2026' },
+				overrideAccess: true,
+			})
+		).rejects.toBeTruthy()
+		expect(await peutSeConnecter(nouvelle)).toBe(true)
+	})
+
 	it('jeton inconnu, mal formé ou absent : invalide', async () => {
 		expect(await confirmerChangementEmail(payload, 'a'.repeat(64))).toEqual({ statut: 'invalide' })
 		expect(await confirmerChangementEmail(payload, 'pas-un-jeton')).toEqual({ statut: 'invalide' })
 		expect(await confirmerChangementEmail(payload, undefined)).toEqual({ statut: 'invalide' })
 		// L'empreinte stockée n'est pas un jeton valable.
 		const u = await nouveauCompte('empreinte')
-		await demanderChangementEmail(payload, u.id, adresse('empreinte-nouvelle'), libre)
+		await demanderChangementEmail(payload, u.id, adresse('empreinte-nouvelle'), mdpOk, libre)
 		const stockee = String((await brut(u.id)).emailEnAttenteJeton)
 		expect(await confirmerChangementEmail(payload, stockee)).toEqual({ statut: 'invalide' })
 	})
@@ -233,7 +358,7 @@ describe('confirmation', () => {
 	it('lien expiré : refusé, la demande est effacée, l’adresse ne change pas', async () => {
 		const u = await nouveauCompte('expire')
 		const nouvelle = adresse('expire-nouvelle')
-		await demanderChangementEmail(payload, u.id, nouvelle, libre)
+		await demanderChangementEmail(payload, u.id, nouvelle, mdpOk, libre)
 		const jeton = jetonPour(nouvelle) as string
 		await payload.update({
 			collection: 'users',
@@ -251,7 +376,7 @@ describe('confirmation', () => {
 	it('adresse prise entre la demande et la confirmation : refus, l’adresse ne change pas', async () => {
 		const u = await nouveauCompte('course')
 		const nouvelle = adresse('course-nouvelle')
-		await demanderChangementEmail(payload, u.id, nouvelle, libre)
+		await demanderChangementEmail(payload, u.id, nouvelle, mdpOk, libre)
 		const jeton = jetonPour(nouvelle) as string
 		const intrus = await payload.create({
 			collection: 'users',
@@ -268,7 +393,7 @@ describe('confirmation', () => {
 	it('annulation : le lien envoyé ne vaut plus rien', async () => {
 		const u = await nouveauCompte('annule')
 		const nouvelle = adresse('annule-nouvelle')
-		await ops.majProfil({ payload, user: u }, { email: nouvelle })
+		await ops.majProfil({ payload, user: u }, { email: nouvelle, currentPassword: MDP })
 		const jeton = jetonPour(nouvelle) as string
 		expect(await ops.annulerConfirmationEmail({ payload, user: u })).toBeNull()
 		expect(await ops.changementEmailEnCours({ payload, user: u })).toBeNull()
@@ -280,7 +405,7 @@ describe('confirmation', () => {
 	it('renvoi : nouveau lien, l’ancien ne vaut plus rien', async () => {
 		const u = await nouveauCompte('renvoi')
 		const nouvelle = adresse('renvoi-nouvelle')
-		await ops.majProfil({ payload, user: u }, { email: nouvelle })
+		await ops.majProfil({ payload, user: u }, { email: nouvelle, currentPassword: MDP })
 		const premier = jetonPour(nouvelle) as string
 		expect((await ops.renvoyerConfirmationEmail({ payload, user: u }))?.email).toBe(nouvelle)
 		const second = jetonPour(nouvelle) as string
@@ -301,7 +426,7 @@ describe('confirmation', () => {
 		expect(moiIci?._sid).toBeTruthy()
 
 		const nouvelle = adresse('sessions-nouvelle')
-		await demanderChangementEmail(payload, u.id, nouvelle, libre)
+		await demanderChangementEmail(payload, u.id, nouvelle, mdpOk, libre)
 		const r = await confirmerChangementEmail(payload, jetonPour(nouvelle), { id: moiIci?.id, sid: moiIci?._sid })
 		expect(r).toMatchObject({ statut: 'confirmee', sessionGardee: true })
 		expect((await lire(ici.token))?.id).toBe(u.id)
@@ -314,7 +439,7 @@ describe('confirmation', () => {
 		const v = await nouveauCompte('sessions-v')
 		const sa = await payload.login({ collection: 'users', data: { email: v.email, password: MDP } })
 		const nouvelleV = adresse('sessions-v-nouvelle')
-		await demanderChangementEmail(payload, v.id, nouvelleV, libre)
+		await demanderChangementEmail(payload, v.id, nouvelleV, mdpOk, libre)
 		expect(
 			await confirmerChangementEmail(payload, jetonPour(nouvelleV), { id: moiIci?.id, sid: moiIci?._sid })
 		).toMatchObject({ statut: 'confirmee', sessionGardee: false })
@@ -366,7 +491,7 @@ describe('champs fermés à l’API', () => {
 	it('ni lus, ni écrits, ni filtrables par l’API ; absents des réponses, même pour le super-admin', async () => {
 		const u = await nouveauCompte('champs')
 		const nouvelle = adresse('champs-nouvelle')
-		await demanderChangementEmail(payload, u.id, nouvelle, libre)
+		await demanderChangementEmail(payload, u.id, nouvelle, mdpOk, libre)
 		const stocke = await brut(u.id)
 
 		const lu = (await payload.findByID({
