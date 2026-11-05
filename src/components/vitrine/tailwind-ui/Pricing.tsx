@@ -23,6 +23,8 @@ export function Pricing() {
 					 * Chaque ligne a été vérifiée contre le code de la v2 (05/11/2026). Ce qui n'existe pas encore porte le
 					 * badge « bientôt » ; aucune limite du nombre de cartes n'est appliquée (toutes les formules sont gratuites).
 					 * Saisonnalité automatique : une carte n'est affichée que dans sa période (src/lib/carte/services/lecture.ts).
+					 * « Support 24/7 » et « Conseil 100 % personnalisé par des experts » retirés (décision d'Andy, 05/11/2026) :
+					 * intenables pour un produit gratuit ; l'aide réelle est le tutoriel intégré et contact@formenu.fr.
 					 */}
 					<Plan
 						name="Commis"
@@ -65,8 +67,6 @@ export function Pricing() {
 							{ texte: 'Accès aux thèmes premium', bientot: true },
 							{ texte: 'Analyse des ventes', bientot: true },
 							{ texte: 'Chatbot pour conseiller les clients', bientot: true },
-							{ texte: 'Support 24/7', bientot: true },
-							{ texte: 'Conseil 100\u00A0% personnalisé par des experts', bientot: true },
 							{ texte: 'Statistiques poussées sur les comportements des clients', bientot: true },
 						]}
 					/>

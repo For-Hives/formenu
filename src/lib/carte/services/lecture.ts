@@ -40,13 +40,34 @@ export const LISTE_PUBLIQUE: Where = {
 	and: [{ activated: { equals: true } }, { or: [{ isDemo: { equals: true } }, { listePublique: { equals: true } }] }],
 }
 
-export async function lireRestaurants(p: Payload) {
-	const { docs } = await p.find({
+/**
+ * Restaurants de la liste publique qui ont aujourd'hui au moins une carte à montrer : un restaurant dont toutes les
+ * cartes sont désactivées ou hors de leur période (ou qui n'en a aucune) afficherait une page vide, il est retiré de
+ * la liste comme du plan du site (décision d'Andy du 05/11/2026). Sa page reste ouverte à son adresse (QR codes).
+ */
+export async function lireRestaurants(p: Payload, maintenant: Date = new Date()) {
+	const { docs: candidats } = await p.find({
 		collection: 'companies',
 		where: LISTE_PUBLIQUE,
 		sort: 'id',
 		...PUBLIC,
 	})
+	const { docs: cartes } = candidats.length
+		? await p.find({
+				collection: 'menus',
+				where: {
+					and: [{ company: { in: candidats.map(c => c.id) } }, { activated: { equals: true } }],
+				},
+				select: { company: true, availableFrom: true, availableTo: true },
+				...PUBLIC,
+			})
+		: { docs: [] as Menu[] }
+	const avecCarte = new Set(
+		cartes
+			.filter(m => carteDisponible(m, maintenant))
+			.map(m => (typeof m.company === 'object' && m.company ? m.company.id : m.company))
+	)
+	const docs = candidats.filter(c => avecCarte.has(c.id))
 	const medias = await lireMedias(
 		p,
 		docs.flatMap((company: Company) => idsMedias({ company }))

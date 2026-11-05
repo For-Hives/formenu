@@ -1,6 +1,7 @@
 /**
  * Décisions du 03/11/2026 : lien « Créer un compte » sur la page de connexion ; l'accueil de la carte ne liste
- * que le restaurant de démo et les restaurants qui l'acceptent (onglet « Mon restaurant » du profil).
+ * que le restaurant de démo et les restaurants qui l'acceptent (onglet « Mon restaurant » du profil). Décision du
+ * 05/11/2026 : un restaurant sans carte disponible aujourd'hui n'est pas listé.
  */
 import { expect, type Page, test } from '@playwright/test'
 
@@ -61,11 +62,26 @@ test('un restaurant en ligne n’apparaît dans la liste publique qu’avec son 
 	await page.getByRole('tab', { name: 'Mon restaurant' }).click()
 	await expect(caseListe).toBeChecked()
 
+	// Accord donné, mais aucune carte disponible (décision du 05/11/2026) : sa page serait vide, il reste absent.
+	await listeDeLaCarte(carte)
+	await expect(carte.getByText(nom)).toHaveCount(0)
+
+	// Une carte créée puis activée : le restaurant apparaît dans la liste.
+	await page.goto('/admin/cartes/nouvelle')
+	await page.getByLabel('Titre de la carte').fill('Carte E2E')
+	await page.getByLabel('Description de la carte').fill('Carte de la liste publique')
+	await page.getByRole('button', { name: 'Créer la carte' }).click()
+	await page.waitForURL(/\/admin\/cartes\/\d+\/modifier$/, { timeout: 30_000 })
+	await action(page, () => page.locator('main label:has(input[role="switch"])').first().click())
+
 	await listeDeLaCarte(carte)
 	await expect(carte.getByRole('link', { name: nom })).toBeVisible()
 	await expect(carte.getByRole('link', { name: nom })).toHaveAttribute('href', `/${slug}`)
 
 	// Accord retiré : la carte reste ouverte, le restaurant quitte la liste.
+	await page.goto('/admin/profil')
+	await page.getByRole('tab', { name: 'Mon restaurant' }).click()
+	await expect(caseListe).toBeChecked()
 	await caseListe.uncheck()
 	await action(page, () => page.getByRole('button', { name: 'Enregistrer les changements' }).click())
 	await expect(page.getByText('Choix enregistré')).toBeVisible()

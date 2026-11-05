@@ -36,6 +36,12 @@ afterEach(async () => {
 		...o,
 	})
 	await payload.update({ collection: 'companies', id: m.A.company, data: { listePublique: false }, ...o })
+	await payload.update({
+		collection: 'menus',
+		id: m.B.menu,
+		data: { activated: true, availableFrom: null, availableTo: null },
+		...o,
+	})
 })
 
 describe('accueil de la carte', () => {
@@ -63,6 +69,36 @@ describe('accueil de la carte', () => {
 			...o,
 		})
 		expect(await slugsListes()).toEqual(['le-cormoran-bleu', 'restaurant-b'])
+	})
+
+	it('sans carte disponible aujourd’hui : absent de la liste, toujours ouvert à son adresse', async () => {
+		await payload.update({
+			collection: 'companies',
+			id: m.B.company,
+			data: { activated: true, listePublique: true },
+			...o,
+		})
+		// Sa seule carte désactivée.
+		await payload.update({ collection: 'menus', id: m.B.menu, data: { activated: false }, ...o })
+		expect(await slugsListes()).toEqual(['le-cormoran-bleu'])
+		expect(await idDuSlug(payload, 'restaurant-b')).toBe(m.B.company)
+
+		// Activée, mais hors de ses dates (jours inclus, heure de Paris).
+		await payload.update({
+			collection: 'menus',
+			id: m.B.menu,
+			data: { activated: true, availableFrom: '2026-12-01T12:00:00.000Z', availableTo: '2026-12-31T12:00:00.000Z' },
+			...o,
+		})
+		const avant = new Date('2026-11-30T22:59:00Z') // 23 h 59 le 30 novembre à Paris
+		const premierJour = new Date('2026-11-30T23:00:00Z') // minuit le 1er décembre à Paris
+		const apres = new Date('2027-01-01T00:00:00Z') // 1 h le 1er janvier à Paris
+		const slugs = async (maintenant: Date) =>
+			(await lireRestaurants(payload, maintenant)).map((r: { slug: string }) => r.slug)
+		expect(await slugs(avant)).toEqual(['le-cormoran-bleu'])
+		expect(await slugs(premierJour)).toEqual(['le-cormoran-bleu', 'restaurant-b'])
+		expect(await slugs(new Date('2026-12-31T22:59:00Z'))).toEqual(['le-cormoran-bleu', 'restaurant-b'])
+		expect(await slugs(apres)).toEqual(['le-cormoran-bleu'])
 	})
 
 	it('accord sans être en ligne : toujours absent', async () => {
