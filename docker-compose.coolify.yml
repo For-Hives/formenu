@@ -25,7 +25,7 @@ services:
       # 1 en production seulement (formenu.fr, app.formenu.fr) : robots.txt ouvert et sitemap.xml. Sinon tout est noindex.
       FORMENU_INDEXABLE: ${FORMENU_INDEXABLE:-0}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
-      EMAIL_FROM_ADDRESS: ${EMAIL_FROM_ADDRESS:-ne-pas-repondre@andy-cinquin.com}
+      EMAIL_FROM_ADDRESS: ${EMAIL_FROM_ADDRESS:-no-reply@andy-cinquin.com}
       # Stockage S3 (R2) obligatoire : les médias du seed y sont envoyés (docs/deploiement-coolify.md §3 et §5).
       S3_BUCKET: ${S3_BUCKET:?S3_BUCKET}
       S3_ENDPOINT: ${S3_ENDPOINT:?S3_ENDPOINT}

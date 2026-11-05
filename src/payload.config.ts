@@ -40,7 +40,7 @@ const boiteEmails = process.env.FORMENU_BOITE_EMAILS
 /** Emails en développement : écrits dans le journal du serveur, jamais envoyés. */
 const emailConsole: EmailAdapter = ({ payload }) => ({
 	name: 'console-formenu',
-	defaultFromAddress: 'ne-pas-repondre@formenu.localhost',
+	defaultFromAddress: 'no-reply@formenu.localhost',
 	defaultFromName: 'ForMenu',
 	sendEmail: async message => {
 		payload.logger.info({ msg: `[email non envoyé] à ${String(message.to)} : ${message.subject}` })
@@ -63,7 +63,7 @@ const emailConsole: EmailAdapter = ({ payload }) => ({
 const email = process.env.RESEND_API_KEY
 	? resendAdapter({
 			apiKey: process.env.RESEND_API_KEY,
-			defaultFromAddress: process.env.EMAIL_FROM_ADDRESS || 'ne-pas-repondre@andy-cinquin.com',
+			defaultFromAddress: process.env.EMAIL_FROM_ADDRESS || 'no-reply@andy-cinquin.com',
 			defaultFromName: 'ForMenu',
 		})
 	: emailConsole
