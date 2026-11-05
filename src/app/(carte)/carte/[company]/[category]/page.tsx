@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
@@ -15,16 +16,24 @@ import {
 	getPreviousCategoryInfos,
 } from '@/lib/carte/services/getData'
 import type { ParamsCategorie } from '@/lib/carte/types'
+import { descriptionRestaurant, imageRestaurant, metaPage, texteBrut, titreRestaurant } from '@/lib/seo'
 
-export async function generateMetadata({ params }: { params: ParamsCategorie }) {
+export async function generateMetadata({ params }: { params: ParamsCategorie }): Promise<Metadata> {
 	const { category, company } = await params
 	const section = await getCurrentCategoryInfos(category, company)
-	const restaurant = await getAllData_FromCompany(company)
+	const r = await getAllData_FromCompany(company)
 	if (!section) return {}
-	return {
+	const nom = r?.name || r?.metadata_title || r?.home_title || company
+	return metaPage({
+		titre: `${section.name ? `${section.name} — ` : ''}${titreRestaurant(nom)}`,
+		// Section en tête : chaque section a sa propre description (sinon toutes celles d'un restaurant sont identiques).
+		description: texteBrut(
+			`${section.name ? `${section.name} : ` : ''}${descriptionRestaurant(nom, r?.metadata_description, r?.home_subtitle)}`
+		),
 		// Adresse propre à la section : `/<slug>/<id>` sur le domaine de la carte (metadataBase du layout racine).
-		alternates: { canonical: `/${encodeURIComponent(restaurant?.slug || company)}/${section.id}` },
-	}
+		chemin: `/${encodeURIComponent(r?.slug || company)}/${section.id}`,
+		...imageRestaurant(r, nom),
+	})
 }
 
 export default async function Page({ params }: { params: ParamsCategorie }) {

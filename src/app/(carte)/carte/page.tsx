@@ -4,8 +4,9 @@ import { CompaniesLinksComponents } from '@/components/carte/CompaniesLinks.comp
 import { LanguageSwitchComponents } from '@/components/carte/LanguageSwitch.components'
 import { WrapNextUiProviders } from '@/lib/carte/providers/WrapNextUiProvider'
 import { getAllContentWebsite } from '@/lib/carte/services/getData'
+import { DESCRIPTION_CARTE, metaPage, TITRE_CARTE } from '@/lib/seo'
 
-export const metadata = { alternates: { canonical: '/' } }
+export const metadata = metaPage({ titre: TITRE_CARTE, description: DESCRIPTION_CARTE, chemin: '/' })
 
 export default async function Page() {
 	const content_website = await getAllContentWebsite()

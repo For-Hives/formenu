@@ -8,8 +8,20 @@ export const Site: GlobalConfig = {
 	label: 'Accueil de la carte',
 	access: { read: toutLeMonde, update: superAdminSeulement },
 	fields: [
-		{ name: 'metadataTitle', label: 'Titre (métadonnées)', type: 'text' },
-		{ name: 'metadataDescription', label: 'Description (métadonnées)', type: 'text' },
+		{
+			name: 'metadataTitle',
+			label: 'Titre (métadonnées)',
+			type: 'text',
+			// Depuis le 05/11/2026, le titre et la description de app.formenu.fr sont fixés dans src/lib/seo.ts.
+			admin: { description: 'Non utilisé : titre et description de la page fixés par le code (src/lib/seo.ts).' },
+		},
+		{
+			name: 'metadataDescription',
+			label: 'Description (métadonnées)',
+			type: 'text',
+			// Depuis le 05/11/2026, le titre et la description de app.formenu.fr sont fixés dans src/lib/seo.ts.
+			admin: { description: 'Non utilisé : titre et description de la page fixés par le code (src/lib/seo.ts).' },
+		},
 		{ name: 'homeTitle', label: 'Titre', type: 'text' },
 		{ name: 'homeSubtitle', label: 'Sous-titre', type: 'text' },
 		{ name: 'homeImage', label: 'Logo', type: 'upload', relationTo: 'media' },

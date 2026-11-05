@@ -1,12 +1,19 @@
 // 404 de toute URL inconnue (option experimental.globalNotFound : il n'y a pas de layout racine commun).
 // Rendu identique à la 404 de l'ancienne vitrine (page _error par défaut de Next en Pages Router,
 // dans le _document de la vitrine) : même DOM, mêmes styles en ligne, même feuille.
+import type { Metadata } from 'next'
 import type { CSSProperties } from 'react'
 import Document, { viewport } from '@/components/vitrine/Document'
+import { ICONES, SITE } from '@/lib/seo'
 
 export { viewport }
 
-export const metadata = { title: '404: This page could not be found' }
+// Titre en français (Next pose lui-même le noindex d'une 404) ; le corps reste celui de l'ancienne vitrine.
+export const metadata: Metadata = {
+	metadataBase: new URL(SITE),
+	title: 'Page introuvable (404) | ForMenu',
+	...ICONES,
+}
 
 const styles: Record<string, CSSProperties> = {
 	error: {

@@ -1,6 +1,9 @@
 {
-	"name": "",
-	"short_name": "",
+	"name": "ForMenu",
+	"short_name": "ForMenu",
+	"description": "La carte digitale gratuite et open source pour les restaurants.",
+	"lang": "fr",
+	"start_url": "/",
 	"icons": [
 		{
 			"src": "/android-chrome-192x192.png",

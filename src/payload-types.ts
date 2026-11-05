@@ -783,7 +783,13 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface Site {
   id: number;
+  /**
+   * Non utilisé : titre et description de la page fixés par le code (src/lib/seo.ts).
+   */
   metadataTitle?: string | null;
+  /**
+   * Non utilisé : titre et description de la page fixés par le code (src/lib/seo.ts).
+   */
   metadataDescription?: string | null;
   homeTitle?: string | null;
   homeSubtitle?: string | null;

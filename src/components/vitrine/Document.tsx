@@ -8,6 +8,7 @@ import '@/styles/vitrine.css'
 
 import Script from 'next/script'
 import type { ReactNode } from 'react'
+import { VIEWPORT } from '@/lib/seo'
 import PolyfillFocusVisible from './PolyfillFocusVisible'
 
 /**
@@ -21,7 +22,7 @@ export function idGtm(): string | null {
 	return /^GTM-[A-Z0-9]+$/.test(id) ? id : null
 }
 
-export const viewport = { width: 'device-width', initialScale: 1 }
+export const viewport = VIEWPORT
 
 export default function Document({ children }: { children: ReactNode }) {
 	const gtm = idGtm()

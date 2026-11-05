@@ -2,12 +2,14 @@ import Link from 'next/link'
 
 import { idGtm } from '@/components/vitrine/Document'
 import { PageTexte } from '@/components/vitrine/PageTexte'
+import { metaPage } from '@/lib/seo'
 
-export const metadata = {
-	title: { absolute: 'Mentions légales - ForMenu' },
-	description: 'Mentions légales du site ForMenu (formenu.fr et app.formenu.fr).',
-	alternates: { canonical: 'https://formenu.fr/mentions-legales' },
-}
+export const metadata = metaPage({
+	titre: 'Mentions légales de ForMenu',
+	description:
+		'Mentions légales de ForMenu (formenu.fr et app.formenu.fr) : éditeur, hébergement, stockage des données en Europe, propriété intellectuelle et contact.',
+	chemin: '/mentions-legales',
+})
 
 /*
  * Mêmes informations que les mentions légales des autres sites d'Andy de la même pile (my-makeup.fr, même serveur

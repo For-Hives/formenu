@@ -2,11 +2,12 @@
 // Mêmes polices, même feuille et mêmes attributs que src/app/layout.js de l'ancienne carte.
 import '@/styles/carte.css'
 
+import type { Metadata } from 'next'
 import { Fraunces, Lato } from 'next/font/google'
 import Script from 'next/script'
 import type { AvecEnfants } from '@/lib/carte/types'
 import { baseCarte } from '@/lib/gestion/lienCarte'
-import { payload } from '@/lib/payload'
+import { DESCRIPTION_CARTE, ICONES, IMAGE_OG, NOM, TITRE_CARTE, VIEWPORT } from '@/lib/seo'
 
 // La carte lit la base à chaque requête : une modification dans l'admin est visible sans redéploiement.
 export const dynamic = 'force-dynamic'
@@ -28,16 +29,21 @@ const fraunces = Fraunces({
 	style: ['normal'],
 })
 
-export async function generateMetadata() {
-	const site = await (await payload()).findGlobal({ slug: 'site', depth: 0 }).catch(() => null)
+// Valeurs par défaut du domaine de la carte. Pas de canonique ni d'og:url ici : chaque page pose les siens (une
+// canonique posée dans ce layout était héritée par toutes les cartes et sections).
+export function generateMetadata(): Metadata {
 	return {
-		title: site?.metadataTitle || 'ForMenu la carte digitale pour les restaurateurs',
-		description: site?.metadataDescription || "La carte qui s'adapte réellement à votre restaurant",
-		// Domaine de la carte configuré (app.formenu.fr en production). Chaque page pose sa propre adresse canonique :
-		// l'ancienne `canonical: '/'` posée ici était héritée par toutes les cartes et sections.
+		title: TITRE_CARTE,
+		description: DESCRIPTION_CARTE,
+		// Domaine de la carte configuré (app.formenu.fr en production), lu à chaque requête.
 		metadataBase: new URL(baseCarte()),
+		...ICONES,
+		openGraph: { type: 'website', locale: 'fr_FR', siteName: NOM, images: [IMAGE_OG] },
+		twitter: { card: 'summary_large_image', images: [IMAGE_OG] },
 	}
 }
+
+export const viewport = VIEWPORT
 
 export default function RootLayout({ children }: AvecEnfants) {
 	return (

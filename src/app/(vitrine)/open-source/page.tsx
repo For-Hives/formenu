@@ -1,15 +1,16 @@
 import Link from 'next/link'
 
 import { PageTexte } from '@/components/vitrine/PageTexte'
+import { metaPage } from '@/lib/seo'
 
 const DEPOT = 'https://github.com/For-Hives/formenu'
 
-export const metadata = {
-	title: { absolute: 'ForMenu est gratuit et open source' },
+export const metadata = metaPage({
+	titre: 'ForMenu est gratuit et open source (licence MIT)',
 	description:
-		'ForMenu, la carte de restaurant en ligne, est gratuit et open source (licence MIT) : carte publique, administration et vitrine dans un seul dépôt.',
-	alternates: { canonical: 'https://formenu.fr/open-source' },
-}
+		'ForMenu, la carte digitale des restaurants, est gratuit et open source sous licence MIT : carte publique, administration et site réunis dans un seul dépôt.',
+	chemin: '/open-source',
+})
 
 export default function OpenSource() {
 	return (

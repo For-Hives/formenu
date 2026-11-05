@@ -9,18 +9,19 @@ import plat from '@/images/vitrine/demo/plat.webp'
 import reglagesCarte from '@/images/vitrine/demo/reglages-carte.webp'
 import tableauDeBord from '@/images/vitrine/demo/tableau-de-bord.webp'
 import { payload } from '@/lib/payload'
+import { metaPage } from '@/lib/seo'
 
 // Le restaurant de démonstration est lu à chaque requête (aucune base n'est nécessaire au build).
 export const dynamic = 'force-dynamic'
 
 const DEMO_PAR_DEFAUT = { slug: 'le-cormoran-bleu', nom: 'Le Cormoran Bleu' }
 
-export const metadata = {
-	title: { absolute: 'Démonstration de ForMenu' },
+export const metadata = metaPage({
+	titre: 'Démo de ForMenu : la carte du restaurant Le Cormoran Bleu',
 	description:
-		"Essayez ForMenu : la carte en ligne d'un restaurant de démonstration fictif, et l'administration des restaurateurs en images. Gratuit et open source.",
-	alternates: { canonical: 'https://formenu.fr/demo' },
-}
+		"Essayez ForMenu sur la carte du Cormoran Bleu, restaurant fictif : plats, allergènes et régimes, QR code et l'administration en images. Gratuit et open source.",
+	chemin: '/demo',
+})
 
 /** Slug et nom du restaurant de démonstration activé (lecture avec les droits du public), ou ceux du seed. */
 async function laDemo(): Promise<{ slug: string; nom: string }> {

@@ -7,20 +7,21 @@ import { Footer } from '@/components/vitrine/tailwind-ui/Footer'
 import { Header } from '@/components/vitrine/tailwind-ui/Header'
 import { InstagramIcon, LinkedInIcon } from '@/components/vitrine/tailwind-ui/SocialIcons'
 import { payload } from '@/lib/payload'
+import { metaPage } from '@/lib/seo'
 import { lireArticles } from '@/lib/vitrine/blog'
 import { convertToStringDate } from '@/lib/vitrine/utils'
 
 // Lu à chaque requête, comme l'ancien getServerSideProps : un article publié dans /cms apparaît aussitôt.
 export const dynamic = 'force-dynamic'
 
-const TITRE = 'ForMenu le menu numérique qui va révolutionner votre restaurant'
+const TITRE = 'Le blog de ForMenu, la carte digitale gratuite et open source'
 
-export const metadata = {
-	title: { absolute: TITRE },
+export const metadata = metaPage({
+	titre: 'Blog ForMenu : nouveautés, conseils et coulisses du projet',
 	description:
-		"ForMenu est l'application révolutionnaire pour votre carte de restaurant qui vous permet de créer une expérience unique pour vos clients.",
-	alternates: { canonical: 'https://formenu.fr/blog' },
-}
+		'Les nouvelles de ForMenu, la carte digitale gratuite et open source des restaurants : lancement de la v2, conseils pour votre carte, coulisses du projet.',
+	chemin: '/blog',
+})
 
 /**
  * Blog page

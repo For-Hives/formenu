@@ -1,21 +1,23 @@
+import type { Metadata } from 'next'
 import Image from 'next/image'
 import { CardBackgroundComponents } from '@/components/carte/Background/CardBackground.components'
 import { PanierDuRestaurantComponents } from '@/components/carte/ShoppingCartComponents/PanierDuRestaurant.components'
 import { get_data_dishes, getAllData_FromCompany } from '@/lib/carte/services/getData'
 import type { AvecEnfants, ParamsRestaurant } from '@/lib/carte/types'
+import { descriptionRestaurant, imageRestaurant, metaPage, titreRestaurant } from '@/lib/seo'
 
-export async function generateMetadata({ params }: { params: ParamsRestaurant }) {
-	// fetch data
+export async function generateMetadata({ params }: { params: ParamsRestaurant }): Promise<Metadata> {
 	const { company } = await params
-	const content_website_from_company = await getAllData_FromCompany(company)
-
-	return {
-		title: content_website_from_company?.metadata_title || 'ForMenu la carte digitale pour les restaurateurs',
-		description:
-			content_website_from_company?.metadata_description || "La carte qui s'adapte réellement à votre restaurant",
-		// Adresse publique de la carte du restaurant (`/<slug>` sur le domaine de la carte, voir metadataBase).
-		alternates: { canonical: `/${encodeURIComponent(content_website_from_company?.slug || company)}` },
-	}
+	const r = await getAllData_FromCompany(company)
+	const nom = r?.name || r?.metadata_title || r?.home_title || company
+	return metaPage({
+		titre: titreRestaurant(nom),
+		description: descriptionRestaurant(nom, r?.metadata_description, r?.home_subtitle),
+		// Adresse publique de la carte du restaurant (`/<slug>` sur le domaine de la carte, voir metadataBase), même
+		// quand la page est servie par `/carte/<slug>` sur le site principal (restaurant de démo compris).
+		chemin: `/${encodeURIComponent(r?.slug || company)}`,
+		...imageRestaurant(r, nom),
+	})
 }
 
 /*

@@ -4,10 +4,12 @@
 import '@/styles/gestion.css'
 import 'react-toastify/dist/ReactToastify.css'
 
+import type { Metadata } from 'next'
 import { Kanit, Playpen_Sans } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { StoreProvider } from '@/lib/gestion/providers/StoreProvider'
 import WrapNextUiProvider from '@/lib/gestion/providers/WrapNextUiProvider'
+import { ICONES, IMAGE_OG, NOM, SITE, VIEWPORT } from '@/lib/seo'
 
 const kanit = Kanit({
 	weight: ['100', '300', '400', '700', '900'],
@@ -26,13 +28,18 @@ const playpen_sans = Playpen_Sans({
 // Chaque page de l'admin relit la session : rien n'est pré-rendu au build (aucune base ni secret à ce moment-là).
 export const dynamic = 'force-dynamic'
 
-export const metadata = {
+export const metadata: Metadata = {
 	title: 'Administration - ForMenu',
 	description: "L'administration de ForMenu",
-	metadataBase: new URL('https://formenu.fr/admin'),
-	alternates: { canonical: '/' },
+	// Pas de canonique : l'admin n'est pas indexée (l'ancienne `canonical: '/'` désignait l'accueil de formenu.fr).
+	metadataBase: new URL(SITE),
 	robots: { index: false, follow: false },
+	...ICONES,
+	openGraph: { type: 'website', locale: 'fr_FR', siteName: NOM, images: [IMAGE_OG] },
+	twitter: { card: 'summary_large_image', images: [IMAGE_OG] },
 }
+
+export const viewport = VIEWPORT
 
 export default function RootLayout({ children }: { children: ReactNode }) {
 	return (
