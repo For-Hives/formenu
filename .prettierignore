@@ -1,8 +1,0 @@
-package-lock.json
-pnpm-lock.yaml
-yarn.lock
-.next/
-out/
-build/
-coverage/
-node_modules/

@@ -1,0 +1,90 @@
+# ForMenu v2 en production sur Coolify : l'application et sa base Postgres neuve (la base Strapi n'est pas réutilisée).
+# Coolify remplit les variables ${…} depuis l'onglet « Environment Variables » de la ressource : AUCUNE valeur ici.
+# Voir docs/deploiement-coolify.md (variables, domaines, emails, retour arrière).
+services:
+  formenu:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_URL: ${NEXT_PUBLIC_URL:-https://app.formenu.fr}
+        NEXT_PUBLIC_URL_ALT: ${NEXT_PUBLIC_URL_ALT:-https://app.formenu.fr}
+        NEXT_PUBLIC_GTM_ID: ${NEXT_PUBLIC_GTM_ID:-}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-formenu}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-formenu}
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?PAYLOAD_SECRET}
+      SERVER_URL: ${SERVER_URL:-https://formenu.fr}
+      CARTE_HOSTS: ${CARTE_HOSTS:-app.formenu.fr}
+      FORMENU_URL_CARTE: ${FORMENU_URL_CARTE:-https://app.formenu.fr}
+      FORMENU_ORIGINES: ${FORMENU_ORIGINES:-https://app.formenu.fr}
+      FORMENU_ENTETE_IP: ${FORMENU_ENTETE_IP:-x-real-ip}
+      # 1 en production seulement (formenu.fr, app.formenu.fr) : robots.txt ouvert et sitemap.xml. Sinon tout est noindex.
+      FORMENU_INDEXABLE: ${FORMENU_INDEXABLE:-0}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM_ADDRESS: ${EMAIL_FROM_ADDRESS:-ne-pas-repondre@andy-cinquin.com}
+      # Stockage S3 (R2) obligatoire : les médias du seed y sont envoyés (docs/deploiement-coolify.md §3 et §5).
+      S3_BUCKET: ${S3_BUCKET:?S3_BUCKET}
+      S3_ENDPOINT: ${S3_ENDPOINT:?S3_ENDPOINT}
+      S3_REGION: ${S3_REGION:-auto}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?S3_ACCESS_KEY_ID}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?S3_SECRET_ACCESS_KEY}
+    volumes:
+      - formenu-fichiers:/data
+    expose:
+      - '3000'
+  # Seed ponctuel (super-admin et restaurant de démo, docs/deploiement-coolify.md §5), sans ouvrir la base sur Internet :
+  # il tourne dans le réseau du compose, depuis l'étape de build de l'image (sources et tsx), une fois l'app en bonne
+  # santé (migrations appliquées). Il ne fait rien tant que FORMENU_SEED ne vaut pas 1.
+  seed:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: build
+      args:
+        NEXT_PUBLIC_URL: ${NEXT_PUBLIC_URL:-https://app.formenu.fr}
+        NEXT_PUBLIC_URL_ALT: ${NEXT_PUBLIC_URL_ALT:-https://app.formenu.fr}
+        NEXT_PUBLIC_GTM_ID: ${NEXT_PUBLIC_GTM_ID:-}
+    restart: 'no'
+    depends_on:
+      formenu:
+        condition: service_healthy
+    environment:
+      FORMENU_SEED: ${FORMENU_SEED:-0}
+      FORMENU_DB_PUSH: '0'
+      DATABASE_URL: postgres://${POSTGRES_USER:-formenu}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-formenu}
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?PAYLOAD_SECRET}
+      SERVER_URL: ${SERVER_URL:-https://formenu.fr}
+      S3_BUCKET: ${S3_BUCKET:?S3_BUCKET}
+      S3_ENDPOINT: ${S3_ENDPOINT:?S3_ENDPOINT}
+      S3_REGION: ${S3_REGION:-auto}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?S3_ACCESS_KEY_ID}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?S3_SECRET_ACCESS_KEY}
+      FORMENU_SUPERADMIN_EMAIL: ${FORMENU_SUPERADMIN_EMAIL:-}
+      FORMENU_SUPERADMIN_PASSWORD: ${FORMENU_SUPERADMIN_PASSWORD:-}
+      FORMENU_DEMO_EMAIL: ${FORMENU_DEMO_EMAIL:-}
+      FORMENU_DEMO_PASSWORD: ${FORMENU_DEMO_PASSWORD:-}
+    command:
+      - sh
+      - -c
+      - 'if [ "$$FORMENU_SEED" = 1 ]; then exec npm run seed -- --production; fi; echo "seed non lancé (FORMENU_SEED différent de 1)"'
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-formenu}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-formenu}
+    volumes:
+      - formenu-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+volumes:
+  formenu-db:
+  formenu-fichiers:

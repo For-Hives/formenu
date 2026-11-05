@@ -1,0 +1,52 @@
+[
+	{
+		"selecteur": "[data-slot=\"cursor\"]",
+		"methode": "cacher",
+		"pages": [
+			"admin-plats-modale",
+			"admin-plats-ajout",
+			"admin-plats-confirmation",
+			"admin-ingredients-modale",
+			"admin-ingredients-ajout",
+			"admin-ingredients-confirmation"
+		],
+		"tailles": [
+			"telephone"
+		],
+		"raison": "Curseur de pagination NextUI (36 x 36 px) sous le fond de la modale, tout en bas de la vue de 844 px (y 801 à 837). DOM identique d'un passage à l'autre, mais Chromium peint ou non ce calque transformé hors de la vue (une fois sur deux sous charge). Caché seulement sur téléphone et seulement quand une modale le recouvre ; il reste capturé sur les listes."
+	},
+	{
+		"selecteur": "#pricing section > p.order-first",
+		"methode": "cacher",
+		"cibles": [
+			"vitrine",
+			"v2-vitrine"
+		],
+		"raison": "Écart voulu (lot L5). Les deux lignes de prix des trois formules : « 59.99€ » et « /mois » dans l'ancienne vitrine, « 0 € » avec l'ancien prix barré puis « Gratuit et open source (MIT) » dans la v2. Même hauteur de ligne de chaque côté. La règle s'applique aux deux cibles (référence recapturée avec elle) pour prouver que tout le reste est identique ; une capture --sans-masques montre l'écart réel."
+	},
+	{
+		"selecteur": "footer nav[aria-label=\"quick links\"]",
+		"methode": "cacher",
+		"cibles": [
+			"vitrine",
+			"v2-vitrine"
+		],
+		"raison": "Écart voulu (lot L5). Liens du pied de page : le programme d'apport d'affaires sort de la navigation (ForMenu est gratuit), remplacé par « Open source » et « Légal » (mentions légales), plus courts à eux deux que l’ancien lien. Même hauteur aux trois tailles (mesurée sur l'ancienne vitrine : 64, 32 et 32 px). La règle s'applique aux deux cibles ; --sans-masques montre l'écart réel."
+	},
+	{
+		"selecteur": "footer > div > div.border-t",
+		"methode": "cacher",
+		"pages": [
+			"vitrine-blog"
+		],
+		"tailles": [
+			"bureau",
+			"tablette"
+		],
+		"cibles": [
+			"vitrine",
+			"v2-vitrine"
+		],
+		"raison": "Conséquence de l'écart voulu du pied de page (lot L5), sur /blog seulement : ce pied de page est centré et prend la largeur de ses liens (flex justify-center). Les nouveaux liens sont 34 px plus étroits, la ligne de séparation raccourcit d'autant et le copyright glisse de 17 px vers la gauche, en bureau et tablette (mesuré sur l'ancienne vitrine). La ligne du copyright est cachée des deux côtés ; --sans-masques montre l'écart réel."
+	}
+]

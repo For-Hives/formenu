@@ -1,0 +1,18 @@
+# Jamais dans le contexte de build : secrets locaux, sorties, dépendances, fichiers envoyés, captures.
+.env
+.env.*
+!.env.example
+.git
+node_modules
+.next
+media
+avatars
+seed/medias-cache
+.tests-fichiers
+tests/visual/**/node_modules
+tests/visual/**/sortie
+tests/visual/**/etat-admin*.json
+tests/visual/**/journaux
+tests/e2e/.sortie
+*.tsbuildinfo
+*.log

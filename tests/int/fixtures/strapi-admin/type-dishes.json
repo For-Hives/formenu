@@ -1,0 +1,66 @@
+{
+  "data": [
+    {
+      "id": 3,
+      "attributes": {
+        "color": "red-500",
+        "createdAt": "2023-09-19T10:25:17.548Z",
+        "updatedAt": "2024-02-20T09:32:34.208Z",
+        "name": "viande"
+      }
+    },
+    {
+      "id": 5,
+      "attributes": {
+        "color": "slate-900",
+        "createdAt": "2024-02-13T10:36:03.981Z",
+        "updatedAt": "2024-02-20T09:32:40.959Z",
+        "name": "par défaut"
+      }
+    },
+    {
+      "id": 2,
+      "attributes": {
+        "color": "cyan-500",
+        "createdAt": "2023-09-17T13:59:25.270Z",
+        "updatedAt": "2024-02-20T09:32:45.569Z",
+        "name": "poisson"
+      }
+    },
+    {
+      "id": 4,
+      "attributes": {
+        "color": "yellow-500",
+        "createdAt": "2023-09-19T11:20:13.588Z",
+        "updatedAt": "2024-02-20T09:32:59.769Z",
+        "name": "œufs"
+      }
+    },
+    {
+      "id": 9001,
+      "attributes": {
+        "color": "pink-500",
+        "createdAt": "2024-03-04T09:50:00.000Z",
+        "updatedAt": "2024-03-04T09:50:00.000Z",
+        "name": "dessert"
+      }
+    },
+    {
+      "id": 9002,
+      "attributes": {
+        "color": "teal-600",
+        "createdAt": "2024-03-04T09:51:00.000Z",
+        "updatedAt": "2024-03-04T09:51:00.000Z",
+        "name": "végétarien"
+      }
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "page": 1,
+      "pageSize": 25,
+      "pageCount": 1,
+      "total": 6
+    }
+  }
+}

@@ -4,92 +4,118 @@
 
 ![img.png](img.png)
 
-> **(api github project : https://github.com/For-Hives/api-formenu)**
+> **Branche `v2` : migration en cours.** ForMenu passe de quatre dépôts (carte, admin, API Strapi, vitrine) à **une seule
+> application Next.js 16 + Payload CMS 3**, gratuite et open source. Le suivi est dans la PR « v2 » de ce dépôt.
 
-## How to run ??
+## Lancer la v2 en local
 
-> **(use pnpm // npm // yarn but don't push the lock file)**
+Prérequis : Node `^22.23.4` ou `>=24.22.1` (épinglé pour Volta dans `package.json`), Docker.
 
-#### _dev_
-
-```
-git clone
--> add .env file
--> add .env file in .bruno folder
-npm install
-npm run dev
-npm run build
+```sh
+docker compose up -d            # Postgres de développement sur 127.0.0.1:5563
+cp .env.example .env.local      # puis remplir PAYLOAD_SECRET et les comptes du seed (jamais committé)
+npm install                     # si sharp tente une compilation : SHARP_IGNORE_GLOBAL_LIBVIPS=1 npm install
+npm run seed                    # restaurant de démo fictif « Le Cormoran Bleu », super-admin, restaurateur de démo
+npm run dev                     # http://localhost:3360 (même port que SERVER_URL)
 ```
 
-## Tech stack 💻
+| Adresse | Contenu |
+|---|---|
+| `/` | vitrine (formenu.fr) |
+| `/carte/...` ou `app.localhost:<port>/<slug>` | carte publique (app.formenu.fr) |
+| `/demo` | page de démonstration publique (carte du restaurant de démo, captures de l'admin) |
+| `/admin` | administration des restaurateurs |
+| `/admin/inscription` | inscription libre : email, mot de passe, nom du restaurant |
+| `/cms` | Payload, réservé au super-admin |
+| `/api` | API REST de Payload (contrôle d'accès par restaurant) |
 
-That is the list of technologies that ForMenu use.
+## Organisation
 
-> **Front**
->
-> > - [NextJs (ReactJS)](https://nextjs.org/)
-> > - [TailwindCSS](https://tailwindcss.com/)
-> > - [TailwindUI](https://tailwindui.com/)
-> > - [NextUI](https://nextui.org/)
-> > - [HeadlessUI](https://headlessui.com/)
-> > - [Prettier](https://prettier.io/)
-> > - [Bruno](https://github.com/usebruno/bruno)
-> > - [EsLint](https://eslint.org/)
-> > - [Husky](https://typicode.github.io/husky/#/)
-> > - [FuseJS](https://www.fusejs.io/)
-> > - [Zustand](https://docs.pmnd.rs/zustand/getting-started/introduction)
->
-> **CI/CD**
->
-> > - GitHub CI
-> > - [Renovate](https://www.mend.io/renovate/)
+- `src/app/(vitrine)`, `(carte)`, `(gestion)`, `(payload)` : un layout racine par ancienne application, avec ses polices et
+  sa feuille (`src/styles/*.css`, chacune avec sa configuration Tailwind 3 par `@config`). `src/app/global-not-found.tsx` : 404.
+- `src/proxy.ts` : réécriture `app.formenu.fr/<slug>` → `/carte/<slug>` (URL et QR codes inchangés), protection de `/admin`,
+  anciennes URL `/auth/*`. Slugs réservés : `src/lib/slugs.ts` (routes et entrées de `public/`, `npm run slugs:reserves`).
+- `src/payload/` : collections, cloisonnement par restaurant (`acces.ts`, `cloisonnement.ts`). Un restaurateur ne lit et
+  n'écrit que chez lui ; le restaurant d'un document est imposé côté serveur ; aucune donnée de compte n'est publique.
+- `src/migrations/` : migrations Postgres (`npx payload migrate` en production ; en développement le schéma est poussé).
+- `seed/demo/donnees.json` : le jeu de démo, extrait de l'ancienne base Strapi par `npm run seed:extraire` (lecture seule,
+  aucun compte). `npm run seed` le recrée avec les mêmes ids (URL de catégorie imprimées en QR codes) et les mêmes dates ;
+  les médias sont recopiés depuis leurs URL publiques R2 et vérifiés par empreinte (`seed/demo/medias.sha256.json`).
+  Relancé, il ne recrée que le restaurant de démo : types de plat et médias communs (dont se servent les autres
+  restaurants) sont mis à jour sans être supprimés. En production : `npm run seed -- --production` avec les `S3_*` de
+  l'application (voir `docs/deploiement-coolify.md` §5).
+- Carte publique (lot L4) : `src/app/(carte)/carte/` (routes), `src/components/carte/` (composants recopiés à l'identique
+  de l'ancienne carte), `src/lib/carte/` (stores, données fixes, lecture). `lecture.ts` lit Payload avec les droits du
+  public (aucun jeton) ; `payloadVersStrapi.ts` reconstruit la réponse de l'ancienne API, qui passe par les mêmes mappers
+  en liste blanche (`menuMappers.ts`). Les médias sont servis par la même origine (`/api/media/file/...`).
+- Admin des restaurateurs (lots L6-L7) : `src/app/(gestion)/admin/` (pages), `src/components/gestion/` (composants
+  recopiés de l'ancien admin, et `Cartes/` pour la gestion des cartes), `src/lib/gestion/`. Plus de jeton dans le
+  navigateur : la session est le cookie HTTP-only de Payload, relu par chaque page et chaque Server Action
+  (`actions.ts`) ; les opérations (`serveur/operations.ts`) appellent l'API locale avec `{ user, overrideAccess: false }`
+  et rendent le format de l'ancienne API (`serveur/strapi.ts`, liste blanche). Variable du seed : `FORMENU_DEMO_USERNAME`
+  (« Bonjour … » de la page de connexion).
+- Cadre de l'admin (04/11/2026) : `src/components/gestion/Cadre/CadreAdmin.component.tsx` sur chaque page connectée
+  (barre latérale à partir de `lg`, barre du haut et menu en dessous ; liens dans `src/lib/gestion/navigation.ts`).
+  Tutoriel : `/admin/tutoriel`, visite guidée (`src/components/gestion/Tutoriel/`) dont les chapitres et les étapes
+  sont dans `src/lib/gestion/tutoriel/chapitres.ts` ; les éléments expliqués portent un attribut `data-tuto`
+  (vérifié par `tests/int/tutoriel.int.spec.ts`). Progression gardée par compte dans le navigateur (localStorage).
+- Comptes (lot L8) : `src/lib/gestion/serveur/compte.ts` (inscription en une transaction : restaurant hors ligne +
+  compte restaurateur non vérifié ; confirmation de l'email, qui met le restaurant en ligne ; mot de passe oublié),
+  `src/lib/gestion/actions-compte.ts` (Server Actions), `src/lib/gestion/serveur/limites.ts` (limites de tentatives
+  par IP, en mémoire), `src/payload/emails.ts` (emails en français, liens vers `/admin/verification` et
+  `/admin/reinitialiser`). Pages : `/admin/inscription`, `/admin/verification`, `/admin/mot-de-passe-oublie`,
+  `/admin/reinitialiser`, dans la mise en page de la connexion. Les routes REST de Payload `first-register`,
+  `forgot-password`, `reset-password` et `verify` sont fermées dans la collection `Users` (routes 404 déclarées avant
+  celles de Payload, garde `beforeOperation`), chemins encodés compris ; `src/proxy.ts` n'est qu'un renfort.
+- Liste publique de app.formenu.fr (03/11/2026) : l'accueil de la carte ne liste que le restaurant de démo et les
+  restaurants en ligne dont le restaurateur l'a accepté (champ `listePublique` de `companies`, faux par défaut, onglet
+  « Mon restaurant » du profil ; seuls le restaurateur du restaurant et le super-admin le changent). Un restaurant non
+  listé garde sa carte à son adresse (QR codes). Migration `20261103_171551_liste_publique`.
+- Emails : sans `RESEND_API_KEY`, ils sont écrits dans le journal du serveur (jamais envoyés). En production, Resend
+  depuis `ne-pas-repondre@andy-cinquin.com` (domaine déjà vérifié), voir [docs/deploiement-coolify.md](docs/deploiement-coolify.md).
+- Démo (lot L9) : `src/app/(vitrine)/demo/page.tsx`, captures de l'admin dans `src/images/vitrine/demo/` (refaites par
+  `node scripts/demo/captures-admin.mjs` avec le compte de test au nom fictif de `scripts/e2e/compte-test.ts`).
+- `tests/int/` : tests d'intégration (base `formenu_test` dédiée). `tests/visual/legacy/` : référence au pixel près des
+  anciennes applications et comparaison de la v2.
+- Code (lot L13) : TypeScript strict dans tout `src/` (`allowJs: false`), sauf `src/app/(payload)/cms/importMap.js`,
+  généré par Payload (ses types sont dans `importMap.d.ts`). Les scripts Node autonomes (`scripts/*.mjs`,
+  `tests/visual/legacy/*.mjs`) restent en JavaScript. Biome 2 (`biome.json`, mêmes réglages que Taverne et Isabelle)
+  remplace ESLint et Prettier.
 
-> **Backend**
->
-> > - [Strapi](https://strapi.io/)
-> > - [PostgreSQL](https://www.postgresql.org/)
-> > - [Minio](https://min.io/)
+## Vérifier
 
-> **Serveur**
->
-> > - [Coolify](https://coolify.io/)
-> > - VPS Linux (Debian)
-> > - [Docker](https://www.docker.com/)
-> > - [Fail2Ban](https://www.fail2ban.org/wiki/index.php/Main_Page)
-> > - [LetsEncrypt](https://letsencrypt.org/)
-> > - [UFW](https://doc.ubuntu-fr.org/ufw)
-> > - [DNS (OVH / CloudFlare)](https://cloudflare.com/)
+```sh
+npm run typecheck && npm run lint                  # tsc (strict) et Biome, sans rien modifier
+npm run check                                      # Biome : formate, trie les imports, corrige ce qui est sûr
+npm run test:int                                   # API locale : cloisonnement, seed, routage
+npm run build                                      # puis scripts/verifier-fuites.mjs : aucun secret dans .next/static
+# API REST et /cms, serveur lancé sur la base de test :
+DATABASE_URL=…/formenu_test FORMENU_FICHIERS=.tests-fichiers SERVER_URL=http://127.0.0.1:3361 npx next start -p 3361 &
+FORMENU_TEST_URL=http://127.0.0.1:3361 npm run test:int
+# Pixels et isolation des feuilles (voir tests/visual/legacy/README.md) :
+cd tests/visual/legacy && node v2-isolation-css.mjs http://127.0.0.1:3360
+```
 
-> **Monitoring**
->
-> > - [NetData](https://www.netdata.cloud/)
-> > - [BetterUptime](https://betteruptime.com/)
+## Tests de bout en bout (Playwright)
 
-> **Tools**
->
-> > - [OpenCommit](https://github.com/di-sukharev/opencommit) // Tool for commit messages in GitKraken
-> > - [Git Kraken](https://www.gitkraken.com/)
-> > - [IntelliJ](https://www.jetbrains.com/idea/)
-> > - [Wakatime](https://wakatime.com/)
-> > - [GitHub Copilot](https://copilot.github.com/)
-> > - [ChatGPT](https://chat.openai.com/)
-> > - [Syncthings](https://syncthing.net/)
-> > - [TinyPNG](https://tinypng.com/)
-> > - [cwebp](https://developers.google.com/speed/webp/docs/cwebp)
-> > - [PowerToys](https://learn.microsoft.com/en-us/windows/powertoys/)
-> > - Google suit
-> > - [Insomnia](https://insomnia.rest/) // [Bruno](https://github.com/usebruno/bruno)
-> > - [TMUX](https://tmuxcheatsheet.com/)
-> > - [Discord](https://discord.com/)
+```sh
+npm run build                 # une fois
+npx playwright install chromium
+npm run test:e2e              # base formenu_e2e recréée (scripts/e2e/preparer.sh) et serveur dédié sur :3361
+```
 
-> **Design**
->
-> > - [Adobe Photoshop](https://www.adobe.com/products/photoshop.html)
-> > - [Adobe Illustrator](https://www.adobe.com/products/illustrator.html)
-> > - [Adobe Firefly](https://www.adobe.com/sensei/generative-ai/firefly.html)
-> > - [Figma](https://www.figma.com/)
-> > - [MidJourney](https://midjourney.com/)
+Parcours couverts (`tests/e2e/`) : carte publique (QR codes, plat déplié, panier, page « perdu »), inscription,
+email de confirmation (lu dans une boîte locale, `FORMENU_BOITE_EMAILS`), confirmation, connexion, cloisonnement,
+mot de passe oublié, limite de tentatives (6e inscription en une minute refusée), gestion d'une carte de bout en bout
+(catégories, sous-catégories, trois plats, ordre, activation, carte publique, suppression), page `/demo`.
+Le compte de test (`FORMENU_E2E_EMAIL`, `FORMENU_E2E_PASSWORD`) est créé dans `.env.local` s'il manque, jamais affiché.
+
+## Déployer
+
+Image `Dockerfile` (sortie standalone, migrations au démarrage), `docker-compose.coolify.yml` (application + Postgres)
+et la procédure : [docs/deploiement-coolify.md](docs/deploiement-coolify.md). Le `docker-compose.yml` reste le Postgres
+de développement.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Any component derived from Tailwind UI stays under the Tailwind UI license, not MIT.
+MIT, see [LICENSE](LICENSE), with one exception: the website sections derived from the Tailwind UI templates (Salient and Spotlight) live in [`src/components/vitrine/tailwind-ui/`](src/components/vitrine/tailwind-ui/) and stay under the Tailwind UI license ([`licenses/tailwind-ui.md`](licenses/tailwind-ui.md)), not MIT. Reusing them outside ForMenu requires your own Tailwind UI license.
