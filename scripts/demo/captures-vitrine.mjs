@@ -467,7 +467,7 @@ const ARGUMENTS = [
 <div class="tache" style="width:900px;height:900px;right:-520px;top:1150px"></div>
 <div class="tache" style="width:800px;height:700px;left:-440px;bottom:-300px"></div>
 ${blocs}
-<footer><b>Gratuit et open source</b> · formenu.fr</footer>
+<footer><b>ForMenu</b> · formenu.fr</footer>
 </body></html>`
 	const c = await navigateur.newContext({ viewport: { width: 1748, height: 2480 }, deviceScaleFactor: 1 })
 	// Google Fonts seulement, pour Lexend et Inter (polices de la vitrine) : rien d'autre ne sort de la machine.

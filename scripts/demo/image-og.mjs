@@ -7,8 +7,8 @@
  *   node scripts/demo/image-og.mjs
  *
  * Aucun serveur nécessaire. Seules les polices Google Fonts (Lexend, Inter) sont chargées : rien d'autre ne sort de
- * la machine. Écrit public/images/og-formenu-v2.png (nom nouveau : les réseaux gardent en cache l'ancienne image
- * og-formenu.png). L'adresse de l'image est dans src/lib/seo.ts (IMAGE_OG).
+ * la machine. Écrit public/images/og-formenu-v3.png (nom nouveau : les réseaux gardent en cache les anciennes images
+ * og-formenu.png et og-formenu-v3.png, qui parlaient d'open source). L'adresse de l'image est dans src/lib/seo.ts (IMAGE_OG).
  */
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -18,7 +18,7 @@ import { chromium } from '@playwright/test'
 import sharp from 'sharp'
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
-const SORTIE = path.join(RACINE, 'public/images/og-formenu-v2.png')
+const SORTIE = path.join(RACINE, 'public/images/og-formenu-v3.png')
 const LARGEUR = 1200
 const HAUTEUR = 630
 
@@ -54,11 +54,11 @@ const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <div class="tache" style="width:520px;height:460px;left:-300px;bottom:-280px"></div>
 <div class="texte">
 	<div class="marque"><img src="data:image/svg+xml;base64,${logo}" alt=""><span>For<b>Me</b>nu</span></div>
-	<h1>La carte digitale<br><em>gratuite et open&nbsp;source</em><br>pour les restaurants</h1>
+	<h1>La carte <em>digitale</em><br>pour les<br>restaurants</h1>
 	<p>QR code, allergènes et régimes, mise à jour instantanée,<br>tutoriel guidé.</p>
 </div>
 <div class="pied">
-	<span class="pastille"><b>Gratuit</b> · licence MIT</span>
+	<span class="pastille"><b>Démo</b> publique</span>
 	<span class="pastille">formenu.fr</span>
 </div>
 <img class="illustration" src="data:image/png;base64,${illustration}" alt="">
@@ -86,7 +86,7 @@ try {
 	await sharp(png).png({ compressionLevel: 9, palette: false }).toFile(SORTIE)
 	const { width, height } = await sharp(SORTIE).metadata()
 	if (width !== LARGEUR || height !== HAUTEUR) throw new Error(`image OG : ${width} × ${height}`)
-	console.log(`ok public/images/og-formenu-v2.png (${width} × ${height})`)
+	console.log(`ok public/images/og-formenu-v3.png (${width} × ${height})`)
 } finally {
 	await navigateur.close()
 }

@@ -135,10 +135,14 @@ describe('seed du restaurant de démo', () => {
 		}
 	})
 
-	it('articles de blog publiés, Markdown inchangé', async () => {
+	it('articles de blog publiés (hors brouillons), Markdown inchangé', async () => {
 		const { docs } = await payload.find({ collection: 'blog-articles', ...o, overrideAccess: false })
-		expect(docs.map(a => a.slug).sort()).toEqual(d.blogArticles.map(a => a.slug).sort())
-		for (const a of d.blogArticles) expect(docs.find(x => x.slug === a.slug)!.content).toBe(a.content)
+		const publies = d.blogArticles.filter(a => a.statut !== 'draft')
+		expect(docs.map(a => a.slug).sort()).toEqual(publies.map(a => a.slug).sort())
+		for (const a of publies) expect(docs.find(x => x.slug === a.slug)!.content).toBe(a.content)
+		const brouillons = await payload.find({ collection: 'blog-articles', ...o, overrideAccess: true, draft: true })
+		for (const a of d.blogArticles.filter(x => x.statut === 'draft'))
+			expect(brouillons.docs.find(x => x.slug === a.slug)?._status).toBe('draft')
 	})
 
 	it('les séquences sont recalées : une nouvelle catégorie ne reprend aucun id existant', async () => {
