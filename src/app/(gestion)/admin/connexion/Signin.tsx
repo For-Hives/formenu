@@ -18,9 +18,11 @@ import { ICONE_ATTENTION, ICONE_SALUT } from '@/lib/gestion/icones-toast'
 
 const schema = zod
 	.object({
-		email: zod.string({ required_error: 'Email est requis' }).email('Email invalide'),
+		email: zod
+			.string({ error: probleme => (probleme.input === undefined ? 'Email est requis' : undefined) })
+			.email('Email invalide'),
 		password: zod
-			.string({ required_error: 'Mot de passe est requis' })
+			.string({ error: probleme => (probleme.input === undefined ? 'Mot de passe est requis' : undefined) })
 			.regex(
 				/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/gm,
 				'Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial'
