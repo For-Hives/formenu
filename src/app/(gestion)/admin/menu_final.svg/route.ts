@@ -1,11 +1,13 @@
 import logo from '@/images/gestion/menu_final.svg'
 
 /**
- * Logo de l'admin. Dans l'ancien admin, /menu_final.svg passait par le middleware d'authentification :
- * sans session, la requête était renvoyée vers la connexion et l'image restait cassée (page de connexion,
- * en prod comme dans la référence L1). Depuis le 04/11/2026, ce chemin exact est libre dans src/proxy.ts
- * (RESSOURCES_ADMIN_PUBLIQUES) : le logo s'affiche aussi sur les pages publiques de l'admin.
+ * Ancienne adresse du logo de l'admin (/admin/menu_final.svg), gardée pour les liens et favoris existants : la page
+ * de connexion, la Nav et les pages de compte importent désormais le logo (servi par /_next/static).
+ *
+ * Renvoi avec une adresse RELATIVE : derrière le proxy de Coolify, `req.url` vaut http://0.0.0.0:3000/...
+ * (adresse d'écoute du serveur, pas celle du visiteur) et `new URL(logo.src, req.url)` envoyait le navigateur vers
+ * https://0.0.0.0:3000/_next/static/... (image cassée sur beta.formenu.fr, 05/11/2026).
  */
-export function GET(req: Request) {
-	return Response.redirect(new URL(logo.src, req.url), 307)
+export function GET() {
+	return new Response(null, { status: 307, headers: { Location: logo.src } })
 }

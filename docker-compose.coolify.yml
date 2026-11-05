@@ -9,6 +9,7 @@ services:
       args:
         NEXT_PUBLIC_URL: ${NEXT_PUBLIC_URL:-https://app.formenu.fr}
         NEXT_PUBLIC_URL_ALT: ${NEXT_PUBLIC_URL_ALT:-https://app.formenu.fr}
+        NEXT_PUBLIC_GTM_ID: ${NEXT_PUBLIC_GTM_ID:-}
     restart: unless-stopped
     depends_on:
       db:
@@ -21,6 +22,8 @@ services:
       FORMENU_URL_CARTE: ${FORMENU_URL_CARTE:-https://app.formenu.fr}
       FORMENU_ORIGINES: ${FORMENU_ORIGINES:-https://app.formenu.fr}
       FORMENU_ENTETE_IP: ${FORMENU_ENTETE_IP:-x-real-ip}
+      # 1 en production seulement (formenu.fr, app.formenu.fr) : robots.txt ouvert et sitemap.xml. Sinon tout est noindex.
+      FORMENU_INDEXABLE: ${FORMENU_INDEXABLE:-0}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       EMAIL_FROM_ADDRESS: ${EMAIL_FROM_ADDRESS:-ne-pas-repondre@andy-cinquin.com}
       # Stockage S3 (R2) obligatoire : les médias du seed y sont envoyés (docs/deploiement-coolify.md §3 et §5).
@@ -44,6 +47,7 @@ services:
       args:
         NEXT_PUBLIC_URL: ${NEXT_PUBLIC_URL:-https://app.formenu.fr}
         NEXT_PUBLIC_URL_ALT: ${NEXT_PUBLIC_URL_ALT:-https://app.formenu.fr}
+        NEXT_PUBLIC_GTM_ID: ${NEXT_PUBLIC_GTM_ID:-}
     restart: 'no'
     depends_on:
       formenu:

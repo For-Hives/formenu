@@ -24,16 +24,19 @@ test('carte du restaurant, catégorie imprimée en QR code, plat déplié, panie
 		.first()
 		.evaluate(e => (e as HTMLButtonElement).click())
 	await expect(page.locator('a[href="/le-cormoran-bleu/cart"]')).toContainText('1')
-	// Le panier vit dans la page (store) : on y va par le lien de la barre, sans recharger.
 	await page.locator('a[href="/le-cormoran-bleu/cart"]').first().click()
 	await page.waitForURL(`${RESTO}/cart`)
 	await expect(page.getByText('Plateau du Mousse').first()).toBeVisible()
+	// Le panier est gardé dans l'onglet (sessionStorage, par restaurant) : un rechargement ne le vide plus.
+	await page.reload()
+	await expect(page.getByRole('heading', { name: 'Les plats dans votre panier (1)' })).toBeVisible()
+	await expect(page.getByText('Plateau du Mousse').first()).toBeVisible()
 })
 
-// La page est envoyée en flux (layout dynamique) : le statut HTTP est déjà parti quand notFound() est rendu.
-test('catégorie inconnue et restaurant inconnu : page « perdu »', async ({ page }) => {
-	await page.goto(`${RESTO}/999999`)
+// Sans loading.tsx dans la carte, notFound() est rendu avant l'envoi de l'en-tête : vrai statut 404.
+test('catégorie inconnue et restaurant inconnu : page « perdu », statut 404', async ({ page }) => {
+	expect((await page.goto(`${RESTO}/999999`))?.status()).toBe(404)
 	await expect(page.getByRole('heading', { name: 'Vous êtes perdu ?' })).toBeVisible()
-	await page.goto(`${CARTE}/restaurant-qui-n-existe-pas`)
+	expect((await page.goto(`${CARTE}/restaurant-qui-n-existe-pas`))?.status()).toBe(404)
 	await expect(page.getByRole('heading', { name: 'Vous êtes perdu ?' })).toBeVisible()
 })

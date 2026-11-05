@@ -1,5 +1,5 @@
 /**
- * Proxy (ex-middleware) de ForMenu v2. Trois rôles :
+ * Proxy (ex-middleware) de ForMenu v2. Ses rôles :
  *
  * 1. Réécriture par hôte. Sur l'hôte de la carte (app.formenu.fr), `/<slug>/...` est servi par
  *    `/carte/<slug>/...` : les URL publiques et les QR codes imprimés ne changent pas.
@@ -11,9 +11,14 @@
  * 4. Fermeture des routes REST de Payload pour le mot de passe oublié, la réinitialisation et la
  *    vérification d'email : ces parcours passent par les pages de l'admin et leurs Server Actions,
  *    limitées en nombre de tentatives (lot L8).
+ * 5. Sur l'hôte de la carte, /admin et /cms sont renvoyés vers le site principal (SERVER_URL) : l'admin n'a qu'une
+ *    adresse, celle de ses cookies de session (05/11/2026 ; avant, app-beta.formenu.fr/admin servait l'admin).
+ * 6. Hors production (FORMENU_INDEXABLE absente, src/lib/indexation.ts), en-tête `X-Robots-Tag: noindex` sur toutes
+ *    les réponses qui passent ici. Lu à l'exécution : les en-têtes de next.config sont figés au build.
  */
 import { type NextRequest, NextResponse } from 'next/server'
 
+import { siteIndexable, X_ROBOTS_NOINDEX } from './lib/indexation'
 import { ANCIENS_SLUGS, SLUGS_RESERVES } from './lib/slugs'
 
 const HOTES_CARTE = (process.env.CARTE_HOSTS || 'app.formenu.fr,app-beta.formenu.fr,app.localhost')
@@ -109,11 +114,50 @@ export function estRouteCompteFermee(chemin: string): boolean {
 	)
 }
 
+/**
+ * Adresse de l'admin ou du CMS sur le site principal pour une requête reçue sur l'hôte de la carte (voir 5.), ou
+ * null. `/api` n'est jamais renvoyé : la carte y lit ses images (/api/media/file/...). Pas de renvoi si SERVER_URL
+ * est absente, illisible ou elle-même un hôte de carte (boucle).
+ *
+ * Pas de renvoi non plus vers une adresse locale (localhost, 127.0.0.1…, développement et tests) : Next rend relatif
+ * (`/admin`) un renvoi vers sa propre adresse d'écoute, que le navigateur suivrait sur l'hôte de la carte, en boucle.
+ * Derrière Coolify, l'adresse d'écoute (0.0.0.0:3000) n'est jamais SERVER_URL.
+ */
+export function adresseHorsCarte(
+	chemin: string,
+	recherche: string,
+	hote: string | null,
+	serveur: string | undefined = process.env.SERVER_URL
+): string | null {
+	if (!estHoteCarte(hote) || !/^\/(admin|cms)(\/|$)/i.test(chemin) || !serveur) return null
+	let base: URL
+	try {
+		base = new URL(serveur)
+	} catch {
+		return null
+	}
+	if (!/^https?:$/.test(base.protocol) || estHoteCarte(base.host)) return null
+	if (/^(localhost|127(\.\d+){3}|0\.0\.0\.0|\[::1?\])$/i.test(base.hostname)) return null
+	return `${base.origin}${chemin}${recherche}`
+}
+
+/** Réponse finale : `X-Robots-Tag: noindex` hors production (voir 6.). */
+function finir(res: NextResponse): NextResponse {
+	if (!siteIndexable()) res.headers.set('X-Robots-Tag', X_ROBOTS_NOINDEX)
+	return res
+}
+
 export function proxy(req: NextRequest) {
+	return finir(aiguiller(req))
+}
+
+function aiguiller(req: NextRequest): NextResponse {
 	const { pathname, search } = req.nextUrl
 
 	if (estRouteCompteFermee(pathname)) return new NextResponse(null, { status: 404 })
-	// L'API et /cms n'entrent ici que pour le contrôle ci-dessus.
+	const horsCarte = adresseHorsCarte(pathname, search, req.headers.get('host'))
+	if (horsCarte) return NextResponse.redirect(horsCarte, 307)
+	// L'API et /cms n'entrent ici que pour les contrôles ci-dessus (et l'en-tête de 6.).
 	if (/^\/(api|cms)(\/|$)/.test(pathname)) return NextResponse.next()
 
 	const ancienne = ANCIENNES_URL[pathname]
@@ -150,6 +194,6 @@ export function proxy(req: NextRequest) {
 
 export const config = {
 	// Tout sauf les ressources de Next. L'API des comptes et /cms ne passent que par le contrôle des routes fermées
-	// (`:path*` couvre aussi les segments encodés).
-	matcher: ['/((?!_next/|api/|cms(?:/|$)).*)', '/api/users/:path*', '/cms/:path*'],
+	// (`:path*` couvre aussi les segments encodés) ; les médias, pour l'en-tête X-Robots-Tag de la préproduction.
+	matcher: ['/((?!_next/|api/|cms(?:/|$)).*)', '/api/users/:path*', '/api/media/:path*', '/cms/:path*'],
 }

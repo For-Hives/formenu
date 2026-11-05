@@ -8,6 +8,8 @@ export function ButtonFilterComponents({ content_website_from_company }: AvecRes
 
 	return (
 		<button
+			type="button"
+			aria-label={'Rechercher, filtrer et trier les plats'}
 			className={`btn-nav border-${content_website_from_company?.color ?? 'blue'}-950`}
 			onClick={() => {
 				toggleFilterModal()

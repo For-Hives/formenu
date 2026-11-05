@@ -4,6 +4,7 @@ import LiensNavComponent from '@/components/gestion/Nav/LiensNav.component'
 import LogoutButtonComponent from '@/components/gestion/Nav/LogoutButton.component'
 import NavMobileComponent from '@/components/gestion/Nav/NavMobile.component'
 import ProfilComponent, { type ProfilNav } from '@/components/gestion/Nav/Profil.component'
+import logoForMenu from '@/images/gestion/menu_final.svg'
 import type { LogoDuRestaurant } from '@/lib/gestion/serveur/operations'
 
 /** Logo du restaurant (onglet « Mon restaurant » du profil), sinon celui de ForMenu. */
@@ -34,7 +35,7 @@ export function LogoNav({ logo, taille, testId }: { logo: LogoDuRestaurant; tail
 					{logo.nom && <span className="line-clamp-2 text-sm font-medium text-white">{logo.nom}</span>}
 				</>
 			) : (
-				<Image alt="Logo ForMenu" width={taille - 6} height={taille - 6} src="/admin/menu_final.svg" />
+				<Image alt="Logo ForMenu" width={taille - 6} height={taille - 6} src={logoForMenu} />
 			)}
 		</Link>
 	)

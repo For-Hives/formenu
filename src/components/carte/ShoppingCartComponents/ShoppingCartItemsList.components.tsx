@@ -54,6 +54,12 @@ export function ShoppingCartItemsListComponents({
 											}
 										>
 											<button
+												type="button"
+												aria-label={
+													item?.quantity === 1
+														? `Retirer « ${itemInfo(item?.id)?.name ?? 'ce plat'} » du panier`
+														: `Enlever un « ${itemInfo(item?.id)?.name ?? 'plat'} »`
+												}
 												className={
 													'flex h-full items-center justify-center rounded-l-lg bg-gray-200/50 px-3 py-2 text-xs'
 												}
@@ -81,6 +87,8 @@ export function ShoppingCartItemsListComponents({
 												</p>
 											</div>
 											<button
+												type="button"
+												aria-label={`Ajouter un « ${itemInfo(item?.id)?.name ?? 'plat'} »`}
 												className={
 													'flex h-full items-center justify-center rounded-r-lg bg-gray-200/50 px-3 py-2 text-xs'
 												}

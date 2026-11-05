@@ -8,6 +8,8 @@ export function ShoppingCartButtonClearComponents({ content_website_from_company
 
 	return (
 		<button
+			type="button"
+			aria-label={'Vider le panier'}
 			className={`btn-nav relative z-30 border-${content_website_from_company?.color ?? 'blue'}-950`}
 			onClick={() => resetCart()}
 		>

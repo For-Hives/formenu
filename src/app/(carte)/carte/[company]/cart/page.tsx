@@ -3,6 +3,9 @@ import { ShoppingCartItemsListComponents } from '@/components/carte/ShoppingCart
 import { get_data_dishes, getAllData_FromCompany } from '@/lib/carte/services/getData'
 import type { ParamsRestaurant } from '@/lib/carte/types'
 
+// Le panier d'un client n'a rien à faire dans un moteur de recherche (adresse canonique : la carte, voir le layout).
+export const metadata = { robots: { index: false, follow: true } }
+
 export default async function Page({ params }: { params: ParamsRestaurant }) {
 	const { company } = await params
 	const content_website_from_company = await getAllData_FromCompany(company)

@@ -21,4 +21,6 @@ export const fuze_config = {
 	includeScore: true,
 	useExtendedSearch: true,
 	shouldSort: true,
+	// « huitres » trouve « Huîtres » : les clients tapent rarement les accents sur un téléphone.
+	ignoreDiacritics: true,
 }

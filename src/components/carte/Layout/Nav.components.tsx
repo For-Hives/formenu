@@ -41,7 +41,11 @@ export async function NavComponents({
 								classNames={`!h-[15px] !w-[15px] bg-${content_website_from_company?.color ?? 'blue'}-950`}
 							/>
 						</BackToPreviousComponents>
-						<Link className={`btn-nav border-${content_website_from_company?.color ?? 'blue'}-950`} href={'/'}>
+						<Link
+							className={`btn-nav border-${content_website_from_company?.color ?? 'blue'}-950`}
+							href={'/'}
+							aria-label={'Accueil : tous les restaurants'}
+						>
 							<CustomSvgComponents
 								url={'/icons/back.svg'}
 								classNames={`!h-[15px] !w-[15px] bg-${content_website_from_company?.color ?? 'blue'}-950`}
@@ -91,6 +95,8 @@ export async function NavComponents({
 																	: `btn-nav border-${content_website_from_company?.color ?? 'blue'}-950`
 															}`}
 															href={`/${company_slug}/${record.id.toString()}`}
+															aria-label={record.name ?? 'Section'}
+															aria-current={selected_category.toString() === record.id.toString() ? 'page' : undefined}
 														>
 															{/* Catégorie sans icône (possible depuis l'admin, lot L7) : pas de masque, plus de plantage. */}
 															{record.icon?.url && (

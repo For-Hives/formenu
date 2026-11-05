@@ -16,6 +16,7 @@ export default function BackToPreviousComponents({
 		<button
 			type="button"
 			onClick={() => router.back()}
+			aria-label={children ? content : undefined}
 			className={
 				className ??
 				`flex items-center justify-center rounded-lg border border-${

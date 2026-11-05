@@ -17,6 +17,8 @@ export function AllergenButtonComponents({
 	const isSelected = selectedAllergens?.includes(allergen.key)
 	return (
 		<button
+			type="button"
+			aria-pressed={isSelected}
 			className={`${
 				isSelected ? `diet-button-selected bg-${content_website_from_company?.color ?? 'blue'}-950` : 'diet-button'
 			} relative`}
@@ -25,9 +27,9 @@ export function AllergenButtonComponents({
 			}}
 		>
 			{allergen.src ? (
-				<Image src={allergen.src} width={20} height={20} alt={allergen.key} />
+				<Image src={allergen.src} width={20} height={20} alt={`Sans ${allergen.title.toLowerCase()}`} />
 			) : (
-				<span className={'sr-only'}>{allergen.key}</span>
+				<span className={'sr-only'}>{`Sans ${allergen.title.toLowerCase()}`}</span>
 			)}
 
 			<span className={'absolute right-0 top-0 m-1'}>

@@ -16,7 +16,7 @@ export function AllergensComponents({ dish }: { dish: CarteDish | CarteSubDish }
 								key={allergen.key}
 								className="flex h-[40px] w-[40px] items-center justify-center rounded-lg bg-gray-100"
 							>
-								<Image src={allergen.src} width={20} height={20} alt={allergen.alt} />
+								<Image src={allergen.src} width={20} height={20} alt={allergen.title} title={allergen.title} />
 							</div>
 						)
 					)

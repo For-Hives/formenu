@@ -5,23 +5,27 @@ import '@/styles/carte.css'
 import { Fraunces, Lato } from 'next/font/google'
 import Script from 'next/script'
 import type { AvecEnfants } from '@/lib/carte/types'
+import { baseCarte } from '@/lib/gestion/lienCarte'
 import { payload } from '@/lib/payload'
 
 // La carte lit la base à chaque requête : une modification dans l'admin est visible sans redéploiement.
 export const dynamic = 'force-dynamic'
 
+// Graisses réellement utilisées par la carte (font-light, normale, font-medium/semibold/bold -> 700) : chaque graisse
+// et chaque style est un fichier préchargé. Avant : 5 graisses × 2 styles pour chaque police, 20 fichiers.
 const lato = Lato({
-	weight: ['100', '300', '400', '700', '900'],
+	weight: ['300', '400', '700'],
 	subsets: ['latin'],
 	variable: '--font-lato',
 	style: ['normal', 'italic'],
 })
 
+// Fraunces : titres seulement, jamais en italique. 300 pour les sous-titres `h2` (font-light, src/styles/carte.css).
 const fraunces = Fraunces({
-	weight: ['100', '300', '400', '700', '900'],
+	weight: ['300', '400', '700'],
 	subsets: ['latin'],
 	variable: '--font-fraunces',
-	style: ['normal', 'italic'],
+	style: ['normal'],
 })
 
 export async function generateMetadata() {
@@ -29,8 +33,9 @@ export async function generateMetadata() {
 	return {
 		title: site?.metadataTitle || 'ForMenu la carte digitale pour les restaurateurs',
 		description: site?.metadataDescription || "La carte qui s'adapte réellement à votre restaurant",
-		metadataBase: new URL('https://app.formenu.fr'),
-		alternates: { canonical: '/' },
+		// Domaine de la carte configuré (app.formenu.fr en production). Chaque page pose sa propre adresse canonique :
+		// l'ancienne `canonical: '/'` posée ici était héritée par toutes les cartes et sections.
+		metadataBase: new URL(baseCarte()),
 	}
 }
 

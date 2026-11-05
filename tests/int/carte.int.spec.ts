@@ -172,6 +172,43 @@ describe('lecture publique (droits du public, aucun jeton)', () => {
 		}
 	})
 
+	it('une carte hors de sa période n’est pas affichée, ni ses sections (bornes incluses, heure de Paris)', async () => {
+		await payload.update({ collection: 'companies', id: monde.B.company, data: { activated: true }, ...o })
+		// Dates enregistrées comme par l'admin (jourPayload : le jour à midi UTC).
+		await payload.update({
+			collection: 'menus',
+			id: monde.B.menu,
+			data: { availableFrom: '2026-12-01T12:00:00.000Z', availableTo: '2026-12-31T12:00:00.000Z' },
+			...o,
+		})
+		const lire = async (instant: string) =>
+			mapAllCompanyPayload(await lireRestaurant(payload, monde.B.company, new Date(instant)), monde.B.company)
+		try {
+			// 30/11 à 23:59 à Paris : pas encore.
+			expect((await lire('2026-11-30T22:59:00Z')).menus).toEqual([])
+			expect((await lire('2026-11-30T22:59:00Z')).categories).toEqual([])
+			// 01/12 à 00:00 à Paris (23:00 UTC la veille) : visible, avec ses sections.
+			expect((await lire('2026-11-30T23:00:00Z')).menus.map(m => m.id)).toEqual([monde.B.menu])
+			expect((await lire('2026-11-30T23:00:00Z')).categories.length).toBeGreaterThan(0)
+			// 31/12 à 23:30 à Paris : encore visible, le dernier jour compte en entier.
+			expect((await lire('2026-12-31T22:30:00Z')).menus).toHaveLength(1)
+			// 01/01 à 00:00 à Paris : retirée.
+			expect((await lire('2026-12-31T23:00:00Z')).menus).toEqual([])
+			// Une seule borne (« À partir du ») suffit.
+			await payload.update({ collection: 'menus', id: monde.B.menu, data: { availableTo: null }, ...o })
+			expect((await lire('2026-11-15T12:00:00Z')).menus).toEqual([])
+			expect((await lire('2027-06-01T12:00:00Z')).menus).toHaveLength(1)
+		} finally {
+			await payload.update({
+				collection: 'menus',
+				id: monde.B.menu,
+				data: { availableFrom: null, availableTo: null },
+				...o,
+			})
+			await payload.update({ collection: 'companies', id: monde.B.company, data: { activated: false }, ...o })
+		}
+	})
+
 	it('accueil de app.formenu.fr : contenu du global `site` au format de l’ancienne API', async () => {
 		const site = mapContentWebsitePayload(await lireContenuSite(payload))
 		expect(site).toMatchObject({ home_title: d.site.homeTitle, home_subtitle: d.site.homeSubtitle })

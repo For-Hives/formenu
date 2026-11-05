@@ -78,6 +78,7 @@ export function FuzzySearchFieldComponents({
 					content_website_from_company?.color ?? 'blue'
 				}-950 bg-gray-50 py-3 pl-12 text-sm`}
 				placeholder={'Rechercher un plat avec un mot clé...'}
+				aria-label={'Rechercher un plat'}
 				onChange={onChange}
 				onFocus={onFocus}
 				onClick={onClick}

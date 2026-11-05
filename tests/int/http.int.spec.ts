@@ -354,8 +354,22 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 			expect(r.status).toBe(308)
 			expect(new URL(r.location, URL_TEST).pathname).toBe(cible)
 		}
-		// Slug inconnu : écran 404 de la carte, jamais indexé.
-		expect((await getAvecHote('/slug-inexistant-l4', 'app.localhost')).corps).toContain('noindex')
+		// Slug ou section inconnus : écran 404 de la carte, jamais indexé, avec un vrai statut 404 (plus de loading.tsx
+		// qui envoyait 200 avant notFound()).
+		const inconnu = await getAvecHote('/slug-inexistant-l4', 'app.localhost')
+		expect(inconnu.status).toBe(404)
+		expect(inconnu.corps).toContain('noindex')
+		for (const chemin of ['/le-cormoran-bleu/999999', '/le-cormoran-bleu/abc', '/slug-inconnu/cart']) {
+			expect((await getAvecHote(chemin, 'app.localhost')).status, chemin).toBe(404)
+		}
+		expect((await getAvecHote('/carte/slug-inconnu', '127.0.0.1')).status).toBe(404)
+		// /admin et /cms sur l'hôte de la carte : renvoyés vers SERVER_URL en production (adresseHorsCarte, src/proxy.ts).
+		// Ici SERVER_URL est locale : aucun renvoi (ni relatif vers soi-même, en boucle, ni 302/308), la page est servie.
+		// Le renvoi réel vers une SERVER_URL publique est vérifié par routage.int.spec.ts (adresseHorsCarte).
+		for (const chemin of ['/admin', '/cms']) {
+			const r = await getAvecHote(chemin, 'app.localhost')
+			expect([r.status, r.location], chemin).toEqual([200, ''])
+		}
 		// Sur l'hôte de la vitrine, la même adresse sert la vitrine.
 		// (Le témoin data-groupe de la page de socle a disparu avec la vraie vitrine, lot L5 : l'enveloppe #__next la signe.)
 		expect((await getAvecHote('/', '127.0.0.1')).corps).toContain('id="__next"')
@@ -373,6 +387,8 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 		// Sans session : la page de connexion ; le logo de l'admin (affiché sur la page de connexion) reste servi.
 		expect((await api('/admin/cartes')).status).toBe(307)
 		const logo = await api('/admin/menu_final.svg')
+		// Adresse relative : derrière le proxy, req.url vaut http://0.0.0.0:3000 (logo cassé sur la préproduction).
+		expect(logo.headers.get('location')).toMatch(/^\/_next\/static\/media\//)
 		expect(new URL(logo.headers.get('location') ?? '', URL_TEST).pathname).toMatch(
 			/^\/_next\/static\/media\/menu_final\.[0-9a-f]+\.svg$/
 		)

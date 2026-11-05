@@ -11,6 +11,8 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
 import * as zod from 'zod'
 import { LoaderComponent } from '@/components/gestion/Loaders/Loader.component'
+// Import statique (servi par /_next/static), comme CadreCompte : pas de détour par /admin/menu_final.svg.
+import logo from '@/images/gestion/menu_final.svg'
 import { seConnecter, seDeconnecter } from '@/lib/gestion/actions'
 import { ICONE_ATTENTION, ICONE_SALUT } from '@/lib/gestion/icones-toast'
 
@@ -90,7 +92,7 @@ function Signin(props: { session: { user: { name: string | null; email: string |
 					<div className="mx-auto w-full max-w-sm xl:w-96">
 						<div>
 							<Link className="flex flex-row items-center no-underline" href={'/admin'}>
-								<Image alt="Logo ForMenu" width={50} height={50} src="/admin/menu_final.svg" />
+								<Image alt="Logo ForMenu" width={50} height={50} src={logo} />
 							</Link>
 							<h2 className="mt-6 text-3xl font-bold tracking-tight text-gray-900">
 								{session?.user && !_.isEmpty(session.user)

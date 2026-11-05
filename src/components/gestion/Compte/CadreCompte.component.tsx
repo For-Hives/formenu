@@ -4,8 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-// Import statique (servi par /_next/static) : /admin/menu_final.svg passe derrière la protection de /admin et ne
-// s'affiche pas sans session (c'est le cas, gardé à l'identique, de la page de connexion).
+// Import statique (servi par /_next/static), comme la page de connexion et la Nav de l'admin.
 import logo from '@/images/gestion/menu_final.svg'
 
 export function CadreCompte({ titre, intro, children }: { titre: string; intro?: ReactNode; children?: ReactNode }) {

@@ -5,6 +5,8 @@ import { LanguageSwitchComponents } from '@/components/carte/LanguageSwitch.comp
 import { WrapNextUiProviders } from '@/lib/carte/providers/WrapNextUiProvider'
 import { getAllContentWebsite } from '@/lib/carte/services/getData'
 
+export const metadata = { alternates: { canonical: '/' } }
+
 export default async function Page() {
 	const content_website = await getAllContentWebsite()
 
@@ -15,7 +17,7 @@ export default async function Page() {
 					src={`${content_website?.home_image?.data?.attributes?.url}`}
 					width={50}
 					height={50}
-					alt={'logo_restaurant'}
+					alt={''}
 					className={'h-8 w-8 sm:h-12 sm:w-12'}
 				/>
 				<div className={'flex flex-col gap-1 sm:gap-2'}>
@@ -28,17 +30,14 @@ export default async function Page() {
 					<CardBackgroundComponents
 						placementClassName={'-z-10 -right-40 -top-48 rotate-15'}
 						src={`${content_website?.home_background_images?.data[0].attributes?.url}`}
-						alt={'Background restaurant'}
 					/>
 					<CardBackgroundComponents
 						placementClassName={'-z-10 -left-40 top-1/2 rotate-30 translate-y-[-50%]'}
 						src={`${content_website?.home_background_images?.data[1].attributes?.url}`}
-						alt={'Background restaurant 2'}
 					/>
 					<CardBackgroundComponents
 						placementClassName={'-z-10 right-8 -bottom-48 -rotate-15'}
 						src={`${content_website?.home_background_images?.data[2].attributes?.url}`}
-						alt={'Background restaurant 3'}
 					/>
 					<div className={'container-menus'}>
 						<nav className={'pointer-events-none fixed left-0 top-0 h-screen w-screen select-none pb-16 md:pb-0'}>

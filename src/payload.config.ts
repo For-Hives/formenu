@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { resendAdapter } from '@payloadcms/email-resend'
 import { s3Storage } from '@payloadcms/storage-s3'
+import { fr } from '@payloadcms/translations/languages/fr'
 import type { EmailAdapter } from 'payload'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
@@ -97,9 +98,16 @@ export default buildConfig({
 		admin: '/cms',
 		api: '/api',
 	},
+	// /cms en français (<html lang="fr">, libellés de Payload) : c'est la seule langue du site et de son équipe.
+	i18n: { supportedLanguages: { fr }, fallbackLanguage: 'fr' },
 	admin: {
 		user: Users.slug,
-		meta: { titleSuffix: ' - ForMenu CMS' },
+		meta: {
+			titleSuffix: ' - ForMenu CMS',
+			description: 'Administration technique de ForMenu (super-administrateur).',
+			robots: { index: false, follow: false },
+			openGraph: { locale: 'fr_FR', siteName: 'ForMenu CMS' },
+		},
 		importMap: { baseDir: path.resolve(dirname) },
 	},
 	// Seuls les sites de ForMenu peuvent envoyer des requêtes authentifiées par cookie.

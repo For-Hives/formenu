@@ -22,6 +22,7 @@ export function Pricing() {
 					{/*
 					 * Chaque ligne a été vérifiée contre le code de la v2 (05/11/2026). Ce qui n'existe pas encore porte le
 					 * badge « bientôt » ; aucune limite du nombre de cartes n'est appliquée (toutes les formules sont gratuites).
+					 * Saisonnalité automatique : une carte n'est affichée que dans sa période (src/lib/carte/services/lecture.ts).
 					 */}
 					<Plan
 						name="Commis"
@@ -60,7 +61,7 @@ export function Pricing() {
 							"Tout ce qu'il y a dans le plan Second",
 							'Création illimitée de menus personnalisés',
 							'Saisonnalité manuelle des menus, pour les fêtes et les événements spéciaux',
-							{ texte: 'Saisonnalité automatique des menus, selon leurs dates', bientot: true },
+							'Saisonnalité automatique des menus, selon leurs dates',
 							{ texte: 'Accès aux thèmes premium', bientot: true },
 							{ texte: 'Analyse des ventes', bientot: true },
 							{ texte: 'Chatbot pour conseiller les clients', bientot: true },

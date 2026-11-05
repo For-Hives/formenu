@@ -11,6 +11,8 @@ export function DietButtonComponents({
 	const isSelected = diet.key === selectedDiet
 	return (
 		<button
+			type="button"
+			aria-pressed={isSelected}
 			className={`${
 				isSelected ? `diet-button-selected bg-${content_website_from_company?.color ?? 'blue'}-950` : 'diet-button'
 			} relative`}
@@ -19,9 +21,9 @@ export function DietButtonComponents({
 			}}
 		>
 			{diet.url ? (
-				<Image src={diet.url} width={20} height={20} alt={diet.key} />
+				<Image src={diet.url} width={20} height={20} alt={diet.title} />
 			) : (
-				<span className={'sr-only'}>{diet.key}</span>
+				<span className={'sr-only'}>{diet.title}</span>
 			)}
 
 			<span className={'absolute right-0 top-0 m-1'}>

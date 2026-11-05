@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { idGtm } from '@/components/vitrine/Document'
 import { PageTexte } from '@/components/vitrine/PageTexte'
 
 export const metadata = {
@@ -67,7 +68,11 @@ export default function MentionsLegales() {
 				restaurateur. Ces données servent seulement à faire fonctionner le service et ne sont ni vendues ni partagées.
 				Pour les consulter, les corriger ou les supprimer, écrivez à contact@formenu.fr.
 			</p>
-			<p>La mesure d&apos;audience de ce site utilise Google Tag Manager et Umami.</p>
+			<p>
+				{idGtm()
+					? "La mesure d'audience de ce site utilise Google Tag Manager et Umami."
+					: "La mesure d'audience de ce site utilise Umami, sans cookie."}
+			</p>
 			<h2>Propriété intellectuelle et licence</h2>
 			<p>
 				Le code de ForMenu est publié sous licence MIT (

@@ -10,6 +10,7 @@
  * serveur, l'importe dans l'application.
  */
 import type { Payload, Where } from 'payload'
+import { dansLaPeriode } from '@/lib/disponibilite'
 import type { Category, Company, Dish, Ingredient, Menu, TypeDish } from '@/payload-types'
 import { contenuSiteStrapi, idsMedias, restaurantStrapi } from './payloadVersStrapi'
 
@@ -66,10 +67,20 @@ export async function idDuSlug(p: Payload, slug: string | number): Promise<numbe
 }
 
 /**
- * Un restaurant activé et tout ce que sa carte affiche, au format de /api/all-company
- * (tableau d'un élément, vide si le restaurant n'est pas public).
+ * Carte dans sa période de disponibilité (« Quand votre carte est-elle disponible ? » dans l'admin : « En dehors de
+ * ces dates, elle n'apparaît pas aux clients »). Bornes facultatives, jours inclus, heure de Paris
+ * (src/lib/disponibilite.ts).
  */
-export async function lireRestaurant(p: Payload, company_id: number | string) {
+export function carteDisponible(menu: Pick<Menu, 'availableFrom' | 'availableTo'>, maintenant: Date = new Date()) {
+	return dansLaPeriode({ available_date_start: menu.availableFrom, available_date_end: menu.availableTo }, maintenant)
+}
+
+/**
+ * Un restaurant activé et tout ce que sa carte affiche, au format de /api/all-company
+ * (tableau d'un élément, vide si le restaurant n'est pas public). Les cartes hors de leur période sont retirées ici,
+ * avec leurs sections : accueil du restaurant, pages de section (404), sections voisines, panier et plan du site.
+ */
+export async function lireRestaurant(p: Payload, company_id: number | string, maintenant: Date = new Date()) {
 	const company = await p
 		.findByID({ collection: 'companies', id: company_id, overrideAccess: false, depth: 0, disableErrors: true })
 		.catch(() => null)
@@ -88,7 +99,14 @@ export async function lireRestaurant(p: Payload, company_id: number | string) {
 		p.find({ collection: 'ingredients', where: duRestaurant, sort: 'id', ...PUBLIC }),
 		p.find({ collection: 'type-dishes', sort: 'id', ...PUBLIC }),
 	]).then(resultats => resultats.map(r => r.docs) as [Menu[], Category[], Dish[], Ingredient[], TypeDish[]])
-	const documents = { company, menus, categories, dishes, ingredients, typeDishes }
+	const documents = {
+		company,
+		menus: menus.filter(m => carteDisponible(m, maintenant)),
+		categories,
+		dishes,
+		ingredients,
+		typeDishes,
+	}
 	const medias = await lireMedias(p, idsMedias(documents))
 	return [restaurantStrapi({ ...documents, medias })]
 }

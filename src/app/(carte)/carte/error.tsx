@@ -10,7 +10,7 @@ export default function ErreurCarte() {
 			<div className={'absolute left-0 top-0 -z-10 h-full w-full bg-black'} />
 			<Image
 				src="/error_background.png"
-				alt="error"
+				alt=""
 				fill={true}
 				sizes={'75vw'}
 				quality={75}

@@ -14,7 +14,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Adresse publique de la carte (bouton de langue de la carte), figée dans le code envoyé au navigateur.
 ARG NEXT_PUBLIC_URL=https://app.formenu.fr
 ARG NEXT_PUBLIC_URL_ALT=https://app.formenu.fr
-ENV NEXT_PUBLIC_URL=${NEXT_PUBLIC_URL} NEXT_PUBLIC_URL_ALT=${NEXT_PUBLIC_URL_ALT}
+# Google Tag Manager de la vitrine (ex. GTM-XXXXXXX) : vide par défaut, rien n'est chargé (src/components/vitrine/Document.tsx).
+ARG NEXT_PUBLIC_GTM_ID=
+ENV NEXT_PUBLIC_URL=${NEXT_PUBLIC_URL} NEXT_PUBLIC_URL_ALT=${NEXT_PUBLIC_URL_ALT} NEXT_PUBLIC_GTM_ID=${NEXT_PUBLIC_GTM_ID}
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # postbuild : scripts/verifier-fuites.mjs échoue si un secret apparaît dans .next/static.

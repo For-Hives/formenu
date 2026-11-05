@@ -24,6 +24,7 @@ export function ShoppingCartButtonResumeComponents({
 		<Link
 			className={`btn-nav relative border-${content_website_from_company?.color ?? 'blue'}-950`}
 			href={`/${company_slug}/cart`}
+			aria-label={isLoading ? 'Voir le panier' : `Voir le panier (${count} ${count > 1 ? 'plats' : 'plat'})`}
 		>
 			{
 				<>

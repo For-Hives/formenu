@@ -16,6 +16,7 @@ export function DishesComponents({
 	const [isClient, setIsClient] = useState(false)
 
 	const image = dish?.type_dish?.icon?.url
+	const photo = dish?.image?.url
 
 	useEffect(() => {
 		setIsClient(true)
@@ -37,6 +38,7 @@ export function DishesComponents({
 							<ShoppingCartButtonAddComponents
 								content_website_from_company={content_website_from_company}
 								newItem={{ id: dish?.id, quantity: 1, cartView: cartView }}
+								nom={dish?.name}
 							/>
 						</div>
 					)}
@@ -44,6 +46,7 @@ export function DishesComponents({
 					<button
 						key={dish?.id}
 						type="button"
+						aria-expanded={isExpanded}
 						onClick={() => {
 							//	expand this dish
 							setIsExpanded(!isExpanded)
@@ -51,33 +54,31 @@ export function DishesComponents({
 						className={`flex h-full w-full flex-col gap-4`}
 					>
 						<div className={`flex w-full items-center justify-start gap-4 ${cartView ? '' : 'pr-8'}`}>
-							{image && (
-								<Image
-									alt={dish?.name ?? 'icon'}
-									src={image as string}
-									width={25}
-									height={25}
-									className={'object-cover'}
-								/>
-							)}
+							{image && <Image alt={''} src={image as string} width={25} height={25} className={'object-cover'} />}
 							<h3 className={`font-bold text-gray-800 font-${content_website_from_company?.fonts_title}`}>
 								{dish?.name}
 							</h3>
 						</div>
 						{isExpanded && dish?.description && (
 							<div className={'relative flex h-full w-full justify-between gap-6'}>
-								<div className={'absolute left-0 top-0 h-full w-full'}>
-									<div className={'relative h-full w-5/12 gap-4'}>
-										<Image
-											src={dish?.image?.url as string}
-											fill={true}
-											alt={dish?.name ?? 'image'}
-											className={'object-cover'}
-										/>
-									</div>
-								</div>
-								<div className={'w-5/12'} />
-								<div className={'h-full w-7/12'}>
+								{/* Plat sans photo : pas d'image cassée, la description prend toute la largeur. */}
+								{photo && (
+									<>
+										<div className={'absolute left-0 top-0 h-full w-full'}>
+											<div className={'relative h-full w-5/12 gap-4'}>
+												<Image
+													src={photo}
+													fill={true}
+													sizes={'(max-width: 640px) 40vw, 320px'}
+													alt={dish?.name ?? ''}
+													className={'object-cover'}
+												/>
+											</div>
+										</div>
+										<div className={'w-5/12'} />
+									</>
+								)}
+								<div className={`h-full ${photo ? 'w-7/12' : 'w-full'}`}>
 									<p className={'text-start text-sm text-gray-600'}>{dish?.description}</p>
 									{typeof dish.price === 'number' && (
 										<p className={'text-end text-xs italic text-gray-700'}>{formaterPrix(dish.price)}</p>

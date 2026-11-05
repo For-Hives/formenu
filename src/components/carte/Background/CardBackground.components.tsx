@@ -3,11 +3,9 @@ import Image from 'next/image'
 export function CardBackgroundComponents({
 	placementClassName,
 	src,
-	alt,
 }: {
 	placementClassName?: string
 	src?: string | null
-	alt?: string | null
 }) {
 	return (
 		<div
@@ -18,8 +16,9 @@ export function CardBackgroundComponents({
 					className={'rounded-xl object-cover object-center'}
 					src={src ?? '/images/bg_1.jpg'}
 					fill
-					sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-					alt={alt ?? 'Background'}
+					// Décor grisé à 10 % d'opacité : taille de son cadre (50vw, 33vw puis 25vw et 20vw), pas plus.
+					sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+					alt={''}
 				/>
 			</div>
 			<div className={'absolute left-6 top-6 -z-10 h-full w-full rounded-xl border-2 border-gray-950/75'} />

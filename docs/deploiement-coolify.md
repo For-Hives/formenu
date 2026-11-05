@@ -50,6 +50,7 @@ Obligatoires :
 | `CARTE_HOSTS` | `app.formenu.fr` (séparés par des virgules s'il y en a plusieurs). |
 | `FORMENU_URL_CARTE` | `https://app.formenu.fr` : lien « Voir la carte de démonstration » de `/demo`. |
 | `FORMENU_ORIGINES` | `https://app.formenu.fr` : autres origines acceptées pour les requêtes authentifiées. |
+| `FORMENU_INDEXABLE` | `1` en production seulement : robots.txt ouvert et sitemap.xml (`src/app/robots.ts`, `src/app/sitemap.ts`). Absente ou `0` (préproduction) : `Disallow: /` et `X-Robots-Tag: noindex` sur toutes les réponses. Lue au démarrage. |
 
 Figées au **build** (arguments de construction, à cocher « Build Variable » dans Coolify si l'option existe) :
 
@@ -57,6 +58,7 @@ Figées au **build** (arguments de construction, à cocher « Build Variable » 
 |---|---|
 | `NEXT_PUBLIC_URL` | `https://app.formenu.fr` (bouton de langue de la carte). |
 | `NEXT_PUBLIC_URL_ALT` | `https://app.formenu.fr`. |
+| `NEXT_PUBLIC_GTM_ID` | facultative, vide par défaut : identifiant Google Tag Manager de la vitrine (`GTM-…`). Vide, aucun script Google n'est chargé. Pas de bandeau de consentement : ne la poser qu'en connaissance de cause. |
 
 Aucune autre variable `NEXT_PUBLIC_*` : rien de secret n'est envoyé au navigateur (`scripts/verifier-fuites.mjs`
 fait échouer le build sinon).

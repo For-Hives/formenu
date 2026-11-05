@@ -4,7 +4,7 @@ import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { SLUGS_RESERVES, validerSlug } from '../../src/lib/slugs'
-import { adminSansSession, cheminAncienSlug, cheminCarte, estHoteCarte } from '../../src/proxy'
+import { adminSansSession, adresseHorsCarte, cheminAncienSlug, cheminCarte, estHoteCarte } from '../../src/proxy'
 
 describe('slugs réservés', () => {
 	it('couvrent chaque entrée de public/ (sinon /icons/... deviendrait une carte)', () => {
@@ -45,6 +45,35 @@ describe('admin sans session (proxy)', () => {
 		['/admin/cartes/5', false],
 	])('%s → %s', (chemin, attendu) => {
 		expect(adminSansSession(chemin)).toBe(attendu)
+	})
+})
+
+describe('admin et CMS hors du domaine de la carte (proxy)', () => {
+	const serveur = 'https://formenu.fr'
+	it('renvoie /admin et /cms de l’hôte de la carte vers le site principal, chemin et paramètres gardés', () => {
+		expect(adresseHorsCarte('/admin', '', 'app.formenu.fr', serveur)).toBe('https://formenu.fr/admin')
+		expect(adresseHorsCarte('/admin/plats', '?x=1', 'app.formenu.fr', serveur)).toBe(
+			'https://formenu.fr/admin/plats?x=1'
+		)
+		expect(adresseHorsCarte('/cms', '', 'app.formenu.fr', serveur)).toBe('https://formenu.fr/cms')
+		expect(adresseHorsCarte('/cms/collections/users', '', 'app.localhost:3360', serveur)).toBe(
+			'https://formenu.fr/cms/collections/users'
+		)
+	})
+	it('laisse passer le reste : site principal, API (images de la carte), cartes, slugs proches', () => {
+		expect(adresseHorsCarte('/admin', '', 'formenu.fr', serveur)).toBeNull()
+		expect(adresseHorsCarte('/api/media/file/x.png', '', 'app.formenu.fr', serveur)).toBeNull()
+		expect(adresseHorsCarte('/le-cormoran-bleu', '', 'app.formenu.fr', serveur)).toBeNull()
+		expect(adresseHorsCarte('/administration', '', 'app.formenu.fr', serveur)).toBeNull()
+	})
+	it('aucune boucle : SERVER_URL absente, illisible ou hôte de carte', () => {
+		expect(adresseHorsCarte('/admin', '', 'app.formenu.fr', '')).toBeNull()
+		expect(adresseHorsCarte('/admin', '', 'app.formenu.fr', 'pas une adresse')).toBeNull()
+		expect(adresseHorsCarte('/admin', '', 'app.formenu.fr', 'https://app.formenu.fr')).toBeNull()
+		expect(adresseHorsCarte('/admin', '', 'app.formenu.fr', 'javascript:alert(1)')).toBeNull()
+		// Adresse locale (développement, tests) : Next rendrait le renvoi relatif, donc en boucle. /admin servi sur place.
+		for (const local of ['http://localhost:3360', 'http://127.0.0.1:3363', 'http://0.0.0.0:3000', 'http://[::1]:3000'])
+			expect(adresseHorsCarte('/admin', '', 'app.localhost:3360', local)).toBeNull()
 	})
 })
 

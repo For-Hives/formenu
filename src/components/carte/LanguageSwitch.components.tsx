@@ -14,7 +14,7 @@ export function LanguageSwitchComponents() {
 		>
 			<Image
 				src={`${locale === 'FR' ? '/icons/flag_united-kingdom.svg' : '/icons/flag_france.svg'}`}
-				alt={`${locale === 'FR' ? 'switch to en button' : 'switch to fr button'}`}
+				alt={`${locale === 'FR' ? 'Passer la carte en anglais' : 'Carte en français'}`}
 				width={30}
 				height={30}
 			/>

@@ -16,6 +16,17 @@ import {
 } from '@/lib/carte/services/getData'
 import type { ParamsCategorie } from '@/lib/carte/types'
 
+export async function generateMetadata({ params }: { params: ParamsCategorie }) {
+	const { category, company } = await params
+	const section = await getCurrentCategoryInfos(category, company)
+	const restaurant = await getAllData_FromCompany(company)
+	if (!section) return {}
+	return {
+		// Adresse propre à la section : `/<slug>/<id>` sur le domaine de la carte (metadataBase du layout racine).
+		alternates: { canonical: `/${encodeURIComponent(restaurant?.slug || company)}/${section.id}` },
+	}
+}
+
 export default async function Page({ params }: { params: ParamsCategorie }) {
 	const { category, company } = await params
 	const data = await getAllData_DishesFromCategory(category, company)
@@ -123,7 +134,8 @@ export default async function Page({ params }: { params: ParamsCategorie }) {
 										}-950`}
 										href={`/${company}/${next_category_data?.id.toString()}`}
 									>
-										→&nbsp;Voir les {next_category_data?.name}
+										{/* « Voir les Menu classique » : la formule tenait mal avec un nom au singulier. */}
+										Suivant&nbsp;: {next_category_data?.name}&nbsp;→
 									</Link>
 								</div>
 							)}
