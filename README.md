@@ -9,7 +9,7 @@
 
 ## Lancer la v2 en local
 
-Prérequis : Node `^22.23.4` ou `>=24.22.1` (épinglé pour Volta dans `package.json`), Docker.
+Prérequis : Node 26 (`26.14.0` épinglé pour Volta dans `package.json` ; 22.23.5 et 24.22.3 au minimum marchent aussi, comme pour Payload), Docker.
 
 ```sh
 docker compose up -d            # Postgres de développement sur 127.0.0.1:5563
