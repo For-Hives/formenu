@@ -113,7 +113,7 @@ function Apercu({ image, onRetirer }: { image: MediaStrapi; onRetirer: () => voi
 			<button
 				type="button"
 				onClick={onRetirer}
-				className="absolute right-1 top-1 rounded bg-white/90 px-1 text-xs text-red-700 no-underline"
+				className="absolute right-1 top-1 rounded-sm bg-white/90 px-1 text-xs text-red-700 no-underline"
 			>
 				Retirer
 			</button>

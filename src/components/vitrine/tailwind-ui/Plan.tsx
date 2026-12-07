@@ -25,7 +25,7 @@ export function Plan({
 			className={clsx(
 				'flex flex-col rounded-3xl px-6 py-8 sm:px-8',
 				featured
-					? ' bg-formenu-indigo-600 py-8 lg:order-none'
+					? ' bg-formenu-indigo-600 py-8 lg:order-0'
 					: 'border border-2 border-formenu-indigo-600 lg:border-none lg:bg-transparent lg:py-8'
 			)}
 		>

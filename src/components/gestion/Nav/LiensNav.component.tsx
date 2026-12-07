@@ -48,7 +48,7 @@ export default function LiensNavComponent({
 								data-tuto={tuto}
 								aria-current={courant ? 'page' : undefined}
 								onClick={onNaviguer}
-								className="group flex w-full flex-row items-center gap-3 no-underline focus-visible:rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+								className="group flex w-full flex-row items-center gap-3 no-underline focus-visible:rounded-lg focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-white"
 							>
 								{contenu}
 							</Link>

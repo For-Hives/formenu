@@ -235,7 +235,10 @@ export function CategoriesTableComponent({
 					<span className="text-small text-default-400">Total : {categories.length} catégories</span>
 					<label className="flex items-center text-small text-default-400">
 						Éléments par page:
-						<select className="bg-transparent text-small text-default-400 outline-none" onChange={onRowsPerPageChange}>
+						<select
+							className="bg-transparent text-small text-default-400 outline-hidden"
+							onChange={onRowsPerPageChange}
+						>
 							<option value="15">15</option>
 							<option value="30">30</option>
 							<option value={categories.length}>{categories.length}</option>

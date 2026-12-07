@@ -18,7 +18,7 @@ export function BusinessReferralProgram() {
 
 	return (
 		<section
-			className="bg-gradient-to-b from-transparent to-slate-50 p-2 px-6 pt-8 sm:py-16 lg:px-8"
+			className="bg-linear-to-b from-transparent to-slate-50 p-2 px-6 pt-8 sm:py-16 lg:px-8"
 			aria-labelledby="referral-program-title"
 		>
 			<div className="mx-auto max-w-3xl text-base leading-7 text-slate-900">

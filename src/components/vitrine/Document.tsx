@@ -32,7 +32,7 @@ export default function Document({ children }: { children: ReactNode }) {
 		// data-js-focus-visible à <html>, ce que React signalait comme une erreur d'hydratation. Ne vaut que pour les
 		// attributs de <html>, pas pour ses enfants.
 		<html
-			className="h-full scroll-smooth bg-white antialiased [font-feature-settings:'ss01']"
+			className="h-full scroll-smooth bg-white antialiased font-features-['ss01']"
 			lang="fr"
 			suppressHydrationWarning
 		>

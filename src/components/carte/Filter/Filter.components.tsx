@@ -20,7 +20,7 @@ function FilterComponents({ dishes, content_website_from_company }: AvecRestaura
 				isFilterModalClosed
 					? 'pointer-events-none -z-10 select-none opacity-0'
 					: 'pointer-events-auto z-50 select-auto opacity-100'
-			} absolute left-0 top-0 flex h-full w-full items-start justify-start overflow-y-visible bg-black/10 backdrop-blur-sm transition-all`}
+			} absolute left-0 top-0 flex h-full w-full items-start justify-start overflow-y-visible bg-black/10 backdrop-blur-xs transition-all`}
 		>
 			<div className={'relative h-full w-full py-4'}>
 				<div
@@ -46,7 +46,7 @@ function FilterComponents({ dishes, content_website_from_company }: AvecRestaura
 								}-950 bg-${content_website_from_company?.color ?? 'blue'}-950`}
 							>
 								<span className={'text-xs font-semibold text-white'}>Appliquer</span>
-								<CustomSvgComponents url={'/icons/check.svg'} classNames={'!h-[12px] !w-[12px] bg-white'} />
+								<CustomSvgComponents url={'/icons/check.svg'} classNames={'h-[12px]! w-[12px]! bg-white'} />
 							</div>
 						</div>
 					</button>
@@ -72,7 +72,7 @@ function FilterComponents({ dishes, content_website_from_company }: AvecRestaura
 											<span className={'text-xs underline'}>Réinitialiser</span>
 											<CustomSvgComponents
 												url={'/icons/refresh.svg'}
-												classNames={`!h-[18px] !w-[18px] bg-${content_website_from_company?.color ?? 'blue'}-950`}
+												classNames={`h-[18px]! w-[18px]! bg-${content_website_from_company?.color ?? 'blue'}-950`}
 											/>
 										</button>
 									</div>

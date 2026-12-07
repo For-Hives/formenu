@@ -16,7 +16,7 @@ export default function ProfilComponent({ profil, onNaviguer }: { profil: Profil
 				href={'/admin/profil'}
 				data-tuto="nav-profil"
 				onClick={onNaviguer}
-				className="flex w-full flex-row items-center justify-between gap-2 rounded-lg p-2 no-underline transition hover:bg-sky-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+				className="flex w-full flex-row items-center justify-between gap-2 rounded-lg p-2 no-underline transition hover:bg-sky-900 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-white"
 			>
 				<Image
 					alt="photo profil"

@@ -34,7 +34,7 @@ export function BoutonIcone({
 			onClick={() => {
 				if (!desactive) onClick()
 			}}
-			className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md no-underline transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700 aria-disabled:cursor-not-allowed aria-disabled:opacity-25 ${
+			className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md no-underline transition focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-sky-700 aria-disabled:cursor-not-allowed aria-disabled:opacity-25 ${
 				danger ? 'text-red-600 hover:bg-red-50' : 'text-sky-900 hover:bg-sky-100'
 			} ${className}`}
 		>
@@ -65,7 +65,7 @@ export function Poignee({
 			data-tuto={tuto}
 			aria-label={`Déplacer ${libelle}`}
 			title="Glisser pour déplacer (ou Espace puis flèches au clavier)"
-			className="flex h-9 w-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-sky-900/60 no-underline transition hover:bg-sky-100 hover:text-sky-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700 active:cursor-grabbing aria-disabled:cursor-wait aria-disabled:opacity-40"
+			className="flex h-9 w-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-sky-900/60 no-underline transition hover:bg-sky-100 hover:text-sky-900 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-sky-700 active:cursor-grabbing aria-disabled:cursor-wait aria-disabled:opacity-40"
 		>
 			<i aria-hidden="true" className="fi fi-rr-grip-dots-vertical flex text-lg"></i>
 		</button>
@@ -184,7 +184,7 @@ export function NomModifiable({
 						setEdition(false)
 					}
 				}}
-				className="w-full min-w-0 rounded-md border border-sky-700 bg-white px-2 py-1 text-sm outline-none ring-2 ring-sky-100"
+				className="w-full min-w-0 rounded-md border border-sky-700 bg-white px-2 py-1 text-sm outline-hidden ring-2 ring-sky-100"
 			/>
 			{envoi && <Spinner size="sm" />}
 		</span>
@@ -262,7 +262,7 @@ export function AjoutRapide({
 				}}
 				isInvalid={!!erreur}
 				errorMessage={erreur}
-				className="min-w-[10rem] flex-1"
+				className="min-w-40 flex-1"
 			/>
 			{avecPrix && (
 				<Input
@@ -279,10 +279,10 @@ export function AjoutRapide({
 					className="w-28"
 				/>
 			)}
-			<Button type="submit" size="sm" color="primary" isLoading={envoi} className="h-8 !no-underline">
+			<Button type="submit" size="sm" color="primary" isLoading={envoi} className="h-8 no-underline!">
 				Ajouter
 			</Button>
-			<Button type="button" size="sm" variant="light" color="primary" onPress={onFermer} className="h-8 !no-underline">
+			<Button type="button" size="sm" variant="light" color="primary" onPress={onFermer} className="h-8 no-underline!">
 				Annuler
 			</Button>
 		</form>
@@ -348,7 +348,7 @@ export function MenuAjout({
 				aria-label={libelle}
 				aria-expanded={ouvert}
 				onClick={() => setOuvert(o => !o)}
-				className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-sky-900 no-underline transition hover:bg-sky-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700 ${
+				className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-sky-900 no-underline transition hover:bg-sky-100 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-sky-700 ${
 					ouvert ? 'bg-sky-100' : ''
 				}`}
 			>
@@ -367,7 +367,7 @@ export function MenuAjout({
 									setOuvert(false)
 									c.action()
 								}}
-								className="flex items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-sky-950 no-underline transition hover:bg-sky-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700"
+								className="flex items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-sky-950 no-underline transition hover:bg-sky-50 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-sky-700"
 							>
 								<i
 									aria-hidden="true"

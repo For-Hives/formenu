@@ -23,12 +23,12 @@ export function SortComponents({ content_website_from_company }: AvecRestaurant)
 						<Menu.Button
 							className={`z-50 inline-flex w-full justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium text--${
 								content_website_from_company?.color ?? 'blue'
-							}-950 underline focus:outline-none focus-visible:ring-2 focus-visible:ring-white/75`}
+							}-950 underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-white/75`}
 						>
 							<div className={'flex items-center gap-2 md:gap-4'}>
 								<CustomSvgComponents
 									url={'/icons/filter.svg'}
-									classNames={`!h-[14px] !w-[14px] bg-${content_website_from_company?.color ?? 'blue'}-950`}
+									classNames={`h-[14px]! w-[14px]! bg-${content_website_from_company?.color ?? 'blue'}-950`}
 								/>
 								<span className={'flex items-center text-xs italic'}>
 									Tri:&nbsp;
@@ -49,7 +49,7 @@ export function SortComponents({ content_website_from_company }: AvecRestaurant)
 						leaveFrom="transform opacity-100 scale-100"
 						leaveTo="transform opacity-0 scale-95"
 					>
-						<Menu.Items className="absolute left-0 mt-2 w-56 origin-top-left divide-y divide-gray-100 rounded-md bg-white py-2 shadow-lg ring-1 ring-black/5 focus:outline-none">
+						<Menu.Items className="absolute left-0 mt-2 w-56 origin-top-left divide-y divide-gray-100 rounded-md bg-white py-2 shadow-lg ring-1 ring-black/5 focus:outline-hidden">
 							{optionsSortData.map(option => (
 								<Menu.Item key={option.key}>
 									{({ active }) =>

@@ -38,7 +38,7 @@ export default function NavMobileComponent({
 					aria-expanded={ouvert}
 					aria-controls="menu-admin"
 					onClick={() => setOuvert(true)}
-					className="flex h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-sm text-white no-underline transition hover:bg-sky-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+					className="flex h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-sm text-white no-underline transition hover:bg-sky-900 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-white"
 				>
 					<i aria-hidden="true" className="fi fi-rr-menu-burger flex text-lg"></i>
 					Menu
@@ -46,12 +46,12 @@ export default function NavMobileComponent({
 				<Dialog open={ouvert} onClose={setOuvert} className="relative z-50 lg:hidden">
 					<DialogBackdrop
 						transition
-						className="fixed inset-0 bg-sky-950/60 transition-opacity duration-200 data-[closed]:opacity-0 motion-reduce:transition-none"
+						className="fixed inset-0 bg-sky-950/60 transition-opacity duration-200 data-closed:opacity-0 motion-reduce:transition-none"
 					/>
 					<DialogPanel
 						id="menu-admin"
 						transition
-						className="fixed inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col justify-between gap-8 overflow-y-auto bg-sky-950 p-6 shadow-2xl transition-transform duration-200 data-[closed]:-translate-x-full motion-reduce:transition-none"
+						className="fixed inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col justify-between gap-8 overflow-y-auto bg-sky-950 p-6 shadow-2xl transition-transform duration-200 data-closed:-translate-x-full motion-reduce:transition-none"
 					>
 						<div className="flex flex-col gap-8">
 							<div className="flex items-center justify-between gap-3">
@@ -60,7 +60,7 @@ export default function NavMobileComponent({
 									type="button"
 									onClick={() => setOuvert(false)}
 									aria-label="Fermer le menu"
-									className="flex h-10 w-10 items-center justify-center rounded-lg text-white no-underline transition hover:bg-sky-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+									className="flex h-10 w-10 items-center justify-center rounded-lg text-white no-underline transition hover:bg-sky-900 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-white"
 								>
 									<i aria-hidden="true" className="fi fi-rr-cross-small flex text-xl"></i>
 								</button>

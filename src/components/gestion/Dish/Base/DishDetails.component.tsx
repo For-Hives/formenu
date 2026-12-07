@@ -68,7 +68,7 @@ export function DishDetailsComponent({
 					<Image src="/icons/food-tray.svg" alt="" width={48} height={48} className="hidden shrink-0 sm:block" />
 				)}
 				<div className="flex min-w-0 flex-1 basis-48 flex-col">
-					<h4 className="break-words font-bold">{dish.name}</h4>
+					<h4 className="wrap-break-word font-bold">{dish.name}</h4>
 					{dish.description && <p className="line-clamp-2 text-sm font-light">{dish.description}</p>}
 				</div>
 				{typeof dish.price === 'number' && (
@@ -83,7 +83,7 @@ export function DishDetailsComponent({
 						variant="light"
 						aria-label={`Modifier le plat ${dish.name ?? ''}`}
 						data-tuto="fiche-plat-modifier"
-						className="!no-underline"
+						className="no-underline!"
 						onPress={() => {
 							onOpenModalEdit()
 							setLastDishClicked(dish)
@@ -96,7 +96,7 @@ export function DishDetailsComponent({
 						isIconOnly
 						variant="light"
 						aria-label={`Supprimer le plat ${dish.name ?? ''}`}
-						className="!no-underline"
+						className="no-underline!"
 						onPress={onOpen}
 					>
 						<i aria-hidden="true" className="fi fi-rr-trash flex text-red-600"></i>
