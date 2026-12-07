@@ -1,7 +1,7 @@
 // admin/connexion (ancien auth/signin/page.js) : même interface, connexion par Payload (cookie HTTP-only).
 'use client'
+import { Input } from '@heroui/react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Input } from '@nextui-org/react'
 import _ from 'lodash'
 import Image from 'next/image'
 import Link from 'next/link'

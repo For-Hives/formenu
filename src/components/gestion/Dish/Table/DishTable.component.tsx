@@ -12,7 +12,7 @@ import {
 	TableColumn,
 	TableHeader,
 	TableRow,
-} from '@nextui-org/react'
+} from '@heroui/react'
 import { type ChangeEvent, type Key, type ReactNode, useCallback, useMemo, useRef, useState } from 'react'
 import ConfirmationModal, { type CommandesConfirmation } from '@/components/gestion/ConfirmationModal.component'
 import { type CommandesModalePlat, DishesModal } from '@/components/gestion/Dish/DishModal/DishesModal.component'

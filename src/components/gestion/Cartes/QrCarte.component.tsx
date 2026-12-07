@@ -1,5 +1,5 @@
 'use client'
-import { Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure } from '@nextui-org/react'
+import { Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure } from '@heroui/react'
 import { useState } from 'react'
 import type { QrCarte } from '@/lib/gestion/qrCarte'
 

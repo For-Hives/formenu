@@ -1,7 +1,7 @@
-import { Select, SelectItem } from '@nextui-org/react'
+import { Select, SelectItem } from '@heroui/react'
 import type { Control, FieldErrors, Path } from 'react-hook-form'
 import { Controller } from 'react-hook-form'
-import { customInput } from '@/lib/gestion/styles/customConfNextui'
+import { customInput } from '@/lib/gestion/styles/customConfHeroui'
 import type { CategorieStrapi, FormulaireCategorie } from '@/lib/gestion/types'
 
 export function InputCategoryCategoryComponent({
@@ -47,13 +47,9 @@ export function InputCategoryCategoryComponent({
 							isInvalid={!!errors[name]}
 							errorMessage={errors[name]?.message}
 						>
-							{/* @ts-expect-error false quand la liste est vide : NextUI n'affiche rien, comme dans l'ancien admin */}
+							{/* @ts-expect-error false quand la liste est vide : HeroUI n'affiche rien, comme dans l'ancien admin */}
 							{categories?.length > 0 &&
-								categories.map(category => (
-									<SelectItem key={category.id} value={category.id.toString()}>
-										{category.name}
-									</SelectItem>
-								))}
+								categories.map(category => <SelectItem key={category.id}>{category.name}</SelectItem>)}
 						</Select>
 					)}
 				/>

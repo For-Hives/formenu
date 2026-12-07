@@ -1,5 +1,5 @@
 'use client'
-import { Switch } from '@nextui-org/react'
+import { Switch } from '@heroui/react'
 import type { Control, FieldErrors } from 'react-hook-form'
 import { Controller } from 'react-hook-form'
 import type { FormulaireIngredient } from '@/lib/gestion/types'

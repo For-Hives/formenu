@@ -1,6 +1,6 @@
 'use client'
+import { Tab, Tabs } from '@heroui/react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Tab, Tabs } from '@nextui-org/react'
 import { useRouter } from 'next/navigation'
 import { type FormEvent, useId, useState } from 'react'
 import { useForm } from 'react-hook-form'

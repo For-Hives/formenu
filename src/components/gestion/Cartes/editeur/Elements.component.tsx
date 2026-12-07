@@ -1,7 +1,7 @@
 'use client'
 /** Petits éléments de l'éditeur de carte : boutons d'icône, poignée, nom modifiable en place, ajout rapide. */
 import type { DraggableAttributes, DraggableSyntheticListeners } from '@dnd-kit/core'
-import { Button, Input, Spinner } from '@nextui-org/react'
+import { Button, Input, Spinner } from '@heroui/react'
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 
 export function BoutonIcone({

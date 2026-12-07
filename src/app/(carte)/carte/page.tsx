@@ -2,7 +2,7 @@ import Image from 'next/image'
 import { CardBackgroundComponents } from '@/components/carte/Background/CardBackground.components'
 import { CompaniesLinksComponents } from '@/components/carte/CompaniesLinks.components'
 import { LanguageSwitchComponents } from '@/components/carte/LanguageSwitch.components'
-import { WrapNextUiProviders } from '@/lib/carte/providers/WrapNextUiProvider'
+import { WrapHeroUiProviders } from '@/lib/carte/providers/WrapHeroUiProvider'
 import { getAllContentWebsite } from '@/lib/carte/services/getData'
 import { DESCRIPTION_CARTE, metaPage, TITRE_CARTE } from '@/lib/seo'
 
@@ -26,7 +26,7 @@ export default async function Page() {
 					<h2 className={'ml-4 font-fraunces'}>{`${content_website?.home_subtitle}`}</h2>
 				</div>
 			</div>
-			<WrapNextUiProviders>
+			<WrapHeroUiProviders>
 				<div className={'pt-16 sm:pt-20'}>
 					<CardBackgroundComponents
 						placementClassName={'-z-10 -right-40 -top-48 rotate-15'}
@@ -51,7 +51,7 @@ export default async function Page() {
 						<CompaniesLinksComponents />
 					</div>
 				</div>
-			</WrapNextUiProviders>
+			</WrapHeroUiProviders>
 		</section>
 	)
 }

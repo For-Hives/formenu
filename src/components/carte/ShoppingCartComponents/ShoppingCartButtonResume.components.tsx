@@ -1,5 +1,5 @@
 'use client'
-import { Spinner } from '@nextui-org/react'
+import { Spinner } from '@heroui/react'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { CustomSvgComponents } from '@/components/carte/CustomSvg.components'

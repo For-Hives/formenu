@@ -1,10 +1,10 @@
 /** @type {import('tailwindcss').Config} */
-const { nextui } = require('@nextui-org/react')
+const { heroui } = require('@heroui/react')
 module.exports = {
 	content: [
 		'./src/components/carte/**/*.{js,ts,jsx,tsx,mdx}',
 		'./src/app/(carte)/**/*.{js,ts,jsx,tsx,mdx}',
-		'./node_modules/@nextui-org/theme/dist/**/*.{js,ts,jsx,tsx}',
+		'./node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}',
 	],
 	safelist: [
 		'text-2xl',
@@ -46,7 +46,7 @@ module.exports = {
 	plugins: [
 		require('@tailwindcss/forms'),
 		require('@tailwindcss/typography'),
-		nextui({
+		heroui({
 			themes: {
 				dark: {
 					colors: {

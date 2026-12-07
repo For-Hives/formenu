@@ -33,7 +33,7 @@
 		"@headlessui/react": "2.2.10",
 		"@heroicons/react": "2.2.0",
 		"@hookform/resolvers": "7.0.12",
-		"@nextui-org/react": "2.6.11",
+		"@heroui/react": "2.7.11",
 		"@payloadcms/db-postgres": "3.94.2",
 		"@payloadcms/email-resend": "3.94.2",
 		"@payloadcms/next": "3.94.2",

@@ -1,4 +1,4 @@
-import { Skeleton } from '@nextui-org/react'
+import { Skeleton } from '@heroui/react'
 import { SkeletonMenuComponents } from '@/components/carte/Skeletons/SkeletonComponent/SkeletonMenu.components'
 
 function SkeletonHomeComponents() {

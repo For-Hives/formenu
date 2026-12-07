@@ -1,5 +1,5 @@
 'use client'
-import { NextUIProvider } from '@nextui-org/react'
+import { HeroUIProvider } from '@heroui/react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
@@ -12,14 +12,14 @@ function garderLeFocus(couche: HTMLDivElement | null) {
 	return () => couche.removeEventListener('mousedown', empecher)
 }
 
-const WrapNextUiProvider = ({ children }: { children: ReactNode }) => {
+const WrapHeroUiProvider = ({ children }: { children: ReactNode }) => {
 	const [mounted, setMounted] = useState(false)
 
 	useEffect(() => {
 		setMounted(true)
 	}, [])
 
-	// Don't render NextUI components until client-side mount is complete
+	// Don't render HeroUI components until client-side mount is complete
 	// This prevents ResizeObserver errors from @react-aria
 	if (!mounted) {
 		return null
@@ -27,10 +27,10 @@ const WrapNextUiProvider = ({ children }: { children: ReactNode }) => {
 
 	return (
 		<>
-			<NextUIProvider>{children}</NextUIProvider>
+			<HeroUIProvider>{children}</HeroUIProvider>
 			{/* En haut au centre : en haut à droite, les notifications cachaient l'interrupteur de l'en-tête de la
 			    modale d'un plat (et la fermeture), à droite de l'en-tête.
-			    data-react-aria-top-layer : pour les modales NextUI (react-aria), les notifications sont une couche
+			    data-react-aria-top-layer : pour les modales HeroUI (react-aria), les notifications sont une couche
 			    au-dessus d'elles, pas « l'extérieur ». Sans lui, fermer une notification d'un clic fermait la modale
 			    ouverte (modifications perdues), et ses notifications étaient masquées aux lecteurs d'écran.
 			    garderLeFocus : un clic sur une notification ne lui donne pas le focus, qui reste dans la modale ouverte
@@ -42,4 +42,4 @@ const WrapNextUiProvider = ({ children }: { children: ReactNode }) => {
 	)
 }
 
-export default WrapNextUiProvider
+export default WrapHeroUiProvider

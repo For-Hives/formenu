@@ -631,10 +631,10 @@ describe('ordre d’une carte par glisser-déposer', () => {
 })
 
 describe('feuille de l’admin', () => {
-	// customConfNextui.js (styles des champs NextUI) n'est pas lu par Tailwind, comme dans l'ancien admin : ces classes
+	// customConfHeroui.js (styles des champs HeroUI) n'est pas lu par Tailwind, comme dans l'ancien admin : ces classes
 	// n'existaient pas dans sa feuille. Les écrire dans un composant ou une page les ferait naître et changerait le
 	// rendu de tous les champs (constaté : bordure des champs plus foncée avec border-cyan-900/25).
-	it('aucune classe de customConfNextui absente de l’ancienne feuille n’est écrite dans un fichier lu par Tailwind', () => {
+	it('aucune classe de customConfHeroui absente de l’ancienne feuille n’est écrite dans un fichier lu par Tailwind', () => {
 		const interdites = [
 			'text-gray-700',
 			'text-gray-700/90',

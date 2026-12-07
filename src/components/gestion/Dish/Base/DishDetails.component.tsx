@@ -1,4 +1,4 @@
-import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure } from '@nextui-org/react'
+import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure } from '@heroui/react'
 import Image from 'next/image'
 import ToggleDishComponent from '@/components/gestion/Toggle/ToggleDish.component'
 import type { PlatEnEdition } from '@/lib/gestion/types'

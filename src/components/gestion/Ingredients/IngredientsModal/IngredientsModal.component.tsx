@@ -1,7 +1,7 @@
 'use client'
 
+import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure } from '@heroui/react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure } from '@nextui-org/react'
 import { forwardRef, useEffect, useImperativeHandle, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -118,7 +118,7 @@ export const IngredientsModal = forwardRef<
 	return (
 		<>
 			<Button
-				// @ts-expect-error prop de NextUI 1 recopiée de l'ancien admin, ignorée par NextUI 2
+				// @ts-expect-error prop de HeroUI 1 recopiée de l'ancien admin, ignorée par HeroUI 2
 				auto
 				color="primary"
 				endContent={<PlusIcon />}
@@ -180,7 +180,7 @@ export const IngredientsModal = forwardRef<
 						</div>
 					</ModalBody>
 					<ModalFooter>
-						{/* @ts-expect-error prop auto de NextUI 1 recopiée de l'ancien admin, ignorée par NextUI 2 */}
+						{/* @ts-expect-error prop auto de HeroUI 1 recopiée de l'ancien admin, ignorée par HeroUI 2 */}
 						<Button auto color="primary" onClick={handleSubmit(onSubmit)}>
 							{isAddMode ? 'Ajouter' : 'Modifier'}
 						</Button>

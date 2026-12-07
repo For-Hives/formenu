@@ -355,7 +355,7 @@ test('modale d’un plat : fermer une notification d’un vrai clic ne ferme pas
 		.locator('input[type=file]')
 		.setInputFiles({ name: 'carte-toast.png', mimeType: 'image/png', buffer: PNG })
 	await expect(page.getByText(/^Image envoyée\. Cliquez sur « Enregistrer & fermer »/)).toBeVisible()
-	// Vrai clic de souris (pointerdown compris) sur la croix de la notification, hors de la modale pour NextUI.
+	// Vrai clic de souris (pointerdown compris) sur la croix de la notification, hors de la modale pour HeroUI.
 	await page.locator('.Toastify__close-button').first().click()
 	await expect(page.locator('.Toastify__toast')).toHaveCount(0)
 	await expect(modale).toBeVisible()
