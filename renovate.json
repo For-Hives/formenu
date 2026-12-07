@@ -1,22 +1,35 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"extends": ["config:recommended"],
+	"extends": [
+		"config:recommended"
+	],
 	"description": "ForMenu v2 : mises à jour groupées le lundi matin, fusion automatique des correctifs et mineures une fois la CI verte, majeures relues à la main, alertes de sécurité tout de suite.",
 	"timezone": "Europe/Paris",
-	"schedule": ["before 9am on monday"],
-	"labels": ["dépendances"],
+	"schedule": [
+		"before 9am on monday"
+	],
+	"labels": [
+		"dépendances"
+	],
 	"platformAutomerge": false,
 	"automergeType": "pr",
 	"internalChecksFilter": "strict",
 	"lockFileMaintenance": {
 		"enabled": true,
 		"automerge": true,
-		"schedule": ["before 9am on monday"]
+		"schedule": [
+			"before 9am on monday"
+		]
 	},
 	"packageRules": [
 		{
 			"description": "Correctifs et mineures (dépendances et devDependencies) : une seule PR par semaine, fusionnée par Renovate si la CI passe. Trois jours d'attente après la publication pour écarter les versions retirées.",
-			"matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+			"matchUpdateTypes": [
+				"minor",
+				"patch",
+				"pin",
+				"digest"
+			],
 			"groupName": "mises à jour mineures et correctifs",
 			"groupSlug": "mineures-et-correctifs",
 			"minimumReleaseAge": "3 days",
@@ -24,39 +37,63 @@
 		},
 		{
 			"description": "Majeures : une PR par paquet, jamais fusionnée automatiquement (changements d'API à relire, comme zod 4).",
-			"matchUpdateTypes": ["major"],
+			"matchUpdateTypes": [
+				"major"
+			],
 			"automerge": false,
-			"labels": ["dépendances", "majeure"]
+			"labels": [
+				"dépendances",
+				"majeure"
+			]
 		},
 		{
-			"description": "Tailwind 4 attend la migration de NextUI (déprécié, lié à Tailwind 3 par son plugin dans tailwind.carte et tailwind.gestion) vers HeroUI, avec une revue au pixel près des trois feuilles. Décision du 07/12/2026.",
-			"matchPackageNames": ["tailwindcss"],
-			"matchUpdateTypes": ["major"],
+			"description": "HeroUI 3 est une réécriture (react-aria-components, autre API) : migration à faire à la main, avec revue au pixel près de l'admin et de la carte. HeroUI 2.8 suffit (Tailwind 4).",
+			"matchPackageNames": [
+				"@heroui/react"
+			],
+			"matchUpdateTypes": [
+				"major"
+			],
 			"enabled": false
 		},
 		{
-			"description": "framer-motion reste sous ce nom : NextUI l'importe directement (dépendance pair). Le remplacement par « motion » viendra avec HeroUI.",
-			"matchPackageNames": ["framer-motion"],
-			"matchUpdateTypes": ["replacement"],
+			"description": "framer-motion reste sous ce nom : HeroUI 2.8 l'importe directement (dépendance pair). Le remplacement par « motion » attendra HeroUI 3.",
+			"matchPackageNames": [
+				"framer-motion"
+			],
+			"matchUpdateTypes": [
+				"replacement"
+			],
 			"enabled": false
 		},
 		{
 			"description": "graphql reste en 16 : Payload 3 le demande en dépendance pair (^16.8.1).",
-			"matchPackageNames": ["graphql"],
-			"matchUpdateTypes": ["major"],
+			"matchPackageNames": [
+				"graphql"
+			],
+			"matchUpdateTypes": [
+				"major"
+			],
 			"enabled": false
 		},
 		{
 			"description": "@types/node suit la version majeure de Node épinglée (Volta, Dockerfile, CI).",
-			"matchPackageNames": ["@types/node"],
+			"matchPackageNames": [
+				"@types/node"
+			],
 			"allowedVersions": "<27"
 		}
 	],
 	"vulnerabilityAlerts": {
 		"enabled": true,
-		"schedule": ["at any time"],
+		"schedule": [
+			"at any time"
+		],
 		"minimumReleaseAge": null,
-		"labels": ["dépendances", "sécurité"]
+		"labels": [
+			"dépendances",
+			"sécurité"
+		]
 	},
 	"osvVulnerabilityAlerts": true
 }

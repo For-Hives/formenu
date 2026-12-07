@@ -41,7 +41,9 @@ npm run dev                     # http://localhost:3360 (même port que SERVER_U
 ## Organisation
 
 - `src/app/(vitrine)`, `(carte)`, `(gestion)`, `(payload)` : un layout racine par ancienne application, avec ses polices et
-  sa feuille (`src/styles/*.css`, chacune avec sa configuration Tailwind 3 par `@config`). `src/app/global-not-found.tsx` : 404.
+  sa feuille (`src/styles/*.css`, Tailwind 4 : thème de la vitrine en CSS, carte et admin avec leur configuration JS par
+  `@config` pour le plugin HeroUI ; `compat-tailwind3.css` garde le rendu de Tailwind 3, palette comprise).
+  `src/app/global-not-found.tsx` : 404.
 - `src/proxy.ts` : réécriture `app.formenu.fr/<slug>` → `/carte/<slug>` (URL et QR codes inchangés), protection de `/admin`,
   anciennes URL `/auth/*`. Slugs réservés : `src/lib/slugs.ts` (routes et entrées de `public/`, `npm run slugs:reserves`).
 - `src/payload/` : collections, cloisonnement par restaurant (`acces.ts`, `cloisonnement.ts`). Un restaurateur ne lit et
