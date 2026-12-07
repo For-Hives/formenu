@@ -3,7 +3,7 @@
 import dotenv from 'dotenv'
 
 // @next/env ignore .env.local quand NODE_ENV=test : lecture directe.
-dotenv.config({ path: '.env.local' })
+dotenv.config({ path: '.env.local', quiet: true })
 
 const base =
 	process.env.DATABASE_URL_TEST || (process.env.DATABASE_URL || '').replace(/\/[^/?]+(\?|$)/, '/formenu_test$1')
