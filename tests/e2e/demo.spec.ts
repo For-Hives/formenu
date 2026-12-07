@@ -42,9 +42,12 @@ test('héros de la vitrine : badge « Gratuit et open source » vers /open-sourc
 	await page.waitForURL('**/open-source')
 })
 
-test("le programme d'apport d'affaires reste en ligne, hors navigation", async ({ page }) => {
+test("le programme d'apport d'affaires reste en ligne, hors navigation, marqué comme arrêté", async ({ page }) => {
 	const r = await page.goto('/programme-dapport-daffaires')
 	expect(r?.status()).toBe(200)
+	await expect(page.getByRole('complementary', { name: 'Programme arrêté' })).toContainText(
+		"Ce programme n'a plus cours"
+	)
 	await page.goto('/')
 	await expect(page.locator('a[href="/programme-dapport-daffaires"]')).toHaveCount(0)
 })
