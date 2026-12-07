@@ -27,6 +27,29 @@
 			"matchUpdateTypes": ["major"],
 			"automerge": false,
 			"labels": ["dépendances", "majeure"]
+		},
+		{
+			"description": "Tailwind 4 attend la migration de NextUI (déprécié, lié à Tailwind 3 par son plugin dans tailwind.carte et tailwind.gestion) vers HeroUI, avec une revue au pixel près des trois feuilles. Décision du 07/12/2026.",
+			"matchPackageNames": ["tailwindcss"],
+			"matchUpdateTypes": ["major"],
+			"enabled": false
+		},
+		{
+			"description": "framer-motion reste sous ce nom : NextUI l'importe directement (dépendance pair). Le remplacement par « motion » viendra avec HeroUI.",
+			"matchPackageNames": ["framer-motion"],
+			"matchUpdateTypes": ["replacement"],
+			"enabled": false
+		},
+		{
+			"description": "graphql reste en 16 : Payload 3 le demande en dépendance pair (^16.8.1).",
+			"matchPackageNames": ["graphql"],
+			"matchUpdateTypes": ["major"],
+			"enabled": false
+		},
+		{
+			"description": "@types/node suit la version majeure de Node épinglée (Volta, Dockerfile, CI).",
+			"matchPackageNames": ["@types/node"],
+			"allowedVersions": "<27"
 		}
 	],
 	"vulnerabilityAlerts": {
