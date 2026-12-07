@@ -107,7 +107,7 @@ function Signin(props: { session: { user: { name: string | null; email: string |
 								<div>
 									<div>
 										<p className="text-sm font-medium leading-6 text-gray-900">
-											{`Connectez vous ici avec l'email et le mot de passe de votre compte. Pas encore de compte ? Créez-le en quelques minutes.`}
+											{`Connectez vous ici avec l'email et le mot de passe de votre compte. Pas encore de compte ? Créez-le gratuitement en quelques minutes.`}
 										</p>
 									</div>
 								</div>

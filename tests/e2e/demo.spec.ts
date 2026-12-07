@@ -15,7 +15,7 @@ test('vitrine → « Je veux une démo » → /demo → carte de démonstration'
 		await img.scrollIntoViewIfNeeded()
 		await expect.poll(() => img.evaluate(e => (e as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
 	}
-	const inscription = page.getByRole('link', { name: 'Créer mon compte' })
+	const inscription = page.getByRole('link', { name: 'Créer mon compte gratuitement' })
 	await expect(inscription).toHaveAttribute('href', '/admin/inscription')
 	const lien = page.getByRole('link', { name: 'Voir la carte de démonstration' })
 	await expect(lien).toHaveAttribute('href', `${CARTE}/le-cormoran-bleu`)
@@ -25,11 +25,11 @@ test('vitrine → « Je veux une démo » → /demo → carte de démonstration'
 	await expect(page.getByRole('link', { name: 'Menu classique' })).toBeVisible()
 })
 
-test("la vitrine ne mentionne plus l'open source, la licence MIT ni la gratuité", async ({ page }) => {
+test("la vitrine ne mentionne plus l'open source ni la licence MIT", async ({ page }) => {
 	for (const chemin of ['/', '/demo', '/mentions-legales']) {
 		await page.goto(chemin)
 		await expect(page.locator('a[href="/open-source"]')).toHaveCount(0)
-		await expect(page.locator('body')).not.toContainText(/open source|licence MIT|gratuit/i)
+		await expect(page.locator('body')).not.toContainText(/open source|licence MIT/i)
 	}
 })
 

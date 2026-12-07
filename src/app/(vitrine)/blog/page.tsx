@@ -14,12 +14,12 @@ import { convertToStringDate } from '@/lib/vitrine/utils'
 // Lu à chaque requête, comme l'ancien getServerSideProps : un article publié dans /cms apparaît aussitôt.
 export const dynamic = 'force-dynamic'
 
-const TITRE = 'Le blog de ForMenu, la carte digitale des restaurants'
+const TITRE = 'Le blog de ForMenu, la carte digitale gratuite'
 
 export const metadata = metaPage({
 	titre: 'Blog ForMenu : nouveautés, conseils et coulisses du projet',
 	description:
-		'Les nouvelles de ForMenu, la carte digitale des restaurants : lancement de la v2, conseils pour votre carte, coulisses du projet.',
+		'Les nouvelles de ForMenu, la carte digitale gratuite des restaurants : lancement de la v2, conseils pour votre carte, coulisses du projet.',
 	chemin: '/blog',
 })
 

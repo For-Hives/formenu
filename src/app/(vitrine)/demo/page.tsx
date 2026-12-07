@@ -19,7 +19,7 @@ const DEMO_PAR_DEFAUT = { slug: 'le-cormoran-bleu', nom: 'Le Cormoran Bleu' }
 export const metadata = metaPage({
 	titre: 'Démo de ForMenu : la carte du restaurant Le Cormoran Bleu',
 	description:
-		"Essayez ForMenu sur la carte du Cormoran Bleu, restaurant fictif : plats, allergènes et régimes, QR code et l'administration en images.",
+		"Essayez ForMenu sur la carte du Cormoran Bleu, restaurant fictif : plats, allergènes et régimes, QR code et l'administration en images. Gratuit.",
 	chemin: '/demo',
 })
 
@@ -96,15 +96,15 @@ export default async function Demo() {
 							qui scanne le QR code sur sa table : filtres par régime et allergènes, recherche, panier.
 						</p>
 						<p className="mt-6 text-base text-slate-600">
-							Le restaurateur, lui, gère tout depuis l&apos;administration présentée plus bas. créez votre compte et
-							votre carte en quelques minutes.
+							Le restaurateur, lui, gère tout depuis l&apos;administration présentée plus bas. ForMenu est gratuit :
+							créez votre compte et votre carte en quelques minutes.
 						</p>
 						<div className="mt-10 flex flex-wrap justify-start gap-x-6 gap-y-4">
 							<Button href={lienCarte} color="blue" data-demo="carte">
 								Voir la carte de démonstration
 							</Button>
 							<Button href="/admin/inscription" prefetch={false} variant="outline">
-								Créer mon compte
+								Créer mon compte gratuitement
 							</Button>
 						</div>
 					</div>
