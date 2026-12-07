@@ -34,7 +34,7 @@ function gabarit({
 <tr><td style="padding-bottom:24px"><a href="${l}" style="display:inline-block;background:#0c4a6e;color:#ffffff;text-decoration:none;border-radius:6px;padding:12px 20px;font-size:15px">${echapper(bouton)}</a></td></tr>
 <tr><td style="font-size:13px;line-height:20px;color:#475569">${echapper(apres)}<br><a href="${l}" style="color:#475569;word-break:break-all">${l}</a></td></tr>
 </table>
-<p style="font-size:12px;color:#94a3b8;padding-top:16px">ForMenu, la carte de restaurant en ligne, gratuite.</p>
+<p style="font-size:12px;color:#94a3b8;padding-top:16px">ForMenu, la carte de restaurant en ligne, gratuite et open source.</p>
 </td></tr></table></body></html>`
 }
 

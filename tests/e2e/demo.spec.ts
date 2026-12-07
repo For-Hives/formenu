@@ -25,12 +25,21 @@ test('vitrine → « Je veux une démo » → /demo → carte de démonstration'
 	await expect(page.getByRole('link', { name: 'Menu classique' })).toBeVisible()
 })
 
-test("la vitrine ne mentionne plus l'open source ni la licence MIT", async ({ page }) => {
-	for (const chemin of ['/', '/demo', '/mentions-legales']) {
-		await page.goto(chemin)
-		await expect(page.locator('a[href="/open-source"]')).toHaveCount(0)
-		await expect(page.locator('body')).not.toContainText(/open source|licence MIT/i)
+test('héros de la vitrine : badge « Gratuit et open source » vers /open-source, sur bureau et sur téléphone', async ({
+	page,
+}) => {
+	// Nom exact : les cartes de tarifs ont aussi des liens « Gratuit et open source (MIT) ». Sur téléphone, la ligne
+	// « Licence MIT » du badge est masquée et sort du nom accessible.
+	const nomBadge = /^Gratuit et open source(?: Licence MIT, code sur GitHub)?$/
+	for (const largeur of [1440, 390]) {
+		await page.setViewportSize({ width: largeur, height: largeur === 1440 ? 900 : 844 })
+		await page.goto('/')
+		const badge = page.getByRole('link', { name: nomBadge })
+		await expect(badge).toBeVisible()
+		await expect(badge).toHaveAttribute('href', '/open-source')
 	}
+	await page.getByRole('link', { name: nomBadge }).click()
+	await page.waitForURL('**/open-source')
 })
 
 test("le programme d'apport d'affaires reste en ligne, hors navigation", async ({ page }) => {

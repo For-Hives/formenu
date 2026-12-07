@@ -18,6 +18,7 @@ export function Footer(props: { alternativemode?: boolean }) {
 							<NavLink href="mailto:contact@formenu.fr">Contact</NavLink>
 							{/* Le programme d'apport d'affaires (page gardée) n'est plus dans la navigation : ForMenu est gratuit.
 							    Les deux liens qui le remplacent tiennent dans sa largeur : le pied de page garde le même nombre de lignes. */}
+							<NavLink href="/open-source">Open source</NavLink>
 							<NavLink href="/mentions-legales">Légal</NavLink>
 						</div>
 					</nav>
