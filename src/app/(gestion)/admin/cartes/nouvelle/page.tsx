@@ -29,7 +29,7 @@ export default async function Page() {
 			{user?.company ? (
 				<FormulaireCarteComponent />
 			) : (
-				<div className="rounded border border-yellow-400 bg-yellow-100 p-4">
+				<div className="rounded-sm border border-yellow-400 bg-yellow-100 p-4">
 					<h2 className="font-bold text-yellow-800">Aucune entreprise associée</h2>
 					<p>Votre compte n&apos;est pas associé à une entreprise. Contactez un administrateur.</p>
 				</div>

@@ -33,7 +33,7 @@ export default function InvitationTutorielComponent() {
 				<button
 					type="button"
 					onClick={lancerParcours}
-					className="flex items-center gap-2 rounded-md bg-sky-900 px-4 py-2 text-sm font-medium text-white no-underline transition hover:bg-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+					className="flex items-center gap-2 rounded-md bg-sky-900 px-4 py-2 text-sm font-medium text-white no-underline transition hover:bg-sky-700 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
 				>
 					<i aria-hidden="true" className="fi fi-rr-play flex text-xs"></i>
 					Voir le tutoriel
@@ -49,7 +49,7 @@ export default function InvitationTutorielComponent() {
 					onClick={fermerInvitation}
 					aria-label="Fermer l'invitation au tutoriel"
 					title="Fermer"
-					className="flex h-9 w-9 items-center justify-center rounded-md text-slate-500 no-underline transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700"
+					className="flex h-9 w-9 items-center justify-center rounded-md text-slate-500 no-underline transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-sky-700"
 				>
 					<i aria-hidden="true" className="fi fi-rr-cross-small flex text-lg"></i>
 				</button>

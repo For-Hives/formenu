@@ -41,7 +41,7 @@ export default function PageTutorielComponent() {
 						type="button"
 						onClick={lancerParcours}
 						disabled={!charge}
-						className="flex w-full items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 font-medium text-sky-950 no-underline shadow transition hover:bg-sky-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60 sm:w-auto"
+						className="flex w-full items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 font-medium text-sky-950 no-underline shadow-sm transition hover:bg-sky-50 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60 sm:w-auto"
 					>
 						<i aria-hidden="true" className="fi fi-rr-play flex text-sm"></i>
 						{boutonPrincipal}
@@ -104,7 +104,7 @@ export default function PageTutorielComponent() {
 								key={c.id}
 								data-chapitre={c.id}
 								data-termine={fait ? 'oui' : 'non'}
-								className={`flex gap-4 rounded-xl border bg-white p-4 shadow-sm transition sm:p-5 ${
+								className={`flex gap-4 rounded-xl border bg-white p-4 shadow-xs transition sm:p-5 ${
 									recent ? 'border-amber-300 ring-2 ring-amber-200' : fait ? 'border-emerald-200' : 'border-sky-900/10'
 								}`}
 							>
@@ -136,7 +136,7 @@ export default function PageTutorielComponent() {
 											onClick={() => lancerChapitre(c.id)}
 											disabled={!charge}
 											aria-label={`${fait ? 'Revoir' : 'Lancer'} le chapitre « ${c.titre} »`}
-											className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-sm no-underline transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700 disabled:opacity-60 ${
+											className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-sm no-underline transition focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-sky-700 disabled:opacity-60 ${
 												fait
 													? 'border border-sky-900/20 text-sky-900 hover:bg-sky-50'
 													: 'bg-sky-900 text-white hover:bg-sky-700'

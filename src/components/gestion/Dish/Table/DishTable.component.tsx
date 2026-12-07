@@ -145,7 +145,7 @@ export function DishTableComponent({
 								type="button"
 								title="Modifier le plat"
 								aria-label={`Modifier le plat ${dish.name ?? ''}`}
-								className="cursor-pointer rounded text-lg text-default-400 outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-sky-700 active:opacity-50"
+								className="cursor-pointer rounded-sm text-lg text-default-400 outline-hidden hover:text-primary focus-visible:ring-2 focus-visible:ring-sky-700 active:opacity-50"
 								onClick={() => handleEditDish(dish)}
 							>
 								<EditIcon />
@@ -154,7 +154,7 @@ export function DishTableComponent({
 								type="button"
 								title="Supprimer le plat"
 								aria-label={`Supprimer le plat ${dish.name ?? ''}`}
-								className="cursor-pointer rounded text-lg text-danger outline-none hover:text-red-700 focus-visible:ring-2 focus-visible:ring-sky-700 active:opacity-50"
+								className="cursor-pointer rounded-sm text-lg text-danger outline-hidden hover:text-red-700 focus-visible:ring-2 focus-visible:ring-sky-700 active:opacity-50"
 								onClick={() => handleDeleteClick(dish)}
 							>
 								<DeleteIcon />
@@ -250,7 +250,10 @@ export function DishTableComponent({
 					<span className="text-small text-default-400">Total : {dish?.length ?? 0} plats</span>
 					<label className="flex items-center text-small text-default-400">
 						Éléments par page:
-						<select className="bg-transparent text-small text-default-400 outline-none" onChange={onRowsPerPageChange}>
+						<select
+							className="bg-transparent text-small text-default-400 outline-hidden"
+							onChange={onRowsPerPageChange}
+						>
 							<option value="15">15</option>
 							<option value="30">30</option>
 							<option value={dish?.length ?? 50}>{dish?.length ?? 50}</option>

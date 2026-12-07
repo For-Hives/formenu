@@ -342,9 +342,9 @@ export const DishesModal = forwardRef<
 				onOpenChange={onOpenChange}
 				scrollBehavior="inside"
 				classNames={{
-					base: '!w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] lg:!w-[90vw] lg:max-w-[90vw]',
-					header: 'border-b-[1px] border-[#f0f9ff]',
-					footer: 'border-t-[1px] border-[#f0f9ff]',
+					base: 'w-[calc(100vw-1rem)]! max-w-[calc(100vw-1rem)] lg:w-[90vw]! lg:max-w-[90vw]',
+					header: 'border-b border-[#f0f9ff]',
+					footer: 'border-t border-[#f0f9ff]',
 				}}
 			>
 				<ModalContent>

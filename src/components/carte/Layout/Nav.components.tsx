@@ -38,7 +38,7 @@ export async function NavComponents({
 						>
 							<CustomSvgComponents
 								url={'/icons/left-arrow.svg'}
-								classNames={`!h-[15px] !w-[15px] bg-${content_website_from_company?.color ?? 'blue'}-950`}
+								classNames={`h-[15px]! w-[15px]! bg-${content_website_from_company?.color ?? 'blue'}-950`}
 							/>
 						</BackToPreviousComponents>
 						<Link
@@ -48,7 +48,7 @@ export async function NavComponents({
 						>
 							<CustomSvgComponents
 								url={'/icons/back.svg'}
-								classNames={`!h-[15px] !w-[15px] bg-${content_website_from_company?.color ?? 'blue'}-950`}
+								classNames={`h-[15px]! w-[15px]! bg-${content_website_from_company?.color ?? 'blue'}-950`}
 							/>
 						</Link>
 					</div>

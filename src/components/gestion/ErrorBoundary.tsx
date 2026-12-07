@@ -23,17 +23,17 @@ class ErrorBoundary extends React.Component<{ children: ReactNode }, EtatErreur>
 	render() {
 		if (this.state.hasError) {
 			return (
-				<div className="rounded border border-red-400 bg-red-100 p-4">
+				<div className="rounded-sm border border-red-400 bg-red-100 p-4">
 					<h2 className="font-bold text-red-800">Une erreur est survenue</h2>
 					<details className="mt-2">
 						<summary className="cursor-pointer text-red-600">Détails de l'erreur</summary>
-						<pre className="mt-2 overflow-auto rounded bg-red-50 p-2 text-xs">{this.state.error?.toString()}</pre>
-						<pre className="mt-2 max-h-[300px] overflow-auto rounded bg-red-50 p-2 text-xs">
+						<pre className="mt-2 overflow-auto rounded-sm bg-red-50 p-2 text-xs">{this.state.error?.toString()}</pre>
+						<pre className="mt-2 max-h-[300px] overflow-auto rounded-sm bg-red-50 p-2 text-xs">
 							{this.state.errorInfo?.componentStack}
 						</pre>
 					</details>
 					<button
-						className="mt-4 rounded bg-red-600 px-4 py-2 text-white"
+						className="mt-4 rounded-sm bg-red-600 px-4 py-2 text-white"
 						onClick={() => this.setState({ hasError: false, error: null, errorInfo: null })}
 					>
 						Réessayer

@@ -60,13 +60,13 @@ function ToggleComponent({
 			color="primary"
 			classNames={{
 				base: cn('data-[disabled=true]:opacity-70 data-[disabled=true]:cursor-wait'),
-				wrapper: cn('w-[95px] relative inline-flex cursor-pointer items-center p-2 h-[30px] rounded'),
+				wrapper: cn('w-[95px] relative inline-flex cursor-pointer items-center p-2 h-[30px] rounded-sm'),
 				// `ms-` (et non `ml-`) : HeroUI 2.6 pose `group-data-[selected=true]:ms-4` sur le rond, qui l'emportait sur
 				// `ml-[59px]` (rond arrêté à 16 px, posé sur « activé »). tailwind-merge remplace ms-4 par celui-ci, et le ml-3
 				// de l'appui (rond qui reculait) par ml-[55px].
 				thumb: cn(
-					'rounded h-[20px] w-[20px] bg-white',
-					'group-data-[selected=true]:ms-[59px] group-data-[selected]:group-data-[pressed]:ml-[55px]'
+					'rounded-sm h-[20px] w-[20px] bg-white',
+					'group-data-[selected=true]:ms-[59px] group-data-pressed:group-data-selected:ml-[55px]'
 				),
 			}}
 			startContent={<span>&nbsp;&nbsp;&nbsp;activé</span>}

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import type { QrCarte } from '@/lib/gestion/qrCarte'
 
 const bouton =
-	'flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm no-underline transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700'
+	'flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm no-underline transition focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-sky-700'
 
 /**
  * QR code de la carte publique (liste « Mes cartes ») : à télécharger en PNG pour l'imprimer, ou en SVG. Il porte

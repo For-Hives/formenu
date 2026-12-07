@@ -378,9 +378,9 @@ export default function MenusDetails({
 						onOpenChange={onOpenChange}
 						scrollBehavior="inside"
 						classNames={{
-							base: '!w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] lg:!w-[90vw] lg:max-w-[90vw]',
-							header: 'border-b-[1px] border-[#f0f9ff]',
-							footer: 'border-t-[1px] border-[#f0f9ff]',
+							base: 'w-[calc(100vw-1rem)]! max-w-[calc(100vw-1rem)] lg:w-[90vw]! lg:max-w-[90vw]',
+							header: 'border-b border-[#f0f9ff]',
+							footer: 'border-t border-[#f0f9ff]',
 						}}
 					>
 						<ModalContent>
@@ -473,7 +473,7 @@ export default function MenusDetails({
 						<Button
 							data-tuto="fiches-ajouter"
 							color="primary"
-							className="!no-underline"
+							className="no-underline!"
 							startContent={<i aria-hidden="true" className="fi fi-rr-plus flex text-xs"></i>}
 							onPress={() => onClickAddDish()}
 						>

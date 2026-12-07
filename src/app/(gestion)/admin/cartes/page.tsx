@@ -10,7 +10,7 @@ import { cartesDuRestaurant, moi } from '@/lib/gestion/serveur/operations'
 import { exigerSession } from '@/lib/gestion/serveur/session'
 
 const bouton =
-	'flex items-center gap-2 rounded-md px-3 py-2 text-sm no-underline transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700'
+	'flex items-center gap-2 rounded-md px-3 py-2 text-sm no-underline transition focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-sky-700'
 
 export default async function Cartes() {
 	const ctx = await exigerSession()
@@ -22,7 +22,7 @@ export default async function Cartes() {
 	if (!companySlug) {
 		return (
 			<CadreAdminComponent>
-				<div className="rounded border border-yellow-400 bg-yellow-100 p-4">
+				<div className="rounded-sm border border-yellow-400 bg-yellow-100 p-4">
 					<h2 className="font-bold text-yellow-800">Aucune entreprise associée</h2>
 					<p>Votre compte n&apos;est pas associé à une entreprise. Contactez un administrateur.</p>
 				</div>
@@ -91,7 +91,7 @@ export default async function Cartes() {
 						className="flex w-full flex-wrap items-center gap-6 rounded-lg bg-white p-6 shadow-md transition-shadow hover:shadow-xl lg:px-10"
 					>
 						<Image src="/icons/menu_icon_carte.svg" alt="" width={64} height={64} className="shrink-0" />
-						<div className="flex min-w-[12rem] flex-1 flex-col gap-1">
+						<div className="flex min-w-48 flex-1 flex-col gap-1">
 							<h2 className={'font-bold'}>
 								<Link href={`/admin/cartes/${menu.id}/modifier`} className="no-underline hover:underline">
 									{menu.title}

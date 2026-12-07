@@ -19,7 +19,7 @@ export function ButtonFilterComponents({ content_website_from_company }: AvecRes
 		>
 			<CustomSvgComponents
 				url={'/icons/magnifying-glass.svg'}
-				classNames={`!h-[15px] !w-[15px] bg-${content_website_from_company?.color ?? 'blue'}-950`}
+				classNames={`h-[15px]! w-[15px]! bg-${content_website_from_company?.color ?? 'blue'}-950`}
 			/>
 		</button>
 	)

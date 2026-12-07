@@ -2,8 +2,7 @@
 // par la directive @config (src/styles/carte.css, gestion.css, vitrine.css).
 module.exports = {
 	plugins: {
-		tailwindcss: {},
+		'@tailwindcss/postcss': {},
 		'./postcss/focus-visible-vitrine.cjs': {},
-		autoprefixer: {},
 	},
 }

@@ -35,7 +35,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
 	const lienPublic = lienCartePublique(utilisateur?.company?.slug)
 	const nbPlats = menu.categories.reduce((n, c) => n + c.dishes.length, 0)
 	const bouton =
-		'flex items-center gap-2 rounded-md px-3 py-2 text-sm no-underline transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700'
+		'flex items-center gap-2 rounded-md px-3 py-2 text-sm no-underline transition focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-sky-700'
 
 	return (
 		<CadreAdminComponent>
@@ -50,7 +50,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
 			</nav>
 			<header className="flex flex-wrap items-start justify-between gap-4">
 				<div className="flex min-w-0 flex-col gap-1">
-					<h1 className="break-words">{menu.title}</h1>
+					<h1 className="wrap-break-word">{menu.title}</h1>
 					<span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600">
 						<span className="flex items-center gap-1">
 							<i aria-hidden="true" className="fi fi-rr-calendar flex"></i>

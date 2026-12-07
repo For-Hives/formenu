@@ -413,7 +413,7 @@ function Calque({ trou, interactif, attente }: { trou: Rect | null; interactif: 
 		return (
 			<div
 				aria-hidden="true"
-				className={`fixed inset-0 z-[60] bg-sky-950/60 ${attente ? 'cursor-wait' : ''}`}
+				className={`fixed inset-0 z-60 bg-sky-950/60 ${attente ? 'cursor-wait' : ''}`}
 				data-tuto-calque=""
 			/>
 		)
@@ -434,7 +434,7 @@ function Calque({ trou, interactif, attente }: { trou: Rect | null; interactif: 
 	return (
 		<div aria-hidden="true" data-tuto-calque="">
 			<div
-				className="pointer-events-none fixed z-[60] rounded-xl"
+				className="pointer-events-none fixed z-60 rounded-xl"
 				style={{
 					top: trou.top,
 					left: trou.left,
@@ -445,7 +445,7 @@ function Calque({ trou, interactif, attente }: { trou: Rect | null; interactif: 
 				}}
 			/>
 			{bloqueurs.map((b, i) => (
-				<div key={i} className="fixed z-[60]" style={b} />
+				<div key={i} className="fixed z-60" style={b} />
 			))}
 		</div>
 	)
@@ -623,19 +623,19 @@ function Bulle(props: {
 				left: position?.left ?? -9999,
 				visibility: position ? 'visible' : 'hidden',
 			}}
-			className="fixed z-[61] flex flex-col gap-3 rounded-2xl border border-sky-900/10 bg-white p-5 text-slate-800 shadow-2xl"
+			className="fixed z-61 flex flex-col gap-3 rounded-2xl border border-sky-900/10 bg-white p-5 text-slate-800 shadow-2xl"
 		>
 			{fleche && (
 				<span
 					aria-hidden="true"
 					className={`absolute h-3.5 w-3.5 rotate-45 border-sky-900/10 bg-white ${
 						fleche === 'haut'
-							? '-top-[8px] border-l border-t'
+							? 'top-[-8px] border-l border-t'
 							: fleche === 'bas'
-								? '-bottom-[8px] border-b border-r'
+								? 'bottom-[-8px] border-b border-r'
 								: fleche === 'gauche'
-									? '-left-[8px] border-b border-l'
-									: '-right-[8px] border-r border-t'
+									? 'left-[-8px] border-b border-l'
+									: 'right-[-8px] border-r border-t'
 					}`}
 					style={
 						fleche === 'haut' || fleche === 'bas'
@@ -695,7 +695,7 @@ function Bulle(props: {
 				<button
 					type="button"
 					onClick={onFermer}
-					className="mr-auto rounded-md px-2 py-2 text-sm text-slate-600 underline-offset-2 hover:text-sky-900 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700"
+					className="mr-auto rounded-md px-2 py-2 text-sm text-slate-600 underline-offset-2 hover:text-sky-900 hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-sky-700"
 				>
 					Passer
 				</button>
@@ -704,7 +704,7 @@ function Bulle(props: {
 						type="button"
 						onClick={onPrecedent}
 						disabled={mode === 'attente'}
-						className="flex items-center gap-1 rounded-md border border-sky-900/20 px-3 py-2 text-sm text-sky-900 no-underline transition hover:bg-sky-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700 disabled:opacity-50"
+						className="flex items-center gap-1 rounded-md border border-sky-900/20 px-3 py-2 text-sm text-sky-900 no-underline transition hover:bg-sky-50 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-sky-700 disabled:opacity-50"
 					>
 						<i aria-hidden="true" className="fi fi-rr-arrow-small-left flex"></i>
 						Précédent
@@ -714,7 +714,7 @@ function Bulle(props: {
 					<button
 						type="button"
 						onClick={props.onCreerCarte}
-						className="flex items-center gap-1 rounded-md border border-sky-900/20 px-3 py-2 text-sm text-sky-900 no-underline transition hover:bg-sky-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700"
+						className="flex items-center gap-1 rounded-md border border-sky-900/20 px-3 py-2 text-sm text-sky-900 no-underline transition hover:bg-sky-50 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-sky-700"
 					>
 						<i aria-hidden="true" className="fi fi-rr-add-document flex"></i>
 						Créer une carte
@@ -725,7 +725,7 @@ function Bulle(props: {
 					type="button"
 					onClick={onSuivant}
 					disabled={mode === 'attente'}
-					className="flex items-center gap-1 rounded-md bg-sky-900 px-4 py-2 text-sm font-medium text-white no-underline transition hover:bg-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:cursor-wait disabled:opacity-60"
+					className="flex items-center gap-1 rounded-md bg-sky-900 px-4 py-2 text-sm font-medium text-white no-underline transition hover:bg-sky-700 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:cursor-wait disabled:opacity-60"
 				>
 					{props.libelleSuivant}
 					<i aria-hidden="true" className={`fi ${props.dernier ? 'fi-rr-check' : 'fi-rr-arrow-small-right'} flex`}></i>
