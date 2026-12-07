@@ -1,7 +1,7 @@
-import { Textarea } from '@nextui-org/react'
+import { Textarea } from '@heroui/react'
 import type { Control, FieldErrors, Path } from 'react-hook-form'
 import { Controller } from 'react-hook-form'
-import { customInput } from '@/lib/gestion/styles/customConfNextui'
+import { customInput } from '@/lib/gestion/styles/customConfHeroui'
 import type { FormulairePlat } from '@/lib/gestion/types'
 
 export function InputDescriptionDishComponent({

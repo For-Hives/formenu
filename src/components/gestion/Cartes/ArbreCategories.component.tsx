@@ -24,7 +24,7 @@ import {
 	verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Button, Chip, Spinner } from '@nextui-org/react'
+import { Button, Chip, Spinner } from '@heroui/react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'

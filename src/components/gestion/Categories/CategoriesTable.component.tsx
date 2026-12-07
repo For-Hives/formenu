@@ -12,7 +12,7 @@ import {
 	TableColumn,
 	TableHeader,
 	TableRow,
-} from '@nextui-org/react'
+} from '@heroui/react'
 import { type ChangeEvent, type Key, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
 	CategoriesModal,
@@ -43,7 +43,7 @@ export function CategoriesTableComponent({
 }) {
 	const modalRef = useRef<CommandesModaleCategorie>(null)
 
-	// Fix for NextUI ResizeObserver SSR hydration issue
+	// Fix for HeroUI ResizeObserver SSR hydration issue
 	const [mounted, setMounted] = useState(false)
 	useEffect(() => {
 		setMounted(true)

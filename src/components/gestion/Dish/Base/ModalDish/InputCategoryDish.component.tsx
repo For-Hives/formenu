@@ -1,8 +1,8 @@
-import { Select, SelectItem } from '@nextui-org/react'
+import { Select, SelectItem } from '@heroui/react'
 import Link from 'next/link'
 import type { Control, FieldErrors, Path } from 'react-hook-form'
 import { Controller } from 'react-hook-form'
-import { customInput } from '@/lib/gestion/styles/customConfNextui'
+import { customInput } from '@/lib/gestion/styles/customConfHeroui'
 import type { AttributsCategorie, EntreeRest, FormulairePlat } from '@/lib/gestion/types'
 
 export function InputCategoryDishComponent({
@@ -55,12 +55,10 @@ export function InputCategoryDishComponent({
 							isInvalid={!!errors[name]}
 							errorMessage={errors[name]?.message}
 						>
-							{/* @ts-expect-error false quand la liste est vide : NextUI n'affiche rien, comme dans l'ancien admin */}
+							{/* @ts-expect-error false quand la liste est vide : HeroUI n'affiche rien, comme dans l'ancien admin */}
 							{(categories?.length as number) > 0 &&
 								(categories as EntreeRest<AttributsCategorie>[]).map(category => (
-									<SelectItem key={category.id} value={category.id.toString()}>
-										{category.attributes.name}
-									</SelectItem>
+									<SelectItem key={category.id}>{category.attributes.name}</SelectItem>
 								))}
 						</Select>
 					)}

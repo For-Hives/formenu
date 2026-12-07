@@ -1,4 +1,4 @@
-import { Button } from '@nextui-org/react'
+import { Button } from '@heroui/react'
 import Image from 'next/image'
 import type { UseFormHandleSubmit } from 'react-hook-form'
 import { toast } from 'react-toastify'

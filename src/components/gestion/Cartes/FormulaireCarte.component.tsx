@@ -1,10 +1,10 @@
 'use client'
-import { Input, Select, SelectItem, Textarea } from '@nextui-org/react'
+import { Input, Select, SelectItem, Textarea } from '@heroui/react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 /**
  * Lot L7 : création et réglages d'une carte (titre, description, dates, image, fonds, couleur, polices).
- * Écran nouveau, construit avec les composants et les classes de l'admin existant (NextUI, customInput,
+ * Écran nouveau, construit avec les composants et les classes de l'admin existant (HeroUI, customInput,
  * zone de dépôt du plat, boutons sky-900, notifications).
  */
 import { type FormEvent, type ReactNode, useState } from 'react'
@@ -12,7 +12,7 @@ import { toast } from 'react-toastify'
 import { creerCarte, majCarte } from '@/lib/gestion/actions'
 import { ICONE_ERREUR, ICONE_OK } from '@/lib/gestion/icones-toast'
 import { uploadFile } from '@/lib/gestion/services/uploadFile'
-import { customInput } from '@/lib/gestion/styles/customConfNextui'
+import { customInput } from '@/lib/gestion/styles/customConfHeroui'
 import type { CarteReglages, MediaStrapi } from '@/lib/gestion/types'
 import { ACCEPT_IMAGE, TAILLE_MAX_IMAGE, TEXTE_FORMATS, tailleLisible } from '@/lib/regles-images'
 
@@ -287,9 +287,7 @@ export default function FormulaireCarteComponent({ carte = null }: { carte?: Car
 						classNames={customInput}
 					>
 						{COULEURS.map(c => (
-							<SelectItem key={c} value={c}>
-								{c}
-							</SelectItem>
+							<SelectItem key={c}>{c}</SelectItem>
 						))}
 					</Select>
 				</Question>

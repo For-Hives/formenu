@@ -27,7 +27,7 @@ async function nouveauRestaurateur(page: Page) {
 	return { slug: nom.toLowerCase().replace(/[^a-z0-9]+/g, '-') }
 }
 
-/** Sélection NextUI (react-aria) : ouverture au clavier, plus sûre qu'un clic pendant l'animation de la modale. */
+/** Sélection HeroUI (react-aria) : ouverture au clavier, plus sûre qu'un clic pendant l'animation de la modale. */
 async function choisir(page: Page, declencheur: RegExp, option?: string) {
 	const bouton = page.locator('[role="dialog"]').first().getByRole('button', { name: declencheur })
 	await bouton.focus()

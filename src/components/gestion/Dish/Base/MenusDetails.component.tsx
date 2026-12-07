@@ -1,5 +1,5 @@
 'use client'
-import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure } from '@nextui-org/react'
+import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure } from '@heroui/react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { DishDetailsComponent } from '@/components/gestion/Dish/Base/DishDetails.component'

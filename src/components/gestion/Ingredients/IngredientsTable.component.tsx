@@ -12,7 +12,7 @@ import {
 	TableColumn,
 	TableHeader,
 	TableRow,
-} from '@nextui-org/react'
+} from '@heroui/react'
 import { type ChangeEvent, type Key, useCallback, useMemo, useRef, useState } from 'react'
 import ConfirmationModal, { type CommandesConfirmation } from '@/components/gestion/ConfirmationModal.component'
 import { DeleteIcon } from '@/components/gestion/IconsJSX/DeleteIcon'

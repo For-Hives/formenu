@@ -1,4 +1,4 @@
-import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure } from '@nextui-org/react'
+import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure } from '@heroui/react'
 import { forwardRef, useImperativeHandle } from 'react'
 
 /** Commandes de la modale, par sa ref. */
@@ -28,7 +28,7 @@ const ConfirmationModal = forwardRef<CommandesConfirmation, { message: string; o
 						<Button
 							auto
 							flat
-							// @ts-expect-error couleur de NextUI 1 recopiée de l'ancien admin (inconnue de NextUI 2), gardée pour le rendu
+							// @ts-expect-error couleur de HeroUI 1 recopiée de l'ancien admin (inconnue de HeroUI 2), gardée pour le rendu
 							color="error"
 							onClick={onClose}
 						>

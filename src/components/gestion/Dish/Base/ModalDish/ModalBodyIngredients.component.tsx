@@ -1,4 +1,4 @@
-import { Checkbox } from '@nextui-org/react'
+import { Checkbox } from '@heroui/react'
 import type { IngredientStrapi } from '@/lib/gestion/types'
 
 export function ModalBodyIngredientsComponent({
