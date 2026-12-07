@@ -4,10 +4,19 @@
 
 ![img.png](img.png)
 
-> **Branche `v2` : migration en cours.** ForMenu passe de quatre dépôts (carte, admin, API Strapi, vitrine) à **une seule
-> application Next.js 16 + Payload CMS 3**, gratuite et open source. Le suivi est dans la PR « v2 » de ce dépôt.
+**La carte digitale des restaurants, gratuite et open source (licence MIT).** Le restaurateur crée sa carte en ligne
+(plats, allergènes, régimes, photos), la publie et imprime son QR code ; ses clients la consultent sur leur téléphone.
 
-## Lancer la v2 en local
+- Site : [formenu.fr](https://formenu.fr) · démo : [formenu.fr/demo](https://formenu.fr/demo) · créer un compte :
+  [formenu.fr/admin/inscription](https://formenu.fr/admin/inscription)
+- Une seule application **Next.js 16 + Payload CMS 3 + Postgres**, qui remplace depuis novembre 2026 les quatre dépôts
+  de la v1 (carte, admin, API Strapi, vitrine), aujourd'hui archivés.
+- Pas d'abonnement, pas de formule payante, aucune garantie : le service est fourni tel quel. Vous pouvez aussi
+  l'héberger vous-même (voir « Déployer »).
+- Questions, bugs, idées : les [issues](https://github.com/For-Hives/formenu/issues) et les pull requests sont les
+  bienvenues.
+
+## Lancer en local
 
 Prérequis : Node `^22.23.4` ou `>=24.22.1` (épinglé pour Volta dans `package.json`), Docker.
 
@@ -116,6 +125,6 @@ Image `Dockerfile` (sortie standalone, migrations au démarrage), `docker-compos
 et la procédure : [docs/deploiement-coolify.md](docs/deploiement-coolify.md). Le `docker-compose.yml` reste le Postgres
 de développement.
 
-## License
+## Licence
 
 MIT, see [LICENSE](LICENSE), with one exception: the website sections derived from the Tailwind UI templates (Salient and Spotlight) live in [`src/components/vitrine/tailwind-ui/`](src/components/vitrine/tailwind-ui/) and stay under the Tailwind UI license ([`licenses/tailwind-ui.md`](licenses/tailwind-ui.md)), not MIT. Reusing them outside ForMenu requires your own Tailwind UI license.
