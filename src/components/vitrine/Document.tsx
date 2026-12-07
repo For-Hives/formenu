@@ -8,7 +8,6 @@ import '@/styles/vitrine.css'
 
 import Script from 'next/script'
 import type { ReactNode } from 'react'
-import BandeauDemo from '@/components/BandeauDemo'
 import { VIEWPORT } from '@/lib/seo'
 import PolyfillFocusVisible from './PolyfillFocusVisible'
 
@@ -37,7 +36,6 @@ export default function Document({ children }: { children: ReactNode }) {
 			suppressHydrationWarning
 		>
 			<body className="flex flex-col">
-				<BandeauDemo />
 				<div id="__next">{children}</div>
 				<PolyfillFocusVisible />
 				{gtm && (
