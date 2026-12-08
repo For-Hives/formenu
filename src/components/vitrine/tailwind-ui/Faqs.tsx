@@ -3,6 +3,12 @@ import { Container } from '@/components/vitrine/tailwind-ui/Container'
 const faqs = [
 	[
 		{
+			question: 'C’est vraiment gratuit\u00A0?',
+			answer:
+				'Oui\u00A0: pas d’abonnement, pas de formule payante, pas de carte bancaire. Créez votre compte, faites votre carte ' +
+				'et imprimez son QR code, c’est tout. En contrepartie, le service est fourni tel quel, sans garantie.',
+		},
+		{
 			question: 'Et si mes clients ne veulent pas utiliser l’application\u00A0?',
 			answer:
 				"Aucun souci, vous pouvez garder un menu papier pour ces clients. L'impression de vos menus en un clic " +
@@ -21,6 +27,12 @@ const faqs = [
 		},
 	],
 	[
+		{
+			question: 'Le code est-il ouvert\u00A0?',
+			answer:
+				'Oui, tout le code de ForMenu est open source, sous licence MIT, sur GitHub (For-Hives/formenu)\u00A0: vous pouvez ' +
+				'le lire, l’héberger vous-même, le modifier et proposer vos améliorations.',
+		},
 		{
 			question: "Légal\u00A0? Vous parlez de l'obligation de mentionner les allergènes\u00A0?",
 			answer:
@@ -52,7 +64,8 @@ const faqs = [
 		{
 			question: "Et s'il manque une fonctionnalité qui me serait utile\u00A0?",
 			answer:
-				"Nous sommes à votre écoute, n'hésitez pas à nous contacter pour nous faire part de vos idées\u00A0! Nous les étudierons avec attention\u00A0!",
+				"Nous sommes à votre écoute, n'hésitez pas à nous contacter pour nous faire part de vos idées\u00A0! Vous pouvez aussi " +
+				'ouvrir une issue ou proposer une pull request sur GitHub.',
 		},
 		{
 			question: 'Et en termes de RGPD\u00A0?',

@@ -137,8 +137,6 @@ type Donnees = {
 		createdAt: string
 		updatedAt: string
 		publishedAt: string
-		/** « draft » : article créé en brouillon (absent du blog public). */
-		statut?: 'draft'
 	}>
 	files: Array<{
 		id: number
@@ -510,8 +508,7 @@ export async function semer(payload: Payload, { journal = console.log }: { journ
 				date: a.date,
 				excerpt: a.excerpt,
 				content: a.content,
-				// Article retiré du blog le 05/11/2026 (il présentait ForMenu comme open source) : gardé en brouillon.
-				_status: a.statut === 'draft' ? 'draft' : 'published',
+				_status: 'published',
 			},
 			...o,
 		})

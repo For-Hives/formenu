@@ -18,14 +18,15 @@ import type { Metadata, Viewport } from 'next'
 /** Adresse canonique de la vitrine (et de l'admin), sans `/` final. */
 export const SITE = 'https://formenu.fr'
 export const NOM = 'ForMenu'
+export const DEPOT = 'https://github.com/For-Hives/formenu'
 const AUTEUR = { nom: 'Andy Cinquin', url: 'https://andy-cinquin.com' }
 
 /** Image de partage par défaut (scripts/demo/image-og.mjs). Nom nouveau : les réseaux gardent l'ancienne en cache. */
 export const IMAGE_OG = {
-	url: '/images/og-formenu-v3.png',
+	url: '/images/og-formenu-v2.png',
 	width: 1200,
 	height: 630,
-	alt: 'ForMenu, la carte digitale pour les restaurants',
+	alt: 'ForMenu, la carte digitale gratuite et open source pour les restaurants',
 	type: 'image/png',
 } as const
 
@@ -33,9 +34,9 @@ export const IMAGE_OG = {
 const LOGO_PNG = '/android-chrome-512x512.png'
 
 /** Accueil de la vitrine : titre et description de référence (ils servent aussi au JSON-LD). */
-export const TITRE_ACCUEIL = 'ForMenu : la carte digitale des restaurants'
+export const TITRE_ACCUEIL = 'ForMenu : carte de restaurant gratuite et open source'
 export const DESCRIPTION_ACCUEIL =
-	'ForMenu, la carte digitale des restaurants : QR code, allergènes et régimes, mise à jour instantanée et tutoriel guidé pour démarrer.'
+	'ForMenu, la carte digitale gratuite et open source des restaurants : QR code, allergènes et régimes, mise à jour instantanée et tutoriel guidé pour démarrer.'
 
 /** Icônes, manifeste : communs aux trois layouts racines (vitrine, carte, admin) et à la 404. */
 export const ICONES: Pick<Metadata, 'icons' | 'manifest'> = {
@@ -130,7 +131,7 @@ export function dateIso(date: string | null | undefined): string | null {
 /** Accueil du domaine de la carte (le global `site` ne porte plus ses métadonnées : fixées ici). */
 export const TITRE_CARTE = 'ForMenu : les cartes en ligne des restaurants'
 export const DESCRIPTION_CARTE =
-	'Les cartes en ligne des restaurants sur ForMenu, la carte digitale : plats, allergènes et régimes alimentaires, toujours à jour.'
+	'Les cartes en ligne des restaurants sur ForMenu, la carte digitale gratuite et open source : plats, allergènes et régimes alimentaires, toujours à jour.'
 
 /** Titre de la carte d'un restaurant : « <Restaurant> — carte ». */
 export function titreRestaurant(nom: string): string {
@@ -178,7 +179,7 @@ export function organisation() {
 		url: `${SITE}/`,
 		logo: { '@type': 'ImageObject', url: absolue(LOGO_PNG), width: 512, height: 512 },
 		email: 'contact@formenu.fr',
-		sameAs: ['https://www.instagram.com/formenu.fr/', 'https://www.linkedin.com/company/formenu/'],
+		sameAs: [DEPOT, 'https://www.instagram.com/formenu.fr/', 'https://www.linkedin.com/company/formenu/'],
 	}
 }
 
@@ -203,6 +204,9 @@ export function application() {
 		operatingSystem: 'Web',
 		inLanguage: 'fr-FR',
 		image: absolue(IMAGE_OG.url),
+		isAccessibleForFree: true,
+		license: 'https://opensource.org/licenses/MIT',
+		offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
 		publisher: { '@id': ID_ORGANISATION },
 	}
 }

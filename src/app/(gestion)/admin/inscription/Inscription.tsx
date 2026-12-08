@@ -57,7 +57,7 @@ export default function Inscription() {
 	return (
 		<CadreCompte
 			titre="Créer mon compte"
-			intro="Créez votre compte et votre restaurant en quelques secondes : vous confirmerez ensuite votre adresse email."
+			intro="ForMenu est gratuit et open source. Créez votre compte et votre restaurant en quelques secondes : vous confirmerez ensuite votre adresse email."
 		>
 			<form onSubmit={handleSubmit(onSubmit)} method="POST" className="space-y-6" noValidate>
 				<div className="mt-2">
