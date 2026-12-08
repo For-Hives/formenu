@@ -33,6 +33,47 @@ test('carte du restaurant, catégorie imprimée en QR code, plat déplié, panie
 	await expect(page.getByText('Plateau du Mousse').first()).toBeVisible()
 })
 
+// Issue #34 : sous les plats, continuer à faire défiler ouvre la catégorie suivante, mais pas l'élan qui amène en bas.
+test('en bas des plats, continuer à faire défiler passe à la catégorie suivante', async ({ page }) => {
+	await page.goto(`${RESTO}/1`)
+	const jauge = page.getByTestId('defiler-vers-suivant')
+	await expect(jauge).toContainText('« Entrées »')
+	await page.mouse.move(400, 400)
+	const enBas = () =>
+		page.evaluate(() => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4)
+
+	// Descente d'un seul élan, molette sans pause : arrivé en bas, la suite de l'élan ne compte pas.
+	for (let i = 0; i < 40; i++) await page.mouse.wheel(0, 200)
+	await expect.poll(enBas).toBe(true)
+	await page.waitForTimeout(1_000)
+	await expect(page).toHaveURL(`${RESTO}/1`)
+	await expect(jauge).toHaveAttribute('data-progres', '0')
+
+	// Nouveau geste après une pause : la jauge se remplit, remonter la vide.
+	await page.mouse.wheel(0, 100)
+	await expect(jauge).not.toHaveAttribute('data-progres', '0')
+	await page.mouse.wheel(0, -100)
+	await expect(jauge).toHaveAttribute('data-progres', '0')
+	await page.mouse.wheel(0, 200)
+	await expect.poll(enBas).toBe(true)
+
+	// Arrêt en cours de route : la jauge se vide d'elle-même.
+	await page.waitForTimeout(400)
+	await page.mouse.wheel(0, 100)
+	await expect(jauge).not.toHaveAttribute('data-progres', '0')
+	await expect(jauge).toHaveAttribute('data-progres', '0', { timeout: 3_000 })
+	await expect(page).toHaveURL(`${RESTO}/1`)
+
+	// Trois crans à la suite : catégorie suivante.
+	await page.waitForTimeout(400)
+	for (let i = 0; i < 3; i++) {
+		await page.mouse.wheel(0, 120)
+		await page.waitForTimeout(80)
+	}
+	await page.waitForURL(`${RESTO}/2`)
+	await expect(page.getByTestId('defiler-vers-suivant')).toContainText('« Plats »')
+})
+
 // Sans loading.tsx dans la carte, notFound() est rendu avant l'envoi de l'en-tête : vrai statut 404.
 test('catégorie inconnue et restaurant inconnu : page « perdu », statut 404', async ({ page }) => {
 	expect((await page.goto(`${RESTO}/999999`))?.status()).toBe(404)
