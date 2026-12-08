@@ -1,4 +1,4 @@
-import { Button } from '@nextui-org/react'
+import { Button } from '@heroui/react'
 import Image from 'next/image'
 import type { UseFormHandleSubmit } from 'react-hook-form'
 import { toast } from 'react-toastify'
@@ -53,7 +53,7 @@ export function ModalFooterMainContentComponent({
 						</div>
 						<div
 							className={`pointer-events-none max-w-[100px] text-center text-sm text-gray-800 ${
-								isDietSelected(diet.key) ? '!text-white underline' : 'no-underline'
+								isDietSelected(diet.key) ? 'text-white! underline' : 'no-underline'
 							} group-hover:underline`}
 						>
 							{diet.name}

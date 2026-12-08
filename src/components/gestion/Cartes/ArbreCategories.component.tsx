@@ -24,7 +24,7 @@ import {
 	verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Button, Chip, Spinner } from '@nextui-org/react'
+import { Button, Chip, Spinner } from '@heroui/react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -309,7 +309,7 @@ function LignePlat({
 				listeners={listeners}
 				tuto="editeur-poignee-plat"
 			/>
-			<div className="flex min-w-[9rem] flex-1 items-center gap-2">
+			<div className="flex min-w-36 flex-1 items-center gap-2">
 				<NomModifiable
 					nom={nom}
 					quoi="le plat"
@@ -457,7 +457,7 @@ function CarteSousSection({
 						onClick={() => ed.basculerRepli(noeud.id)}
 					/>
 					<Icone noeud={noeud} />
-					<div className="flex min-w-[8rem] flex-1 flex-col">
+					<div className="flex min-w-32 flex-1 flex-col">
 						<NomModifiable
 							nom={nom}
 							quoi="la sous-section"
@@ -544,7 +544,7 @@ function CarteSection({ noeud, index, total }: { noeud: NoeudCategorie; index: n
 						onClick={() => ed.basculerRepli(noeud.id)}
 					/>
 					<Icone noeud={noeud} />
-					<div className="flex min-w-[8rem] flex-1 flex-col">
+					<div className="flex min-w-32 flex-1 flex-col">
 						<NomModifiable
 							nom={nom}
 							quoi="la section"
@@ -993,7 +993,7 @@ export default function ArbreCategoriesComponent({
 								size="sm"
 								variant="bordered"
 								color="primary"
-								className="!no-underline"
+								className="no-underline!"
 								onPress={() => setReplies(toutesReplies ? new Set() : new Set(etat.sections.map(s => s.id)))}
 							>
 								{toutesReplies ? 'Tout déplier' : 'Tout replier'}
@@ -1055,7 +1055,7 @@ export default function ArbreCategoriesComponent({
 										size="sm"
 										variant="flat"
 										color="primary"
-										className="!no-underline"
+										className="no-underline!"
 										isDisabled={enCours}
 										onPress={() => editeur.ajouterCategorie(s, null, etat.sections.length)}
 									>
@@ -1089,7 +1089,7 @@ export default function ArbreCategoriesComponent({
 							color="primary"
 							variant="bordered"
 							data-tuto="editeur-ajout-section"
-							className="w-full border-dashed !no-underline sm:w-fit"
+							className="w-full border-dashed no-underline! sm:w-fit"
 							startContent={<i aria-hidden="true" className="fi fi-rr-plus flex text-xs"></i>}
 							onPress={() => setInsertion(finSections)}
 						>

@@ -122,7 +122,7 @@ export function PrimaryFeatures() {
 											<h3>
 												<Tab
 													className={clsx(
-														'font-display text-lg [&:not(:focus-visible)]:focus:outline-none',
+														'font-display text-lg not-focus-visible:focus:outline-hidden',
 														selectedIndex === featureIndex
 															? 'text-formenu-indigo-600 lg:text-white'
 															: 'text-formenu-indigo-100 hover:text-white lg:text-white'
@@ -151,12 +151,12 @@ export function PrimaryFeatures() {
 								{features.map(feature => (
 									<Tab.Panel key={feature.title} unmount={false}>
 										<div className="relative sm:px-6 lg:hidden">
-											<div className="absolute -inset-x-4 bottom-[-4.25rem] top-[-6.5rem] bg-white/10 ring-1 ring-inset ring-white/10 sm:inset-x-0 " />
+											<div className="absolute -inset-x-4 -bottom-17 -top-26 bg-white/10 ring-1 ring-inset ring-white/10 sm:inset-x-0 " />
 											<p className="relative mx-auto max-w-2xl text-base text-white sm:text-center">
 												{feature.description}
 											</p>
 										</div>
-										<div className="mt-10 block w-full overflow-hidden shadow-formenu-indigo-900/20 sm:hidden sm:w-auto lg:mt-0 lg:w-[67.8125rem]">
+										<div className="mt-10 block w-full overflow-hidden shadow-formenu-indigo-900/20 sm:hidden sm:w-auto lg:mt-0 lg:w-271.25">
 											<Image
 												className="w-full"
 												src={feature.imageMobile}
@@ -165,7 +165,7 @@ export function PrimaryFeatures() {
 												loading={'lazy'}
 											/>
 										</div>
-										<div className="mt-10 hidden w-[45rem] overflow-hidden shadow-formenu-indigo-900/20 sm:block sm:w-auto lg:mt-0 lg:w-[67.8125rem]">
+										<div className="mt-10 hidden w-180 overflow-hidden shadow-formenu-indigo-900/20 sm:block sm:w-auto lg:mt-0 lg:w-271.25">
 											<Image
 												className="w-full"
 												src={feature.image}

@@ -1,7 +1,7 @@
-import { Input } from '@nextui-org/react'
+import { Input } from '@heroui/react'
 import type { Control, FieldErrors } from 'react-hook-form'
 import { Controller } from 'react-hook-form'
-import { customInput } from '@/lib/gestion/styles/customConfNextui'
+import { customInput } from '@/lib/gestion/styles/customConfHeroui'
 import type { FormulaireIngredient } from '@/lib/gestion/types'
 
 export function InputNameIngredientComponent({

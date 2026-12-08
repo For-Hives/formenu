@@ -1,8 +1,101 @@
-@config "../../tailwind.vitrine.config.cjs";
+/* Feuilles d'icônes dans une couche sous celles de Tailwind : en Tailwind 3 elles passaient avant le preflight et les
+   utilitaires, qui gagnaient à spécificité égale (text-base sur une icône, par exemple). Hors couche, elles gagneraient. */
+@layer icones, theme, base, components, utilities;
+@import "material-icons/iconfont/material-icons.css" layer(icones);
+/* Sources limitées aux fichiers de cette partie, comme le « content » de Tailwind 3 : sans source(none),
+   Tailwind 4 scanne tout le projet et génère dans cette feuille des classes qui n'y existaient pas. */
+@import "tailwindcss" source(none);
+@import "./compat-tailwind3.css";
+@source "../app/(vitrine)/**/*.{js,jsx,ts,tsx}";
+@source "../app/global-not-found.tsx";
+@source "../components/vitrine/**/*.{js,jsx,ts,tsx}";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@plugin "@tailwindcss/forms";
+@plugin "@tailwindcss/typography";
+
+@theme {
+	--text-*: initial;
+	--text-xs: 0.75rem;
+	--text-xs--line-height: 1rem;
+	--text-sm: 0.875rem;
+	--text-sm--line-height: 1.5rem;
+	--text-base: 1rem;
+	--text-base--line-height: 1.75rem;
+	--text-lg: 1.125rem;
+	--text-lg--line-height: 2rem;
+	--text-xl: 1.25rem;
+	--text-xl--line-height: 2rem;
+	--text-2xl: 1.5rem;
+	--text-2xl--line-height: 2rem;
+	--text-3xl: 2rem;
+	--text-3xl--line-height: 2.5rem;
+	--text-4xl: 2.5rem;
+	--text-4xl--line-height: 3.5rem;
+	--text-5xl: 3rem;
+	--text-5xl--line-height: 3.5rem;
+	--text-6xl: 3.75rem;
+	--text-6xl--line-height: 1;
+	--text-7xl: 4.5rem;
+	--text-7xl--line-height: 1.1;
+	--text-8xl: 6rem;
+	--text-8xl--line-height: 1;
+	--text-9xl: 8rem;
+	--text-9xl--line-height: 1;
+
+	--radius-4xl: 2rem;
+
+	--font-sans:
+		Inter, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+		"Noto Color Emoji";
+	--font-display:
+		Lexend, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+		"Noto Color Emoji";
+
+	--container-2xl: 40rem;
+	--container-3xl: 48rem;
+	--container-4xl: 56rem;
+
+	--color-formenu-cyan-50: #ebffff;
+	--color-formenu-cyan-100: #cdfefd;
+	--color-formenu-cyan-200: #a6fcfb;
+	--color-formenu-cyan-300: #48f7f4;
+	--color-formenu-cyan-400: #43e5ea;
+	--color-formenu-cyan-500: #3ccfdd;
+	--color-formenu-cyan-600: #34b5ce;
+	--color-formenu-cyan-700: #2380af;
+	--color-formenu-cyan-800: #1a629e;
+	--color-formenu-cyan-900: #0f408a;
+	--color-formenu-cyan-1000: #091e3e;
+	--color-formenu-cyan-1100: #030f21;
+
+	--color-formenu-indigo-50: #eef2ff;
+	--color-formenu-indigo-100: #e0e7ff;
+	--color-formenu-indigo-200: #c7d2fe;
+	--color-formenu-indigo-300: #a5b4fc;
+	--color-formenu-indigo-400: #818cf8;
+	--color-formenu-indigo-500: #6366f1;
+	--color-formenu-indigo-600: #4f46e5;
+	--color-formenu-indigo-700: #4338ca;
+	--color-formenu-indigo-800: #3730a3;
+	--color-formenu-indigo-900: #312e81;
+	--color-formenu-indigo-1000: #1d1a60;
+	--color-formenu-indigo-1100: #0d0c3c;
+
+	--color-emerald-1000: #033024;
+	--color-emerald-1100: #011e16;
+
+	--color-red-1000: #5d0e0e;
+	--color-red-1100: #330505;
+
+	--color-orange-1000: #551a07;
+	--color-orange-1100: #280b01;
+
+	--color-gray-1000: #0c111c;
+	--color-gray-1100: #06090e;
+
+	--color-slate-1000: #0a101f;
+	--color-slate-1100: #060a14;
+}
 
 #__next {
 	min-height: 100%;
@@ -65,4 +158,47 @@ article img {
 /* Témoin d'isolation : le test tests/visual/legacy/v2-isolation-css.mjs vérifie qu'une page ne charge que la feuille de son groupe. */
 :root {
 	--formenu-feuille: vitrine;
+}
+
+/* Couleurs du plugin typography : il embarque la palette de Tailwind 4 (oklch). Valeurs de Tailwind 3 recopiées
+   du CSS compilé avant la migration ; .prose.prose l'emporte quelle que soit la couche du plugin. */
+@layer utilities {
+	.prose.prose {
+		--tw-prose-body: #374151;
+		--tw-prose-headings: #111827;
+		--tw-prose-lead: #4b5563;
+		--tw-prose-links: #111827;
+		--tw-prose-bold: #111827;
+		--tw-prose-counters: #6b7280;
+		--tw-prose-bullets: #d1d5db;
+		--tw-prose-hr: #e5e7eb;
+		--tw-prose-quotes: #111827;
+		--tw-prose-quote-borders: #e5e7eb;
+		--tw-prose-captions: #6b7280;
+		--tw-prose-kbd: #111827;
+		--tw-prose-kbd-shadows: rgb(17 24 39 / 10%);
+		--tw-prose-code: #111827;
+		--tw-prose-pre-code: #e5e7eb;
+		--tw-prose-pre-bg: #1f2937;
+		--tw-prose-th-borders: #d1d5db;
+		--tw-prose-td-borders: #e5e7eb;
+		--tw-prose-invert-body: #d1d5db;
+		--tw-prose-invert-headings: #fff;
+		--tw-prose-invert-lead: #9ca3af;
+		--tw-prose-invert-links: #fff;
+		--tw-prose-invert-bold: #fff;
+		--tw-prose-invert-counters: #9ca3af;
+		--tw-prose-invert-bullets: #4b5563;
+		--tw-prose-invert-hr: #374151;
+		--tw-prose-invert-quotes: #f3f4f6;
+		--tw-prose-invert-quote-borders: #374151;
+		--tw-prose-invert-captions: #9ca3af;
+		--tw-prose-invert-kbd: #fff;
+		--tw-prose-invert-kbd-shadows: rgb(255 255 255 / 10%);
+		--tw-prose-invert-code: #fff;
+		--tw-prose-invert-pre-code: #d1d5db;
+		--tw-prose-invert-pre-bg: rgb(0 0 0 / 50%);
+		--tw-prose-invert-th-borders: #4b5563;
+		--tw-prose-invert-td-borders: #374151;
+	}
 }

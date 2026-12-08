@@ -22,7 +22,7 @@ export function ShoppingCartButtonAddComponents({
 		>
 			<CustomSvgComponents
 				url={'/icons/shopping_add.svg'}
-				classNames={`bg-${content_website_from_company?.color ?? 'blue'}-950 !h-[20px] !w-[20px]`}
+				classNames={`bg-${content_website_from_company?.color ?? 'blue'}-950 h-[20px]! w-[20px]!`}
 			/>
 		</button>
 	)

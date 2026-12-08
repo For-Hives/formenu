@@ -1,4 +1,4 @@
-import { Button, Chip } from '@nextui-org/react'
+import { Button, Chip } from '@heroui/react'
 import type { CategorieEnEdition, PlatCourtStrapi } from '@/lib/gestion/types'
 
 export function DishesCategoryComponent({
@@ -13,7 +13,7 @@ export function DishesCategoryComponent({
 	openDishesUpdate: () => void
 }) {
 	return (
-		<div className={'flex flex-col gap-3 [&>*]:!transition-none [&>*]:!duration-0'}>
+		<div className={'flex flex-col gap-3 *:transition-none! *:duration-0!'}>
 			<div className={'flex flex-col gap-1'}>
 				<h2 className={'font-kanit text-lg font-medium'}>Plats</h2>
 				<p className={'text-sm italic'}>

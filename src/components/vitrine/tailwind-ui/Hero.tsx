@@ -50,7 +50,7 @@ export function Hero() {
 				{/* Badge posé dans la zone vide de l'écran d'admin (en bas à droite) : il ne masque ni la carte ni les boutons. */}
 				<Link
 					href="/open-source"
-					className="group absolute bottom-[1%] right-[3%] sm:bottom-[12%] sm:right-[4%] inline-flex items-center gap-x-2 rounded-full bg-white py-1.5 pl-1.5 pr-3 shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5 transition hover:ring-formenu-indigo-300 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-formenu-indigo-600 sm:gap-x-3 sm:py-2 sm:pl-2 sm:pr-5"
+					className="group absolute bottom-[1%] right-[3%] sm:bottom-[12%] sm:right-[4%] inline-flex items-center gap-x-2 rounded-full bg-white py-1.5 pl-1.5 pr-3 shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5 transition hover:ring-formenu-indigo-300 focus:outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-formenu-indigo-600 sm:gap-x-3 sm:py-2 sm:pl-2 sm:pr-5"
 				>
 					<span
 						aria-hidden="true"

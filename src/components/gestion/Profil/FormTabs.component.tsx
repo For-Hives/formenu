@@ -1,6 +1,6 @@
 'use client'
+import { Tab, Tabs } from '@heroui/react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Tab, Tabs } from '@nextui-org/react'
 import { useRouter } from 'next/navigation'
 import { type FormEvent, useId, useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -31,7 +31,7 @@ const succes = (message: string) =>
 
 // Champs de texte : bordure visible (la classe `border` manquait, seule une ombre légère dessinait le champ) et marge
 // intérieure.
-const CHAMP = 'min-w-0 rounded-md border border-gray-300 bg-white px-3 py-2 shadow-sm focus:border-sky-700'
+const CHAMP = 'min-w-0 rounded-md border border-gray-300 bg-white px-3 py-2 shadow-xs focus:border-sky-700'
 const ERREUR_CHAMP = 'mt-1 text-xs text-red-600'
 const BOUTON =
 	'w-full rounded-md bg-sky-900 sm:w-[275px] p-2 text-white no-underline hover:bg-sky-700 disabled:cursor-wait disabled:opacity-60'
@@ -499,7 +499,7 @@ export function FormTabsComponent({
 								name="listePublique"
 								defaultChecked={restaurant.listePublique}
 								aria-describedby={`${id}-liste`}
-								className="h-6 w-6 shrink-0 cursor-pointer rounded border-gray-300 text-sky-900 shadow-sm"
+								className="h-6 w-6 shrink-0 cursor-pointer rounded-sm border-gray-300 text-sky-900 shadow-xs"
 							/>
 							<span>Faire apparaître mon restaurant dans la liste publique</span>
 						</label>

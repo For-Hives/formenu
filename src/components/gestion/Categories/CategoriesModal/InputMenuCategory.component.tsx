@@ -1,7 +1,7 @@
-import { Select, SelectItem } from '@nextui-org/react'
+import { Select, SelectItem } from '@heroui/react'
 import type { Control, FieldErrors, Path } from 'react-hook-form'
 import { Controller } from 'react-hook-form'
-import { customInput } from '@/lib/gestion/styles/customConfNextui'
+import { customInput, popoverAccessible } from '@/lib/gestion/styles/customConfHeroui'
 import type { CarteCourteStrapi, FormulaireCategorie } from '@/lib/gestion/types'
 
 export function InputMenuCategoryComponent({
@@ -31,6 +31,7 @@ export function InputMenuCategoryComponent({
 					defaultValue={value ? value.toString() : ''}
 					render={({ field }) => (
 						<Select
+							popoverProps={popoverAccessible}
 							{...field}
 							aria-label="Menu"
 							placeholder="Menu..."
@@ -47,13 +48,8 @@ export function InputMenuCategoryComponent({
 							isInvalid={!!errors[name]}
 							errorMessage={errors[name]?.message}
 						>
-							{/* @ts-expect-error false quand la liste est vide : NextUI n'affiche rien, comme dans l'ancien admin */}
-							{menus?.length > 0 &&
-								menus.map(menu => (
-									<SelectItem key={menu.id} value={menu.id.toString()}>
-										{menu.title}
-									</SelectItem>
-								))}
+							{/* @ts-expect-error false quand la liste est vide : HeroUI n'affiche rien, comme dans l'ancien admin */}
+							{menus?.length > 0 && menus.map(menu => <SelectItem key={menu.id}>{menu.title}</SelectItem>)}
 						</Select>
 					)}
 				/>

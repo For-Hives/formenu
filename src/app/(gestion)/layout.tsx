@@ -8,7 +8,7 @@ import type { Metadata } from 'next'
 import { Kanit, Playpen_Sans } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { StoreProvider } from '@/lib/gestion/providers/StoreProvider'
-import WrapNextUiProvider from '@/lib/gestion/providers/WrapNextUiProvider'
+import WrapHeroUiProvider from '@/lib/gestion/providers/WrapHeroUiProvider'
 import { ICONES, IMAGE_OG, NOM, SITE, VIEWPORT } from '@/lib/seo'
 
 const kanit = Kanit({
@@ -45,9 +45,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 	return (
 		<html lang="fr" className={`${kanit.variable} ${playpen_sans.variable}`}>
 			<body className={'flex min-h-screen w-full flex-col text-slate-950'}>
-				<WrapNextUiProvider>
+				<WrapHeroUiProvider>
 					<StoreProvider>{children}</StoreProvider>
-				</WrapNextUiProvider>
+				</WrapHeroUiProvider>
 			</body>
 		</html>
 	)

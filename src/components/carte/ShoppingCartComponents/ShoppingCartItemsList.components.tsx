@@ -1,5 +1,5 @@
 'use client'
-import { Spinner } from '@nextui-org/react'
+import { Spinner } from '@heroui/react'
 import { useEffect, useState } from 'react'
 import { CustomSvgComponents } from '@/components/carte/CustomSvg.components'
 import { DishesComponents } from '@/components/carte/Dishes/Dishes.components'
@@ -50,7 +50,7 @@ export function ShoppingCartItemsListComponents({
 										{/* third possibility */}
 										<div
 											className={
-												'absolute -right-2 -top-2 flex h-8 items-center justify-center gap-4 rounded-lg border border-gray-300 bg-white shadow'
+												'absolute -right-2 -top-2 flex h-8 items-center justify-center gap-4 rounded-lg border border-gray-300 bg-white shadow-sm'
 											}
 										>
 											<button
@@ -71,12 +71,12 @@ export function ShoppingCartItemsListComponents({
 													{item?.quantity === 1 ? (
 														<CustomSvgComponents
 															url={'/icons/bin.svg'}
-															classNames={`bg-${content_website_from_company?.color ?? 'blue'}-950 !h-[14px] !w-[14px]`}
+															classNames={`bg-${content_website_from_company?.color ?? 'blue'}-950 h-[14px]! w-[14px]!`}
 														/>
 													) : (
 														<CustomSvgComponents
 															url={'/icons/minus.svg'}
-															classNames={`bg-${content_website_from_company?.color ?? 'blue'}-950 !h-[14px] !w-[14px]`}
+															classNames={`bg-${content_website_from_company?.color ?? 'blue'}-950 h-[14px]! w-[14px]!`}
 														/>
 													)}
 												</div>
@@ -99,7 +99,7 @@ export function ShoppingCartItemsListComponents({
 												<div className={'flex h-full w-full items-center justify-center'}>
 													<CustomSvgComponents
 														url={'/icons/plus.svg'}
-														classNames={`bg-${content_website_from_company?.color ?? 'blue'}-950 !h-[14px] !w-[14px]`}
+														classNames={`bg-${content_website_from_company?.color ?? 'blue'}-950 h-[14px]! w-[14px]!`}
 													/>
 												</div>
 											</button>

@@ -12,7 +12,7 @@ import {
 	TableColumn,
 	TableHeader,
 	TableRow,
-} from '@nextui-org/react'
+} from '@heroui/react'
 import { type ChangeEvent, type Key, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
 	CategoriesModal,
@@ -43,7 +43,7 @@ export function CategoriesTableComponent({
 }) {
 	const modalRef = useRef<CommandesModaleCategorie>(null)
 
-	// Fix for NextUI ResizeObserver SSR hydration issue
+	// Fix for HeroUI ResizeObserver SSR hydration issue
 	const [mounted, setMounted] = useState(false)
 	useEffect(() => {
 		setMounted(true)
@@ -235,7 +235,10 @@ export function CategoriesTableComponent({
 					<span className="text-small text-default-400">Total : {categories.length} catégories</span>
 					<label className="flex items-center text-small text-default-400">
 						Éléments par page:
-						<select className="bg-transparent text-small text-default-400 outline-none" onChange={onRowsPerPageChange}>
+						<select
+							className="bg-transparent text-small text-default-400 outline-hidden"
+							onChange={onRowsPerPageChange}
+						>
 							<option value="15">15</option>
 							<option value="30">30</option>
 							<option value={categories.length}>{categories.length}</option>

@@ -1,7 +1,7 @@
-import { Select, SelectItem } from '@nextui-org/react'
+import { Select, SelectItem } from '@heroui/react'
 import type { Control, FieldErrors, Path } from 'react-hook-form'
 import { Controller } from 'react-hook-form'
-import { customInput } from '@/lib/gestion/styles/customConfNextui'
+import { customInput, popoverAccessible } from '@/lib/gestion/styles/customConfHeroui'
 import type { AttributsTypePlat, EntreeRest, FormulairePlat } from '@/lib/gestion/types'
 
 export function InputTypeDishComponent({
@@ -32,6 +32,7 @@ export function InputTypeDishComponent({
 					defaultValue={value ? value.toString() : ''}
 					render={({ field }) => (
 						<Select
+							popoverProps={popoverAccessible}
 							{...field}
 							aria-label="Type du plat"
 							placeholder="Type du plat..."
@@ -48,12 +49,10 @@ export function InputTypeDishComponent({
 							isInvalid={!!errors[name]}
 							errorMessage={errors[name]?.message}
 						>
-							{/* @ts-expect-error false quand la liste est vide : NextUI n'affiche rien, comme dans l'ancien admin */}
+							{/* @ts-expect-error false quand la liste est vide : HeroUI n'affiche rien, comme dans l'ancien admin */}
 							{(typeDish?.length as number) > 0 &&
 								(typeDish as EntreeRest<AttributsTypePlat>[]).map(type_dish => (
-									<SelectItem key={type_dish.id} value={type_dish.id.toString()}>
-										{type_dish.attributes.name}
-									</SelectItem>
+									<SelectItem key={type_dish.id}>{type_dish.attributes.name}</SelectItem>
 								))}
 						</Select>
 					)}

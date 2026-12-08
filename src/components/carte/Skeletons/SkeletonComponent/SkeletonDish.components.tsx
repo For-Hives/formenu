@@ -1,4 +1,4 @@
-import { Skeleton } from '@nextui-org/react'
+import { Skeleton } from '@heroui/react'
 
 function SkeletonDishComponents() {
 	return (
@@ -11,12 +11,12 @@ function SkeletonDishComponents() {
 
 				<section className={`flex h-full w-full flex-col gap-4`}>
 					<div className={'flex w-full items-center justify-start gap-4'}>
-						<Skeleton className={'h-[25px] w-1/3 rounded'} />
+						<Skeleton className={'h-[25px] w-1/3 rounded-sm'} />
 					</div>
 					<div className={`flex h-full w-full items-end justify-between gap-8 pl-4`}>
-						<Skeleton className={'h-[75px] w-full rounded'} />
+						<Skeleton className={'h-[75px] w-full rounded-sm'} />
 						<div className={'flex h-full flex-col items-end justify-end'}>
-							<Skeleton className={'h-[20px] w-[25px] rounded'} />
+							<Skeleton className={'h-[20px] w-[25px] rounded-sm'} />
 						</div>
 					</div>
 				</section>

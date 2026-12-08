@@ -37,7 +37,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
 			</nav>
 			<header className="flex flex-wrap items-start justify-between gap-4">
 				<div className="flex min-w-0 flex-col gap-1">
-					<h1 className="break-words">{carte.title}</h1>
+					<h1 className="wrap-break-word">{carte.title}</h1>
 					<span className="text-sm text-gray-600">
 						{carte.activated
 							? 'En ligne : vos clients voient cette carte.'

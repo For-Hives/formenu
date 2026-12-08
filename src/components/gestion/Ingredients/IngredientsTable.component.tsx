@@ -12,7 +12,7 @@ import {
 	TableColumn,
 	TableHeader,
 	TableRow,
-} from '@nextui-org/react'
+} from '@heroui/react'
 import { type ChangeEvent, type Key, useCallback, useMemo, useRef, useState } from 'react'
 import ConfirmationModal, { type CommandesConfirmation } from '@/components/gestion/ConfirmationModal.component'
 import { DeleteIcon } from '@/components/gestion/IconsJSX/DeleteIcon'
@@ -220,7 +220,10 @@ export function IngredientsTableComponent({
 					<span className="text-small text-default-400">Total : {ingredients.length} ingrédients</span>
 					<label className="flex items-center text-small text-default-400">
 						Éléments par page:
-						<select className="bg-transparent text-small text-default-400 outline-none" onChange={onRowsPerPageChange}>
+						<select
+							className="bg-transparent text-small text-default-400 outline-hidden"
+							onChange={onRowsPerPageChange}
+						>
 							<option value="15">15</option>
 							<option value="30">30</option>
 							<option value={ingredients.length}>{ingredients.length}</option>

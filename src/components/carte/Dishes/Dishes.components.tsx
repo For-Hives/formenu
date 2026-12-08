@@ -121,7 +121,7 @@ export function DishesComponents({
 								<p className={'flex text-sm text-gray-700'}>Options possibles :</p>
 								<ul className="flex flex-wrap gap-4">
 									{dish.dishes.map(subDish => (
-										<li key={subDish.id} className="rounded bg-gray-100 px-3 py-1 italic">
+										<li key={subDish.id} className="rounded-sm bg-gray-100 px-3 py-1 italic">
 											{subDish.name}
 										</li>
 									))}

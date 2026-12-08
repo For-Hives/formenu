@@ -21,7 +21,7 @@ export function LogoNav({ logo, taille, testId }: { logo: LogoDuRestaurant; tail
 				<>
 					<span
 						style={{ width: taille, height: taille }}
-						className="flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-1 shadow"
+						className="flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-1 shadow-sm"
 					>
 						{/* biome-ignore lint/performance/noImgElement: média du restaurant servi par Payload avec la session (l'optimiseur de next/image le lirait sans cookie) */}
 						<img

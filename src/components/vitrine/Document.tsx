@@ -3,7 +3,7 @@
 // mêmes scripts (Umami ; GTM seulement si NEXT_PUBLIC_GTM_ID est posée, voir idGtm). Les polices Inter et Lexend étaient demandées par <Script rel="stylesheet">,
 // ce qui ne charge rien : la police réellement affichée était celle de repli. On garde ce rendu
 // (bascule vers next/font à valider à l'œil, plus tard).
-import 'material-icons/iconfont/material-icons.css'
+// Icônes Material : importées par vitrine.css, dans une couche sous celles de Tailwind.
 import '@/styles/vitrine.css'
 
 import Script from 'next/script'
@@ -31,7 +31,7 @@ export default function Document({ children }: { children: ReactNode }) {
 		// data-js-focus-visible à <html>, ce que React signalait comme une erreur d'hydratation. Ne vaut que pour les
 		// attributs de <html>, pas pour ses enfants.
 		<html
-			className="h-full scroll-smooth bg-white antialiased [font-feature-settings:'ss01']"
+			className="h-full scroll-smooth bg-white antialiased font-features-['ss01']"
 			lang="fr"
 			suppressHydrationWarning
 		>
