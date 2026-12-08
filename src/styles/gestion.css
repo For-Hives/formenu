@@ -11,6 +11,10 @@
 @source "../../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}";
 
 @config "../../tailwind.gestion.config.cjs";
+/* Ancien « safelist » de la config (ignoré par Tailwind 4) : classes composées à l'exécution. */
+@source inline("no-underline!");
+@source inline("text-gray-700!");
+@source inline("font-{kanit,playpen_sans}");
 
 @utility icon {
 	@apply flex h-[20px] w-[20px] items-center justify-center text-white transition-all;

@@ -7,6 +7,14 @@
 @source "../../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}";
 
 @config "../../tailwind.carte.config.cjs";
+/* Ancien « safelist » de la config (ignoré par Tailwind 4) : classes composées à l'exécution. */
+@source inline("text-2xl");
+@source inline("text-3xl");
+@source inline("border-black");
+@source inline("bg-black");
+@source inline("border-{cyan,yellow,red,indigo,blue,purple,teal,slate,pink,stone}-{100,200,300,400,500,600,700,800,900,950}");
+@source inline("bg-{cyan,yellow,red,indigo,blue,purple,teal,slate,pink,stone}-{100,200,300,400,500,600,700,800,900,950}");
+@source inline("font-{lato,fraunces}");
 
 @utility btn-primary {
 	@apply flex min-h-[50px] w-[235px] items-center gap-4 rounded-lg border-[1.5px] border-blue-950 bg-blue-950 px-7 py-3.5 text-sm text-white shadow-lg sm:gap-6 sm:text-base;

@@ -3,7 +3,8 @@
  * juste après tailwindcss. Le passage en v4 ne devait rien changer à l'écran (comparaison au pixel des trois parties).
  *
  * 1. Palette : Tailwind 4 définit ses couleurs en oklch, légèrement différentes ; on garde les valeurs hexadécimales de la v3.
- * 2. Valeurs par défaut de la v3 : bordure gray-200, placeholder gray-400, curseur pointeur sur les boutons,
+ * 2. Polices par défaut de la v3 (le thème de compatibilité de @config impose une autre liste système).
+ * 3. Valeurs par défaut de la v3 : bordure gray-200, placeholder gray-400, curseur pointeur sur les boutons,
  *    anneau de focus de 3 px bleu à 50 %, :hover actif même sans souris (la v4 le limite à @media (hover: hover)).
  */
 @theme {
@@ -251,6 +252,10 @@
 	--color-rose-800: #9f1239;
 	--color-rose-900: #881337;
 	--color-rose-950: #4c0519;
+	--font-sans:
+		ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+	--font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+	--font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 	--default-ring-width: 3px;
 	--default-ring-color: rgb(59 130 246 / 0.5);
 }
