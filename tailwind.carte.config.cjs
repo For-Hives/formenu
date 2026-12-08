@@ -6,23 +6,7 @@ module.exports = {
 		'./src/app/(carte)/**/*.{js,ts,jsx,tsx,mdx}',
 		'./node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}',
 	],
-	safelist: [
-		'text-2xl',
-		'text-3xl',
-		'border-black',
-		'bg-black',
-		{
-			pattern:
-				/border-(cyan|yellow|red|indigo|blue|purple|teal|slate|pink|stone)-(100|200|300|400|500|600|700|800|900|950)/,
-		},
-		{
-			pattern:
-				/bg-(cyan|yellow|red|indigo|blue|purple|teal|slate|pink|stone)-(100|200|300|400|500|600|700|800|900|950)/,
-		},
-		{
-			pattern: /font-(lato|fraunces)/,
-		},
-	],
+	// safelist : déplacé en @source inline(...) dans la feuille (Tailwind 4 l'ignore ici).
 	theme: {
 		extend: {
 			backgroundImage: {

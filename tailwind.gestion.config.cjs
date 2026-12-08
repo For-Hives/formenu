@@ -6,13 +6,7 @@ module.exports = {
 		'./src/app/(gestion)/**/*.{js,ts,jsx,tsx,mdx}',
 		'./node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}',
 	],
-	safelist: [
-		'!no-underline',
-		'!text-gray-700',
-		{
-			pattern: /font-(kanit|playpen_sans)/,
-		},
-	],
+	// safelist : déplacé en @source inline(...) dans la feuille (Tailwind 4 l'ignore ici).
 	theme: {
 		extend: {
 			backgroundImage: {
