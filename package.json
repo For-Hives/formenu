@@ -89,6 +89,7 @@
 		"node": "26.14.0"
 	},
 	"allowScripts": {
-		"esbuild": false
+		"esbuild": false,
+		"@heroui/shared-utils": false
 	}
 }
