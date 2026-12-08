@@ -5,6 +5,7 @@ import { Suspense } from 'react'
 import { CustomSvgComponents } from '@/components/carte/CustomSvg.components'
 import DishesListStaticComponents from '@/components/carte/Dishes/DishesListStatic.components'
 import { DishListStaticOrDynamicComponents } from '@/components/carte/Dishes/DishListStaticOrDynamic.components'
+import { DefilerVersSuivantComponents } from '@/components/carte/Layout/DefilerVersSuivant.components'
 import { NavComponents } from '@/components/carte/Layout/Nav.components'
 import { SkeletonContainerComponents } from '@/components/carte/Skeletons/SkeletonPage/SkeletonContainer.components'
 import {
@@ -147,6 +148,13 @@ export default async function Page({ params }: { params: ParamsCategorie }) {
 										Suivant&nbsp;: {next_category_data?.name}&nbsp;→
 									</Link>
 								</div>
+							)}
+							{next_category_data && (
+								<DefilerVersSuivantComponents
+									href={`/${company}/${next_category_data.id.toString()}`}
+									nom={next_category_data.name ?? 'la suite'}
+									couleur={content_website_from_company?.color ?? 'blue'}
+								/>
 							)}
 						</>
 					)}
