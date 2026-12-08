@@ -1,8 +1,8 @@
-import tsconfigPaths from 'vite-tsconfig-paths'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
-	plugins: [tsconfigPaths()],
+	// Alias @/ et @payload-config du tsconfig, résolus par Vite 8 lui-même (plus de plugin vite-tsconfig-paths).
+	resolve: { tsconfigPaths: true },
 	test: {
 		environment: 'node',
 		include: ['tests/int/**/*.int.spec.ts'],

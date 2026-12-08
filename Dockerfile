@@ -1,7 +1,7 @@
 # ForMenu v2 : image de production (Next 16 en sortie standalone + Payload 3).
 # Construite par Coolify depuis ce dépôt (voir docs/deploiement-coolify.md). Aucun secret n'entre dans l'image :
 # seules les variables NEXT_PUBLIC_* sont figées au build (arguments ci-dessous), tout le reste est lu au démarrage.
-ARG NODE_VERSION=24.22.2
+ARG NODE_VERSION=26.14.0
 
 FROM node:${NODE_VERSION}-bookworm-slim AS deps
 WORKDIR /app
