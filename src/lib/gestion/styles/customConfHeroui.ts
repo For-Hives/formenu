@@ -1,3 +1,5 @@
+import type { SelectProps } from '@heroui/react'
+
 export const customInput = {
 	base: '!no-underline text-gray-700',
 	label: 'text-gray-700',
@@ -24,3 +26,11 @@ export const customInput = {
 		'text-gray-700/90',
 	],
 }
+
+/**
+ * Liste d'un Select lisible par les lecteurs d'écran, même dans une modale. Contournement d'un bogue de HeroUI 2.7+ :
+ * la modale masque le reste de la page avec ariaHideOutside de @react-aria/overlays, mais la liste du Select se
+ * protège avec la copie de @heroui/aria-utils (keepVisible), qui ne voit pas l'observateur de la modale : la liste
+ * recevait aria-hidden="true". react-aria laisse visible tout élément ajouté portant data-react-aria-top-layer.
+ */
+export const popoverAccessible = { 'data-react-aria-top-layer': 'true' } as unknown as SelectProps['popoverProps']

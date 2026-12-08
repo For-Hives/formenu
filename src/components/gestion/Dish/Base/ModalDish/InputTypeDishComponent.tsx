@@ -1,7 +1,7 @@
 import { Select, SelectItem } from '@heroui/react'
 import type { Control, FieldErrors, Path } from 'react-hook-form'
 import { Controller } from 'react-hook-form'
-import { customInput } from '@/lib/gestion/styles/customConfHeroui'
+import { customInput, popoverAccessible } from '@/lib/gestion/styles/customConfHeroui'
 import type { AttributsTypePlat, EntreeRest, FormulairePlat } from '@/lib/gestion/types'
 
 export function InputTypeDishComponent({
@@ -32,6 +32,7 @@ export function InputTypeDishComponent({
 					defaultValue={value ? value.toString() : ''}
 					render={({ field }) => (
 						<Select
+							popoverProps={popoverAccessible}
 							{...field}
 							aria-label="Type du plat"
 							placeholder="Type du plat..."

@@ -1,7 +1,7 @@
 import { Select, SelectItem } from '@heroui/react'
 import type { Control, FieldErrors, Path } from 'react-hook-form'
 import { Controller } from 'react-hook-form'
-import { customInput } from '@/lib/gestion/styles/customConfHeroui'
+import { customInput, popoverAccessible } from '@/lib/gestion/styles/customConfHeroui'
 import type { CarteCourteStrapi, FormulaireCategorie } from '@/lib/gestion/types'
 
 export function InputMenuCategoryComponent({
@@ -31,6 +31,7 @@ export function InputMenuCategoryComponent({
 					defaultValue={value ? value.toString() : ''}
 					render={({ field }) => (
 						<Select
+							popoverProps={popoverAccessible}
 							{...field}
 							aria-label="Menu"
 							placeholder="Menu..."
