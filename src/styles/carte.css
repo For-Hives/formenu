@@ -129,3 +129,38 @@
 :root {
 	--formenu-feuille: carte;
 }
+
+/* Focus des champs du plugin forms : en Tailwind 3, sa règle input:focus (spécificité 0,1,1) battait les utilitaires
+   simples comme border-blue-950 ; en Tailwind 4 elle est dans la couche base, qui perd toujours. Recopiée ici dans la
+   couche utilities, elle retrouve l'arbitrage par spécificité de la v3 (un focus:border-… l'emporte encore). */
+@layer utilities {
+	:is(
+		input:where([type="text"]),
+		input:where(:not([type])),
+		input:where([type="email"]),
+		input:where([type="url"]),
+		input:where([type="password"]),
+		input:where([type="number"]),
+		input:where([type="date"]),
+		input:where([type="datetime-local"]),
+		input:where([type="month"]),
+		input:where([type="search"]),
+		input:where([type="tel"]),
+		input:where([type="time"]),
+		input:where([type="week"]),
+		select:where([multiple]),
+		textarea,
+		select
+	):focus {
+		outline-offset: 2px;
+		--tw-ring-inset: var(--tw-empty,);
+		--tw-ring-offset-width: 0px;
+		--tw-ring-offset-color: #fff;
+		--tw-ring-color: #2563eb;
+		--tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+		--tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+		box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+		border-color: #2563eb;
+		outline: 2px solid #0000;
+	}
+}
