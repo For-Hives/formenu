@@ -12,7 +12,7 @@ import { toast } from 'react-toastify'
 import { creerCarte, majCarte } from '@/lib/gestion/actions'
 import { ICONE_ERREUR, ICONE_OK } from '@/lib/gestion/icones-toast'
 import { uploadFile } from '@/lib/gestion/services/uploadFile'
-import { customInput } from '@/lib/gestion/styles/customConfHeroui'
+import { customInput, popoverAccessible } from '@/lib/gestion/styles/customConfHeroui'
 import type { CarteReglages, MediaStrapi } from '@/lib/gestion/types'
 import { ACCEPT_IMAGE, TAILLE_MAX_IMAGE, TEXTE_FORMATS, tailleLisible } from '@/lib/regles-images'
 
@@ -276,6 +276,7 @@ export default function FormulaireCarteComponent({ carte = null }: { carte?: Car
 				</Question>
 				<Question titre="Quelle couleur pour votre carte ?" tuto="carte-couleur">
 					<Select
+						popoverProps={popoverAccessible}
 						aria-label="Couleur de la carte"
 						size="sm"
 						radius="sm"
