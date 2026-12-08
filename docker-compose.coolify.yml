@@ -116,6 +116,55 @@ services:
       - sh
       - -c
       - 'if [ -z "$$S3_BUCKET" ] || [ -z "$$S3_ENDPOINT" ] || [ -z "$$S3_ACCESS_KEY_ID" ] || [ -z "$$S3_SECRET_ACCESS_KEY" ]; then echo "sauvegarde inactive : poser FORMENU_SAUVEGARDE_S3_BUCKET, FORMENU_SAUVEGARDE_S3_ENDPOINT, FORMENU_SAUVEGARDE_S3_ACCESS_KEY_ID et FORMENU_SAUVEGARDE_S3_SECRET_ACCESS_KEY (docs/deploiement-coolify.md §7)"; trap "exit 0" TERM INT; while true; do sleep 3600 & wait $$!; done; fi; if [ "$$FORMENU_SAUVEGARDE_AU_DEMARRAGE" = 1 ]; then echo "sauvegarde immédiate (FORMENU_SAUVEGARDE_AU_DEMARRAGE=1)"; sh backup.sh || echo "ÉCHEC de la sauvegarde immédiate"; fi; echo "sauvegarde planifiée : $$SCHEDULE (UTC), rétention $$BACKUP_KEEP_DAYS jours"; exec go-cron "$$SCHEDULE" /bin/sh backup.sh'
+  # Copie nocturne des photos (bucket R2 des médias, S3_BUCKET) vers un bucket R2 à part (docs/deploiement-coolify.md §8).
+  # rclone sync vers <bucket>/courant ; un fichier supprimé ou remplacé dans la source part dans <bucket>/remplaces/<date>
+  # et y reste FORMENU_COPIE_PHOTOS_JOURS jours : vider le bucket des médias ne vide donc pas la copie.
+  # Source vide : la copie ne tourne pas (identifiants faux ou bucket vidé). Sans ses trois variables, le service dort.
+  copie-photos:
+    image: rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
+    restart: unless-stopped
+    environment:
+      FORMENU_SOURCE: ${S3_BUCKET:?S3_BUCKET}
+      FORMENU_CIBLE: ${FORMENU_COPIE_PHOTOS_BUCKET:-}
+      # Heure UTC (HH:MM) : 03:00 UTC = 04:00 à Paris l'hiver, 05:00 l'été (après la sauvegarde de la base, 02:30).
+      FORMENU_HEURE: ${FORMENU_COPIE_PHOTOS_HEURE:-03:00}
+      FORMENU_JOURS: ${FORMENU_COPIE_PHOTOS_JOURS:-30}
+      FORMENU_AU_DEMARRAGE: ${FORMENU_COPIE_PHOTOS_AU_DEMARRAGE:-0}
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ENDPOINT: ${S3_ENDPOINT:?S3_ENDPOINT}
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${FORMENU_COPIE_PHOTOS_ACCESS_KEY_ID:-}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${FORMENU_COPIE_PHOTOS_SECRET_ACCESS_KEY:-}
+      # Le jeton est limité aux deux buckets : pas de droit de lister ni de créer un bucket.
+      RCLONE_CONFIG_R2_NO_CHECK_BUCKET: 'true'
+    entrypoint: ['sh', '-c']
+    command:
+      - |
+        if [ -z "$$FORMENU_CIBLE" ] || [ -z "$$RCLONE_CONFIG_R2_ACCESS_KEY_ID" ] || [ -z "$$RCLONE_CONFIG_R2_SECRET_ACCESS_KEY" ]; then
+          echo "copie des photos inactive : poser FORMENU_COPIE_PHOTOS_BUCKET, FORMENU_COPIE_PHOTOS_ACCESS_KEY_ID et FORMENU_COPIE_PHOTOS_SECRET_ACCESS_KEY (docs/deploiement-coolify.md §8)"
+          trap "exit 0" TERM INT; while true; do sleep 3600 & wait $$!; done
+        fi
+        copier() {
+          n=$$(rclone lsf -R --files-only "r2:$$FORMENU_SOURCE" | wc -l)
+          if [ "$$n" -eq 0 ]; then echo "ÉCHEC : source r2:$$FORMENU_SOURCE vide ou illisible, copie non lancée"; return 1; fi
+          date=$$(date -u +%Y-%m-%dT%H%M%S)
+          echo "copie de $$n fichiers : r2:$$FORMENU_SOURCE -> r2:$$FORMENU_CIBLE/courant (remplacés dans remplaces/$$date)"
+          if rclone sync "r2:$$FORMENU_SOURCE" "r2:$$FORMENU_CIBLE/courant" --backup-dir "r2:$$FORMENU_CIBLE/remplaces/$$date" --stats-one-line --stats 0 -v; then
+            rclone delete "r2:$$FORMENU_CIBLE/remplaces" --min-age "$${FORMENU_JOURS}d" || echo "ÉCHEC du nettoyage des remplacés"
+            echo "copie terminée"
+          else
+            echo "ÉCHEC de la copie des photos"
+          fi
+        }
+        trap "exit 0" TERM INT
+        if [ "$$FORMENU_AU_DEMARRAGE" = 1 ]; then echo "copie immédiate (FORMENU_COPIE_PHOTOS_AU_DEMARRAGE=1)"; copier; fi
+        echo "copie planifiée chaque jour à $$FORMENU_HEURE UTC, remplacés gardés $$FORMENU_JOURS jours"
+        while true; do
+          maintenant=$$(date -u +%s); prochaine=$$(date -u -d "$$FORMENU_HEURE" +%s)
+          [ "$$prochaine" -le "$$maintenant" ] && prochaine=$$((prochaine + 86400))
+          sleep $$((prochaine - maintenant)) & wait $$!
+          copier
+        done
 volumes:
   formenu-db:
   formenu-fichiers:
