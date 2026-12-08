@@ -15,7 +15,8 @@ Deux possibilités, au choix :
   (`db`, `postgres:16-alpine`, volume `formenu-db`). Les images vont dans le bucket S3 (R2), obligatoire en production
   (§3, §4) : le volume `formenu-fichiers` ne sert que de repli et ne reçoit pas les médias du seed. Le service
   `sauvegarde` envoie chaque nuit une copie de la base dans le bucket R2 `formenu-db-backup`, une fois ses variables
-  posées (§7).
+  posées (§7). Le service `copie-photos` recopie chaque nuit les photos dans le bucket R2 `formenu-v2-media-backup`
+  (§8).
 - **Application Dockerfile + base Postgres Coolify** : application « Dockerfile » sur ce dépôt (port 3000) et une base
   Postgres 16 créée à part dans Coolify (`formenu-payload`). `DATABASE_URL` reprend alors l'URL interne de cette base.
   Monter un volume persistant sur `/data`. Les quatre variables S3 (`S3_BUCKET`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`,
@@ -85,6 +86,9 @@ machine de l'opérateur. Sans S3, ils resteraient sur le disque de cette machine
 
 Sauvegardes de la base (compose seulement) : `FORMENU_SAUVEGARDE_S3_BUCKET`, `FORMENU_SAUVEGARDE_S3_ENDPOINT`,
 `FORMENU_SAUVEGARDE_S3_ACCESS_KEY_ID`, `FORMENU_SAUVEGARDE_S3_SECRET_ACCESS_KEY`, voir §7. Sans elles, aucune sauvegarde.
+
+Copie des photos (compose seulement) : `FORMENU_COPIE_PHOTOS_BUCKET`, `FORMENU_COPIE_PHOTOS_ACCESS_KEY_ID`,
+`FORMENU_COPIE_PHOTOS_SECRET_ACCESS_KEY`, voir §8. Sans elles, aucune copie.
 
 Réglages (facultatifs) :
 
@@ -300,3 +304,59 @@ une base vide : 21 tables, mêmes nombres de lignes (catégories, utilisateurs, 
 
 Mise à jour de l'image : l'image date de janvier 2024 (`pg_dump` 16.1), ce qui convient à tout serveur 16.x. Le jour
 où `db` passe en Postgres 17, passer `sauvegarde` au tag `17` en même temps (un `pg_dump` 16 refuse un serveur 17).
+
+## 8. Copie des photos
+
+Les photos (cartes, plats, profils) vivent dans le bucket R2 `formenu-v2-media` (`S3_BUCKET`), pas dans la base : la
+sauvegarde du §7 ne les contient pas. Le service `copie-photos` du compose (image `rclone/rclone:1.76.0`, épinglée par
+empreinte) les recopie chaque nuit dans un bucket R2 à part :
+
+- `rclone sync` de `formenu-v2-media` vers `formenu-v2-media-backup/courant/` : `courant/` est le miroir du bucket.
+- Un fichier supprimé ou remplacé dans `formenu-v2-media` n'est pas perdu : `--backup-dir` le range dans
+  `remplaces/<horodatage UTC>/`, gardé 30 jours puis effacé. Vider le bucket des médias (erreur, jeton volé) ne vide
+  donc pas la copie : tout passe dans `remplaces/` et reste récupérable 30 jours.
+- Si la source paraît vide (bucket vidé, identifiants refusés), la copie ne tourne pas et le journal écrit
+  `ÉCHEC : source … vide ou illisible`.
+
+Sans ses trois variables, le service ne fait rien : il écrit `copie des photos inactive : poser …` dans son journal et
+reste démarré.
+
+### Bucket et jeton
+
+- Bucket R2 **privé** `formenu-v2-media-backup`, compte « Forhives », Europe de l'Ouest (WEUR), créé le 08/12/2026.
+- Jeton Cloudflare « formenu-v2 R2 copie photos (lecture formenu-v2-media, écriture formenu-v2-media-backup) » :
+  **lecture seule** sur les médias, lecture et écriture sur la copie. La copie ne peut donc jamais abîmer les médias.
+  Clés rangées dans Vaultwarden sous `app/formenu/r2-copie-photos-access-key-id` et
+  `app/formenu/r2-copie-photos-secret-access-key`.
+
+### Variables (noms seulement)
+
+| Nom | Contenu |
+|---|---|
+| `FORMENU_COPIE_PHOTOS_BUCKET` | `formenu-v2-media-backup`. |
+| `FORMENU_COPIE_PHOTOS_ACCESS_KEY_ID`, `FORMENU_COPIE_PHOTOS_SECRET_ACCESS_KEY` | le jeton ci-dessus. |
+| `FORMENU_COPIE_PHOTOS_HEURE` | facultative, `03:00` par défaut : heure **UTC** (`HH:MM`), soit 04:00 à Paris l'hiver, 05:00 l'été, après la sauvegarde de la base. |
+| `FORMENU_COPIE_PHOTOS_JOURS` | facultative, `30` par défaut : durée de conservation des fichiers remplacés ou supprimés. |
+| `FORMENU_COPIE_PHOTOS_AU_DEMARRAGE` | `1` : une copie tout de suite au démarrage du service, pour vérifier. Remettre `0` ensuite. |
+
+La source (`S3_BUCKET`) et le point d'accès (`S3_ENDPOINT`) sont ceux de l'application.
+
+Premier contrôle : poser les variables avec `FORMENU_COPIE_PHOTOS_AU_DEMARRAGE=1`, déployer, lire le journal du service
+`copie-photos` (`copie de N fichiers …` puis `copie terminée`), comparer le nombre de fichiers des deux buckets, puis
+repasser la variable à `0`.
+
+### Restaurer des photos
+
+Dans le terminal Coolify du conteneur `copie-photos` (la configuration `r2:` vient des variables du service). Le jeton
+n'a que la lecture sur `formenu-v2-media` : pour y réécrire, lancer la commande avec le jeton des médias
+(`RCLONE_CONFIG_R2_ACCESS_KEY_ID=… RCLONE_CONFIG_R2_SECRET_ACCESS_KEY=… rclone …`), ou depuis un poste avec rclone.
+
+```sh
+rclone lsf "r2:$FORMENU_CIBLE/remplaces/"                                    # copies datées des fichiers remplacés
+rclone copy "r2:$FORMENU_CIBLE/courant" "r2:$FORMENU_SOURCE"                 # tout remettre (n'efface rien)
+rclone copy "r2:$FORMENU_CIBLE/remplaces/<horodatage>" "r2:$FORMENU_SOURCE"  # une version d'avant
+```
+
+Essai local du 08/12/2026 (rclone `serve s3` comme S3 local, service tiré du compose par `extends`) : mode inactif,
+refus sur source vide, copie de trois fichiers, puis un fichier supprimé et un modifié dans la source (le miroir suit,
+les deux anciennes versions sont dans `remplaces/`), et copie déclenchée par le planning à l'heure demandée.
