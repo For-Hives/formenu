@@ -3,7 +3,7 @@
 // mêmes scripts (Umami ; GTM seulement si NEXT_PUBLIC_GTM_ID est posée, voir idGtm). Les polices Inter et Lexend étaient demandées par <Script rel="stylesheet">,
 // ce qui ne charge rien : la police réellement affichée était celle de repli. On garde ce rendu
 // (bascule vers next/font à valider à l'œil, plus tard).
-import 'material-icons/iconfont/material-icons.css'
+// Icônes Material : importées par vitrine.css, dans une couche sous celles de Tailwind.
 import '@/styles/vitrine.css'
 
 import Script from 'next/script'
