@@ -1,5 +1,14 @@
-@import "tailwindcss";
+/* Feuilles d'icônes dans une couche sous celles de Tailwind : en Tailwind 3 elles passaient avant le preflight et les
+   utilitaires, qui gagnaient à spécificité égale (text-base sur une icône, par exemple). Hors couche, elles gagneraient. */
+@layer icones, theme, base, components, utilities;
+@import "material-icons/iconfont/material-icons.css" layer(icones);
+/* Sources limitées aux fichiers de cette partie, comme le « content » de Tailwind 3 : sans source(none),
+   Tailwind 4 scanne tout le projet et génère dans cette feuille des classes qui n'y existaient pas. */
+@import "tailwindcss" source(none);
 @import "./compat-tailwind3.css";
+@source "../app/(vitrine)/**/*.{js,jsx,ts,tsx}";
+@source "../app/global-not-found.tsx";
+@source "../components/vitrine/**/*.{js,jsx,ts,tsx}";
 
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/typography";
@@ -149,4 +158,47 @@ article img {
 /* Témoin d'isolation : le test tests/visual/legacy/v2-isolation-css.mjs vérifie qu'une page ne charge que la feuille de son groupe. */
 :root {
 	--formenu-feuille: vitrine;
+}
+
+/* Couleurs du plugin typography : il embarque la palette de Tailwind 4 (oklch). Valeurs de Tailwind 3 recopiées
+   du CSS compilé avant la migration ; .prose.prose l'emporte quelle que soit la couche du plugin. */
+@layer utilities {
+	.prose.prose {
+		--tw-prose-body: #374151;
+		--tw-prose-headings: #111827;
+		--tw-prose-lead: #4b5563;
+		--tw-prose-links: #111827;
+		--tw-prose-bold: #111827;
+		--tw-prose-counters: #6b7280;
+		--tw-prose-bullets: #d1d5db;
+		--tw-prose-hr: #e5e7eb;
+		--tw-prose-quotes: #111827;
+		--tw-prose-quote-borders: #e5e7eb;
+		--tw-prose-captions: #6b7280;
+		--tw-prose-kbd: #111827;
+		--tw-prose-kbd-shadows: rgb(17 24 39 / 10%);
+		--tw-prose-code: #111827;
+		--tw-prose-pre-code: #e5e7eb;
+		--tw-prose-pre-bg: #1f2937;
+		--tw-prose-th-borders: #d1d5db;
+		--tw-prose-td-borders: #e5e7eb;
+		--tw-prose-invert-body: #d1d5db;
+		--tw-prose-invert-headings: #fff;
+		--tw-prose-invert-lead: #9ca3af;
+		--tw-prose-invert-links: #fff;
+		--tw-prose-invert-bold: #fff;
+		--tw-prose-invert-counters: #9ca3af;
+		--tw-prose-invert-bullets: #4b5563;
+		--tw-prose-invert-hr: #374151;
+		--tw-prose-invert-quotes: #f3f4f6;
+		--tw-prose-invert-quote-borders: #374151;
+		--tw-prose-invert-captions: #9ca3af;
+		--tw-prose-invert-kbd: #fff;
+		--tw-prose-invert-kbd-shadows: rgb(255 255 255 / 10%);
+		--tw-prose-invert-code: #fff;
+		--tw-prose-invert-pre-code: #d1d5db;
+		--tw-prose-invert-pre-bg: rgb(0 0 0 / 50%);
+		--tw-prose-invert-th-borders: #4b5563;
+		--tw-prose-invert-td-borders: #374151;
+	}
 }

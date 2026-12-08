@@ -1,6 +1,14 @@
-@import "@flaticon/flaticon-uicons/css/all/all.css";
-@import "tailwindcss";
+/* Feuilles d'icônes dans une couche sous celles de Tailwind : en Tailwind 3 elles passaient avant le preflight et les
+   utilitaires, qui gagnaient à spécificité égale (text-base sur une icône, par exemple). Hors couche, elles gagneraient. */
+@layer icones, theme, base, components, utilities;
+@import "@flaticon/flaticon-uicons/css/all/all.css" layer(icones);
+/* Sources limitées aux fichiers de cette partie, comme le « content » de Tailwind 3 : sans source(none),
+   Tailwind 4 scanne tout le projet et génère dans cette feuille des classes qui n'y existaient pas. */
+@import "tailwindcss" source(none);
 @import "./compat-tailwind3.css";
+@source "../components/gestion/**/*.{js,ts,jsx,tsx,mdx}";
+@source "../app/(gestion)/**/*.{js,ts,jsx,tsx,mdx}";
+@source "../../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}";
 
 @config "../../tailwind.gestion.config.cjs";
 
