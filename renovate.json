@@ -82,6 +82,30 @@
 				"@types/node"
 			],
 			"allowedVersions": "<27"
+		},
+		{
+			"description": "Postgres reste en 16 : passer à une version majeure demande un pg_dump puis une restauration du volume (pas une simple montée d'image), et l'image de sauvegarde (pg_dump 16) doit suivre en même temps. Migration à faire à la main.",
+			"matchDatasources": [
+				"docker"
+			],
+			"matchPackageNames": [
+				"postgres",
+				"eeshugerman/postgres-backup-s3"
+			],
+			"matchUpdateTypes": [
+				"major"
+			],
+			"enabled": false
+		},
+		{
+			"description": "framer-motion n'est utilisé que par HeroUI 2.8, testé avec la 12 : on reste en 12 jusqu'au passage à HeroUI 3 (qui emploie « motion »).",
+			"matchPackageNames": [
+				"framer-motion"
+			],
+			"matchUpdateTypes": [
+				"major"
+			],
+			"enabled": false
 		}
 	],
 	"vulnerabilityAlerts": {
