@@ -1,9 +1,10 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
 	"extends": [
-		"config:recommended"
+		"config:recommended",
+		"helpers:pinGitHubActionDigests"
 	],
-	"description": "ForMenu v2 : mises à jour groupées le lundi matin, fusion automatique des correctifs et mineures une fois la CI verte, majeures relues à la main, alertes de sécurité tout de suite.",
+	"description": "ForMenu v2 : mises à jour groupées le lundi matin, fusion automatique des correctifs et mineures une fois la CI verte, majeures relues à la main, alertes de sécurité tout de suite. Next.js et Payload n'attendent pas le lundi. Toute montée de version attend trois jours après sa publication, sauf alerte de sécurité et maintenance du lockfile.",
 	"timezone": "Europe/Paris",
 	"schedule": [
 		"before 9am on monday"
@@ -14,6 +15,21 @@
 	"platformAutomerge": false,
 	"automergeType": "pr",
 	"internalChecksFilter": "strict",
+	"customManagers": [
+		{
+			"customType": "regex",
+			"description": "Version de Node du Dockerfile. Le gestionnaire dockerfile voit bien l'image node, mais ne sait pas réécrire l'étiquette quand elle est coupée entre ARG NODE_VERSION et le suffixe -bookworm-slim des lignes FROM : sa mise à jour ne modifiait rien (#379). Cette règle lit les étiquettes de l'image node sur Docker Hub : une version n'est proposée que si son image existe, et les trois jours d'attente comptent depuis la publication de l'image (la date annoncée par nodejs.org peut la précéder de plusieurs jours).",
+			"managerFilePatterns": [
+				"/(^|/)Dockerfile$/"
+			],
+			"matchStrings": [
+				"ARG NODE_VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)\\s"
+			],
+			"depNameTemplate": "node",
+			"datasourceTemplate": "docker",
+			"versioningTemplate": "node"
+		}
+	],
 	"lockFileMaintenance": {
 		"enabled": true,
 		"automerge": true,
@@ -36,10 +52,29 @@
 			"automerge": true
 		},
 		{
-			"description": "Majeures : une PR par paquet, jamais fusionnée automatiquement (changements d'API à relire, comme zod 4).",
+			"description": "Next.js et Payload reçoivent les requêtes d'Internet et publient leurs correctifs de sécurité comme de simples correctifs ou mineures, plusieurs jours avant que les bases d'avis (GitHub, OSV) ne les signalent à Renovate. Leur PR n'attend donc pas le lundi : elle part dès que la version a trois jours, dans son propre groupe (payload et tous les @payloadcms/* montent ensemble), et suit la même fusion automatique une fois la CI verte.",
+			"matchPackageNames": [
+				"next",
+				"payload",
+				"@payloadcms/**"
+			],
+			"matchUpdateTypes": [
+				"minor",
+				"patch"
+			],
+			"groupName": "Next.js et Payload",
+			"groupSlug": "next-et-payload",
+			"schedule": [
+				"at any time"
+			],
+			"minimumReleaseAge": "3 days"
+		},
+		{
+			"description": "Majeures : une PR par paquet, jamais fusionnée automatiquement (changements d'API à relire, comme zod 4). Même attente de trois jours que le reste.",
 			"matchUpdateTypes": [
 				"major"
 			],
+			"minimumReleaseAge": "3 days",
 			"automerge": false,
 			"labels": [
 				"dépendances",
