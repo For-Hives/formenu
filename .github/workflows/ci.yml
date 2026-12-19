@@ -102,16 +102,20 @@ jobs:
           docker run --detach --name formenu-ci --network host \
             --env DATABASE_URL="$DATABASE_URL_TEST" --env PAYLOAD_SECRET --env SERVER_URL="$FORMENU_TEST_URL" \
             --volume "$PWD/.fichiers-ci:/data" formenu:ci
-      - name: Attendre le HEALTHCHECK de l'image (Payload initialisé, migrations appliquées)
+      - name: Attendre le HEALTHCHECK de l'image, puis la fin des migrations
         run: |
           for essai in $(seq 1 60); do
             etat=$(docker inspect --format '{{.State.Health.Status}}' formenu-ci)
-            if [ "$etat" = healthy ]; then echo "conteneur en bonne santé (essai $essai)"; exit 0; fi
+            if [ "$etat" = healthy ]; then break; fi
             if [ "$(docker inspect --format '{{.State.Running}}' formenu-ci)" != true ]; then break; fi
             sleep 5
           done
-          echo "conteneur jamais en bonne santé (état : $etat)"
-          exit 1
+          if [ "$etat" != healthy ]; then echo "conteneur jamais en bonne santé (état : $etat)"; exit 1; fi
+          echo "conteneur en bonne santé (essai $essai)"
+          # /admin/connexion (la page du HEALTHCHECK) répond 200 dès son squelette, pendant que Payload applique encore
+          # les migrations. Une lecture par l'API attend la fin de l'initialisation : le seed ne part qu'après.
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 120 \
+            "$FORMENU_TEST_URL/api/companies?limit=1" > /dev/null
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26.15.0
