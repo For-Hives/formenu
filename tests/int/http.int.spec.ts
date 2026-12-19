@@ -333,6 +333,15 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 		).toBeGreaterThanOrEqual(400)
 	})
 
+	it('route de santé : 200 sans session, sur le site comme sur l’hôte de la carte, sans détail interne', async () => {
+		const rep = await api('/api/health')
+		expect(rep.status).toBe(200)
+		expect(rep.headers.get('cache-control')).toBe('no-store')
+		expect(await rep.json()).toEqual({ ok: true })
+		const carte = await getAvecHote('/api/health', 'app.localhost')
+		expect([carte.status, carte.corps]).toEqual([200, '{"ok":true}'])
+	})
+
 	it('aucune collection de verrous de document exposée', async () => {
 		expect((await api('/api/payload-locked-documents?depth=2', { cookie: cookieA })).status).toBe(404)
 	})

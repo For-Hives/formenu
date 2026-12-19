@@ -23,7 +23,11 @@ Deux possibilités, au choix :
   `S3_SECRET_ACCESS_KEY`) y sont obligatoires aussi, comme dans le compose, qui refuse de démarrer sans elles.
 
 Au démarrage, le conteneur applique les migrations Payload (`src/migrations`, `FORMENU_MIGRER_AU_DEMARRAGE=1` dans
-l'image) puis sert sur le port 3000. Le contrôle de santé interroge `/admin/connexion`.
+l'image) puis sert sur le port 3000. Le contrôle de santé (`HEALTHCHECK` du Dockerfile, lancé par `node` : l'image
+n'a ni curl ni wget) interroge `/admin/connexion`, qui initialise Payload : « en bonne santé » veut donc dire
+migrations appliquées, ce qu'attend le service `seed`. `GET /api/health` répond 200 sans toucher à la base ni passer
+par le proxy : c'est l'adresse à donner à une surveillance externe. Avec un compose, Coolify remplace les conteneurs
+sans garder l'ancien : c'est la CI (image construite, démarrée et testée sur chaque PR) qui arrête une version cassée.
 
 ## 2. Domaines
 

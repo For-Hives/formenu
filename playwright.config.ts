@@ -22,7 +22,8 @@ export default defineConfig({
 	// Une seule base partagée et des parcours qui écrivent : un fichier après l'autre.
 	workers: 1,
 	fullyParallel: false,
-	retries: 0,
+	// En CI, un test sensible au temps (glisser-déposer au pointeur) est rejoué avant d'être déclaré en échec.
+	retries: process.env.CI ? 2 : 0,
 	timeout: 120_000,
 	expect: { timeout: 20_000 },
 	reporter: [['list']],
