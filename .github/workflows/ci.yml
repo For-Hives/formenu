@@ -150,7 +150,8 @@ jobs:
           node-version: 26.15.0
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Postgres des tests (docker-compose.yml, celui du développement : scripts/e2e/preparer.sh y recrée formenu_e2e)
+      # Le Postgres du développement (docker-compose.yml) : scripts/e2e/preparer.sh y recrée la base formenu_e2e.
+      - name: Démarrer le Postgres des tests
         run: |
           docker compose up --detach db
           for essai in $(seq 1 30); do
