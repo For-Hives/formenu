@@ -9,7 +9,14 @@ import path from 'node:path'
 import type { Payload } from 'payload'
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { lireDonnees, problemesProduction, semer, supprimerTypesDeTest, TYPES_DE_TEST } from '../../scripts/seed/index'
+import {
+	lireDonnees,
+	problemesProduction,
+	reinitialisationDemandee,
+	semer,
+	supprimerTypesDeTest,
+	TYPES_DE_TEST,
+} from '../../scripts/seed/index'
 import { ALLERGENES } from '../../src/payload/champs'
 import { type Monde, payloadDeTest, preparerMonde } from './aide'
 
@@ -208,6 +215,59 @@ describe('seed du restaurant de démo', () => {
 		await payload.update({ collection: 'dishes', id: m.B.platActif, data: { typeDish: avant as number | null }, ...u })
 		expect(await supprimerTypesDeTest(payload, () => {})).toEqual([7])
 		expect(await restants()).toEqual([])
+	})
+
+	it('compte déjà créé : le seed relancé ne réécrit pas son mot de passe, sauf option explicite', async () => {
+		const email = 'seed-compte@test.formenu.localhost'
+		const connecte = async (password: string) =>
+			payload.login({ collection: 'users', data: { email, password } }).then(
+				r => Boolean(r.user),
+				() => false
+			)
+		const avant = { email: process.env.FORMENU_DEMO_EMAIL, motDePasse: process.env.FORMENU_DEMO_PASSWORD }
+		await payload.delete({ collection: 'users', where: { email: { equals: email } }, ...u })
+		try {
+			process.env.FORMENU_DEMO_EMAIL = email
+			process.env.FORMENU_DEMO_PASSWORD = 'Premier-Mot-De-Passe-2026!'
+			await semer(payload, { journal: () => {} })
+			expect(await connecte('Premier-Mot-De-Passe-2026!')).toBe(true)
+
+			// Relance avec une autre valeur dans l'environnement (ou la même, restée là après un changement dans /cms) :
+			// le profil est remis, le mot de passe du compte ne bouge pas.
+			process.env.FORMENU_DEMO_PASSWORD = 'Autre-Mot-De-Passe-2026!'
+			await payload.update({
+				collection: 'users',
+				where: { email: { equals: email } },
+				data: { firstname: 'Modifié', company: null },
+				...u,
+			})
+			await semer(payload, { journal: () => {} })
+			expect(await connecte('Autre-Mot-De-Passe-2026!')).toBe(false)
+			expect(await connecte('Premier-Mot-De-Passe-2026!')).toBe(true)
+			const { docs } = await payload.find({ collection: 'users', where: { email: { equals: email } }, ...u })
+			expect([docs[0].role, rel(docs[0].company), docs[0].firstname ?? null]).toEqual(['restaurateur', 1, null])
+
+			// Option explicite : le mot de passe est remis à la valeur de l'environnement.
+			await semer(payload, { journal: () => {}, reinitialiserMotsDePasse: true })
+			expect(await connecte('Autre-Mot-De-Passe-2026!')).toBe(true)
+			expect(await connecte('Premier-Mot-De-Passe-2026!')).toBe(false)
+		} finally {
+			for (const [nom, valeur] of [
+				['FORMENU_DEMO_EMAIL', avant.email],
+				['FORMENU_DEMO_PASSWORD', avant.motDePasse],
+			] as const) {
+				if (valeur === undefined) delete process.env[nom]
+				else process.env[nom] = valeur
+			}
+			await payload.delete({ collection: 'users', where: { email: { equals: email } }, ...u })
+		}
+	})
+
+	it('--reinitialiser-mots-de-passe : option de la ligne de commande ou variable du compose, rien par défaut', () => {
+		expect(reinitialisationDemandee(['node', 'seed', '--production'], {})).toBe(false)
+		expect(reinitialisationDemandee(['node', 'seed', '--reinitialiser-mots-de-passe'], {})).toBe(true)
+		expect(reinitialisationDemandee(['node', 'seed'], { FORMENU_SEED_REINITIALISER_MOTS_DE_PASSE: '1' })).toBe(true)
+		expect(reinitialisationDemandee(['node', 'seed'], { FORMENU_SEED_REINITIALISER_MOTS_DE_PASSE: '0' })).toBe(false)
 	})
 
 	it('--production refuse sans S3, sans super-admin ou sur une base poussée', () => {

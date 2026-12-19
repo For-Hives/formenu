@@ -5,6 +5,8 @@
  *
  *   npm run seed                  base vide ou déjà semée : remet le jeu de démo à l'identique
  *   npm run seed -- --production  base de production : refuse sans stockage S3 (S3_*) ni super-admin (FORMENU_SUPERADMIN_*)
+ *   npm run seed -- --reinitialiser-mots-de-passe  remet aussi le mot de passe des comptes du seed déjà créés
+ *                                 (FORMENU_SUPERADMIN_PASSWORD, FORMENU_DEMO_PASSWORD) ; sans l'option, il n'est posé qu'à la création
  *
  * Garanties :
  * - mêmes ids que Strapi pour tous les documents (les URL de catégorie sont imprimées en QR codes) ; les plats et
@@ -309,11 +311,27 @@ async function recalerSequence(payload: Payload, table: string) {
 	)
 }
 
+/** Option `--reinitialiser-mots-de-passe` (ou FORMENU_SEED_REINITIALISER_MOTS_DE_PASSE=1, pour le service `seed` du compose). */
+export function reinitialisationDemandee(
+	args: string[] = process.argv,
+	env: Record<string, string | undefined> = process.env
+): boolean {
+	return args.includes('--reinitialiser-mots-de-passe') || env.FORMENU_SEED_REINITIALISER_MOTS_DE_PASSE === '1'
+}
+
+/**
+ * Compte du seed (super-admin, restaurateur de démo). Créé avec le mot de passe de l'environnement s'il n'existe pas.
+ * S'il existe déjà, seul son profil est remis (rôle, restaurant, nom) : son mot de passe n'est PAS réécrit, sinon
+ * chaque relance du seed (FORMENU_SEED resté à 1, rafraîchissement de la démo) annulerait un mot de passe changé depuis
+ * dans /cms ou par « mot de passe oublié », et le remettrait à la valeur restée dans les variables du serveur.
+ * `reinitialiserMotDePasse` (option explicite) garde le moyen de le remettre à la valeur de l'environnement.
+ */
 async function compte(
 	payload: Payload,
 	email: string | undefined,
 	motDePasse: string | undefined,
-	donnees: Record<string, unknown>
+	donnees: Record<string, unknown>,
+	reinitialiserMotDePasse = false
 ) {
 	if (!email || !motDePasse) return null
 	const existant = await payload.find({
@@ -323,14 +341,14 @@ async function compte(
 		depth: 0,
 		limit: 1,
 	})
-	const data = { email, password: motDePasse, _verified: true, ...donnees }
 	if (existant.docs[0]) {
+		const data = { _verified: true, ...donnees, ...(reinitialiserMotDePasse ? { password: motDePasse } : {}) }
 		await payload.update({ collection: 'users', id: existant.docs[0].id, data, overrideAccess: true, depth: 0 })
 		return existant.docs[0].id
 	}
 	const cree = await payload.create({
 		collection: 'users',
-		data: data as never,
+		data: { email, password: motDePasse, _verified: true, ...donnees } as never,
 		overrideAccess: true,
 		depth: 0,
 		disableVerificationEmail: true,
@@ -338,7 +356,13 @@ async function compte(
 	return cree.id
 }
 
-export async function semer(payload: Payload, { journal = console.log }: { journal?: (m: string) => void } = {}) {
+export async function semer(
+	payload: Payload,
+	{
+		journal = console.log,
+		reinitialiserMotsDePasse = false,
+	}: { journal?: (m: string) => void; reinitialiserMotsDePasse?: boolean } = {}
+) {
 	const d = lireDonnees()
 	const empreintes: Record<string, string> = existsSync(EMPREINTES) ? JSON.parse(readFileSync(EMPREINTES, 'utf8')) : {}
 	const o = { overrideAccess: true, depth: 0 } as const
@@ -538,15 +562,22 @@ export async function semer(payload: Payload, { journal = console.log }: { journ
 			role: 'superadmin',
 			firstname: 'Super',
 			lastname: 'Admin',
-		}
+		},
+		reinitialiserMotsDePasse
 	)
-	const demo = await compte(payload, process.env.FORMENU_DEMO_EMAIL, process.env.FORMENU_DEMO_PASSWORD, {
-		role: 'restaurateur',
-		company: r.id,
-		firstname: process.env.FORMENU_DEMO_FIRSTNAME || null,
-		lastname: process.env.FORMENU_DEMO_LASTNAME || null,
-		username: process.env.FORMENU_DEMO_USERNAME || null,
-	})
+	const demo = await compte(
+		payload,
+		process.env.FORMENU_DEMO_EMAIL,
+		process.env.FORMENU_DEMO_PASSWORD,
+		{
+			role: 'restaurateur',
+			company: r.id,
+			firstname: process.env.FORMENU_DEMO_FIRSTNAME || null,
+			lastname: process.env.FORMENU_DEMO_LASTNAME || null,
+			username: process.env.FORMENU_DEMO_USERNAME || null,
+		},
+		reinitialiserMotsDePasse
+	)
 
 	journal(
 		`seed : restaurant ${r.id} « ${r.name} », ${d.menus.length} carte(s), ${d.categories.length} catégories, ${d.dishes.length} plats, ` +
@@ -571,7 +602,7 @@ if (lanceDirectement) {
 	const { default: config } = await import('../../src/payload.config')
 	const payload = await getPayload({ config })
 	try {
-		await semer(payload)
+		await semer(payload, { reinitialiserMotsDePasse: reinitialisationDemandee() })
 	} finally {
 		await payload.destroy()
 	}
