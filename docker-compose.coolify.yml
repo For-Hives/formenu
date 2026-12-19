@@ -72,7 +72,10 @@ services:
       - -c
       - 'if [ "$$FORMENU_SEED" = 1 ]; then exec npm run seed -- --production; fi; echo "seed non lancé (FORMENU_SEED différent de 1)"'
   db:
-    image: postgres:16-alpine
+    # Version et empreinte épinglées : l'étiquette flottante 16-alpine changeait l'image de la base au hasard d'un
+    # déploiement (16.16 tirée sans prévenir le 19/12/2026). Une nouvelle version arrive maintenant par une PR de
+    # Renovate, testée par la CI sur la même image (.github/workflows/ci.yml). Majeures bloquées (renovate.json).
+    image: postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-formenu}
