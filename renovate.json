@@ -4,7 +4,7 @@
 		"config:recommended",
 		"helpers:pinGitHubActionDigests"
 	],
-	"description": "ForMenu v2 : mises à jour groupées le lundi matin, fusion automatique des correctifs et mineures une fois la CI verte, majeures relues à la main, alertes de sécurité tout de suite. Next.js et Payload n'attendent pas le lundi. Toute version attend trois jours après sa publication, sauf alerte de sécurité.",
+	"description": "ForMenu v2 : mises à jour groupées le lundi matin, fusion automatique des correctifs et mineures une fois la CI verte, majeures relues à la main, alertes de sécurité tout de suite. Next.js et Payload n'attendent pas le lundi. Toute montée de version attend trois jours après sa publication, sauf alerte de sécurité et maintenance du lockfile.",
 	"timezone": "Europe/Paris",
 	"schedule": [
 		"before 9am on monday"
@@ -18,7 +18,7 @@
 	"customManagers": [
 		{
 			"customType": "regex",
-			"description": "Version de Node du Dockerfile. Le gestionnaire dockerfile voit bien l'image node, mais ne sait pas réécrire l'étiquette quand elle est coupée entre ARG NODE_VERSION et le suffixe -bookworm-slim des lignes FROM : sa mise à jour ne modifiait rien (#379). Cette règle suit la même source que Volta, pour que le Dockerfile monte dans la même PR.",
+			"description": "Version de Node du Dockerfile. Le gestionnaire dockerfile voit bien l'image node, mais ne sait pas réécrire l'étiquette quand elle est coupée entre ARG NODE_VERSION et le suffixe -bookworm-slim des lignes FROM : sa mise à jour ne modifiait rien (#379). Cette règle lit les étiquettes de l'image node sur Docker Hub : une version n'est proposée que si son image existe, et les trois jours d'attente comptent depuis la publication de l'image (la date annoncée par nodejs.org peut la précéder de plusieurs jours).",
 			"managerFilePatterns": [
 				"/(^|/)Dockerfile$/"
 			],
@@ -26,7 +26,7 @@
 				"ARG NODE_VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)\\s"
 			],
 			"depNameTemplate": "node",
-			"datasourceTemplate": "node-version",
+			"datasourceTemplate": "docker",
 			"versioningTemplate": "node"
 		}
 	],
