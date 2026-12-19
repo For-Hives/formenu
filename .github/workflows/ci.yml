@@ -40,12 +40,18 @@ jobs:
       PAYLOAD_SECRET: secret-de-ci-uniquement
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      # Actions épinglées par empreinte de commit (une étiquette peut être déplacée) : Renovate tient l'empreinte
+      # et le commentaire de version à jour.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Ce job ne pousse rien : le jeton du workflow ne reste pas dans .git/config pour les étapes suivantes.
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26.15.0
           cache: npm
-      - run: npm ci --no-audit --no-fund
+      # Aucun script d'installation de dépendance n'est exécuté (aucun n'est nécessaire, voir allowScripts dans package.json).
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run test:int
