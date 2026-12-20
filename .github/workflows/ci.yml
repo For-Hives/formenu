@@ -22,7 +22,9 @@ jobs:
     timeout-minutes: 30
     services:
       postgres:
-        image: postgres:16-alpine
+        # Même image que la base de production (docker-compose.coolify.yml) : Renovate monte les deux ensemble, et une
+        # nouvelle version de Postgres passe donc ces tests avant d'arriver en production.
+        image: postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
         env:
           POSTGRES_USER: formenu
           POSTGRES_PASSWORD: formenu
@@ -55,3 +57,112 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run test:int
+
+  image:
+    # L'image que Coolify construit et lance : docker build du Dockerfile (npm ci figé, next build, contrôle des
+    # fuites), démarrage sur une base vide (migrations), HEALTHCHECK, puis les pages principales et l'API REST vues de
+    # l'extérieur. Une montée de version qui casse le build, le démarrage ou une page s'arrête ici, avant la fusion.
+    name: Image de production et test de fumée
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+        env:
+          POSTGRES_USER: formenu
+          POSTGRES_PASSWORD: formenu
+          POSTGRES_DB: formenu_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U formenu -d formenu_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Base jetable du service ci-dessus, partagée par le conteneur de l'application et par les tests qui l'interrogent.
+      DATABASE_URL_TEST: postgres://formenu:formenu@127.0.0.1:5432/formenu_test
+      PAYLOAD_SECRET: secret-de-ci-uniquement
+      NEXT_TELEMETRY_DISABLED: '1'
+      FORMENU_TEST_URL: http://127.0.0.1:3000
+      # Schéma créé par les migrations au démarrage de l'image, comme en production : ni le seed ni les tests ne le poussent.
+      FORMENU_DB_PUSH: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Construire l'image de production
+        run: docker build --tag formenu:ci .
+      - name: Démarrer l'image sur une base vide
+        run: |
+          # Fichiers envoyés (pas de S3 en CI) : dossier partagé entre le conteneur (utilisateur formenu) et les tests.
+          mkdir -p .fichiers-ci/media .fichiers-ci/avatars
+          chmod -R 777 .fichiers-ci
+          echo "FORMENU_FICHIERS=$PWD/.fichiers-ci" >> "$GITHUB_ENV"
+          docker run --detach --name formenu-ci --network host \
+            --env DATABASE_URL="$DATABASE_URL_TEST" --env PAYLOAD_SECRET --env SERVER_URL="$FORMENU_TEST_URL" \
+            --volume "$PWD/.fichiers-ci:/data" formenu:ci
+      - name: Attendre le HEALTHCHECK de l'image, puis la fin des migrations
+        run: |
+          for essai in $(seq 1 60); do
+            etat=$(docker inspect --format '{{.State.Health.Status}}' formenu-ci)
+            if [ "$etat" = healthy ]; then break; fi
+            if [ "$(docker inspect --format '{{.State.Running}}' formenu-ci)" != true ]; then break; fi
+            sleep 5
+          done
+          if [ "$etat" != healthy ]; then echo "conteneur jamais en bonne santé (état : $etat)"; exit 1; fi
+          echo "conteneur en bonne santé (essai $essai)"
+          # /admin/connexion (la page du HEALTHCHECK) répond 200 dès son squelette, pendant que Payload applique encore
+          # les migrations. Une lecture par l'API attend la fin de l'initialisation : le seed ne part qu'après.
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 120 \
+            "$FORMENU_TEST_URL/api/companies?limit=1" > /dev/null
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Semer la base migrée (restaurant de démo, super-admin jetable)
+        run: |
+          export FORMENU_SUPERADMIN_EMAIL=super-ci@test.formenu.localhost
+          FORMENU_SUPERADMIN_PASSWORD="$(openssl rand -hex 24)"
+          export FORMENU_SUPERADMIN_PASSWORD
+          DATABASE_URL="$DATABASE_URL_TEST" npm run seed
+      - name: Test de fumée (pages principales de la vitrine, de l'admin, du CMS et de la carte)
+        run: node scripts/ci/fumee.mjs "$FORMENU_TEST_URL"
+      - name: API REST et /cms vus de l'extérieur (tests/int/http.int.spec.ts, sautés sans serveur)
+        run: npm run test:int -- tests/int/http.int.spec.ts
+      - name: Journal du conteneur
+        if: always()
+        run: docker logs formenu-ci 2>&1 | tail -n 200
+
+  bout-en-bout:
+    # Les parcours dans un vrai navigateur (tests/e2e) : carte publique, inscription, connexion, gestion d'une carte,
+    # glisser-déposer… Les pages de l'admin sont rendues dans le navigateur : une mise à jour d'une bibliothèque
+    # d'interface (HeroUI, dnd-kit, framer-motion) qui les casse ne se voit qu'ici.
+    name: Tests de bout en bout (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PAYLOAD_SECRET: secret-de-ci-uniquement
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      # Le Postgres du développement (docker-compose.yml) : scripts/e2e/preparer.sh y recrée la base formenu_e2e.
+      - name: Démarrer le Postgres des tests
+        run: |
+          docker compose up --detach db
+          for essai in $(seq 1 30); do
+            if docker exec formenu-v2-db pg_isready -U formenu -d formenu; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

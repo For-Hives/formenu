@@ -106,9 +106,18 @@ npm run build                                      # puis scripts/verifier-fuite
 # API REST et /cms, serveur lancé sur la base de test :
 DATABASE_URL=…/formenu_test FORMENU_FICHIERS=.tests-fichiers SERVER_URL=http://127.0.0.1:3361 npx next start -p 3361 &
 FORMENU_TEST_URL=http://127.0.0.1:3361 npm run test:int
+# Test de fumée (pages principales, base semée) sur le même serveur :
+node scripts/ci/fumee.mjs http://127.0.0.1:3361
 # Pixels et isolation des feuilles (voir tests/visual/legacy/README.md) :
 cd tests/visual/legacy && node v2-isolation-css.mjs http://127.0.0.1:3360
 ```
+
+La CI (`.github/workflows/ci.yml`) lance sur chaque PR, celles de Renovate comprises : typecheck, lint et tests
+d'intégration ; puis construit l'image de production (`docker build`, donc `npm ci`, `next build` et le contrôle des
+fuites), la démarre sur une base Postgres vide (migrations, `HEALTHCHECK`), sème la démo et passe le test de fumée
+(`scripts/ci/fumee.mjs`) et les tests de l'API REST (`tests/int/http.int.spec.ts`) sur ce conteneur. Une mise à jour
+qui casse le build, le démarrage ou une page principale n'est donc pas fusionnée. Un troisième job lance les tests de
+bout en bout (Playwright, ci-dessous). `GET /api/health` répond 200 sans toucher à la base (surveillance).
 
 ## Tests de bout en bout (Playwright)
 

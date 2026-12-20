@@ -9,6 +9,7 @@ media
 avatars
 seed/medias-cache
 .tests-fichiers
+.fichiers-ci
 tests/visual/**/node_modules
 tests/visual/**/sortie
 tests/visual/**/etat-admin*.json

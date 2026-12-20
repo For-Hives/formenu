@@ -4,7 +4,7 @@
 		"config:recommended",
 		"helpers:pinGitHubActionDigests"
 	],
-	"description": "ForMenu v2 : mises à jour groupées le lundi matin, fusion automatique des correctifs et mineures une fois la CI verte, majeures relues à la main, alertes de sécurité tout de suite. Next.js et Payload n'attendent pas le lundi. Toute montée de version attend trois jours après sa publication, sauf alerte de sécurité et maintenance du lockfile.",
+	"description": "ForMenu v2 : mises à jour groupées le lundi matin, fusion automatique des correctifs et mineures une fois la CI verte (une mineure d'un paquet en 0.x attend une relecture), majeures relues à la main (étiquette major), alertes de sécurité tout de suite (étiquette security). Next.js et Payload n'attendent pas le lundi. Toute montée de version attend trois jours après sa publication, sauf alerte de sécurité et maintenance du lockfile.",
 	"timezone": "Europe/Paris",
 	"schedule": [
 		"before 9am on monday"
@@ -70,7 +70,17 @@
 			"minimumReleaseAge": "3 days"
 		},
 		{
-			"description": "Majeures : une PR par paquet, jamais fusionnée automatiquement (changements d'API à relire, comme zod 4). Même attente de trois jours que le reste.",
+			"description": "Paquets encore en 0.x (sharp, les greffons Tailwind…) : avant la 1.0, une mineure peut casser l'API. Elle sort du groupe hebdomadaire, dans une PR à part qui attend une relecture ; seuls les correctifs 0.x.y restent fusionnés automatiquement avec le groupe.",
+			"matchCurrentVersion": "/^0\\./",
+			"matchUpdateTypes": [
+				"minor"
+			],
+			"groupName": "mineures de paquets en 0.x",
+			"groupSlug": "mineures-0x",
+			"automerge": false
+		},
+		{
+			"description": "Majeures : une PR par paquet, jamais fusionnée automatiquement (changements d'API à relire, comme zod 4) ; la CI dit si elle casse. Même attente de trois jours que le reste.",
 			"matchUpdateTypes": [
 				"major"
 			],
@@ -78,7 +88,7 @@
 			"automerge": false,
 			"labels": [
 				"dépendances",
-				"majeure"
+				"major"
 			]
 		},
 		{
@@ -151,7 +161,7 @@
 		"minimumReleaseAge": null,
 		"labels": [
 			"dépendances",
-			"sécurité"
+			"security"
 		]
 	},
 	"osvVulnerabilityAlerts": true
