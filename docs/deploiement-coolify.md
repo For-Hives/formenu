@@ -203,7 +203,12 @@ super-admin ne vient donc que du seed. Lancer le seed **avant** de brancher les 
 2. Créer le super-admin et le restaurant de démonstration. Avec le compose, le service `seed` s'en charge sans ouvrir
    la base : poser `FORMENU_SUPERADMIN_*`, `FORMENU_DEMO_*` et `FORMENU_SEED=1`, déployer ; il attend que l'app soit en
    bonne santé, lance `npm run seed -- --production` dans le réseau du compose, puis s'arrête. Repasser `FORMENU_SEED`
-   à `0` ensuite pour ne pas recharger la démo à chaque déploiement. Sans le compose : depuis une machine qui atteint
+   à `0` ensuite pour ne pas recharger la démo à chaque déploiement, et retirer `FORMENU_SUPERADMIN_PASSWORD` et
+   `FORMENU_DEMO_PASSWORD` des variables (ils ne servent qu'à la création ; les remettre le temps d'un seed).
+   Le seed ne pose le mot de passe d'un compte qu'à sa création : relancé, il ne touche plus au mot de passe du
+   super-admin ni à celui du compte de démo (changé depuis dans `/cms` ou par « mot de passe oublié », il reste
+   changé). Pour le remettre exprès à la valeur des variables : `FORMENU_SEED_REINITIALISER_MOTS_DE_PASSE=1` le temps
+   d'un déploiement (ou `npm run seed -- --production --reinitialiser-mots-de-passe`), puis revenir à `0`. Sans le compose : depuis une machine qui atteint
    la base (tunnel), avec dans l'environnement `DATABASE_URL`, les **mêmes `S3_*` que l'application**,
    `FORMENU_SUPERADMIN_*` et `FORMENU_DEMO_*`, lancer `FORMENU_DB_PUSH=0 npm run seed -- --production`. `--production` refuse de tourner sans
    S3, sans super-admin ou sans `FORMENU_DB_PUSH=0`. Le seed garde les numéros de catégorie des QR codes imprimés.

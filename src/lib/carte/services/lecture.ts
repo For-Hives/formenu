@@ -9,8 +9,9 @@
  * Sans `server-only` pour être testé (tests/int/carte.int.spec.ts) : seul getData.ts, réservé au
  * serveur, l'importe dans l'application.
  */
-import type { Payload, Where } from 'payload'
+import type { Payload } from 'payload'
 import { dansLaPeriode } from '@/lib/disponibilite'
+import { LISTE_PUBLIQUE } from '@/payload/acces'
 import type { Category, Company, Dish, Ingredient, Menu, TypeDish } from '@/payload-types'
 import { contenuSiteStrapi, idsMedias, restaurantStrapi } from './payloadVersStrapi'
 
@@ -36,9 +37,7 @@ export async function lireContenuSite(p: Payload) {
  * démo, soit un restaurant dont le restaurateur a accepté d'apparaître dans la liste (`listePublique`).
  * Les autres restaurants en ligne restent ouverts à leur adresse (QR codes), seulement absents de la liste.
  */
-export const LISTE_PUBLIQUE: Where = {
-	and: [{ activated: { equals: true } }, { or: [{ isDemo: { equals: true } }, { listePublique: { equals: true } }] }],
-}
+export { LISTE_PUBLIQUE }
 
 /**
  * Restaurants de la liste publique qui ont aujourd'hui au moins une carte à montrer : un restaurant dont toutes les

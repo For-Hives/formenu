@@ -88,6 +88,9 @@
 	"volta": {
 		"node": "26.15.0"
 	},
+	"overrides": {
+		"dompurify": "3.5.1"
+	},
 	"allowScripts": {
 		"esbuild": false,
 		"@heroui/shared-utils": false

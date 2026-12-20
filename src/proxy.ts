@@ -13,6 +13,8 @@
  *    limitées en nombre de tentatives (lot L8).
  * 5. Sur l'hôte de la carte, /admin et /cms sont renvoyés vers le site principal (SERVER_URL) : l'admin n'a qu'une
  *    adresse, celle de ses cookies de session (05/11/2026 ; avant, app-beta.formenu.fr/admin servait l'admin).
+ * 7. /cms/forgot (page « mot de passe oublié » de Payload, liée depuis /cms/login) renvoie vers celle de l'admin :
+ *    son formulaire appelait une route fermée (4.) et ne pouvait pas aboutir.
  * 6. Hors production (FORMENU_INDEXABLE absente, src/lib/indexation.ts), en-tête `X-Robots-Tag: noindex` sur toutes
  *    les réponses qui passent ici. Lu à l'exécution : les en-têtes de next.config sont figés au build.
  */
@@ -164,6 +166,17 @@ export function adresseSansWww(
 	return `${base.origin}${chemin}${recherche}`
 }
 
+/** Page « mot de passe oublié » de Payload (voir 7.), chemin décodé comme pour les routes fermées. */
+export function estMotDePasseOublieCms(chemin: string): boolean {
+	let c: string
+	try {
+		c = decodeURIComponent(chemin)
+	} catch {
+		return false
+	}
+	return /^\/cms\/forgot\/?$/.test(c.replace(/\/{2,}/g, '/').toLowerCase())
+}
+
 /** Réponse finale : `X-Robots-Tag: noindex` hors production (voir 6.). */
 function finir(res: NextResponse): NextResponse {
 	if (!siteIndexable()) res.headers.set('X-Robots-Tag', X_ROBOTS_NOINDEX)
@@ -182,6 +195,12 @@ function aiguiller(req: NextRequest): NextResponse {
 	if (sansWww) return NextResponse.redirect(sansWww, 308)
 	const horsCarte = adresseHorsCarte(pathname, search, req.headers.get('host'))
 	if (horsCarte) return NextResponse.redirect(horsCarte, 307)
+	if (estMotDePasseOublieCms(pathname)) {
+		const url = req.nextUrl.clone()
+		url.pathname = '/admin/mot-de-passe-oublie'
+		url.search = ''
+		return NextResponse.redirect(url, 307)
+	}
 	// L'API et /cms n'entrent ici que pour les contrôles ci-dessus (et l'en-tête de 6.).
 	if (/^\/(api|cms)(\/|$)/.test(pathname)) return NextResponse.next()
 

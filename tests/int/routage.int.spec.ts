@@ -11,6 +11,7 @@ import {
 	cheminAncienSlug,
 	cheminCarte,
 	estHoteCarte,
+	estMotDePasseOublieCms,
 } from '../../src/proxy'
 
 describe('slugs réservés', () => {
@@ -148,5 +149,14 @@ describe('www.formenu.fr', () => {
 		expect(adresseSansWww('/', '', 'app.formenu.fr', serveur)).toBeNull()
 		expect(adresseSansWww('/', '', 'www.exemple.com', serveur)).toBeNull()
 		expect(adresseSansWww('/', '', 'www.formenu.fr', undefined)).toBeNull()
+	})
+})
+
+describe('mot de passe oublié de Payload (proxy)', () => {
+	it('/cms/forgot seulement, formes encodées comprises', () => {
+		for (const c of ['/cms/forgot', '/cms/forgot/', '/cms/Forgot', '/cms/%66orgot', '/cms//forgot'])
+			expect(estMotDePasseOublieCms(c), c).toBe(true)
+		for (const c of ['/cms', '/cms/login', '/cms/forgot/x', '/cms/reset/abc', '/admin/mot-de-passe-oublie', '/forgot'])
+			expect(estMotDePasseOublieCms(c), c).toBe(false)
 	})
 })

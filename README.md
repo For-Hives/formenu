@@ -18,7 +18,7 @@
 
 ## Lancer en local
 
-Prérequis : Node 26 (`26.14.0` épinglé pour Volta dans `package.json` ; 22.23.5 et 24.22.3 au minimum marchent aussi, comme pour Payload), Docker.
+Prérequis : Node 26 (`26.15.0` épinglé pour Volta dans `package.json` ; 22.23.5 et 24.22.3 au minimum marchent aussi, comme pour Payload), Docker.
 
 ```sh
 docker compose up -d            # Postgres de développement sur 127.0.0.1:5563
@@ -78,10 +78,13 @@ npm run dev                     # http://localhost:3360 (même port que SERVER_U
   `/admin/reinitialiser`, dans la mise en page de la connexion. Les routes REST de Payload `first-register`,
   `forgot-password`, `reset-password` et `verify` sont fermées dans la collection `Users` (routes 404 déclarées avant
   celles de Payload, garde `beforeOperation`), chemins encodés compris ; `src/proxy.ts` n'est qu'un renfort.
+  La connexion par REST (`POST /api/users/login`, page `/cms`) a la même limite par IP que la page de connexion de
+  l'admin (429 au-delà), et `/cms/forgot` renvoie vers `/admin/mot-de-passe-oublie`.
 - Liste publique de app.formenu.fr (03/11/2026) : l'accueil de la carte ne liste que le restaurant de démo et les
   restaurants en ligne dont le restaurateur l'a accepté (champ `listePublique` de `companies`, faux par défaut, onglet
   « Mon restaurant » du profil ; seuls le restaurateur du restaurant et le super-admin le changent). Un restaurant non
-  listé garde sa carte à son adresse (QR codes). Migration `20261103_171551_liste_publique`.
+  listé garde sa carte à son adresse (QR codes). Migration `20261103_171551_liste_publique`. L'API REST
+  (`/api/companies`) ne donne au public que cette même liste : un restaurant en ligne non listé n'y apparaît pas.
 - Emails : sans `RESEND_API_KEY`, ils sont écrits dans le journal du serveur (jamais envoyés). En production, Resend
   depuis `no-reply@andy-cinquin.com` (domaine déjà vérifié), voir [docs/deploiement-coolify.md](docs/deploiement-coolify.md).
 - Démo (lot L9) : `src/app/(vitrine)/demo/page.tsx`, captures de l'admin dans `src/images/vitrine/demo/` (refaites par

@@ -2,6 +2,7 @@ import type { CollectionConfig, Endpoint } from 'payload'
 
 import { APIError, ValidationError } from 'payload'
 
+import { ipDe, limiteur } from '../../lib/gestion/serveur/limites'
 import { champSuperAdmin, estSuperAdmin, idDe, superAdminSeulement } from '../acces'
 import { emailReinitialisation, emailVerification } from '../emails'
 
@@ -67,6 +68,12 @@ export const Users: CollectionConfig = {
 			// registerFirstUser appelle payload.create avec la requête REST : cette garde s'y applique aussi.
 			({ args, operation, req }) => {
 				if (req.payloadAPI === 'local') return args
+				// Connexion par REST (POST /api/users/login, la page /cms) : même limite par adresse IP que la page de
+				// connexion de l'admin (10 essais par minute, compteur partagé), en plus du verrouillage par compte. Sans
+				// elle, un robot essayait un mot de passe courant sur autant d'adresses email qu'il voulait.
+				if (operation === 'login' && !limiteur.tenter('connexion', ipDe(req.headers))) {
+					throw new APIError('Trop de tentatives de connexion. Réessayez dans une minute.', 429)
+				}
 				if (OPERATIONS_LOCALES.has(operation) || (operation === 'create' && !estSuperAdmin(req))) {
 					throw new APIError('Introuvable.', 404)
 				}

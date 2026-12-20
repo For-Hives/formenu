@@ -172,6 +172,52 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 		}
 	})
 
+	it('restaurant en ligne non listé : absent de /api/companies pour le public, ses images toujours servies', async () => {
+		const o = { overrideAccess: true, depth: 0 } as const
+		const media = await payload.findByID({ collection: 'media', id: m.B.media, ...o })
+		const idsListes = async (requete = '', cookie?: string) =>
+			((await (await api(`/api/companies?limit=500${requete}`, { cookie })).json()).docs ?? []).map(
+				(c: { id: number }) => c.id
+			)
+		await payload.update({ collection: 'companies', id: m.B.company, data: { activated: true }, ...o })
+		try {
+			// En ligne, sans accord pour la liste publique : ni liste, ni filtre, ni lecture par id ou par relation.
+			expect(await idsListes()).toEqual([1])
+			// (Le restaurant de démo est listé sans accord : c'est le seul que ce filtre renvoie encore.)
+			expect(await idsListes('&where[listePublique][equals]=false')).toEqual([1])
+			expect(await idsListes('&where[slug][equals]=restaurant-b')).toEqual([])
+			expect((await api(`/api/companies/${m.B.company}`)).status).toBe(404)
+			const plats = await (await api(`/api/dishes?depth=2&where[company][equals]=${m.B.company}`)).json()
+			expect(plats.totalDocs).toBeGreaterThan(0)
+			expect(JSON.stringify(plats)).not.toMatch(/Restaurant B|restaurant-b/)
+			// Un autre restaurateur connecté n'en voit pas plus que le public ; le sien reste lisible.
+			expect(await idsListes('', cookieA)).toEqual([1])
+			// La carte du restaurant (API locale, slug connu) et ses images (servies par /api/media/file) ne changent pas.
+			expect((await api(`/api/media/file/${media.filename}`)).status).toBe(200)
+			const carte = await getAvecHote('/restaurant-b', 'app.localhost')
+			expect(carte.status).toBe(200)
+			expect(carte.corps).toContain('Restaurant B')
+			// Avec son accord, il est listé.
+			await payload.update({ collection: 'companies', id: m.B.company, data: { listePublique: true }, ...o })
+			expect(await idsListes()).toEqual([1, m.B.company])
+			expect((await api(`/api/companies/${m.B.company}`)).status).toBe(200)
+		} finally {
+			await payload.update({
+				collection: 'companies',
+				id: m.B.company,
+				data: { activated: false, listePublique: false },
+				...o,
+			})
+		}
+	})
+
+	it('/cms/forgot : renvoyé vers le mot de passe oublié de l’admin (la route de Payload est fermée)', async () => {
+		const rep = await api('/cms/forgot')
+		expect(rep.status).toBe(307)
+		expect(new URL(rep.headers.get('location') ?? '', URL_TEST).pathname).toBe('/admin/mot-de-passe-oublie')
+		expect((await api('/cms/login')).status).toBe(200)
+	})
+
 	it('A connecté : POST avec le restaurant de B → créé chez A ; relation vers B refusée', async () => {
 		const rep = await api('/api/ingredients', {
 			method: 'POST',
@@ -444,5 +490,29 @@ describe.skipIf(!URL_TEST)('API REST et /cms', () => {
 				overrideAccess: true,
 			})
 		}
+	})
+
+	// En dernier : ce test épuise le compteur de connexion de son adresse.
+	it('connexion par REST : limitée par adresse IP comme la page de connexion (429 au-delà)', async () => {
+		const max = Number(/^(\d+)\/\d+$/.exec(process.env.FORMENU_LIMITE_CONNEXION ?? '')?.[1] ?? 10)
+		// Adresses propres à ce lancement (en-tête x-real-ip, celui que lit ipDe) : le compteur du serveur garde une minute
+		// celles d'un lancement précédent, et celui des autres tests (sans en-tête) n'est pas touché.
+		const [ip, autre, neuve] = ['a', 'b', 'c'].map(s => `test-${Date.now()}-${s}`)
+		const essai = (adresse: string, email: string, password: string) =>
+			api('/api/users/login', {
+				method: 'POST',
+				headers: { 'x-real-ip': adresse },
+				body: JSON.stringify({ email, password }),
+			})
+		// Comptes inconnus : aucun verrouillage de compte ne joue, seule la limite par adresse.
+		for (let i = 0; i < max; i++) {
+			const rep = await essai(ip, `inconnu-${i}@test.formenu.localhost`, 'Mauvais-12345678')
+			expect(rep.status, `essai ${i + 1}`).toBe(401)
+		}
+		expect((await essai(ip, 'inconnu@test.formenu.localhost', 'Mauvais-12345678')).status).toBe(429)
+		// Même un bon mot de passe est refusé depuis cette adresse ; une autre adresse n'est pas touchée.
+		expect((await essai(ip, m.A.user.email as string, m.A.motDePasse)).status).toBe(429)
+		expect((await essai(autre, 'inconnu@test.formenu.localhost', 'Mauvais-12345678')).status).toBe(401)
+		expect((await essai(neuve, m.A.user.email as string, m.A.motDePasse)).status).toBe(200)
 	})
 })

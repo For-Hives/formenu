@@ -57,6 +57,15 @@ export function restaurantDe(req: PayloadRequest): number | null {
 
 export const superAdminSeulement: Access = ({ req }) => estSuperAdmin(req)
 
+/**
+ * Restaurants de la liste publique : en ligne, et soit le restaurant de démo, soit un restaurant dont le restaurateur
+ * a accepté d'apparaître dans la liste (`listePublique`, décision du 03/11/2026). C'est la liste de l'accueil de
+ * app.formenu.fr (src/lib/carte/services/lecture.ts) et la seule que l'API REST donne au public (collection Companies).
+ */
+export const LISTE_PUBLIQUE: Where = {
+	and: [{ activated: { equals: true } }, { or: [{ isDemo: { equals: true } }, { listePublique: { equals: true } }] }],
+}
+
 export const toutLeMonde: Access = () => true
 
 /**

@@ -6,6 +6,7 @@ import {
 	champSuperAdmin,
 	estSuperAdmin,
 	idDe,
+	LISTE_PUBLIQUE,
 	restaurantDe,
 	superAdminSeulement,
 	verifierRelations,
@@ -23,12 +24,16 @@ export const Companies: CollectionConfig = {
 	defaultSort: 'id',
 	access: {
 		// Public : les restaurants activés (nom, adresse, slug, couleurs : ce que la carte affiche).
+		// Les pages de la carte lisent par l'API locale, à l'adresse du restaurant (slug connu : QR code). L'API REST
+		// (/api/companies, et les restaurants reliés aux plats, cartes ou médias lus par REST) ne donne au public que la
+		// liste publique : sinon une seule requête listait le nom et l'adresse de tous les restaurants en ligne, y
+		// compris ceux qui n'ont pas accepté d'apparaître dans la liste (`listePublique`).
 		read: ({ req }) => {
 			if (estSuperAdmin(req)) return true
-			const actives: Where = { activated: { equals: true } }
+			const visibles: Where = req.payloadAPI === 'local' ? { activated: { equals: true } } : LISTE_PUBLIQUE
 			const cid = restaurantDe(req)
-			if (cid !== null) return { or: [{ id: { equals: cid } }, actives] }
-			return actives
+			if (cid !== null) return { or: [{ id: { equals: cid } }, visibles] }
+			return visibles
 		},
 		// La création d'un restaurant passe par l'inscription (API locale, lot L8) ou par le super-admin.
 		create: superAdminSeulement,

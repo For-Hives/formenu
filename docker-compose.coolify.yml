@@ -67,6 +67,9 @@ services:
       FORMENU_SUPERADMIN_PASSWORD: ${FORMENU_SUPERADMIN_PASSWORD:-}
       FORMENU_DEMO_EMAIL: ${FORMENU_DEMO_EMAIL:-}
       FORMENU_DEMO_PASSWORD: ${FORMENU_DEMO_PASSWORD:-}
+      # 1 : le seed remet aussi le mot de passe des comptes déjà créés (super-admin, démo) à la valeur ci-dessus.
+      # Sinon un compte existant garde le sien (docs/deploiement-coolify.md §5).
+      FORMENU_SEED_REINITIALISER_MOTS_DE_PASSE: ${FORMENU_SEED_REINITIALISER_MOTS_DE_PASSE:-0}
     command:
       - sh
       - -c
