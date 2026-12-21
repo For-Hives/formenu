@@ -50,8 +50,7 @@ export async function slugLibre(payload: Payload, base: string, req?: Partial<Pa
 }
 
 export type ResultatInscription =
-	| { ok: true; statut: 'cree' | 'deja-inscrit' }
-	| { ok: false; erreurs: Record<string, string> }
+	{ ok: true; statut: 'cree' | 'deja-inscrit' } | { ok: false; erreurs: Record<string, string> }
 
 function estConflitUnicite(e: unknown): boolean {
 	const texte =
