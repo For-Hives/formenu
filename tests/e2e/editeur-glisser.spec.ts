@@ -135,6 +135,8 @@ test('glisser-déposer au pointeur entre sections, « Mes plats » et photo d’
 		await page.getByLabel(libelle).fill(nom)
 		if (prix) await page.getByLabel('Prix du nouveau plat').fill(prix)
 		await action(page, () => page.getByRole('button', { name: 'Ajouter', exact: true }).click())
+		// Attendre l'élément à l'écran : la page rafraîchie remonte, vide, un formulaire d'ajout ouvert trop tôt.
+		await expect(page.getByRole('button', { name: new RegExp(`^Déplacer .* « ${nom} »$`) })).toBeVisible()
 	}
 	const ajoutSection = () => page.getByRole('button', { name: 'Ajouter une section', exact: true })
 	await ajouter(ajoutSection(), 'Nom de la nouvelle section', 'Entrées')
