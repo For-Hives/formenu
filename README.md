@@ -21,7 +21,7 @@
 Prérequis : Node 26 (`26.15.0` épinglé pour Volta dans `package.json` ; 22.23.5 et 24.22.3 au minimum marchent aussi, comme pour Payload), Docker.
 
 ```sh
-docker compose up -d            # Postgres de développement sur 127.0.0.1:5563
+docker compose up -d db         # Postgres de développement sur 127.0.0.1:5563
 cp .env.example .env.local      # puis remplir PAYLOAD_SECRET et les comptes du seed (jamais committé)
 npm install                     # si sharp tente une compilation : SHARP_IGNORE_GLOBAL_LIBVIPS=1 npm install
 npm run seed                    # restaurant de démo fictif « Le Cormoran Bleu », super-admin, restaurateur de démo
@@ -130,14 +130,17 @@ npm run test:e2e              # base formenu_e2e recréée (scripts/e2e/preparer
 Parcours couverts (`tests/e2e/`) : carte publique (QR codes, plat déplié, panier, page « perdu »), inscription,
 email de confirmation (lu dans une boîte locale, `FORMENU_BOITE_EMAILS`), confirmation, connexion, cloisonnement,
 mot de passe oublié, limite de tentatives (6e inscription en une minute refusée), gestion d'une carte de bout en bout
-(catégories, sous-catégories, trois plats, ordre, activation, carte publique, suppression), page `/demo`.
-Le compte de test (`FORMENU_E2E_EMAIL`, `FORMENU_E2E_PASSWORD`) est créé dans `.env.local` s'il manque, jamais affiché.
+(catégories, sous-catégories, trois plats, ordre, activation, carte publique, suppression), page `/demo`, ingrédients,
+fiche d'un restaurant dans `/cms`. `pages.spec.ts` ouvre aussi chaque page en bureau et en mobile (contenu, erreurs de
+console, images).
+Le compte de test (`FORMENU_E2E_EMAIL`, `FORMENU_E2E_PASSWORD`) et le super-admin jetable (`FORMENU_E2E_SUPERADMIN_*`)
+sont créés dans `.env.local` s'ils manquent, jamais affichés.
 
 ## Déployer
 
 Image `Dockerfile` (sortie standalone, migrations au démarrage), `docker-compose.coolify.yml` (application + Postgres)
-et la procédure : [docs/deploiement-coolify.md](docs/deploiement-coolify.md). Le `docker-compose.yml` reste le Postgres
-de développement.
+et la procédure : [docs/deploiement-coolify.md](docs/deploiement-coolify.md). Le `docker-compose.yml` reste celui du
+développement : Postgres, et un faux S3 pour les tests de bout en bout de la CI.
 
 ## Licence
 

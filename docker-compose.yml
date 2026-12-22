@@ -1,4 +1,4 @@
-# Postgres de développement de la v2 (port 5563 de la machine, données dans un volume nommé).
+# Développement de la v2 : Postgres (port 5563 de la machine, données dans un volume nommé) et faux S3 des tests.
 services:
   db:
     image: postgres:16-alpine
@@ -11,5 +11,16 @@ services:
       - '127.0.0.1:5563:5432'
     volumes:
       - formenu-v2-db:/var/lib/postgresql/data
+  # Faux S3 (rclone, même image que le service copie-photos de docker-compose.coolify.yml) pour les tests de bout en
+  # bout : la production n'écrit que dans un bucket. Rien n'est gardé : le bucket formenu-e2e repart vide à chaque
+  # création du conteneur. Clés factices. Sans les variables S3_*, l'application reste sur le disque.
+  s3:
+    image: rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134
+    container_name: formenu-v2-s3
+    entrypoint: ['sh', '-c']
+    command:
+      - mkdir -p /data/formenu-e2e && exec rclone serve s3 --addr :9000 --auth-key formenu-local,secret-local-factice /data
+    ports:
+      - '127.0.0.1:9100:9000'
 volumes:
   formenu-v2-db:
