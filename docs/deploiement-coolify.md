@@ -41,8 +41,11 @@ Les trois noms pointent sur la même application. `CARTE_HOSTS` dit lesquels ser
 utiliser `beta.formenu.fr` et `app-beta.formenu.fr` avec les mêmes variables adaptées.
 
 Derrière le proxy Cloudflare : choisir le mode SSL **Full (strict)**, pas « Flexible » (Traefik redirigerait en boucle
-vers HTTPS), et poser `FORMENU_ENTETE_IP=cf-connecting-ip` (sinon toutes les limites de tentatives sont comptées sur
-l'adresse de Cloudflare).
+vers HTTPS).
+
+`FORMENU_ENTETE_IP` reste à `x-real-ip` (valeur par défaut) tant que `formenu.fr` arrive en direct sur le serveur :
+`cf-connecting-ip` y serait fourni par le visiteur, qui contournerait toutes les limites de tentatives. Ne passer à
+`cf-connecting-ip` que si **tous** les domaines passent par Cloudflare **et** que le serveur refuse les accès directs.
 
 ## 3. Variables d'environnement (noms seulement)
 
@@ -98,7 +101,7 @@ Réglages (facultatifs) :
 
 | Nom | Contenu |
 |---|---|
-| `FORMENU_ENTETE_IP` | entête qui porte l'IP du client : `x-real-ip` (Traefik, par défaut) ou `cf-connecting-ip` (proxy Cloudflare). |
+| `FORMENU_ENTETE_IP` | entête qui porte l'IP du client : `x-real-ip` (Traefik, par défaut). `cf-connecting-ip` seulement si tous les domaines passent par Cloudflare et que le serveur refuse les accès directs (§2). |
 | `FORMENU_LIMITE_INSCRIPTION` | `max/secondes`, par IP (défaut `5/60`). Aussi : `FORMENU_LIMITE_INSCRIPTION_HEURE` (`20/3600`), `FORMENU_LIMITE_MOT_DE_PASSE_OUBLIE` (`5/60`), `FORMENU_LIMITE_MOT_DE_PASSE_OUBLIE_EMAIL` (`3/3600`, par adresse), `FORMENU_LIMITE_REINITIALISATION` (`10/60`), `FORMENU_LIMITE_VERIFICATION` (`10/60`), `FORMENU_LIMITE_CONNEXION` (`10/60`). Changement d'adresse email depuis le profil : `FORMENU_LIMITE_CHANGEMENT_EMAIL` (`5/3600`, emails envoyés par compte, demande et renvoi), `FORMENU_LIMITE_CHANGEMENT_EMAIL_ADRESSE` (`3/3600`, par nouvelle adresse), `FORMENU_LIMITE_CONFIRMATION_EMAIL` (`10/60`, par IP, page `/admin/confirmer-email`). |
 
 Les secrets se posent sans les afficher, valeurs par l'entrée standard (outil `coolify-envs-bulk` d'Andy).
@@ -234,6 +237,18 @@ super-admin ne vient donc que du seed. Lancer le seed **avant** de brancher les 
 Les anciennes applications (carte, admin, vitrine, Strapi) et leur base ne sont ni modifiées ni supprimées par la
 v2. Revenir en arrière = rebrancher les domaines sur les anciennes applications dans Coolify. Les inscriptions faites
 sur la v2 entre-temps restent dans la base Payload.
+
+Annuler une mise à jour cassée (montée de version de Renovate, par exemple) :
+
+1. Annuler son commit par une PR (`git revert <commit>`, ou le bouton « Revert » de la PR fusionnée), laisser la CI
+   passer, puis fusionner.
+2. Vérifier que Coolify redéploie bien ce commit (sinon, lancer le déploiement), puis ouvrir la vitrine, `/admin`,
+   `/cms` et une carte.
+3. Renovate repropose la même version, fusionnée seule si la CI passe : la bloquer dans `renovate.json`
+   (`allowedVersions` sur ce paquet), dans la même PR d'annulation.
+4. Une migration de base déjà appliquée ne s'annule pas toute seule : l'ancien code tourne alors sur le nouveau schéma.
+   Lire la migration avant d'annuler ; si elle a retiré ou renommé une colonne, il faut une migration inverse ou une
+   restauration de la sauvegarde (§7).
 
 ## 7. Sauvegardes de la base
 
