@@ -15,6 +15,30 @@ export const COMPTE_TEST = {
 	password: process.env.FORMENU_E2E_PASSWORD as string,
 }
 
+/** Super-admin jetable de la base formenu_e2e, pour /cms (même script). */
+export const COMPTE_SUPERADMIN = {
+	email: process.env.FORMENU_E2E_SUPERADMIN_EMAIL as string,
+	password: process.env.FORMENU_E2E_SUPERADMIN_PASSWORD as string,
+}
+
+/** Script de statistiques de la vitrine et de la carte, injoignable pendant les tests (playwright.config.ts). */
+const UMAMI = 'https://umami.wadefade.fr/'
+
+/**
+ * Erreurs de console et exceptions d'une page, à appeler avant de l'ouvrir. Deux tolérances seulement, jugées sur
+ * l'adresse en cause et jamais sur le texte : Umami, bloqué exprès, et le document d'une 404 attendue (`adresse404`).
+ */
+export function surveillerErreurs(page: Page, adresse404?: string): string[] {
+	const erreurs: string[] = []
+	page.on('console', m => {
+		const source = m.location().url
+		if (m.type() !== 'error' || source.startsWith(UMAMI) || (adresse404 && source === adresse404)) return
+		erreurs.push(`console : ${m.text().slice(0, 500)} (${source})`)
+	})
+	page.on('pageerror', e => erreurs.push(`exception : ${e.message.slice(0, 500)}`))
+	return erreurs
+}
+
 /** Adresse unique par test, sur un domaine qui ne sort jamais de la machine. */
 export const adresseUnique = (nom: string) =>
 	`${nom}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}@e2e.formenu.localhost`

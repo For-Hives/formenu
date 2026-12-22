@@ -35,7 +35,18 @@ export default defineConfig({
 		trace: 'retain-on-failure',
 		screenshot: 'only-on-failure',
 	},
-	projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } }],
+	projects: [
+		{
+			name: 'chromium',
+			use: {
+				...devices['Desktop Chrome'],
+				viewport: { width: 1440, height: 900 },
+				// Umami injoignable : les tests n'envoient aucune visite dans les vraies statistiques et ne dépendent pas de
+				// ce serveur. Réglé au lancement du navigateur : vaut aussi pour les contextes créés à la main.
+				launchOptions: { args: ['--host-resolver-rules=MAP umami.wadefade.fr ~NOTFOUND'] },
+			},
+		},
+	],
 	webServer: {
 		command: `bash scripts/e2e/preparer.sh && npx next start -p ${PORT} -H 127.0.0.1`,
 		url: `${BASE}/admin/connexion`,
