@@ -68,8 +68,11 @@ export const limiteur: Limiteur = globale.__formenuLimiteur
 
 /**
  * Adresse IP du client.
- * En production (Coolify), Traefik remplace X-Real-Ip par l'adresse qui lui a ouvert la connexion. Derrière le
- * proxy Cloudflare, c'est l'adresse de Cloudflare : régler alors FORMENU_ENTETE_IP=cf-connecting-ip.
+ * En production (Coolify), Traefik remplace X-Real-Ip par l'adresse qui lui a ouvert la connexion : garder x-real-ip
+ * tant que formenu.fr arrive en direct sur le serveur. cf-connecting-ip y serait fourni par le visiteur, qui
+ * contournerait toutes les limites. Ne poser FORMENU_ENTETE_IP=cf-connecting-ip que si tous les domaines passent par le
+ * proxy Cloudflare et que le serveur refuse les accès directs. Contrepartie de x-real-ip : pour un domaine derrière
+ * Cloudflare, l'adresse comptée est celle de Cloudflare.
  * Une entête envoyée par le client lui-même n'est fiable que si le proxy l'écrase : ne pas exposer
  * l'application sans proxy devant.
  */

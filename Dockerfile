@@ -6,7 +6,8 @@ ARG NODE_VERSION=26.15.0
 FROM node:${NODE_VERSION}-bookworm-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+# Aucun script d'installation de dépendance, comme dans la CI (voir allowScripts dans package.json).
+RUN npm ci --ignore-scripts --no-audit --no-fund
 
 FROM node:${NODE_VERSION}-bookworm-slim AS build
 WORKDIR /app

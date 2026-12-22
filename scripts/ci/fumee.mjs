@@ -96,8 +96,12 @@ if (article) await verifier('vitrine : un article du blog', article, { contient:
 else echecs.push('vitrine : aucun article listé sur /blog (base non semée ?)')
 await verifier('vitrine : mentions légales', '/mentions-legales', { contient: ['id="__next"'] })
 await verifier('vitrine : open source', '/open-source', { contient: ['id="__next"'] })
+await verifier('vitrine : apport d’affaires', '/programme-dapport-daffaires', {
+	contient: ['id="__next"', /Notre programme d.{1,6}apport d.{1,6}affaires/],
+})
 await verifier('vitrine : page inconnue', '/page-inexistante-fumee', { statut: 404 })
 await verifier('robots.txt', '/robots.txt', { type: /text\/plain/, contient: ['User-Agent'] })
+await verifier('vitrine : plan du site', '/sitemap.xml', { type: /application\/xml/, contient: ['<urlset', '/blog/'] })
 
 // Les fichiers statiques du build sont bien dans l'image (feuille de style et script de la page d'accueil).
 for (const [nom, motif, type] of [
@@ -139,6 +143,11 @@ const section = carte?.texte.match(/href="(\/le-cormoran-bleu\/\d+)"/)?.[1]
 if (section) await verifier('carte : une section et ses plats', section, { hote, contient: ['Le Cormoran Bleu'] })
 else echecs.push('carte : aucun lien de section sur la page du restaurant de démo')
 await verifier('carte : panier', '/le-cormoran-bleu/cart', { hote })
+await verifier('carte : plan du site', '/sitemap.xml', {
+	hote,
+	type: /application\/xml/,
+	contient: ['<urlset', '/le-cormoran-bleu'],
+})
 await verifier('carte : restaurant inconnu', '/restaurant-inexistant-fumee', { hote, statut: 404 })
 await verifier('carte : /admin jamais servi comme une carte', '/admin/connexion', { hote, contient: ['Connexion'] })
 
