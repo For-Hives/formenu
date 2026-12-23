@@ -256,6 +256,7 @@ export function AjoutRapide({
 				color="primary"
 				placeholder={placeholder}
 				value={nom}
+				isReadOnly={envoi}
 				onValueChange={v => {
 					setNom(v)
 					setErreur(null)
@@ -274,6 +275,7 @@ export function AjoutRapide({
 					placeholder="Prix"
 					inputMode="decimal"
 					value={prix}
+					isReadOnly={envoi}
 					onValueChange={setPrix}
 					endContent={<span className="text-sm">€</span>}
 					className="w-28"

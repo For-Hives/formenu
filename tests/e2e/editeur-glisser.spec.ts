@@ -135,7 +135,7 @@ test('glisser-déposer au pointeur entre sections, « Mes plats » et photo d’
 		await page.getByLabel(libelle).fill(nom)
 		if (prix) await page.getByLabel('Prix du nouveau plat').fill(prix)
 		await action(page, () => page.getByRole('button', { name: 'Ajouter', exact: true }).click())
-		// Attendre l'élément à l'écran : la page rafraîchie remonte, vide, un formulaire d'ajout ouvert trop tôt.
+		// Attendre l'élément à l'écran avant le geste suivant.
 		await expect(page.getByRole('button', { name: new RegExp(`^Déplacer .* « ${nom} »$`) })).toBeVisible()
 	}
 	const ajoutSection = () => page.getByRole('button', { name: 'Ajouter une section', exact: true })
@@ -223,4 +223,43 @@ test('glisser-déposer au pointeur entre sections, « Mes plats » et photo d’
 	await expect(page.locator('.Toastify__toast', { hasText: 'Le plat n’est pas enregistré (nom)' })).toBeVisible()
 
 	expect(erreurs).toEqual([])
+})
+
+test('nom tapé pendant l’enregistrement de l’ajout précédent : gardé, puis ajouté à la suite', async ({ page }) => {
+	await nouveauRestaurateur(page)
+	await page.locator('a[href="/admin/cartes/nouvelle"]').click()
+	await page.getByLabel('Titre de la carte').fill('Carte ajout rapide E2E')
+	await page.getByRole('button', { name: 'Créer la carte' }).click()
+	await page.waitForURL(/\/admin\/cartes\/\d+\/modifier$/, { timeout: 30_000 })
+
+	// Le premier enregistrement reste en attente jusqu'à liberer().
+	let liberer = () => {}
+	const attente = new Promise<void>(r => {
+		liberer = r
+	})
+	await page.route(/\/modifier$/, async route => {
+		if (route.request().method() === 'POST') await attente
+		await route.continue()
+	})
+
+	const ouvrir = page.getByRole('button', { name: 'Ajouter une section', exact: true })
+	const champ = page.getByLabel('Nom de la nouvelle section')
+	const valider = page.getByRole('button', { name: 'Ajouter', exact: true })
+	await ouvrir.click()
+	await champ.fill('Entrées')
+	await valider.click()
+	await expect(page.getByText('Enregistrement…')).toBeVisible()
+	await page.getByRole('button', { name: 'Annuler', exact: true }).click()
+	await ouvrir.click()
+	await champ.fill('Desserts')
+
+	liberer()
+	await expect(section(page, 'Entrées')).toBeVisible()
+	await page.waitForLoadState('networkidle')
+	await expect(champ).toHaveValue('Desserts')
+
+	await action(page, () => valider.click())
+	await expect(section(page, 'Desserts')).toBeVisible()
+	await page.reload()
+	await expect.poll(async () => Object.keys(await structure(page))).toEqual(['Entrées', 'Desserts'])
 })
