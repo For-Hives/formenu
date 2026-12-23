@@ -4,7 +4,7 @@
 		"config:recommended",
 		"helpers:pinGitHubActionDigests"
 	],
-	"description": "ForMenu v2 : mises à jour groupées le lundi matin, fusion automatique des correctifs et mineures une fois la CI verte (une mineure d'un paquet en 0.x attend une relecture), majeures relues à la main (étiquette major), alertes de sécurité tout de suite (étiquette security). Next.js et Payload n'attendent pas le lundi. Toute montée de version attend trois jours après sa publication, maintenance du lockfile comprise ; seules les alertes de sécurité partent sans attendre.",
+	"description": "ForMenu v2 : mises à jour groupées le lundi matin, fusion automatique des correctifs et mineures une fois la CI verte (une mineure d'un paquet en 0.x attend une relecture), majeures relues à la main (étiquette major), alertes de sécurité tout de suite (étiquette security). Next.js et Payload n'attendent pas le lundi. Toute montée de version attend un jour après sa publication, maintenance du lockfile comprise ; seules les alertes de sécurité partent sans attendre.",
 	"timezone": "Europe/Paris",
 	"schedule": [
 		"before 9am on monday"
@@ -18,7 +18,7 @@
 	"customManagers": [
 		{
 			"customType": "regex",
-			"description": "Version de Node du Dockerfile. Le gestionnaire dockerfile voit bien l'image node, mais ne sait pas réécrire l'étiquette quand elle est coupée entre ARG NODE_VERSION et le suffixe -bookworm-slim des lignes FROM : sa mise à jour ne modifiait rien (#379). Cette règle lit les étiquettes de l'image node sur Docker Hub : une version n'est proposée que si son image existe, et les trois jours d'attente comptent depuis la publication de l'image (la date annoncée par nodejs.org peut la précéder de plusieurs jours).",
+			"description": "Version de Node du Dockerfile. Le gestionnaire dockerfile voit bien l'image node, mais ne sait pas réécrire l'étiquette quand elle est coupée entre ARG NODE_VERSION et le suffixe -bookworm-slim des lignes FROM : sa mise à jour ne modifiait rien (#379). Cette règle lit les étiquettes de l'image node sur Docker Hub : une version n'est proposée que si son image existe, et le jour d'attente compte depuis la publication de l'image (la date annoncée par nodejs.org peut la précéder de plusieurs jours).",
 			"managerFilePatterns": [
 				"/(^|/)Dockerfile$/"
 			],
@@ -32,19 +32,20 @@
 	],
 	"minimumReleaseAgePackageManagerSync": true,
 	"npm": {
-		"minimumReleaseAge": "3 days"
+		"minimumReleaseAge": "1 day"
 	},
 	"lockFileMaintenance": {
 		"enabled": true,
 		"automerge": true,
-		"minimumReleaseAge": "3 days",
+		"minimumReleaseAge": "1 day",
+		"minimumReleaseAgeBehaviour": "timestamp-optional",
 		"schedule": [
 			"before 9am on monday"
 		]
 	},
 	"packageRules": [
 		{
-			"description": "Correctifs et mineures (dépendances et devDependencies) : une seule PR par semaine, fusionnée par Renovate si la CI passe. Trois jours d'attente après la publication pour écarter les versions retirées.",
+			"description": "Correctifs et mineures (dépendances et devDependencies) : une seule PR par semaine, fusionnée par Renovate si la CI passe. Un jour d'attente après la publication pour écarter les versions retirées.",
 			"matchUpdateTypes": [
 				"minor",
 				"patch",
@@ -53,7 +54,7 @@
 			],
 			"groupName": "mises à jour mineures et correctifs",
 			"groupSlug": "mineures-et-correctifs",
-			"minimumReleaseAge": "3 days",
+			"minimumReleaseAge": "1 day",
 			"automerge": true
 		},
 		{
@@ -69,7 +70,7 @@
 			"groupSlug": "biome"
 		},
 		{
-			"description": "Next.js et Payload reçoivent les requêtes d'Internet et publient leurs correctifs de sécurité comme de simples correctifs ou mineures, plusieurs jours avant que les bases d'avis (GitHub, OSV) ne les signalent à Renovate. Leur PR n'attend donc pas le lundi : elle part dès que la version a trois jours, dans son propre groupe (payload et tous les @payloadcms/* montent ensemble), et suit la même fusion automatique une fois la CI verte.",
+			"description": "Next.js et Payload reçoivent les requêtes d'Internet et publient leurs correctifs de sécurité comme de simples correctifs ou mineures, plusieurs jours avant que les bases d'avis (GitHub, OSV) ne les signalent à Renovate. Leur PR n'attend donc pas le lundi : elle part dès que la version a un jour, dans son propre groupe (payload et tous les @payloadcms/* montent ensemble), et suit la même fusion automatique une fois la CI verte.",
 			"matchPackageNames": [
 				"next",
 				"payload",
@@ -84,7 +85,7 @@
 			"schedule": [
 				"at any time"
 			],
-			"minimumReleaseAge": "3 days"
+			"minimumReleaseAge": "1 day"
 		},
 		{
 			"description": "Paquets encore en 0.x (sharp, les greffons Tailwind…) : avant la 1.0, une mineure peut casser l'API. Elle sort du groupe hebdomadaire, dans une PR à part qui attend une relecture ; seuls les correctifs 0.x.y restent fusionnés automatiquement avec le groupe.",
@@ -97,11 +98,18 @@
 			"automerge": false
 		},
 		{
-			"description": "Majeures : une PR par paquet, jamais fusionnée automatiquement (changements d'API à relire, comme zod 4) ; la CI dit si elle casse. Même attente de trois jours que le reste.",
+			"description": "Faille sans version corrigée connue : PR immédiate, relue par une personne.",
+			"matchJsonata": [
+				"isVulnerabilityAlert = true and $substring(allowedVersions, 0, 2) = \"> \""
+			],
+			"automerge": false
+		},
+		{
+			"description": "Majeures : une PR par paquet, jamais fusionnée automatiquement (changements d'API à relire, comme zod 4) ; la CI dit si elle casse. Même attente d'un jour que le reste.",
 			"matchUpdateTypes": [
 				"major"
 			],
-			"minimumReleaseAge": "3 days",
+			"minimumReleaseAge": "1 day",
 			"automerge": false,
 			"labels": [
 				"dépendances",
