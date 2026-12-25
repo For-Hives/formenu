@@ -33,7 +33,7 @@
 		"@headlessui/react": "2.2.10",
 		"@heroicons/react": "2.2.0",
 		"@heroui/react": "2.8.10",
-		"@hookform/resolvers": "7.0.22",
+		"@hookform/resolvers": "7.0.27",
 		"@payloadcms/db-postgres": "3.97.0",
 		"@payloadcms/email-resend": "3.97.0",
 		"@payloadcms/next": "3.97.0",
@@ -54,17 +54,17 @@
 		"qrcode": "1.5.4",
 		"react": "19.3.1",
 		"react-dom": "19.3.1",
-		"react-hook-form": "7.93.0",
+		"react-hook-form": "7.94.0",
 		"react-toastify": "11.2.0",
 		"remark": "15.0.1",
 		"remark-html": "16.0.1",
 		"server-only": "0.0.1",
 		"sharp": "0.35.6",
 		"zod": "4.6.7",
-		"zustand": "5.1.0"
+		"zustand": "5.1.1"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.11",
+		"@biomejs/biome": "2.6.12",
 		"@playwright/test": "1.66.1",
 		"@tailwindcss/forms": "0.5.11",
 		"@tailwindcss/postcss": "4.3.5",
@@ -89,7 +89,7 @@
 		"node": "26.15.1"
 	},
 	"overrides": {
-		"dompurify": "3.5.1",
+		"dompurify": "3.5.2",
 		"@esbuild-kit/core-utils": {
 			"esbuild": "0.28.2"
 		},
