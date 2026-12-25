@@ -4,11 +4,8 @@
 		"config:recommended",
 		"helpers:pinGitHubActionDigests"
 	],
-	"description": "ForMenu v2 : mises à jour groupées le lundi matin, fusion automatique des correctifs et mineures une fois la CI verte (une mineure d'un paquet en 0.x attend une relecture), majeures relues à la main (étiquette major), alertes de sécurité tout de suite (étiquette security). Next.js et Payload n'attendent pas le lundi. Toute montée de version attend un jour après sa publication, maintenance du lockfile comprise ; seules les alertes de sécurité partent sans attendre.",
+	"description": "ForMenu v2 : mises à jour groupées, tous les jours, fusion automatique des correctifs et mineures une fois la CI verte (une mineure d'un paquet en 0.x attend une relecture), majeures relues à la main (étiquette major), alertes de sécurité tout de suite (étiquette security). Next.js et Payload ont leur propre groupe. Toute montée de version attend un jour après sa publication, maintenance du lockfile comprise ; seules les alertes de sécurité partent sans attendre.",
 	"timezone": "Europe/Paris",
-	"schedule": [
-		"before 9am on monday"
-	],
 	"labels": [
 		"dépendances"
 	],
@@ -45,7 +42,7 @@
 	},
 	"packageRules": [
 		{
-			"description": "Correctifs et mineures (dépendances et devDependencies) : une seule PR par semaine, fusionnée par Renovate si la CI passe. Un jour d'attente après la publication pour écarter les versions retirées.",
+			"description": "Correctifs et mineures (dépendances et devDependencies) : une seule PR à la fois, fusionnée par Renovate si la CI passe. Un jour d'attente après la publication pour écarter les versions retirées.",
 			"matchUpdateTypes": [
 				"minor",
 				"patch",
@@ -58,7 +55,7 @@
 			"automerge": true
 		},
 		{
-			"description": "Biome dans sa propre PR : une nouvelle version change parfois le formatage et fait échouer le lint (#384). Son échec ne bloque alors plus les autres mises à jour de la semaine. Après la règle du groupe : la dernière règle qui correspond l'emporte.",
+			"description": "Biome dans sa propre PR : une nouvelle version change parfois le formatage et fait échouer le lint (#384). Son échec ne bloque alors plus les autres mises à jour. Après la règle du groupe : la dernière règle qui correspond l'emporte.",
 			"matchPackageNames": [
 				"@biomejs/biome"
 			],
@@ -70,7 +67,7 @@
 			"groupSlug": "biome"
 		},
 		{
-			"description": "Next.js et Payload reçoivent les requêtes d'Internet et publient leurs correctifs de sécurité comme de simples correctifs ou mineures, plusieurs jours avant que les bases d'avis (GitHub, OSV) ne les signalent à Renovate. Leur PR n'attend donc pas le lundi : elle part dès que la version a un jour, dans son propre groupe (payload et tous les @payloadcms/* montent ensemble), et suit la même fusion automatique une fois la CI verte.",
+			"description": "Next.js et Payload reçoivent les requêtes d'Internet et publient leurs correctifs de sécurité comme de simples correctifs ou mineures, plusieurs jours avant que les bases d'avis (GitHub, OSV) ne les signalent à Renovate. Leur PR n'attend donc pas les autres : elle part dès que la version a un jour, dans son propre groupe (payload et tous les @payloadcms/* montent ensemble), et suit la même fusion automatique une fois la CI verte.",
 			"matchPackageNames": [
 				"next",
 				"payload",
@@ -88,7 +85,7 @@
 			"minimumReleaseAge": "1 day"
 		},
 		{
-			"description": "Paquets encore en 0.x (sharp, les greffons Tailwind…) : avant la 1.0, une mineure peut casser l'API. Elle sort du groupe hebdomadaire, dans une PR à part qui attend une relecture ; seuls les correctifs 0.x.y restent fusionnés automatiquement avec le groupe.",
+			"description": "Paquets encore en 0.x (sharp, les greffons Tailwind…) : avant la 1.0, une mineure peut casser l'API. Elle sort du groupe, dans une PR à part qui attend une relecture ; seuls les correctifs 0.x.y restent fusionnés automatiquement avec le groupe.",
 			"matchCurrentVersion": "/^0\\./",
 			"matchUpdateTypes": [
 				"minor"
