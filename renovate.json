@@ -32,13 +32,16 @@
 		"minimumReleaseAge": "1 day"
 	},
 	"lockFileMaintenance": {
+		"description": "Tout le lundi et hors des limites de PR : Renovate passe toutes les 4 heures et crée ce rafraîchissement en dernier. Avec un créneau court ou 2 PR déjà ouvertes dans l'heure, il manquait sa semaine.",
 		"enabled": true,
+		"schedule": [
+			"* * * * 1"
+		],
+		"prHourlyLimit": 0,
+		"prConcurrentLimit": 0,
 		"automerge": true,
 		"minimumReleaseAge": "1 day",
-		"minimumReleaseAgeBehaviour": "timestamp-optional",
-		"schedule": [
-			"before 9am on monday"
-		]
+		"minimumReleaseAgeBehaviour": "timestamp-optional"
 	},
 	"packageRules": [
 		{
