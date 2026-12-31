@@ -158,6 +158,17 @@
 				"major"
 			],
 			"enabled": false
+		},
+		{
+			"description": "Nouvelle empreinte d'une image Docker sous la même étiquette (correctifs de Debian ou d'Alpine) : Renovate ne lui transmet pas de date de publication au moment de fusionner. Sans ce réglage, son contrôle renovate/stability-days resterait en attente pour toujours et bloquerait la PR groupée. Sur Docker Hub, le jour d'attente s'applique quand même avant l'ouverture de la PR : il compte depuis le dernier envoi de l'étiquette.",
+			"matchDatasources": [
+				"docker"
+			],
+			"matchUpdateTypes": [
+				"digest"
+			],
+			"minimumReleaseAgeBehaviour": "timestamp-optional",
+			"automerge": true
 		}
 	],
 	"vulnerabilityAlerts": {
