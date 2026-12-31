@@ -12,21 +12,6 @@
 	"platformAutomerge": false,
 	"automergeType": "pr",
 	"internalChecksFilter": "strict",
-	"customManagers": [
-		{
-			"customType": "regex",
-			"description": "Version de Node du Dockerfile. Le gestionnaire dockerfile voit bien l'image node, mais ne sait pas réécrire l'étiquette quand elle est coupée entre ARG NODE_VERSION et le suffixe -bookworm-slim des lignes FROM : sa mise à jour ne modifiait rien (#379). Cette règle lit les étiquettes de l'image node sur Docker Hub : une version n'est proposée que si son image existe, et le jour d'attente compte depuis la publication de l'image (la date annoncée par nodejs.org peut la précéder de plusieurs jours).",
-			"managerFilePatterns": [
-				"/(^|/)Dockerfile$/"
-			],
-			"matchStrings": [
-				"ARG NODE_VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)\\s"
-			],
-			"depNameTemplate": "node",
-			"datasourceTemplate": "docker",
-			"versioningTemplate": "node"
-		}
-	],
 	"minimumReleaseAgePackageManagerSync": true,
 	"npm": {
 		"minimumReleaseAge": "1 day"
@@ -173,6 +158,17 @@
 				"major"
 			],
 			"enabled": false
+		},
+		{
+			"description": "Nouvelle empreinte d'une image Docker sous la même étiquette (correctifs de Debian ou d'Alpine) : Renovate ne lui transmet pas de date de publication au moment de fusionner. Sans ce réglage, son contrôle renovate/stability-days resterait en attente pour toujours et bloquerait la PR groupée. Sur Docker Hub, le jour d'attente s'applique quand même avant l'ouverture de la PR : il compte depuis le dernier envoi de l'étiquette.",
+			"matchDatasources": [
+				"docker"
+			],
+			"matchUpdateTypes": [
+				"digest"
+			],
+			"minimumReleaseAgeBehaviour": "timestamp-optional",
+			"automerge": true
 		}
 	],
 	"vulnerabilityAlerts": {
