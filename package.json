@@ -89,7 +89,7 @@
 		"node": "26.15.1"
 	},
 	"overrides": {
-		"dompurify": "3.5.2",
+		"dompurify": "3.5.3",
 		"@esbuild-kit/core-utils": {
 			"esbuild": "0.28.2"
 		},
