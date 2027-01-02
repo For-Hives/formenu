@@ -132,17 +132,32 @@ test('une catégorie tout juste enregistrée se rouvre, à son vrai rang, sans r
 	await champ(page, 'Ordre').fill('3')
 	await champ(page, 'Profondeur').fill('0')
 	await enregistrer(page, 'Ajouter')
+	// La recherche en cours reste en place quand la liste est relue.
+	const recherche = page.getByPlaceholder('Rechercher une catégorie...')
+	await recherche.fill('hors')
 	await rouvrir('Hors carte')
 	await expect(liste(page, 'Catégorie')).toContainText('Catégorie...')
 	await expect(liste(page, 'Menu')).toContainText('Menu...')
 	await champ(page, 'Nom').fill('Encore hors carte')
 	await enregistrer(page, 'Modifier')
+	await expect(recherche).toHaveValue('hors')
+	await expect(rangee(page, 'Voisine')).toHaveCount(0)
 	await rouvrir('Encore hors carte')
 	await page.keyboard.press('Escape')
 	await expect(modale(page)).toBeHidden()
 	const id = await idDe(page, 'Encore hors carte')
 	expect(await lire(page, 'categories', id)).toMatchObject({ parent: null, menu: null, depth: 0 })
 	expect(erreurs).toEqual([])
+})
+
+test('une catégorie sans ordre, créée par l’API, s’ouvre et reçoit un rang', async ({ page }) => {
+	await inscrireRestaurateur(page, 'categories-sans-ordre')
+	const { id } = await creer(page, 'categories', { name: 'Sans ordre' })
+	await modifier(page, 'Sans ordre')
+	await expect(champ(page, 'Ordre')).toHaveValue('')
+	await enregistrer(page, 'Modifier')
+	await expect(cellules(page, 'Sans ordre').nth(1)).toHaveText('1')
+	expect(await lire(page, 'categories', id)).toMatchObject({ order: 1 })
 })
 
 test('des plats se lient à une catégorie et s’en détachent', async ({ page }) => {

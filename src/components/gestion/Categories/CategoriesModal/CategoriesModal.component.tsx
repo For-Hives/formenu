@@ -41,13 +41,11 @@ export const CategoriesModal = forwardRef<
 	CommandesModaleCategorie,
 	{
 		session: unknown
-		/** Appelée une fois l'enregistrement réussi. */
-		onChangeCategories: () => void
 		dishes: PlatStrapi[]
 		menus: CarteCourteStrapi[]
 		categories: CategorieStrapi[]
 	}
->(({ session, onChangeCategories, dishes, menus, categories }, ref) => {
+>(({ session, dishes, menus, categories }, ref) => {
 	const { isOpen, onClose, onOpenChange, onOpen } = useDisclosure()
 
 	const [selectedDishes, setSelectedDishes] = useState<string[]>([])
@@ -107,7 +105,7 @@ export const CategoriesModal = forwardRef<
 		openModalWithCategory(category: CategorieEnEdition) {
 			setCategoryToEdit(category)
 			setValue('name', category.name!.toString())
-			setValue('order', category.order!.toString())
+			setValue('order', category.order?.toString() ?? '')
 			setValue('depth', category.depth!.toString())
 			setValue('menu', category.menu?.id.toString() ?? '')
 			setValue('category', category.category?.id.toString() ?? '')
@@ -141,9 +139,9 @@ export const CategoriesModal = forwardRef<
 			dishes: selectedDishes,
 		}
 		if (isAddMode || categoryToEdit?.id === undefined) {
-			postCategory(data, sessionFromStore).then(onChangeCategories)
+			postCategory(data, sessionFromStore)
 		} else {
-			putCategory(categoryToEdit.id, data, sessionFromStore).then(onChangeCategories)
+			putCategory(categoryToEdit.id, data, sessionFromStore)
 		}
 		reset(
 			{

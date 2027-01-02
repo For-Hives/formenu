@@ -9,8 +9,7 @@ export default async function Home() {
 
 	const categoriesBase = await categoriesDuRestaurant(ctx)
 
-	let categories = await categoriesDuRestaurant(ctx)
-	categories = categories.filter(category => category.depth === 0)
+	const categories = categoriesBase.filter(category => category.depth === 0)
 
 	const dishes = await platsDuRestaurant(ctx)
 

@@ -13,7 +13,6 @@ import {
 	TableHeader,
 	TableRow,
 } from '@heroui/react'
-import { useRouter } from 'next/navigation'
 import { type ChangeEvent, type Key, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
 	CategoriesModal,
@@ -31,6 +30,7 @@ import { SearchIcon } from '../IconsJSX/SearchIcon'
 const INITIAL_VISIBLE_COLUMNS = ['id', 'name', 'order', 'depth', 'dishes', 'actions']
 
 export function CategoriesTableComponent({
+	// Liste relue par le serveur après chaque enregistrement (actions « DuTableau ») : aucune copie gardée ici.
 	categoriesBase: categories,
 	session,
 	dishes,
@@ -44,11 +44,6 @@ export function CategoriesTableComponent({
 	categoriesFromParent: CategorieStrapi[]
 }) {
 	const modalRef = useRef<CommandesModaleCategorie>(null)
-
-	// Enregistrer ou supprimer une catégorie renumérote ses voisines et déplace des plats : le tableau montre toujours
-	// la liste relue par le serveur, jamais une copie refaite ici à partir du formulaire.
-	const router = useRouter()
-	const relire = useCallback(() => router.refresh(), [router])
 
 	// Fix for HeroUI ResizeObserver SSR hydration issue
 	const [mounted, setMounted] = useState(false)
@@ -213,7 +208,6 @@ export function CategoriesTableComponent({
 						<CategoriesModal
 							ref={modalRef}
 							session={session}
-							onChangeCategories={relire}
 							dishes={dishes}
 							menus={menus}
 							categories={categoriesFromParent}
@@ -245,7 +239,6 @@ export function CategoriesTableComponent({
 		categoriesFromParent,
 		dishes,
 		menus,
-		relire,
 		onClear,
 		session,
 	])
@@ -278,7 +271,7 @@ export function CategoriesTableComponent({
 
 	const handleDeleteConfirmed = () => {
 		if (categoryToDelete) {
-			deleteCategory(categoryToDelete.id!, session).then(relire)
+			deleteCategory(categoryToDelete.id!, session)
 		}
 	}
 
