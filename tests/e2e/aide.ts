@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
 import nextEnv from '@next/env'
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 nextEnv.loadEnvConfig(path.resolve('.'))
 
@@ -93,6 +93,52 @@ export async function seConnecter(page: Page, email: string, password: string) {
 	await page.locator('#password').fill(password)
 	await page.getByRole('button', { name: 'Se connecter' }).click()
 	await page.waitForURL(u => u.pathname === '/admin', { timeout: 30_000 })
+}
+
+/** Inscrit un restaurateur au compte neuf (adresse confirmée par le lien reçu), puis le connecte. */
+export async function inscrireRestaurateur(page: Page, prefixe: string) {
+	const email = adresseUnique(prefixe)
+	const mdp = 'Restaurateur-E2e-2026'
+	await page.goto('/admin/inscription')
+	await page.locator('#restaurant').fill(`${prefixe} ${Date.now().toString(36)}`)
+	await page.locator('#email').fill(email)
+	await page.locator('#password').fill(mdp)
+	await page.getByRole('button', { name: 'Créer mon compte' }).click()
+	await expect(page.getByRole('heading', { name: 'Vérifiez votre boîte mail' })).toBeVisible()
+	await page.goto(await lienRecu(email, 'verification'))
+	await page.getByRole('button', { name: 'Confirmer mon adresse' }).click()
+	await expect(page.getByRole('heading', { name: 'Adresse confirmée' })).toBeVisible()
+	await seConnecter(page, email, mdp)
+}
+
+type Collection = 'categories' | 'dishes' | 'ingredients' | 'menus'
+
+/** Document du restaurant connecté créé par l'API (préparation d'un test), rendu avec son id. */
+export async function creer(page: Page, collection: Collection, data: Record<string, unknown>) {
+	const reponse = await page.request.post(`/api/${collection}`, {
+		headers: { origin: new URL(page.url()).origin },
+		data,
+	})
+	expect(reponse.status(), await reponse.text()).toBe(201)
+	return (await reponse.json()).doc as Record<string, unknown> & { id: number }
+}
+
+/** Document tel qu'il est en base (relations par leur id), null s'il n'existe plus. */
+export async function lire(page: Page, collection: Collection, id: number) {
+	const reponse = await page.request.get(`/api/${collection}/${id}?depth=0`)
+	if (reponse.status() === 404) return null
+	expect(reponse.status()).toBe(200)
+	return (await reponse.json()) as Record<string, unknown> & { id: number }
+}
+
+/** Liste déroulante d'une modale : ouverte au clavier, plus sûr qu'un clic pendant l'animation d'ouverture. */
+export async function choisirDansListe(page: Page, liste: Locator, option: string) {
+	await liste.focus()
+	await page.keyboard.press('Enter')
+	const choix = page.getByRole('option', { name: option, exact: true })
+	await choix.click()
+	await expect(choix).toBeHidden()
+	await expect(liste).toContainText(option)
 }
 
 /** Attend la réponse d'une Server Action (POST) déclenchée par le geste. */
