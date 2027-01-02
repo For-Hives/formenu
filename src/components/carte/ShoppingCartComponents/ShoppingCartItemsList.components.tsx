@@ -1,8 +1,8 @@
 'use client'
-import { Spinner } from '@heroui/react'
 import { useEffect, useState } from 'react'
 import { CustomSvgComponents } from '@/components/carte/CustomSvg.components'
 import { DishesComponents } from '@/components/carte/Dishes/Dishes.components'
+import { SpinnerComponents } from '@/components/carte/Spinner.components'
 
 import { useCartStore } from '@/lib/carte/providers/useCartStore'
 import type { AvecRestaurant, CarteDish } from '@/lib/carte/types'
@@ -116,7 +116,7 @@ export function ShoppingCartItemsListComponents({
 				</>
 			) : (
 				<>
-					<Spinner />
+					<SpinnerComponents />
 				</>
 			)}
 		</div>

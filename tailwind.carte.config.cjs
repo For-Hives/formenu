@@ -1,11 +1,6 @@
 /** @type {import('tailwindcss').Config} */
-const { heroui } = require('@heroui/react')
 module.exports = {
-	content: [
-		'./src/components/carte/**/*.{js,ts,jsx,tsx,mdx}',
-		'./src/app/(carte)/**/*.{js,ts,jsx,tsx,mdx}',
-		'./node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}',
-	],
+	content: ['./src/components/carte/**/*.{js,ts,jsx,tsx,mdx}', './src/app/(carte)/**/*.{js,ts,jsx,tsx,mdx}'],
 	// safelist : déplacé en @source inline(...) dans la feuille (Tailwind 4 l'ignore ici).
 	theme: {
 		extend: {
@@ -24,33 +19,18 @@ module.exports = {
 				lato: 'var(--font-lato)',
 				fraunces: 'var(--font-fraunces)',
 			},
+			// Chargement : reflet des blocs gris (Skeleton) et rotation des deux arcs (Spinner).
+			animation: {
+				shimmer: 'shimmer 2s infinite',
+				'spinner-ease': 'spinner 0.8s ease infinite',
+				'spinner-linear': 'spinner 0.8s linear infinite',
+			},
+			keyframes: {
+				shimmer: { to: { transform: 'translateX(200%)' } },
+				spinner: { to: { transform: 'rotate(360deg)' } },
+			},
 		},
 	},
 	darkMode: 'class',
-	plugins: [
-		require('@tailwindcss/forms'),
-		require('@tailwindcss/typography'),
-		heroui({
-			themes: {
-				dark: {
-					colors: {
-						primary: {
-							DEFAULT: '#172554',
-							foreground: '#000000',
-						},
-						focus: '#172554',
-					},
-				},
-				light: {
-					colors: {
-						primary: {
-							DEFAULT: '#172554',
-							foreground: '#000000',
-						},
-						focus: '#172554',
-					},
-				},
-			},
-		}),
-	],
+	plugins: [require('@tailwindcss/forms'), require('@tailwindcss/typography')],
 }

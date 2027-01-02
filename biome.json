@@ -147,6 +147,26 @@
 			}
 		},
 		{
+			"includes": ["src/components/carte/**", "src/app/(carte)/**", "src/lib/carte/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["@heroui/**"],
+										"message": "La feuille de style de la carte ne contient plus HeroUI : le composant s'afficherait sans style."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
 			"includes": ["tests/**", "scripts/**"],
 			"linter": {
 				"rules": {
