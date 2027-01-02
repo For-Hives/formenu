@@ -21,6 +21,7 @@ import { DeleteIcon } from '@/components/gestion/IconsJSX/DeleteIcon'
 import { EditIcon } from '@/components/gestion/IconsJSX/EditIcon'
 import { deleteDish } from '@/lib/gestion/services/dish/deleteDish'
 import type { Option } from '@/lib/gestion/stores/menu.store'
+import { trier } from '@/lib/gestion/trier'
 import type {
 	AttributsCategorie,
 	AttributsTypePlat,
@@ -96,22 +97,20 @@ export function DishTableComponent({
 
 	const pages = Math.ceil(filteredItems.length / rowsPerPage)
 
+	// Trier d'abord, couper en pages ensuite : le tri porte sur toute la liste, pas sur la page affichée.
+	const sortedItems = useMemo(() => trier(filteredItems, sortDescriptor), [filteredItems, sortDescriptor])
+
 	const items = useMemo(() => {
 		const start = (page - 1) * rowsPerPage
 		const end = start + rowsPerPage
 
-		return filteredItems.slice(start, end)
-	}, [page, filteredItems, rowsPerPage])
+		return sortedItems.slice(start, end)
+	}, [page, sortedItems, rowsPerPage])
 
-	const sortedItems = useMemo(() => {
-		return [...items].sort((a, b) => {
-			const first = a[sortDescriptor.column as keyof PlatEnEdition] as string | number
-			const second = b[sortDescriptor.column as keyof PlatEnEdition] as string | number
-			const cmp = first < second ? -1 : first > second ? 1 : 0
-
-			return sortDescriptor.direction === 'descending' ? -cmp : cmp
-		})
-	}, [sortDescriptor, items])
+	const onSortChange = useCallback((descriptor: SortDescriptor) => {
+		setSortDescriptor(descriptor)
+		setPage(1)
+	}, [])
 
 	const renderCell = useCallback(
 		(dish: PlatEnEdition, columnKey: Key) => {
@@ -332,7 +331,7 @@ export function DishTableComponent({
 					sortDescriptor={sortDescriptor}
 					topContent={topContent}
 					topContentPlacement="outside"
-					onSortChange={setSortDescriptor}
+					onSortChange={onSortChange}
 				>
 					<TableHeader columns={headerColumns}>
 						{column => (
@@ -341,7 +340,7 @@ export function DishTableComponent({
 							</TableColumn>
 						)}
 					</TableHeader>
-					<TableBody emptyContent={'Aucun plat trouvé'} items={sortedItems}>
+					<TableBody emptyContent={'Aucun plat trouvé'} items={items}>
 						{item => (
 							<TableRow key={item.id}>{columnKey => <TableCell>{renderCell(item, columnKey)}</TableCell>}</TableRow>
 						)}

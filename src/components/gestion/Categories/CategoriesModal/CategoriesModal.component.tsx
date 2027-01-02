@@ -19,7 +19,6 @@ import { putCategory } from '@/lib/gestion/services/categories/putCategory'
 import { useMenusStore } from '@/lib/gestion/stores/menu.store'
 import type {
 	CarteCourteStrapi,
-	CategorieCourteStrapi,
 	CategorieEnEdition,
 	CategorieStrapi,
 	FormulaireCategorie,
@@ -42,12 +41,11 @@ export const CategoriesModal = forwardRef<
 	CommandesModaleCategorie,
 	{
 		session: unknown
-		onChangeCategories: (category: CategorieEnEdition, isEdit: boolean) => void
 		dishes: PlatStrapi[]
 		menus: CarteCourteStrapi[]
 		categories: CategorieStrapi[]
 	}
->(({ session, onChangeCategories, dishes, menus, categories }, ref) => {
+>(({ session, dishes, menus, categories }, ref) => {
 	const { isOpen, onClose, onOpenChange, onOpen } = useDisclosure()
 
 	const [selectedDishes, setSelectedDishes] = useState<string[]>([])
@@ -107,10 +105,10 @@ export const CategoriesModal = forwardRef<
 		openModalWithCategory(category: CategorieEnEdition) {
 			setCategoryToEdit(category)
 			setValue('name', category.name!.toString())
-			setValue('order', category.order!.toString())
+			setValue('order', category.order?.toString() ?? '')
 			setValue('depth', category.depth!.toString())
-			setValue('menu', (category.menu as CarteCourteStrapi | null)?.id.toString() as string)
-			setValue('category', (category.category as CategorieCourteStrapi | null)?.id.toString() as string)
+			setValue('menu', category.menu?.id.toString() ?? '')
+			setValue('category', category.category?.id.toString() ?? '')
 			onOpen()
 		},
 	}))
@@ -141,37 +139,9 @@ export const CategoriesModal = forwardRef<
 			dishes: selectedDishes,
 		}
 		if (isAddMode || categoryToEdit?.id === undefined) {
-			postCategory(data, sessionFromStore).then(res => {
-				// Refresh your categories list or state here
-				const newCategory = { ...res.data.attributes, id: res.data.id }
-				onChangeCategories(newCategory, false)
-			})
+			postCategory(data, sessionFromStore)
 		} else {
-			putCategory(categoryToEdit!.id!, data, sessionFromStore).then(res => {
-				// Refresh your categories list or state here
-				const newCategory = {
-					...res.data.attributes,
-					id: res.data.id,
-					// Correctif (lot L13) : une catégorie sans parent ou sans carte répond { data: null } ; l'ancien
-					// code lisait null.attributes et la mise à jour du tableau échouait après l'enregistrement.
-					category: {
-						...res.data.attributes.category?.data?.attributes,
-						id: res.data.attributes.category?.data?.id,
-					},
-					menu: {
-						...res.data.attributes.menu?.data?.attributes,
-						id: res.data.attributes.menu?.data?.id,
-					},
-					dishes: res.data.attributes.dishes?.data.map(dish => {
-						return {
-							...dish!.attributes,
-							id: dish!.id,
-						}
-					}),
-				}
-
-				onChangeCategories(newCategory, true)
-			})
+			putCategory(categoryToEdit.id, data, sessionFromStore)
 		}
 		reset(
 			{

@@ -82,25 +82,42 @@ for (const { adresse, element, recherche, vide, ajout } of TABLEAUX) {
 			await expect(rangees(page)).toHaveCount(PAR_PAGE)
 		})
 
-		test('le tri par nom et par numéro range les lignes dans les deux sens', async ({ page }) => {
+		test('le tri par nom et par numéro range toute la liste, pas seulement la page affichée', async ({ page }) => {
+			const entete = (colonne: string) => page.getByRole('columnheader', { name: colonne, exact: true })
 			const trier = async (colonne: string, sens: 'ascending' | 'descending') => {
-				const entete = page.getByRole('columnheader', { name: colonne, exact: true })
-				if ((await entete.getAttribute('aria-sort')) !== sens) await entete.click()
-				if ((await entete.getAttribute('aria-sort')) !== sens) await entete.click()
-				await expect(entete).toHaveAttribute('aria-sort', sens)
+				if ((await entete(colonne).getAttribute('aria-sort')) !== sens) await entete(colonne).click()
+				if ((await entete(colonne).getAttribute('aria-sort')) !== sens) await entete(colonne).click()
+				await expect(entete(colonne)).toHaveAttribute('aria-sort', sens)
 			}
-			const noms = (await nomsAffiches(page)).sort()
+			/** Les deux pages, lues à la suite, puis retour à la première. */
+			const verifier = async <T>(lire: (page: Page) => Promise<T[]>, attendu: T[]) => {
+				await expect.poll(() => lire(page)).toEqual(attendu.slice(0, PAR_PAGE))
+				await page.getByRole('button', { name: 'Suivant', exact: true }).click()
+				await expect.poll(() => lire(page)).toEqual(attendu.slice(PAR_PAGE))
+				await page.getByRole('button', { name: 'Précédent', exact: true }).click()
+				await expect(rangees(page)).toHaveCount(PAR_PAGE)
+			}
+			const noms = [...NOMS].sort()
+			await page.getByLabel('Éléments par page:').selectOption('30')
+			await expect(rangees(page)).toHaveCount(LIGNES)
 			const numeros = (await numerosAffiches(page)).sort((a, b) => a - b)
-			expect(new Set(noms).size).toBe(PAR_PAGE)
+			await page.getByLabel('Éléments par page:').selectOption('15')
+			await expect(rangees(page)).toHaveCount(PAR_PAGE)
 
 			await trier('Nom', 'descending')
-			await expect.poll(() => nomsAffiches(page)).toEqual([...noms].reverse())
+			await verifier(nomsAffiches, [...noms].reverse())
 			await trier('Nom', 'ascending')
-			await expect.poll(() => nomsAffiches(page)).toEqual(noms)
+			await verifier(nomsAffiches, noms)
 			await trier('N°', 'ascending')
-			await expect.poll(() => numerosAffiches(page)).toEqual(numeros)
+			await verifier(numerosAffiches, numeros)
 			await trier('N°', 'descending')
-			await expect.poll(() => numerosAffiches(page)).toEqual([...numeros].reverse())
+			await verifier(numerosAffiches, [...numeros].reverse())
+
+			// Changer de tri depuis la deuxième page ramène au début de la liste.
+			await page.getByRole('button', { name: 'Suivant', exact: true }).click()
+			await expect(rangees(page)).toHaveCount(LIGNES - PAR_PAGE)
+			await trier('Nom', 'ascending')
+			await expect.poll(() => nomsAffiches(page)).toEqual(noms.slice(0, PAR_PAGE))
 		})
 
 		test('les numéros de page et les boutons « Précédent » et « Suivant » changent de page', async ({ page }) => {

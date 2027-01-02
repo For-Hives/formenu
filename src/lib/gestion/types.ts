@@ -276,13 +276,9 @@ export type ReponseCategorie = {
 }
 
 /**
- * Catégorie du tableau des catégories : celle de /api/my-categories, ou celle que la modale reconstruit
- * après un enregistrement (à la création, ses relations restent au format REST, comme dans l'ancien admin).
+ * Catégorie ouverte dans la modale : celle de /api/my-categories, dont on coche et décoche les plats. Une catégorie
+ * pas encore créée n'a que ses plats.
  */
-export type CategorieEnEdition = Partial<Omit<CategorieStrapi, 'category' | 'menu' | 'dishes'>> & {
-	category?: CategorieCourteStrapi | Partial<CategorieCourteStrapi> | RelationRest<CategorieCourteStrapi> | null
-	menu?: CarteCourteStrapi | Partial<CarteCourteStrapi> | RelationRest<CarteCourteStrapi> | null
-	dishes?:
-		| (PlatCourtStrapi | PlatStrapi | Partial<PlatCourtStrapi> | null | undefined)[]
-		| { data: (EntreeRest<Omit<PlatCourtStrapi, 'id'>> | null)[] }
+export type CategorieEnEdition = Partial<Omit<CategorieStrapi, 'dishes'>> & {
+	dishes?: (PlatCourtStrapi | PlatStrapi | null | undefined)[]
 }

@@ -4,7 +4,7 @@
  */
 import { expect, type Page, test } from '@playwright/test'
 
-import { action, choisirDansListe, creer, inscrireRestaurateur, ipDeTest, lire } from './aide'
+import { action, choisirDansListe, creer, inscrireRestaurateur, ipDeTest, lire, surveillerErreurs } from './aide'
 
 test.use({ extraHTTPHeaders: { 'x-real-ip': ipDeTest() } })
 
@@ -84,6 +84,80 @@ test('une catégorie se crée, se modifie et se supprime', async ({ page }) => {
 	await page.reload()
 	await expect(rangee(page, 'Section mère')).toHaveCount(1)
 	await expect(rangee(page, 'Fromages affinés')).toHaveCount(0)
+})
+
+test('une catégorie tout juste enregistrée se rouvre, à son vrai rang, sans recharger la page', async ({ page }) => {
+	await inscrireRestaurateur(page, 'categories-rouvrir')
+	const erreurs = surveillerErreurs(page)
+	const carte = await creer(page, 'menus', { title: 'Carte du soir' })
+	const section = await creer(page, 'categories', { name: 'Section mère', order: 1, menu: carte.id })
+	await creer(page, 'categories', { name: 'Voisine', order: 1, parent: section.id, menu: carte.id })
+	await creer(page, 'dishes', { name: 'Brie', price: 4 })
+	const rouvrir = async (nom: string) => {
+		await rangee(page, nom).getByTitle('Modifier la catégorie').click()
+		await expect(modale(page)).toBeVisible()
+		await expect(champ(page, 'Nom')).toHaveValue(nom)
+	}
+
+	// Une seule ouverture de la page pour tout le test.
+	await page.goto('/admin/categories')
+	await page.getByRole('button', { name: "Ajout d'une catégorie" }).click()
+	await champ(page, 'Nom').fill('Fromages')
+	await champ(page, 'Ordre').fill('7')
+	await champ(page, 'Profondeur').fill('1')
+	await choisirDansListe(page, liste(page, 'Catégorie'), 'Section mère')
+	await choisirDansListe(page, liste(page, 'Menu'), 'Carte du soir')
+	await modale(page).getByRole('button', { name: 'Modifier les plats' }).click()
+	await modale(page).getByRole('checkbox', { name: 'Brie' }).check()
+	await modale(page).getByRole('button', { name: 'Revenir en arrière' }).click()
+	await enregistrer(page, 'Ajouter')
+	// Ordre 7 demandé, deuxième de sa section : le tableau montre le rang enregistré et le plat coché.
+	await expect(cellules(page, 'Fromages')).toHaveText(['Fromages', '2', 'Sous-section', '1', ''])
+
+	// Créée à l'instant, avec sa parente, sa carte et son plat.
+	await rouvrir('Fromages')
+	await expect(champ(page, 'Ordre')).toHaveValue('2')
+	await expect(liste(page, 'Catégorie')).toContainText('Section mère')
+	await expect(liste(page, 'Menu')).toContainText('Carte du soir')
+	await expect(modale(page).getByText('Brie')).toBeVisible()
+	// Passée devant sa voisine, qui recule : les deux rangées changent.
+	await champ(page, 'Ordre').fill('0')
+	await enregistrer(page, 'Modifier')
+	await expect(cellules(page, 'Fromages').nth(1)).toHaveText('1')
+	await expect(cellules(page, 'Voisine').nth(1)).toHaveText('2')
+
+	// Sans carte ni parente : se rouvre après sa création, puis après une modification.
+	await page.getByRole('button', { name: "Ajout d'une catégorie" }).click()
+	await champ(page, 'Nom').fill('Hors carte')
+	await champ(page, 'Ordre').fill('3')
+	await champ(page, 'Profondeur').fill('0')
+	await enregistrer(page, 'Ajouter')
+	// La recherche en cours reste en place quand la liste est relue.
+	const recherche = page.getByPlaceholder('Rechercher une catégorie...')
+	await recherche.fill('hors')
+	await rouvrir('Hors carte')
+	await expect(liste(page, 'Catégorie')).toContainText('Catégorie...')
+	await expect(liste(page, 'Menu')).toContainText('Menu...')
+	await champ(page, 'Nom').fill('Encore hors carte')
+	await enregistrer(page, 'Modifier')
+	await expect(recherche).toHaveValue('hors')
+	await expect(rangee(page, 'Voisine')).toHaveCount(0)
+	await rouvrir('Encore hors carte')
+	await page.keyboard.press('Escape')
+	await expect(modale(page)).toBeHidden()
+	const id = await idDe(page, 'Encore hors carte')
+	expect(await lire(page, 'categories', id)).toMatchObject({ parent: null, menu: null, depth: 0 })
+	expect(erreurs).toEqual([])
+})
+
+test('une catégorie sans ordre, créée par l’API, s’ouvre et reçoit un rang', async ({ page }) => {
+	await inscrireRestaurateur(page, 'categories-sans-ordre')
+	const { id } = await creer(page, 'categories', { name: 'Sans ordre' })
+	await modifier(page, 'Sans ordre')
+	await expect(champ(page, 'Ordre')).toHaveValue('')
+	await enregistrer(page, 'Modifier')
+	await expect(cellules(page, 'Sans ordre').nth(1)).toHaveText('1')
+	expect(await lire(page, 'categories', id)).toMatchObject({ order: 1 })
 })
 
 test('des plats se lient à une catégorie et s’en détachent', async ({ page }) => {

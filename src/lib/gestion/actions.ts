@@ -8,7 +8,7 @@ import config from '@payload-config'
  * Réponse : { ok: true, data } ou { ok: false, statut, message } (jamais le détail d'une erreur interne).
  */
 import { login as connexionPayload, logout as deconnexionPayload } from '@payloadcms/next/auth'
-import { revalidatePath } from 'next/cache'
+import { refresh, revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { payload } from '@/lib/payload'
 import { reponseErreurPayload } from './serveur/erreurs'
@@ -128,6 +128,19 @@ export const creerPlatA = async (menu: Id, categorie: Id, plat: Donnees, positio
 export const creerCategorie = async (categorie: Donnees) => executer(ctx => ops.creerCategorie(ctx, categorie))
 export const majCategorie = async (id: Id, categorie: Donnees) => executer(ctx => ops.majCategorie(ctx, id, categorie))
 export const supprimerCategorie = async (id: Id) => executer(ctx => ops.supprimerCategorie(ctx, id))
+
+/**
+ * Tableau des catégories : la réponse rapporte aussi la page relue. Enregistrer ou supprimer une catégorie renumérote
+ * ses voisines et déplace des plats, et rouvrir une catégorie doit montrer ce qui vient d'être enregistré.
+ */
+async function puisRelirePage<T>(operation: Promise<ReponseAction<T>>): Promise<ReponseAction<T>> {
+	const reponse = await operation
+	if (reponse.ok) refresh()
+	return reponse
+}
+export const creerCategorieDuTableau = async (categorie: Donnees) => puisRelirePage(creerCategorie(categorie))
+export const majCategorieDuTableau = async (id: Id, categorie: Donnees) => puisRelirePage(majCategorie(id, categorie))
+export const supprimerCategorieDuTableau = async (id: Id) => puisRelirePage(supprimerCategorie(id))
 
 // ━━ Ingrédients ━━
 export const creerIngredient = async (ingredient: Donnees) => executer(ctx => ops.creerIngredient(ctx, ingredient))
