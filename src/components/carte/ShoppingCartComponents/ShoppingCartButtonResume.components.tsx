@@ -1,8 +1,8 @@
 'use client'
-import { Spinner } from '@heroui/react'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { CustomSvgComponents } from '@/components/carte/CustomSvg.components'
+import { SpinnerComponents } from '@/components/carte/Spinner.components'
 import { useCartStore } from '@/lib/carte/providers/useCartStore'
 import type { AvecRestaurant } from '@/lib/carte/types'
 
@@ -35,7 +35,7 @@ export function ShoppingCartButtonResumeComponents({
 								: `border border-${content_website_from_company?.color ?? 'blue'}-950 bg-white`
 						}`}
 					>
-						{isLoading ? <Spinner size={'sm'} /> : <>{count}</>}
+						{isLoading ? <SpinnerComponents size={'sm'} /> : <>{count}</>}
 					</h4>
 					<CustomSvgComponents
 						url={'/icons/shopping.svg'}

@@ -2,7 +2,6 @@ import Image from 'next/image'
 import { CardBackgroundComponents } from '@/components/carte/Background/CardBackground.components'
 import { CompaniesLinksComponents } from '@/components/carte/CompaniesLinks.components'
 import { LanguageSwitchComponents } from '@/components/carte/LanguageSwitch.components'
-import { WrapHeroUiProviders } from '@/lib/carte/providers/WrapHeroUiProvider'
 import { getAllContentWebsite } from '@/lib/carte/services/getData'
 import { DESCRIPTION_CARTE, metaPage, TITRE_CARTE } from '@/lib/seo'
 
@@ -26,32 +25,30 @@ export default async function Page() {
 					<h2 className={'ml-4 font-fraunces'}>{`${content_website?.home_subtitle}`}</h2>
 				</div>
 			</div>
-			<WrapHeroUiProviders>
-				<div className={'pt-16 sm:pt-20'}>
-					<CardBackgroundComponents
-						placementClassName={'-z-10 -right-40 -top-48 rotate-15'}
-						src={`${content_website?.home_background_images?.data[0].attributes?.url}`}
-					/>
-					<CardBackgroundComponents
-						placementClassName={'-z-10 -left-40 top-1/2 rotate-30 translate-y-[-50%]'}
-						src={`${content_website?.home_background_images?.data[1].attributes?.url}`}
-					/>
-					<CardBackgroundComponents
-						placementClassName={'-z-10 right-8 -bottom-48 -rotate-15'}
-						src={`${content_website?.home_background_images?.data[2].attributes?.url}`}
-					/>
-					<div className={'container-menus'}>
-						<nav className={'pointer-events-none fixed left-0 top-0 h-screen w-screen select-none pb-16 md:pb-0'}>
-							<div className={'grid h-full w-full grid-cols-1'}>
-								<div className={'col-span-1 flex flex-col items-end justify-between gap-32 p-4 md:p-8'}>
-									<LanguageSwitchComponents />
-								</div>
+			<div className={'pt-16 sm:pt-20'}>
+				<CardBackgroundComponents
+					placementClassName={'-z-10 -right-40 -top-48 rotate-15'}
+					src={`${content_website?.home_background_images?.data[0].attributes?.url}`}
+				/>
+				<CardBackgroundComponents
+					placementClassName={'-z-10 -left-40 top-1/2 rotate-30 translate-y-[-50%]'}
+					src={`${content_website?.home_background_images?.data[1].attributes?.url}`}
+				/>
+				<CardBackgroundComponents
+					placementClassName={'-z-10 right-8 -bottom-48 -rotate-15'}
+					src={`${content_website?.home_background_images?.data[2].attributes?.url}`}
+				/>
+				<div className={'container-menus'}>
+					<nav className={'pointer-events-none fixed left-0 top-0 h-screen w-screen select-none pb-16 md:pb-0'}>
+						<div className={'grid h-full w-full grid-cols-1'}>
+							<div className={'col-span-1 flex flex-col items-end justify-between gap-32 p-4 md:p-8'}>
+								<LanguageSwitchComponents />
 							</div>
-						</nav>
-						<CompaniesLinksComponents />
-					</div>
+						</div>
+					</nav>
+					<CompaniesLinksComponents />
 				</div>
-			</WrapHeroUiProviders>
+			</div>
 		</section>
 	)
 }

@@ -1,12 +1,12 @@
-import { Skeleton } from '@heroui/react'
+import { SkeletonComponents } from '@/components/carte/Skeletons/SkeletonComponent/Skeleton.components'
 
 function SkeletonNavComponents() {
 	return (
 		<div className={'pointer-events-none fixed left-0 top-0 z-30 h-screen w-screen select-none pb-8 md:pb-0'}>
 			<div className={'grid h-full w-full grid-cols-2'}>
 				<div className={'col-span-1 flex items-start justify-start gap-2 p-4 sm:gap-4 md:p-8'}>
-					<Skeleton className={'btn-nav'} />
-					<Skeleton className={'btn-nav'} />
+					<SkeletonComponents className={'btn-nav'} />
+					<SkeletonComponents className={'btn-nav'} />
 				</div>
 				<div className={'relative col-span-1 flex flex-col items-end justify-between px-4 pt-4 md:px-8 md:pt-8'}>
 					{/* start ------------------------------ underline decoration ------------------------------  */}
@@ -17,9 +17,9 @@ function SkeletonNavComponents() {
 					</div>
 					{/* end ------------------------------ underline decoration ------------------------------  */}
 					<div className={'z-30 flex h-2/6 items-start justify-center gap-2 md:gap-4'}>
-						<Skeleton className={'btn-nav'} />
-						<Skeleton className={'btn-nav'} />
-						<Skeleton className={'btn-nav'} />
+						<SkeletonComponents className={'btn-nav'} />
+						<SkeletonComponents className={'btn-nav'} />
+						<SkeletonComponents className={'btn-nav'} />
 					</div>
 
 					<div className={'relative flex h-4/6 w-full flex-col items-start justify-start gap-8 md:gap-16'}>
@@ -34,19 +34,19 @@ function SkeletonNavComponents() {
 						</div>
 						{/* ❌ loop on category if it's the first children category */}
 						<div className={'flex w-full items-center justify-end'}>
-							<Skeleton className={'btn-nav rounded-full'} />
+							<SkeletonComponents className={'btn-nav rounded-full'} />
 						</div>
 						<div className={'flex w-full items-center justify-end'}>
-							<Skeleton className={'btn-nav rounded-full'} />
+							<SkeletonComponents className={'btn-nav rounded-full'} />
 						</div>
 						<div className={'flex w-full items-center justify-end'}>
-							<Skeleton className={'btn-nav rounded-full'} />
+							<SkeletonComponents className={'btn-nav rounded-full'} />
 						</div>
 						<div className={'flex w-full items-center justify-end'}>
-							<Skeleton className={'btn-nav rounded-full'} />
+							<SkeletonComponents className={'btn-nav rounded-full'} />
 						</div>
 						<div className={'flex w-full items-center justify-end'}>
-							<Skeleton className={'btn-nav rounded-full'} />
+							<SkeletonComponents className={'btn-nav rounded-full'} />
 						</div>
 					</div>
 				</div>

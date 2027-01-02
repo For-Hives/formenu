@@ -4,7 +4,6 @@
 @import "./compat-tailwind3.css";
 @source "../components/carte/**/*.{js,ts,jsx,tsx,mdx}";
 @source "../app/(carte)/**/*.{js,ts,jsx,tsx,mdx}";
-@source "../../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}";
 
 @config "../../tailwind.carte.config.cjs";
 /* Ancien « safelist » de la config (ignoré par Tailwind 4) : classes composées à l'exécution. */
@@ -123,6 +122,11 @@
 	* {
 		@apply text-gray-950;
 	}
+}
+
+/* Toujours clair, même si l'appareil est en thème sombre : champs et barres de défilement du navigateur compris. */
+:root {
+	color-scheme: light;
 }
 
 /* Témoin d'isolation : le test tests/visual/legacy/v2-isolation-css.mjs vérifie qu'une page ne charge que la feuille de son groupe. */
