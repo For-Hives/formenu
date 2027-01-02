@@ -124,20 +124,25 @@ export function IngredientsTableComponent({
 				case 'actions':
 					return (
 						<div className="relative flex w-fit items-center justify-start gap-2" data-tuto="ingredients-actions">
-							<span
+							{/* Boutons, comme dans le tableau des plats : atteignables et actionnables au clavier. */}
+							<button
+								type="button"
 								title="Modifier l'ingrédient"
-								className="cursor-pointer text-lg text-default-400 hover:text-primary active:opacity-50"
+								aria-label={`Modifier l'ingrédient ${ingredient.name ?? ''}`}
+								className="cursor-pointer rounded-sm text-lg text-default-400 outline-hidden hover:text-primary focus-visible:ring-2 focus-visible:ring-sky-700 active:opacity-50"
 								onClick={() => handleEditIngredient(ingredient)}
 							>
 								<EditIcon />
-							</span>
-							<span
+							</button>
+							<button
+								type="button"
 								title="Supprimer l'ingrédient"
-								className="cursor-pointer text-lg text-danger hover:text-red-700 active:opacity-50"
+								aria-label={`Supprimer l'ingrédient ${ingredient.name ?? ''}`}
+								className="cursor-pointer rounded-sm text-lg text-danger outline-hidden hover:text-red-700 focus-visible:ring-2 focus-visible:ring-sky-700 active:opacity-50"
 								onClick={() => handleDeleteClick(ingredient)}
 							>
 								<DeleteIcon />
-							</span>
+							</button>
 						</div>
 					)
 				default:
