@@ -13,6 +13,7 @@ import {
 	TableHeader,
 	TableRow,
 } from '@heroui/react'
+import { useRouter } from 'next/navigation'
 import { type ChangeEvent, type Key, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
 	CategoriesModal,
@@ -23,13 +24,14 @@ import ConfirmationModal, { type CommandesConfirmation } from '@/components/gest
 import { DeleteIcon } from '@/components/gestion/IconsJSX/DeleteIcon'
 import { EditIcon } from '@/components/gestion/IconsJSX/EditIcon'
 import { deleteCategory } from '@/lib/gestion/services/categories/deleteCategory'
+import { trier } from '@/lib/gestion/trier'
 import type { CarteCourteStrapi, CategorieEnEdition, CategorieStrapi, PlatStrapi } from '@/lib/gestion/types'
 import { SearchIcon } from '../IconsJSX/SearchIcon'
 
 const INITIAL_VISIBLE_COLUMNS = ['id', 'name', 'order', 'depth', 'dishes', 'actions']
 
 export function CategoriesTableComponent({
-	categoriesBase,
+	categoriesBase: categories,
 	session,
 	dishes,
 	menus,
@@ -43,6 +45,11 @@ export function CategoriesTableComponent({
 }) {
 	const modalRef = useRef<CommandesModaleCategorie>(null)
 
+	// Enregistrer ou supprimer une catégorie renumérote ses voisines et déplace des plats : le tableau montre toujours
+	// la liste relue par le serveur, jamais une copie refaite ici à partir du formulaire.
+	const router = useRouter()
+	const relire = useCallback(() => router.refresh(), [router])
+
 	// Fix for HeroUI ResizeObserver SSR hydration issue
 	const [mounted, setMounted] = useState(false)
 	useEffect(() => {
@@ -53,7 +60,6 @@ export function CategoriesTableComponent({
 		modalRef?.current?.openModalWithCategory(category)
 	}, [])
 
-	const [categories, setCategories] = useState<CategorieEnEdition[]>(categoriesBase)
 	const [filterValue, setFilterValue] = useState('')
 	const [selectedKeys, _setSelectedKeys] = useState<Selection>(new Set([]))
 
@@ -89,22 +95,20 @@ export function CategoriesTableComponent({
 
 	const pages = Math.ceil(filteredItems.length / rowsPerPage)
 
+	// Trier d'abord, couper en pages ensuite : le tri porte sur toute la liste, pas sur la page affichée.
+	const sortedItems = useMemo(() => trier(filteredItems, sortDescriptor), [filteredItems, sortDescriptor])
+
 	const items = useMemo(() => {
 		const start = (page - 1) * rowsPerPage
 		const end = start + rowsPerPage
 
-		return filteredItems.slice(start, end)
-	}, [page, filteredItems, rowsPerPage])
+		return sortedItems.slice(start, end)
+	}, [page, sortedItems, rowsPerPage])
 
-	const sortedItems = useMemo(() => {
-		return [...items].sort((a, b) => {
-			const first = a[sortDescriptor.column as keyof CategorieEnEdition] as string | number
-			const second = b[sortDescriptor.column as keyof CategorieEnEdition] as string | number
-			const cmp = first < second ? -1 : first > second ? 1 : 0
-
-			return sortDescriptor.direction === 'descending' ? -cmp : cmp
-		})
-	}, [sortDescriptor, items])
+	const onSortChange = useCallback((descriptor: SortDescriptor) => {
+		setSortDescriptor(descriptor)
+		setPage(1)
+	}, [])
 
 	const renderCell = useCallback(
 		(category: CategorieEnEdition, columnKey: Key) => {
@@ -124,7 +128,7 @@ export function CategoriesTableComponent({
 						</div>
 					)
 				case 'dishes':
-					return <div className="flex flex-col">{(category.dishes as unknown[] | undefined)?.length || 0}</div>
+					return <div className="flex flex-col">{category.dishes?.length || 0}</div>
 				case 'actions':
 					return (
 						<div className="relative flex items-center justify-start gap-2">
@@ -191,26 +195,6 @@ export function CategoriesTableComponent({
 		setPage(1)
 	}, [])
 
-	const onChangeCategories = useCallback(
-		(newCategory: CategorieEnEdition, isEdit: boolean) => {
-			if (isEdit) {
-				// edit category
-				const newCategoriesList = categories.map(category => {
-					if (category.id === newCategory.id) {
-						return newCategory
-					}
-					return category
-				})
-				setCategories(newCategoriesList)
-			} else {
-				// add new categories to the list
-				const newCategoriesList = [...categories, newCategory]
-				setCategories(newCategoriesList)
-			}
-		},
-		[categories]
-	)
-
 	const topContent = useMemo(() => {
 		return (
 			<div className="flex flex-col gap-4">
@@ -229,7 +213,7 @@ export function CategoriesTableComponent({
 						<CategoriesModal
 							ref={modalRef}
 							session={session}
-							onChangeCategories={onChangeCategories}
+							onChangeCategories={relire}
 							dishes={dishes}
 							menus={menus}
 							categories={categoriesFromParent}
@@ -261,7 +245,7 @@ export function CategoriesTableComponent({
 		categoriesFromParent,
 		dishes,
 		menus,
-		onChangeCategories,
+		relire,
 		onClear,
 		session,
 	])
@@ -294,10 +278,7 @@ export function CategoriesTableComponent({
 
 	const handleDeleteConfirmed = () => {
 		if (categoryToDelete) {
-			deleteCategory(categoryToDelete.id!, session).then(() => {
-				const newCategoriesList = categories.filter(category => category.id !== categoryToDelete.id)
-				setCategories(newCategoriesList)
-			})
+			deleteCategory(categoryToDelete.id!, session).then(relire)
 		}
 	}
 
@@ -325,7 +306,7 @@ export function CategoriesTableComponent({
 					sortDescriptor={sortDescriptor}
 					topContent={topContent}
 					topContentPlacement="outside"
-					onSortChange={setSortDescriptor}
+					onSortChange={onSortChange}
 				>
 					<TableHeader columns={headerColumns}>
 						{column => (
@@ -334,7 +315,7 @@ export function CategoriesTableComponent({
 							</TableColumn>
 						)}
 					</TableHeader>
-					<TableBody emptyContent={'Aucune catégorie trouvée'} items={sortedItems}>
+					<TableBody emptyContent={'Aucune catégorie trouvée'} items={items}>
 						{item => (
 							<TableRow key={item.id}>{columnKey => <TableCell>{renderCell(item, columnKey)}</TableCell>}</TableRow>
 						)}
